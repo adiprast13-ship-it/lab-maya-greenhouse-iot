@@ -1,38 +1,48 @@
-# 3 Alternatif Konsep Visual Environment — Persiapan Gate CP02
-
-Dokumen ini menyajikan **tiga alternatif konsep visual environment** untuk Master Greenhouse beserta papan konsep visual nyata (`1280×720` PNG) yang dirender secara lokal (**Rp0**) memakai geometri orisinal `DENAH_3D.json` agar Owner dapat memilih satu arah visual sebelum produksi aset final atau dasbor dimulai.
+# Mockup Konsep Visual Environment (Prioritas Opsi B) & Perbandingan Kamera Identik A / B / C
 
 > [!IMPORTANT]
-> **Keputusan Gate CP02 dibutuhkan:** Mohon Owner memilih **Opsi A**, **Opsi B**, atau **Opsi C** (atau memberi catatan kombinasi) sebelum produksi aset P0/P1 final dilanjutkan.
+> **STATUS: MOCKUP REVIEW GATE CP02 — BELUM PRODUKSI FINAL**
+> - **Prioritas Mockup:** **Opsi B (*Daylight Agritech Conservatory*)** sesuai arahan Owner.
+> - **Perbandingan Adil:** Opsi A, B, dan C dirender dari **dua sudut kamera yang sama persis**:
+>   1. **Tampak Luar 3/4:** `pos [8.0, 5.0, 11.0]`, `look [0.0, 1.5, -3.9]`, `FOV 37°` + tombol `START` merah glassy teks putih di bawah diorama.
+>   2. **Tampak Dalam (Interior):** `pos [0.55, 1.62, -1.55]`, `look [-0.75, 0.85, -5.2]`, `FOV 54°` — menampilkan **Bed A**, **Sensor A** (+ kabel sinyal ke Pengendali), dan **jalur selang irigasi** (Tandon → Pompa → manifold → pipa Bed A/B + 3 cabang drip ke akar melon).
+> - **Batas Produksi:** Seluruh papan dirender lokal (**Rp0**). Belum ada produksi aset massal atau pembuatan dasbor final sebelum persetujuan terpisah CP01 & CP02.
 
 ---
 
-## Ringkasan Perbandingan 3 Alternatif
+## 1. Perbandingan Langsung A / B / C (Sudut Kamera Identik)
+![Perbandingan A B C Kamera Identik](./concepts/concept_ABC_same_camera_compare.png)
 
-| Kriteria | Opsi A: **Teal Glass Lab** *(Rekomendasi)* | Opsi B: **Daylight Agritech Conservatory** | Opsi C: **Cyber-Botanical Blueprint Studio** |
+| Aspek | Opsi A — Teal Glass Lab | Opsi B — Daylight Agritech Conservatory *(Prioritas Mockup)* | Opsi C — Cyber-Botanical Blueprint |
 |---|---|---|---|
-| **Suasana / Mood** | Diorama kaca tembus pandang gelap-hangat (evolusi *Bungalow Bay* + palet Starter v0.1) | Greenhouse sekolah pagi hari yang terang, segar, dan naturalistis | Studio teknis IoT kontras tinggi dengan garis sinyal telemetri & kendali menonjol |
-| **Latar & Kaca** | Latar `#091A1E`, Kaca `#76D5CB`, Rangka `#26343A`, Cahaya dalam `#FFE1A8` | Latar `#D8ECE9` → `#B5D6D2`, Kaca `#FFFFFF` / `#79C2B8`, Rangka `#3B5056`, Matahari `#FFF7DE` | Latar `#06111F`, Grid `#12344D`, Kaca `#38BDF8`, Rangka `#182330`, Aksen `#F59E0B` & `#22D3EE` |
-| **Tombol START** | Merah glassy `#B91C2E` teks `#FFFFFF` (kontras sangat tinggi di latar gelap) | Merah glassy `#B91C2E` teks `#FFFFFF` (berdiri kuat di latar kabut pagi) | Merah glassy `#B91C2E` teks `#FFFFFF` (kontras tajam di latar biru malam) |
-| **Keterbacaan Proyektor Kelas & HP 360px** | **Sangat Tinggi** (kontras teks `#F7FAFA` di `#091A1E` > 15:1, siluet melon langsung terbaca) | **Tinggi di ruang terang**, tetapi panel HUD wajib diberi alas gelap/buram agar angka & tombol tetap >= 4.5:1 | **Sangat Tinggi** untuk alur data IoT; sedikit lebih teknis/gelap bagi siswa yang mengharapkan nuansa tanaman alami |
-| **Biaya Migrasi dari Baseline `fc4689d`** | **Minimal** (hanya pemolesan pencahayaan, dedaunan, & render ulang sampul/poster) | **Sedang** (ubah tema terang CSS + uji ulang kontras WCAG semua panel & badge status) | **Rendah–Sedang** (ubah token warna + tambah garis grid & jalur sinyal 2 warna) |
-| **Papan Konsep Visual** | `concepts/concept_A_teal_glass_lab.png` | `concepts/concept_B_daylight_conservatory.png` | `concepts/concept_C_cyber_botanical.png` |
+| **Latar & Pencahayaan** | Gelap `#091A1E`, kaca teal `#76D5CB`, cahaya dalam hangat `#FFE1A8` | Pagi terang `#CBE4E0`, kaca bening `#F2FCFA`, rangka slate `#354A50`, cahaya matahari lembut `#FFF6D8` | Biru malam `#06111F`, grid lantai `#1D4E78`, kaca cyan `#38BDF8` |
+| **Tampak Luar 3/4 + Melon Samar** | Siluet 6 melon hangat terlihat samar di balik kaca teal | Siluet 6 melon & 2 bedeng terlihat samar-jernih di balik kaca pagi yang transparan | Siluet 6 melon terlihat di atas grid lantai teknis |
+| **Tombol START Merah Glassy (Teks Putih)** | Kontras kuat di latar gelap | Kontras kuat & menonjol di atas alas terang-kabut pagi | Kontras tajam di latar biru malam |
+| **Tampak Dalam: Bed A, Sensor A & Jalur Selang** | Selang teal `#2DD4BF`, kabel sinyal biru `#38BDF8` | Selang biru irigasi `#0284C7`, kabel sinyal amber `#D97706`, label HUD gelap-kontras (WCAG AA) | Selang cyan `#22D3EE`, kabel sinyal amber `#F59E0B` |
+| **Kesiapan Kontras Proyektor & HP 360px** | Tinggi secara bawaan (`>15:1`) | Tinggi **dengan syarat** panel HUD, badge status, & hotspot memakai alas gelap semi-buram (`#0D2329` / `#091A1E`) | Tinggi untuk jalur data teknis |
 
 ---
 
-## Detail Konsep Visual
+## 2. Preview Prioritas Mockup — Opsi B (*Daylight Agritech Conservatory*)
+![Mockup Prioritas Opsi B](./concepts/concept_B_daylight_conservatory.png)
 
-### Opsi A — *Teal Glass Lab* (Deep Botanical Dusk — Rekomendasi Baseline)
-![Konsep A — Teal Glass Lab](./concepts/concept_A_teal_glass_lab.png)
-- **Arah Seni:** Mempertahankan identitas asli Starter v0.1 (`#091A1E` + kaca teal `#76D5CB` + cahaya hangat `#FFE1A8` di interior) sambil memperhalus kedalaman alas diorama, siluet 6 rambatan melon, dan kejelasan 4 komponen IoT di dalam lorong.
-- **Alasan Rekomendasi:** Konsisten 100% dengan `STORYBOARD.md`, `DENAH_3D.json`, dan `PAPAN_VISUAL_PEMBUKA.png`; kontras tinggi untuk aksesibilitas; waktu eksekusi paling cepat menuju Misi 2–6.
+### Peta Penempatan Objek & Rute Kamera Melintasi Pintu (Opsi B)
+![Peta Objek dan Rute Kamera Melewati Pintu](./concepts/concept_B_map_and_camera_route.png)
+- **Jaminan Lintas Pintu:** Fasad depan (`z = 0`) memiliki bukaan fisik murni `1,8 m × 2,2 m` (`x ∈ [-0.9, +0.9]`, `y ∈ [0, 2.2]`) tanpa kaca statis. Dua daun pintu berpivot keluar (`+Z`) mencapai `95°` pada `t = 480 ms` — **220 ms sebelum** kamera mencapai ambang `z = 0` (`t = 700 ms`). Lihat spesifikasi koordinat lengkap di [05_KONSEP_MASTER_GREENHOUSE_DAN_PETA_OBJEK.md](./05_KONSEP_MASTER_GREENHOUSE_DAN_PETA_OBJEK.md).
 
-### Opsi B — *Daylight Agritech Conservatory* (Greenhouse Pagi Sekolah)
-![Konsep B — Daylight Agritech Conservatory](./concepts/concept_B_daylight_conservatory.png)
-- **Arah Seni:** Pencahayaan matahari pagi yang lembut (`#FFF7DE`) menembus kaca bening berangka aluminium abu-slate (`#3B5056`) di atas kabut taman pagi (`#D8ECE9`), membuat daun hijau melon (`#4A9A4E`) dan tanah bedeng terasa akrab seperti proyek sekolah nyata.
-- **Catatan Teknis:** Karena latar terang, semua kartu data, hotspot pin, dan label status (`ON`, `OFF`, `KEDALUWARSA`, `OFFLINE`) tetap memakai kartu kaca gelap-semi-buram (`rgba(11, 31, 36, 0.90)`) supaya tidak kehilangan kontras pada layar proyektor maupun ponsel di luar ruangan.
+---
 
-### Opsi C — *Cyber-Botanical Blueprint Studio* (IoT Schematic Contrast)
-![Konsep C — Cyber-Botanical Blueprint Studio](./concepts/concept_C_cyber_botanical.png)
-- **Arah Seni:** Lantai bergaris grid presisi halus di atas latar biru malam teknis (`#06111F`), kaca biru-es transparan (`#38BDF8`), dengan jalur sinyal **Kendali** (amber `#F59E0B`) dan **Pemantauan** (cyan `#22D3EE`) divisualisasikan kontras terhadap tanaman melon organik.
-- **Catatan Teknis:** Paling kuat menonjolkan konsep pembelajaran KKA XII (*Algoritma & IoT* — pemisahan dua alur kendali vs telemetri) tanpa kehilangan konteks kebun melon.
+## 3. Pembanding Kamera Identik — Opsi A & Opsi C
+
+### Opsi A — *Teal Glass Lab*
+![Preview Opsi A](./concepts/concept_A_teal_glass_lab.png)
+
+### Opsi C — *Cyber-Botanical Blueprint Studio*
+![Preview Opsi C](./concepts/concept_C_cyber_botanical.png)
+
+---
+
+## Persetujuan Terpisah yang Dibutuhkan di Gate CP02
+Mohon konfirmasi terpisah untuk **CP02**:
+1. Apakah **Opsi B (*Daylight Agritech Conservatory*)** disetujui untuk maju dari tahap mockup menjadi Master Visual Environment (atau ada penyesuaian warna kaca, kecerahan langit, ketebalan selang, atau memilih Opsi A/C)?
+2. Apakah **peta objek** (`Bed A/B`, `Sensor A`, `Pengendali`, `Pompa & Tandon`, `Jalur Selang + Drip`, `Dasbor`) dan **rute kamera melewati pintu** disetujui?

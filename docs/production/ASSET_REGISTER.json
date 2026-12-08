@@ -1,6 +1,8 @@
 {
-  "schemaVersion": "1.0.0",
-  "updatedAtWIB": "2026-12-08T11:02:00+07:00",
+  "schemaVersion": "1.1.0",
+  "updatedAtWIB": "2026-12-08T12:48:00+07:00",
+  "status": "WORKING_REGISTER_WAITING_SEPARATE_CP01_CP02_APPROVAL",
+  "blockerOpen": "BLK-001",
   "budgetIDR": 0,
   "assets": [
     {
@@ -11,76 +13,96 @@
       "format": "png",
       "dimensions": "1920x1080",
       "sizeBytes": 360855,
-      "license": "Original Project Asset (Starter v0.1)",
-      "status": "ACTIVE_PLACEHOLDER",
+      "license": "Original Project Asset",
+      "status": "ACTIVE_PLACEHOLDER_RERENDER_AFTER_CP02",
       "inRuntimeBuild": true
     },
     {
       "id": "AST-P0-02",
       "priority": "P0",
-      "name": "Poster Fallback 2D",
+      "name": "Poster Fallback 2D (Tanpa Teks)",
       "path": "app/public/assets/POSTER_FALLBACK_1920x1080.png",
       "format": "png",
       "dimensions": "1920x1080",
       "sizeBytes": 502071,
-      "license": "Original Project Asset (Starter v0.1)",
-      "status": "ACTIVE_PLACEHOLDER",
+      "license": "Original Project Asset",
+      "status": "ACTIVE_PLACEHOLDER_RERENDER_AFTER_CP02",
       "inRuntimeBuild": true
     },
     {
       "id": "AST-P0-03",
       "priority": "P0",
-      "name": "Procedural Glass Greenhouse Shell & Pivoted Double Doors",
+      "name": "Shell Greenhouse Kaca Prosedural & Pintu 2 Daun Berpivot",
       "path": "app/src/scene/GreenhouseScene.js",
       "format": "threejs-procedural",
       "license": "Original Project Code",
-      "status": "VERIFIED_PASS",
+      "status": "VERIFIED_BASELINE",
       "inRuntimeBuild": true
     },
     {
       "id": "AST-P0-04",
       "priority": "P0",
-      "name": "2 Melon Beds & 6 Procedural Trellis Vines",
+      "name": "2 Bedeng Melon (Bed A & B) & 6 Rambatan Prosedural",
       "path": "app/src/scene/GreenhouseScene.js",
       "format": "threejs-procedural",
       "license": "Original Project Code",
-      "status": "VERIFIED_PASS",
+      "status": "VERIFIED_BASELINE",
       "inRuntimeBuild": true
     },
     {
       "id": "AST-P0-05",
       "priority": "P0",
-      "name": "4 Interactive IoT Components & DOM Hotspots",
-      "path": "app/src/scene/GreenhouseScene.js",
+      "name": "Kit Perangkat Virtual Interaktif & Slot Pemasangan (Sensor A/B, Pengendali, Pompa, Tandon, Dasbor, Kabel)",
+      "path": "TBD_AFTER_CP01_CP02",
       "format": "threejs-and-dom",
       "license": "Original Project Code",
-      "status": "VERIFIED_PASS",
-      "inRuntimeBuild": true
+      "status": "PARTIAL_STATIC_IN_BASELINE_INSTALL_LOCKED",
+      "inRuntimeBuild": false
     },
     {
       "id": "AST-P0-06",
       "priority": "P0",
-      "name": "Native Red Glassy START Button",
-      "path": "app/src/styles.css",
-      "format": "html-css",
-      "license": "Original Project UI (Addendum v0.2)",
-      "status": "VERIFIED_PASS",
-      "inRuntimeBuild": true
+      "name": "Sistem Jalur Selang Irigasi 3D/2D (Manifold + Pipa Bed A/B + 6 Cabang Drip)",
+      "path": "docs/production/concepts/concept_B_daylight_conservatory.png",
+      "format": "threejs-procedural-and-svg",
+      "license": "Original Project Asset",
+      "status": "MOCKUP_PREVIEWED_LOCKED_PRODUCTION",
+      "inRuntimeBuild": false
     },
     {
       "id": "AST-P0-07",
       "priority": "P0",
-      "name": "Non-Color Status Badges & Icons (Misi 2-6)",
-      "path": "TBD_AFTER_CP02",
+      "name": "Tombol START Merah Glassy Native (Teks Putih)",
+      "path": "app/src/styles.css",
+      "format": "html-css",
+      "license": "Original Project UI",
+      "status": "VERIFIED_BASELINE",
+      "inRuntimeBuild": true
+    },
+    {
+      "id": "AST-P0-08",
+      "priority": "P0",
+      "name": "Set Ikon & Badge Status Non-Warna (Misi 1-6)",
+      "path": "TBD_AFTER_CP01_CP02",
       "format": "inline-svg",
       "license": "Original Project Asset",
-      "status": "PENDING_GATE_CP01_CP02",
+      "status": "LOCKED_WAITING_CP01_CP02",
+      "inRuntimeBuild": false
+    },
+    {
+      "id": "AST-P0-09",
+      "priority": "P0",
+      "name": "Panel Penyetelan Koneksi IoT & Editor/Blok Kode PengendaliIrigasi",
+      "path": "TBD_AFTER_CP01_CP02",
+      "format": "html-css-js",
+      "license": "Original Project Code",
+      "status": "LOCKED_WAITING_CP01_CP02",
       "inRuntimeBuild": false
     },
     {
       "id": "AST-P1-01",
       "priority": "P1",
-      "name": "Hero Cantaloupe Melon 3D Mesh",
+      "name": "Buah Melon Hero Cantaloupe",
       "path": "app/public/assets/melon_cantaloupe_cc0.glb",
       "format": "glb-v2",
       "sizeBytes": 2381768,
@@ -100,7 +122,7 @@
       "sizeBytes": 16596,
       "sha256": "359c8c98ecd48368f45b84d3a9b9d7e68cf3ac2fefcdbf32367b8482da76c9c7",
       "license": "CC0 1.0 (Kenney)",
-      "status": "VERIFIED_PASS",
+      "status": "VERIFIED_BASELINE",
       "inRuntimeBuild": true
     },
     {
@@ -113,17 +135,17 @@
       "sizeBytes": 52906,
       "sha256": "123883f006ce55feecbff11eea5f87c4493df4399989983037144570a23723c1",
       "license": "CC0 1.0 (artisticdude)",
-      "status": "VERIFIED_PASS",
+      "status": "VERIFIED_BASELINE",
       "inRuntimeBuild": true
     },
     {
       "id": "AST-P1-04",
       "priority": "P1",
-      "name": "Master Environment Theme & Lighting Profile",
-      "path": "TBD_AFTER_CP02",
+      "name": "Profil Material & Pencahayaan Master Environment (Prioritas Mockup: Opsi B)",
+      "path": "docs/production/concepts/concept_B_daylight_conservatory.png",
       "format": "threejs-and-css-tokens",
       "license": "Original Project Asset",
-      "status": "WAITING_GATE_CP02",
+      "status": "MOCKUP_PRIORITY_B_WAITING_CP02",
       "inRuntimeBuild": false
     },
     {
@@ -142,7 +164,7 @@
     {
       "id": "AST-P2-02",
       "priority": "P2",
-      "name": "Adi Original Voiceover Pack (9 Cues)",
+      "name": "Paket VO Asli Adi (9 Cue)",
       "path": "PRIVATE_OFFLINE_RECORDING",
       "format": "wav-mono-48khz",
       "license": "Original Owner Recording (No TTS/Clone)",

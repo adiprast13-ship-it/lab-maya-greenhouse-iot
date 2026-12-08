@@ -6,7 +6,8 @@ Direktori ini berisi seluruh dokumen audit, registry produksi, registry checkpoi
 
 | File | Isi | Status |
 |---|---|---|
-| [01_AUDIT_DAN_GAP_ANALYSIS.md](./01_AUDIT_DAN_GAP_ANALYSIS.md) | Audit menyeluruh repo, kode, aset, tes, gap vs target Blueprint v1.0, dan klasifikasi Pertahankan/Perbaiki/Buat Ulang/Tidak Relevan | **Selesai (CP00)** — mencatat blocker `BLK-001` |
+| [REVIEW_BUNDLE_CP01_CP02.md](./REVIEW_BUNDLE_CP01_CP02.md) | **Satu bundel review CP01 & CP02** (revisi, hasil tes baseline, storyboard 28 scene, Asset Register P0/P1/P2, 3 preview kamera identik + prioritas mockup Opsi B + peta rute pintu) | **Siap Tinjau (Gate Terpisah CP01 & CP02)** |
+| [01_AUDIT_DAN_GAP_ANALYSIS.md](./01_AUDIT_DAN_GAP_ANALYSIS.md) | Audit menyeluruh repo, kode, aset, tes, gap analysis, dan klasifikasi Pertahankan/Perbaiki/Buat Ulang/Tidak Relevan | **Selesai (CP00)** — `BLK-001` OPEN |
 | [PRODUCTION_REGISTRY.json](./PRODUCTION_REGISTRY.json) | Registry mesin-terbaca untuk modul, revisi, batasan Rp0, blocker, dan artefak aktif | **Aktif** |
 | [CHECKPOINT_REGISTRY.md](./CHECKPOINT_REGISTRY.md) | Pemetaan & status checkpoint lintas jalur (Pilot Starter v0.1 CP00–CP04 vs Master Production v1.0 CP00–CP02) | **Aktif** |
 | [CHECKPOINT_REGISTRY.json](./CHECKPOINT_REGISTRY.json) | Versi JSON terstruktur dari registry checkpoint | **Aktif** |

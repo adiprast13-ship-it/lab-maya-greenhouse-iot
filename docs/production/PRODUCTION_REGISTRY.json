@@ -1,12 +1,12 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "projectId": "GHS-001",
   "projectName": "Smart Greenhouse IoT Sekolah (Lab Maya KKA XII)",
-  "updatedAtWIB": "2026-12-08T11:00:00+07:00",
+  "updatedAtWIB": "2026-12-08T12:48:00+07:00",
   "workspacePath": "/Volumes/ADI/Lab Maya Greenhouse",
   "git": {
     "branch": "pilot/ghs-001",
-    "baselineRevision": "fc4689d",
+    "baselineAppRevision": "fc4689d",
     "baselineScope": "Pilot S01-S04 (Cover, Lobby 3D/2D, Door-Open Warp 1.55s, S04 Hotspots & Two-Flow Quiz)"
   },
   "guardrails": {
@@ -15,79 +15,50 @@
     "externalApiAllowed": false,
     "allowDeployOrPush": false,
     "allowModifyOtherRepos": false,
-    "ttsForProductionVoiceover": false
+    "ttsForProductionVoiceover": false,
+    "starterV01IsNotBlueprintReplacement": true,
+    "noBulkAssetProductionBeforeCP02": true,
+    "noFinalDashboardBeforeApproval": true
   },
   "blockers": [
     {
       "id": "BLK-001",
       "severity": "HIGH",
       "status": "OPEN",
-      "title": "Dokumen MASTER PRODUCTION BLUEPRINT v1.0 belum ditemukan di workspace atau Drive",
-      "evidence": "Pencarian pada /Volumes/ADI/Lab Maya Greenhouse, Drive 1ON-4EwWN1cyfrwWeol9JfBrXM6apb7W3, Downloads, Desktop, Documents/ChatGPT/lab maya, Codex, dan OneDrive tidak menemukan berkas MASTER PRODUCTION BLUEPRINT v1.0.",
-      "mitigation": "Pekerjaan independen CP00, draft storyboard 6 misi/28 scene (CP01), asset register P0/P1/P2, audit alat, konsep master greenhouse, dan 3 konsep visual environment (persiapan CP02) diselesaikan berbasis Starter v0.1 + Addendum v0.2 + Execution Order, dan ditahan di Gate CP01/CP02 untuk penyelarasan & persetujuan Owner."
+      "title": "Dokumen MASTER PRODUCTION BLUEPRINT v1.0 belum tersedia di workspace",
+      "ownerDecision": "Biarkan tetap OPEN sampai MASTER PRODUCTION BLUEPRINT v1.0 tersedia; jangan gunakan Starter v0.1 sebagai pengganti; laporkan daftar penyelarasan setelah dokumen tersedia.",
+      "evidence": "Tidak ditemukan di workspace lokal maupun Google Drive sumber."
     }
   ],
   "activeGates": [
     {
       "gateId": "GATE-CP01",
-      "name": "Persetujuan Storyboard 6 Misi / 28 Scene & Penyelarasan Blueprint v1.0",
-      "status": "WAITING_OWNER_APPROVAL",
+      "name": "Persetujuan Terpisah CP01 — Storyboard 6 Misi / 28 Scene & Asset Register P0/P1/P2",
+      "status": "WAITING_SEPARATE_OWNER_APPROVAL",
+      "workingStructureApproved": true,
+      "finalApproved": false,
       "deliverables": [
-        "docs/production/01_AUDIT_DAN_GAP_ANALYSIS.md",
         "docs/production/02_STORYBOARD_6_MISI_28_SCENE.md",
-        "docs/production/03_ASSET_REGISTER_P0_P1_P2.md"
+        "docs/production/03_ASSET_REGISTER_P0_P1_P2.md",
+        "docs/production/ASSET_REGISTER.json"
       ]
     },
     {
       "gateId": "GATE-CP02",
-      "name": "Pemilihan Master Visual Environment (Opsi A / B / C) & Peta Objek",
-      "status": "WAITING_OWNER_APPROVAL",
+      "name": "Persetujuan Terpisah CP02 — Mockup Prioritas Opsi B, Perbandingan A/B/C Kamera Sama, Peta Objek & Rute Pintu",
+      "status": "WAITING_SEPARATE_OWNER_APPROVAL",
+      "mockupPriority": "Option B — Daylight Agritech Conservatory (mockup only, not final production)",
+      "finalApproved": false,
       "deliverables": [
         "docs/production/05_KONSEP_MASTER_GREENHOUSE_DAN_PETA_OBJEK.md",
         "docs/production/06_ALTERNATIF_KONSEP_ENVIRONMENT.md",
         "docs/production/concepts/concept_A_teal_glass_lab.png",
         "docs/production/concepts/concept_B_daylight_conservatory.png",
-        "docs/production/concepts/concept_C_cyber_botanical.png"
+        "docs/production/concepts/concept_C_cyber_botanical.png",
+        "docs/production/concepts/concept_ABC_same_camera_compare.png",
+        "docs/production/concepts/concept_B_map_and_camera_route.png"
       ]
     }
   ],
-  "modules": [
-    {
-      "path": "app/src/state/pilotState.js",
-      "role": "State machine S01-S04 & entry timeline math",
-      "classification": "KEEP_AND_EXTEND",
-      "tested": true
-    },
-    {
-      "path": "app/src/scene/GreenhouseScene.js",
-      "role": "Three.js procedural glass greenhouse, pivoted doors, interior props, hotspot projection",
-      "classification": "REFINE_AFTER_CP02",
-      "tested": true
-    },
-    {
-      "path": "app/src/audio/audioManager.js",
-      "role": "Non-autoplay SFX & lazy BGM manager",
-      "classification": "KEEP_AND_EXTEND",
-      "tested": true
-    },
-    {
-      "path": "app/src/main.js",
-      "role": "DOM binding, entry animation loop, S04 explore controller",
-      "classification": "MODULARIZE_AFTER_CP01",
-      "tested": true
-    },
-    {
-      "path": "app/src/styles.css",
-      "role": "Responsive desktop/360px layout, accessible focus/tap targets, glassy START",
-      "classification": "REFINE_AFTER_CP02",
-      "tested": true
-    }
-  ],
-  "baselineVerification": {
-    "unitTests": "4/4 PASS (node --test)",
-    "e2eTests": "PASS P01-P06, P08 (Playwright Chrome 158.0.8127.108 headless SwiftShader)",
-    "fixtureValidator": "PASS (14 independent + 4 scenarios)",
-    "realIphoneP07": "NOT_RUN",
-    "codexIndependentReview": "NOT_RUN"
-  }
+  "reviewBundle": "docs/production/REVIEW_BUNDLE_CP01_CP02.md"
 }
