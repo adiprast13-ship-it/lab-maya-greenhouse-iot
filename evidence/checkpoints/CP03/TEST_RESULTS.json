@@ -1,0 +1,194 @@
+{
+  "checkpoint": "CP03",
+  "testedVersion": "pilot/ghs-001 (app v0.2.0)",
+  "testedAtWIB": "2026-12-08T15:32:00+07:00",
+  "testEnvironment": {
+    "os": "macOS (Apple Silicon MacBook Air)",
+    "node": "v26.13.0",
+    "browser": "Google Chrome 158.0.8127.108 (Playwright headless, SwiftShader WebGL)",
+    "viewportsTested": ["1366x768", "1920x1080", "1280x720", "360x800 (touch)"],
+    "serverPort": 4174,
+    "notRunTargets": [
+      "Intel Core i3 8 GB physical laptop",
+      "Firefox browser",
+      "Physical iPhone / Safari",
+      "Codex independent review"
+    ]
+  },
+  "summary": {
+    "unitTestsPassed": 10,
+    "unitTestsFailed": 0,
+    "buildStatus": "PASS",
+    "distSizeMB": 6.8,
+    "e2eStatus": "PASS",
+    "runtimeErrors": 0,
+    "externalRequests": 0
+  },
+  "results": [
+    {
+      "testId": "QA01",
+      "scenario": "Cover dan navigasi S00 -> S01",
+      "preconditions": "Aplikasi berjalan lokal offline pada http://127.0.0.1:4174/",
+      "expectedResult": "Halaman cover Opsi D (1920x1080 WebP) tampil, fokus awal pada BUKA LAB, tombol Enter menavigasi ke S01 tanpa autoplay audio.",
+      "actualResult": "Gambar 1920x1080 dimuat utuh, activeElement='open-lab-btn', tombol Enter berpindah ke S01, 0 permintaan BGM saat muted.",
+      "status": "PASS",
+      "evidence": "evidence/checkpoints/CP03/screenshots/s00_cover.png; app/tests/e2e/cp03.test.mjs",
+      "testedVersion": "app v0.2.0",
+      "notes": "Verified on 1366x768 and 360x800."
+    },
+    {
+      "testId": "QA02",
+      "scenario": "Input identitas sesi lokal S01 -> S02",
+      "preconditions": "Berada di S01",
+      "expectedResult": "Nama <2 karakter ditolak dengan pesan error informatif; nama valid disimpan lokal dan berpindah ke S02.",
+      "actualResult": "Input 'A' ditolak dengan #identity-error tampil; input 'Raka Pratama (XII-A)' berpindah ke S02 dan tercatat di Engineering Journal.",
+      "status": "PASS",
+      "evidence": "evidence/checkpoints/CP03/screenshots/s01_identity.png; s02_briefing.png; app/tests/unit/cp03_simulation.test.js",
+      "testedVersion": "app v0.2.0",
+      "notes": "Tidak mengirim data ke server eksternal."
+    },
+    {
+      "testId": "QA03",
+      "scenario": "Greenhouse dimulai pada State 0 Konvensional (manual)",
+      "preconditions": "Masuk S03 dari S02",
+      "expectedResult": "worldState=0, nol perangkat IoT/ESP32/sensor terpasang, pintu terbuka >=80 deg sebelum kamera melintasi z=0, angka kelembapan digital tidak ditampilkan.",
+      "actualResult": "worldState=0, hardware.installed=false, sensor.installed=false, moistureNumber=null; 37 crossing frame seluruhnya dengan minDoorDeg=95 deg (badCount=0, actualEntryMs=1584ms).",
+      "status": "PASS",
+      "evidence": "evidence/checkpoints/CP03/screenshots/s03_lobby_option_d.png; s03_warp_crossing.png; s03_state0_explore.png",
+      "testedVersion": "app v0.2.0",
+      "notes": "Double-click START idempoten (entryCount=1)."
+    },
+    {
+      "testId": "QA04",
+      "scenario": "Dashboard awal tidak aktif di State 0",
+      "preconditions": "Sesi baru di State 0 (S00–S05)",
+      "expectedResult": "dashboard.active=false dan tidak ada panel dashboard IoT aktif di UI.",
+      "actualResult": "dashboard.active=false terverifikasi di unit test dan E2E DOM audit.",
+      "status": "PASS",
+      "evidence": "app/tests/unit/cp03_simulation.test.js; app/tests/e2e/cp03.test.mjs",
+      "testedVersion": "app v0.2.0",
+      "notes": "Dashboard baru dibangun siswa di Misi 3 (CP05)."
+    },
+    {
+      "testId": "QA05",
+      "scenario": "Pompa manual ON/OFF berfungsi di S04",
+      "preconditions": "Seluruh 3 zona State 0 diamati di S03 dan masuk S04",
+      "expectedResult": "Pompa ON mengalirkan air (isFlowing=true, pulsa visual aktif, tangki berkurang, kelembapan Bed A naik); Pompa OFF langsung menghentikan aliran & pengurasan tangki.",
+      "actualResult": "Sakelar ON mengaktifkan aliran air + pulsa 3D + tuas hijau + menaikkan kelembapan Bed A (Kering -> Lembap Cukup, tangki 93%); Sakelar OFF langsung set isFlowing=false di store & 3D scene.",
+      "status": "PASS",
+      "evidence": "evidence/checkpoints/CP03/screenshots/s04_manual_sim.png; app/tests/unit/cp03_simulation.test.js",
+      "testedVersion": "app v0.2.0",
+      "notes": "Tanpa menampilkan angka kelembapan digital di UI State 0."
+    },
+    {
+      "testId": "QA06",
+      "scenario": "Moisture model deterministik [0..100], pengeringan, & tangki kosong",
+      "preconditions": "Model stepMoisture dan greenhouseStore aktif",
+      "expectedResult": "Media mengering saat pompa OFF; nilai kelembapan & tangki selalu di [0, 100]; tangki 0% menghentikan penyiraman.",
+      "actualResult": "Terverifikasi pada 10.000 langkah kekeringan (clamped 0) dan 600 langkah penyiraman hingga tangki 0% (waterDepleted=true, isFlowing=false); skenario pergi 4 jam -> DRY, lupa mati 45 menit -> WET.",
+      "status": "PASS",
+      "evidence": "app/tests/unit/cp03_simulation.test.js; app/tests/e2e/cp03.test.mjs",
+      "testedVersion": "app v0.2.0",
+      "notes": "Bed B tetap terisolasi (QA36)."
+    },
+    {
+      "testId": "QA07",
+      "scenario": "Percepatan waktu virtual konsisten & jeda membekukan jam",
+      "preconditions": "virtualClock & greenhouseStore di S04",
+      "expectedResult": "advanceVirtualSeconds(1200) menghasilkan nilai identik dengan 1200x tick 1 detik; setPaused(true) membekukan waktu dan kelembapan.",
+      "actualResult": "Selisih antara akselerasi 1200s vs 1200x1s < 1e-9; tombol Jeda mencegah kemajuan waktu saat +10 Menit diklik.",
+      "status": "PASS",
+      "evidence": "app/tests/unit/cp03_simulation.test.js; app/tests/e2e/cp03.test.mjs",
+      "testedVersion": "app v0.2.0",
+      "notes": "Monotonik mulai Hari 1 07:00:00."
+    },
+    {
+      "testId": "QA36",
+      "scenario": "Isolasi Bed B terhadap penyiraman Bed A",
+      "preconditions": "Pompa Bed A dinyalakan 10 menit",
+      "expectedResult": "Kelembapan Bed B tidak ikut berubah saat Bed A disiram.",
+      "actualResult": "bedB.moistureIndex tetap 48 (identik sebelum & sesudah penyiraman Bed A).",
+      "status": "PASS",
+      "evidence": "app/tests/unit/cp03_simulation.test.js",
+      "testedVersion": "app v0.2.0",
+      "notes": "Ekspansi penuh Bed B tetap dijadwalkan di CP12."
+    },
+    {
+      "testId": "QA38",
+      "scenario": "Pemisahan skor otomatis Misi 1 vs REVIEW_REQUIRED untuk guru",
+      "preconditions": "Selesai praktik S04 dan mengisi laporan S05",
+      "expectedResult": "Laporan kosong ditolak; laporan valid menghasilkan skor praktik otomatis 4/4 terpisah dari 6 poin jawaban terbuka bertanda REVIEW_REQUIRED.",
+      "actualResult": "Validasi menolak form kosong; submit valid menampilkan 'Skor Praktik Otomatis: 4/4' dan 'REVIEW_REQUIRED' di UI & Engineering Journal beserta batas klaim simulasi.",
+      "status": "PASS",
+      "evidence": "evidence/checkpoints/CP03/screenshots/s05_problem_report.png; app/tests/unit/cp03_simulation.test.js",
+      "testedVersion": "app v0.2.0",
+      "notes": "Membuka M2 status AVAILABLE."
+    },
+    {
+      "testId": "QA40",
+      "scenario": "Save dan Resume progres lokal offline",
+      "preconditions": "Sesi aktif mencapai S05 lalu halaman di-reload",
+      "expectedResult": "Tombol Lanjutkan Sesi tampil di S00 dan memulihkan identitas siswa, scene, serta status laporan.",
+      "actualResult": "Setelah reload, tombol #resume-session-btn tampil; klik memulihkan scene S05 dan identitas 'Raka Pratama (XII-A)'.",
+      "status": "PASS",
+      "evidence": "app/tests/e2e/cp03.test.mjs",
+      "testedVersion": "app v0.2.0",
+      "notes": "Disimpan lokal di localStorage."
+    },
+    {
+      "testId": "QA41",
+      "scenario": "Reset sesi dengan konfirmasi menghapus bersih data sebelumnya",
+      "preconditions": "Sesi memiliki identitas siswa dan laporan tersimpan",
+      "expectedResult": "Menekan Reset Sesi menampilkan dialog konfirmasi; konfirmasi mengembalikan ke S00, menghapus localStorage, dan nol data siswa tertinggal.",
+      "actualResult": "Modal konfirmasi muncul; setelah klik 'Ya, Reset Bersih', kembali ke S00, #resume-session-btn tersembunyi, localStorage null, studentIdentity='', entries=0.",
+      "status": "PASS",
+      "evidence": "app/tests/e2e/cp03.test.mjs; app/tests/unit/cp03_simulation.test.js",
+      "testedVersion": "app v0.2.0",
+      "notes": "Audio juga dikembalikan ke muted."
+    },
+    {
+      "testId": "QA46",
+      "scenario": "Aksesibilitas keyboard, fokus, kontras, dan tap target >=44px",
+      "preconditions": "Navigasi keyboard & inspeksi layout desktop/mobile",
+      "expectedResult": "Enter membuka lab & submit identitas, Escape menutup modal, indikator fokus visible, pin hotspot tidak tumpang tindih & >=44px, nol scroll horizontal di 360px.",
+      "actualResult": "Seluruh alur keyboard Enter/Escape lulus, seluruh pin S03 disjoint & >=44px pada 1366px maupun 360px, 0 horizontal overflow.",
+      "status": "PASS",
+      "evidence": "evidence/checkpoints/CP03/screenshots/s04_mobile_360.png; app/tests/e2e/cp03.test.mjs",
+      "testedVersion": "app v0.2.0",
+      "notes": "Status media memakai ikon + teks + warna."
+    },
+    {
+      "testId": "QA47",
+      "scenario": "Reduced motion & WebGL-off 2D fallback",
+      "preconditions": "Konteks prefers-reduced-motion: reduce & konteks getContext=null",
+      "expectedResult": "Transisi masuk <=350ms tanpa warp trace pada reduced motion; WebGL-off otomatis memakai WebP Opsi D dan tetap interaktif S03–S04.",
+      "actualResult": "Reduced motion actualEntryMs=162ms (traceLen=0); WebGL-off otomatis masuk data-render-mode='2d', memuat bg_bed_a_closeup_v001.webp (1920x1080), dan kontrol pompa bekerja penuh.",
+      "status": "PASS",
+      "evidence": "evidence/checkpoints/CP03/screenshots/s04_webgl_off_2d.png; app/tests/e2e/cp03.test.mjs",
+      "testedVersion": "app v0.2.0",
+      "notes": "Mematuhi fallback 2D Opsi D."
+    },
+    {
+      "testId": "QA48",
+      "scenario": "Offline runtime & nol runtime error",
+      "preconditions": "Seluruh 5 konteks E2E dijalankan pada server lokal 127.0.0.1:4174",
+      "expectedResult": "0 permintaan jaringan eksternal, 0 pageerror, 0 console.error, 0 HTTP >=400.",
+      "actualResult": "externalRequests=0, errors=0, bgmRequestsWhenMuted=0.",
+      "status": "PASS",
+      "evidence": "app/tests/e2e/cp03.test.mjs",
+      "testedVersion": "app v0.2.0",
+      "notes": "Inline SVG favicon menghilangkan 404 /favicon.ico."
+    },
+    {
+      "testId": "ENV-DEVICE-EXT",
+      "scenario": "Uji perangkat fisik Core i3 8GB, Firefox, dan iPhone fisik (Bab XVII §17.1)",
+      "preconditions": "Akses ke perangkat keras / browser alternatif terkait",
+      "expectedResult": "Aplikasi berjalan stabil di perangkat kelas target sekolah & browser alternatif.",
+      "actualResult": "Belum dijalankan — perangkat fisik Core i3, Firefox, dan iPhone tidak tersedia pada sesi lokal ini.",
+      "status": "NOT RUN",
+      "evidence": "N/A",
+      "testedVersion": "app v0.2.0",
+      "notes": "Dicatat jujur; direncanakan untuk verifikasi lapangan / CP13."
+    }
+  ]
+}

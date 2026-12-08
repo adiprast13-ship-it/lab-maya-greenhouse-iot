@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "blueprintReference": "docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md",
   "blueprintSha256": "c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef",
-  "approvalStatus": "WAITING_SEPARATE_OWNER_APPROVAL_CP01",
+  "approvalStatus": "APPROVED_LOCKED_CP01_2026-12-08",
   "totalScenes": 28,
   "scenes": [
     {

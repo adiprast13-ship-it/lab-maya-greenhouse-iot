@@ -3,208 +3,338 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Greenhouse IoT Sekolah — Lab Maya KKA XII</title>
+    <title>Smart Greenhouse IoT — Lab Maya KKA Fase F</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23142622'/%3E%3Cpath d='M12 34L32 14l20 20v18H12V34z' fill='none' stroke='%236ee7b7' stroke-width='4'/%3E%3Ccircle cx='32' cy='39' r='7' fill='%2392b854'/%3E%3C/svg%3E"
+    />
   </head>
   <body>
-    <div id="app" class="app-shell" data-stage="COVER" data-render-mode="3d">
-      <!-- S01: Sampul (COVER) -->
-      <section id="screen-cover" class="screen screen-cover" aria-labelledby="cover-title">
-        <div class="cover-card">
-          <div class="cover-hero-desktop">
+    <div id="app" class="app-shell" data-scene="S00" data-s03-phase="LOBBY_LOADING" data-render-mode="3d" data-world-state="0">
+      <!-- S00: Cover (Option D Master Visual) -->
+      <section id="screen-s00" class="screen screen-center" aria-labelledby="cover-title">
+        <div class="hero-card">
+          <div class="hero-visual-frame">
             <img
-              src="./assets/THUMBNAIL_PROTOTIPE_1920x1080.png"
-              alt=""
-              aria-hidden="true"
-              class="cover-hero-img"
+              src="./assets/bg_greenhouse_exterior_v001.webp"
+              alt="Tampak luar greenhouse kaca praktik sekolah Opsi D berisi dua bedeng melon dalam kondisi konvensional"
+              class="hero-visual-img"
             />
           </div>
-
-          <div class="cover-hero-mobile">
-            <div class="cover-mobile-media">
-              <img
-                src="./assets/POSTER_FALLBACK_1920x1080.png"
-                alt="Ilustrasi diorama greenhouse kaca transparan berisi dua bedeng tanaman melon"
-                class="cover-mobile-img"
-              />
+          <div class="hero-copy-row">
+            <div>
+              <p class="eyebrow">LAB MAYA • KKA FASE F • OFFLINE FIRST</p>
+              <h1 id="cover-title" class="hero-title">SMART GREENHOUSE IoT</h1>
+              <p class="hero-subtitle">From Manual Farming to Smart Farming — Bangun sistem irigasi otomatis dari nol.</p>
             </div>
-            <div class="cover-mobile-copy">
-              <p class="eyebrow">LAB MAYA • KKA KELAS XII</p>
-              <h1 id="cover-title" class="cover-title">GREENHOUSE<br />IoT SEKOLAH</h1>
-              <p class="cover-subtitle">Misi irigasi melon: kenali alur sensor, pengendali, pompa, dan dasbor.</p>
+            <div class="hero-actions">
+              <button type="button" id="open-lab-btn" class="btn-primary" autofocus>BUKA LAB</button>
+              <button type="button" id="resume-session-btn" class="btn-secondary" hidden>Lanjutkan Sesi</button>
+              <button type="button" id="cover-guide-btn" class="btn-secondary">Panduan</button>
             </div>
-          </div>
-
-          <div class="cover-actions">
-            <p class="cover-hint">Fase F • Algoritma Pemrograman (Simulasi Lokal)</p>
-            <button type="button" id="open-lab-btn" class="btn-open-lab" autofocus>
-              BUKA LAB
-            </button>
           </div>
         </div>
       </section>
 
-      <!-- S02-S04: Panggung Lobi, Warp & Eksplorasi -->
-      <section id="screen-stage" class="screen screen-stage" hidden aria-label="Panggung Lab Maya Greenhouse">
-        <header class="stage-header">
-          <div class="stage-brand">
-            <span class="eyebrow">LAB MAYA • KKA XII</span>
-            <h2 id="stage-title" class="stage-title">GREENHOUSE IoT SEKOLAH</h2>
+      <!-- S01: Player Identity -->
+      <section id="screen-s01" class="screen screen-center" hidden aria-labelledby="s01-heading">
+        <form id="identity-form" class="dialog-card" novalidate>
+          <p class="eyebrow">LANGKAH S01 • IDENTITAS SESI LOKAL</p>
+          <h2 id="s01-heading" tabindex="-1">Masukkan Nama Peserta</h2>
+          <p class="muted-copy">
+            Nama digunakan untuk mencatat <strong>Engineering Journal</strong> dan laporan praktikum secara lokal di perangkat ini.
+            Tidak ada login atau pengiriman data ke server eksternal.
+          </p>
+          <label for="student-name-input" class="field-label">Nama Siswa / Kelompok</label>
+          <input
+            id="student-name-input"
+            name="studentName"
+            type="text"
+            class="text-input"
+            placeholder="Contoh: Raka Pratama (XII-A)"
+            autocomplete="off"
+            required
+            minlength="2"
+          />
+          <p id="identity-error" class="error-banner" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="button" id="s01-back-btn" class="btn-secondary">Kembali</button>
+            <button type="submit" id="s01-submit-btn" class="btn-primary">Lanjut ke Briefing</button>
           </div>
-          <div class="stage-toggles" role="group" aria-label="Pengaturan aksesibilitas dan tampilan">
-            <button type="button" id="toggle-motion-btn" class="pill-btn" aria-pressed="false">
-              Gerak Rendah: Mati
-            </button>
-            <button type="button" id="toggle-2d-btn" class="pill-btn" aria-pressed="false">
-              Gunakan tampilan 2D
-            </button>
-            <button type="button" id="toggle-audio-btn" class="pill-btn" aria-pressed="false">
-              Suara: Mati
-            </button>
+        </form>
+      </section>
+
+      <!-- S02: Project Briefing -->
+      <section id="screen-s02" class="screen screen-center" hidden aria-labelledby="s02-heading">
+        <div class="dialog-card briefing-card">
+          <p class="eyebrow">LANGKAH S02 • PROJECT BRIEFING</p>
+          <h2 id="s02-heading" tabindex="-1">Penugasan Junior IoT Engineer</h2>
+          <div class="briefing-quote">
+            <strong>Petugas Greenhouse:</strong>
+            “Selamat datang di greenhouse melon sekolah. Selama ini penyiraman masih dilakukan secara manual.
+            Petugas harus memeriksa media tanam dan menyalakan sakelar pompa sendiri. Tugasmu adalah mengamati masalahnya dulu,
+            lalu merancang dan membangun sistem otomatis langkah demi langkah.”
+          </div>
+          <ul class="problem-preview-list">
+            <li>Greenhouse dimulai pada <strong>State 0 (Konvensional)</strong> — belum ada sensor, mikrokontroler, atau dashboard aktif.</li>
+            <li>Di <strong>Misi 1 (S03–S05)</strong>, kamu akan masuk melalui pintu, mencoba penyiraman manual, dan menguji kelemahannya.</li>
+          </ul>
+          <div class="form-actions">
+            <button type="button" id="s02-accept-btn" class="btn-primary">Terima Tugas &amp; Menuju Greenhouse</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- S03–S05: Main 5-Zone Lab Workspace (Bab VIII §8.3, Locked Option D Theme) -->
+      <section id="screen-workspace" class="screen screen-workspace" hidden aria-label="Ruang Kerja Lab Maya Greenhouse">
+        <!-- Area Atas -->
+        <header class="top-bar">
+          <div class="top-brand">
+            <span class="eyebrow">SMART GREENHOUSE IoT • OPSI D</span>
+            <h2 id="top-scene-title" class="top-title">S03 • Masuk Greenhouse (State 0 Konvensional)</h2>
+          </div>
+          <div class="top-meta">
+            <span id="meta-student" class="meta-chip">Siswa: -</span>
+            <span id="meta-mission" class="meta-chip meta-chip-accent">Misi 1 • Identify Problem</span>
+            <span id="meta-clock" class="meta-chip" hidden>Hari 1 • 07:00:00 (Pagi)</span>
           </div>
         </header>
 
-        <div id="stage-workspace" class="stage-workspace">
+        <!-- Area Tengah (Dominan) + Area Kiri (Collapsible) + Area Kanan (On-Demand) -->
+        <div class="workspace-body">
           <div id="diorama-viewport" class="diorama-viewport">
             <div id="webgl-mount" class="webgl-mount"></div>
 
+            <!-- Fallback 2D Layer (Option D WebP Masters) -->
             <div id="fallback-2d-layer" class="fallback-2d-layer" hidden>
               <img
-                src="./assets/POSTER_FALLBACK_1920x1080.png"
-                alt="Tampilan 2D diorama greenhouse kaca dengan dua bedeng dan enam rambatan melon"
-                class="fallback-poster-img"
+                id="fallback-2d-img"
+                src="./assets/bg_greenhouse_exterior_v001.webp"
+                alt="Tampilan 2D greenhouse kaca Opsi D State 0 Konvensional"
+                class="fallback-2d-img"
               />
+              <div id="fallback-soil-indicator" class="fallback-soil-pill" hidden></div>
             </div>
 
-            <!-- Hotspot interaktif di atas panggung (aktif saat EXPLORE, sinkron 3D & 2D) -->
-            <div id="hotspot-overlay" class="hotspot-overlay" hidden>
-              <button type="button" class="hotspot-pin" data-component="sensor" style="left: 28%; top: 64%;">
-                <span class="pin-dot" aria-hidden="true"></span>
-                <span>Sensor A</span>
+            <!-- S03 State 0 Inspection Pins -->
+            <div id="s03-hotspot-overlay" class="hotspot-overlay" hidden>
+              <button type="button" class="hotspot-pin" data-zone="bedA" style="left: 26%; top: 68%;">
+                <span class="pin-dot" aria-hidden="true"></span><span>Bed A (Media Melon)</span>
               </button>
-              <button type="button" class="hotspot-pin" data-component="controller" style="left: 20%; top: 38%;">
-                <span class="pin-dot" aria-hidden="true"></span>
-                <span>Pengendali</span>
+              <button type="button" class="hotspot-pin" data-zone="tank" style="left: 78%; top: 44%;">
+                <span class="pin-dot" aria-hidden="true"></span><span>Tangki Air</span>
               </button>
-              <button type="button" class="hotspot-pin" data-component="pump" style="left: 72%; top: 66%;">
-                <span class="pin-dot" aria-hidden="true"></span>
-                <span>Pompa</span>
-              </button>
-              <button type="button" class="hotspot-pin" data-component="dashboard" style="left: 78%; top: 38%;">
-                <span class="pin-dot" aria-hidden="true"></span>
-                <span>Dasbor</span>
+              <button type="button" class="hotspot-pin" data-zone="pumpStation" style="left: 64%; top: 62%;">
+                <span class="pin-dot" aria-hidden="true"></span><span>Pompa &amp; Sakelar Manual</span>
               </button>
             </div>
 
-            <!-- S03 Entry Status + Skip -->
+            <!-- S03 Entry HUD -->
             <div id="entry-hud" class="entry-hud" hidden aria-live="polite">
-              <span class="entry-hud-text">Masuk greenhouse…</span>
-              <button type="button" id="skip-entry-btn" class="pill-btn pill-compact">
-                Lewati animasi
-              </button>
+              <span>Masuk melalui pintu greenhouse…</span>
+              <button type="button" id="skip-entry-btn" class="pill-btn">Lewati animasi</button>
             </div>
 
+            <!-- Loading Overlay -->
             <div id="loading-overlay" class="loading-overlay" hidden>
-              <img
-                src="./assets/POSTER_FALLBACK_1920x1080.png"
-                alt=""
-                aria-hidden="true"
-                class="loading-poster-bg"
-              />
+              <img src="./assets/bg_greenhouse_exterior_v001.webp" alt="" aria-hidden="true" class="loading-bg" />
               <div class="loading-badge">
                 <span class="spinner" aria-hidden="true"></span>
-                <span id="loading-text">Memuat greenhouse…</span>
+                <span>Memuat greenhouse…</span>
               </div>
             </div>
+
+            <!-- Area Kiri: Collapsible Mission Instruction Card -->
+            <aside id="left-instruction-card" class="left-instruction" hidden aria-label="Instruksi Misi Aktif">
+              <div class="left-inst-head">
+                <span class="eyebrow">INSTRUKSI MISI</span>
+                <button type="button" id="toggle-left-inst-btn" class="mini-btn" aria-expanded="true">Sembunyikan</button>
+              </div>
+              <p id="left-inst-body" class="left-inst-body"></p>
+            </aside>
 
             <div id="mode-badge" class="mode-badge" hidden></div>
           </div>
 
-          <!-- S04 Mission Panel -->
-          <aside id="mission-panel" class="mission-panel" hidden aria-labelledby="mission-heading">
-            <div class="mission-head">
-              <span class="eyebrow">MISI S04 • KENALI SISTEM</span>
-              <h3 id="mission-heading" tabindex="-1">Temukan Sensor A &amp; Alur Data</h3>
-              <p id="mission-status" class="mission-lead">
-                Sentuh <strong>Sensor A</strong> di dekat akar melon atau pilih keempat komponen di bawah ini untuk melihat perannya.
+          <!-- Area Kanan: Panel Kontekstual S03 / S04 / S05 (On-Demand) -->
+          <aside id="right-panel" class="right-panel" hidden aria-labelledby="panel-heading">
+            <!-- S03 Explore State 0 Panel -->
+            <div id="panel-s03-explore" class="panel-block" hidden>
+              <span class="eyebrow">MISI 1 • S03 EKSPLORASI STATE 0</span>
+              <h3 id="panel-heading" tabindex="-1">Amati Greenhouse Konvensional</h3>
+              <p class="panel-copy">
+                Belum ada sensor digital atau dashboard aktif. Periksa <strong>Bed A</strong>, <strong>Tangki Air</strong>,
+                dan <strong>Pompa + Sakelar Manual</strong> (lewat pin panggung atau tombol di bawah).
               </p>
-            </div>
-
-            <div class="component-tabs" role="group" aria-label="Daftar komponen sistem irigasi">
-              <button type="button" class="comp-btn" data-component="sensor">
-                <span class="comp-name">1. Sensor</span>
-                <span class="comp-state" data-state-for="sensor">Belum ditinjau</span>
-              </button>
-              <button type="button" class="comp-btn" data-component="controller">
-                <span class="comp-name">2. Pengendali</span>
-                <span class="comp-state" data-state-for="controller">Belum ditinjau</span>
-              </button>
-              <button type="button" class="comp-btn" data-component="pump">
-                <span class="comp-name">3. Pompa</span>
-                <span class="comp-state" data-state-for="pump">Belum ditinjau</span>
-              </button>
-              <button type="button" class="comp-btn" data-component="dashboard">
-                <span class="comp-name">4. Dasbor</span>
-                <span class="comp-state" data-state-for="dashboard">Belum ditinjau</span>
+              <div class="zone-grid" role="group" aria-label="Zona konvensional greenhouse">
+                <button type="button" class="zone-btn" data-zone="bedA">
+                  <strong>1. Bed A (Melon)</strong><span data-zone-state="bedA">Belum diamati</span>
+                </button>
+                <button type="button" class="zone-btn" data-zone="tank">
+                  <strong>2. Tangki Air</strong><span data-zone-state="tank">Belum diamati</span>
+                </button>
+                <button type="button" class="zone-btn" data-zone="pumpStation">
+                  <strong>3. Pompa &amp; Sakelar</strong><span data-zone-state="pumpStation">Belum diamati</span>
+                </button>
+              </div>
+              <div id="s03-zone-detail" class="detail-box" aria-live="polite">
+                Pilih salah satu zona untuk memeriksa perlengkapan penyiraman manual.
+              </div>
+              <button type="button" id="goto-s04-btn" class="btn-primary full-width" disabled>
+                Lanjut ke Praktik Penyiraman Manual (S04)
               </button>
             </div>
 
-            <div id="component-detail" class="component-detail" aria-live="polite">
-              <p class="detail-placeholder">Pilih komponen pertama (<strong>Sensor A</strong>) untuk melihat definisi dan jalur datanya.</p>
+            <!-- S04 Manual Irrigation Core Simulation Panel -->
+            <div id="panel-s04-manual" class="panel-block" hidden>
+              <span class="eyebrow">MISI 1 • S04 PENYIRAMAN MANUAL</span>
+              <h3 id="s04-heading" tabindex="-1">Operasikan Pompa &amp; Uji Waktu</h3>
+
+              <div class="status-grid" aria-live="polite">
+                <div class="stat-tile">
+                  <span class="stat-label">Kondisi Visual Bed A (Tanpa Sensor)</span>
+                  <strong id="s04-soil-visual" class="stat-val">☀ Kering</strong>
+                  <span id="s04-soil-desc" class="stat-sub">Media tampak pucat dan kering.</span>
+                </div>
+                <div class="stat-row-2">
+                  <div class="stat-tile">
+                    <span class="stat-label">Sakelar Pompa</span>
+                    <strong id="s04-pump-status" class="stat-val">⏹ OFF</strong>
+                  </div>
+                  <div class="stat-tile">
+                    <span class="stat-label">Tangki &amp; Aliran</span>
+                    <strong id="s04-tank-status" class="stat-val">100% • Berhenti</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <button type="button" id="btn-inspect-media" class="btn-secondary full-width">
+                  Inspeksi Visual Media Bed A
+                </button>
+                <button type="button" id="btn-toggle-pump" class="btn-pump-switch full-width" aria-pressed="false">
+                  Nyalakan Sakelar Pompa Manual (ON)
+                </button>
+              </div>
+
+              <div class="control-group">
+                <span class="group-title">Kontrol Waktu Simulasi</span>
+                <div class="btn-row-3">
+                  <button type="button" id="btn-pause-clock" class="pill-btn">Jeda</button>
+                  <button type="button" id="btn-adv-10m" class="pill-btn">+10 Menit</button>
+                  <button type="button" id="btn-adv-1h" class="pill-btn">+1 Jam</button>
+                </div>
+                <div class="btn-row-2">
+                  <button type="button" id="btn-refill-tank" class="pill-btn">Isi Tangki 100%</button>
+                  <button type="button" id="btn-reset-sim" class="pill-btn">Reset Simulasi</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <span class="group-title">Skenario Uji Kelemahan Manual (Wajib)</span>
+                <button type="button" id="btn-scenario-away" class="btn-scenario full-width">
+                  1. Petugas Pergi 4 Jam (Pompa OFF)
+                </button>
+                <button type="button" id="btn-scenario-forgot" class="btn-scenario full-width">
+                  2. Pompa Lupa Dimatikan 45 Menit (Pompa ON)
+                </button>
+              </div>
+
+              <div class="checklist-box" aria-label="Syarat lulus praktik Misi 1">
+                <div class="check-item" id="chk-cycle">☐ Siklus Pompa ON → OFF</div>
+                <div class="check-item" id="chk-changed">☐ Media berubah akibat penyiraman</div>
+                <div class="check-item" id="chk-away">☐ Skenario petugas pergi (media kering)</div>
+                <div class="check-item" id="chk-forgot">☐ Skenario pompa lupa mati (media terlalu basah)</div>
+              </div>
+
+              <button type="button" id="goto-s05-btn" class="btn-primary full-width" disabled>
+                Lanjut ke Identifikasi Masalah (S05)
+              </button>
             </div>
 
-            <div class="flow-diagram" aria-label="Ringkasan alur kendali dan alur pantau">
-              <div class="flow-row">
-                <span class="flow-label">Kendali:</span>
-                <span class="flow-node" data-flow-node="sensor">Sensor</span>
-                <span aria-hidden="true">→</span>
-                <span class="flow-node" data-flow-node="controller">Pengendali</span>
-                <span aria-hidden="true">→</span>
-                <span class="flow-node" data-flow-node="pump">Pompa</span>
-              </div>
-              <div class="flow-row">
-                <span class="flow-label">Pantau:</span>
-                <span class="flow-node" data-flow-node="controller">Pengendali</span>
-                <span aria-hidden="true">→</span>
-                <span class="flow-node">Jaringan</span>
-                <span aria-hidden="true">→</span>
-                <span class="flow-node" data-flow-node="dashboard">Dasbor</span>
+            <!-- S05 Problem Identification Panel -->
+            <div id="panel-s05-report" class="panel-block" hidden>
+              <span class="eyebrow">MISI 1 • S05 IDENTIFIKASI MASALAH</span>
+              <h3 id="s05-heading" tabindex="-1">Problem Identification Report</h3>
+              <form id="problem-form" class="problem-form" novalidate>
+                <label for="obs-notes-input" class="field-label">1. Catatan Observasi Praktik Manual (Review Guru)</label>
+                <textarea
+                  id="obs-notes-input"
+                  rows="2"
+                  class="text-input"
+                  placeholder="Tuliskan apa yang terjadi pada media saat pompa menyala, saat petugas pergi, dan saat lupa dimatikan..."
+                ></textarea>
+
+                <fieldset class="weakness-fieldset">
+                  <legend class="field-label">2. Pilih Minimal 2 Kelemahan Sistem Manual</legend>
+                  <div id="weakness-checkboxes" class="weakness-list"></div>
+                </fieldset>
+
+                <label for="proposal-input" class="field-label">3. Usulan Kebutuhan Otomatisasi (Review Guru)</label>
+                <textarea
+                  id="proposal-input"
+                  rows="2"
+                  class="text-input"
+                  placeholder="Komponen atau mekanisme apa yang dibutuhkan agar penyiraman tidak bergantung pada kehadiran petugas?"
+                ></textarea>
+
+                <p id="s05-error" class="error-banner" role="alert" hidden></p>
+                <button type="submit" id="submit-s05-btn" class="btn-primary full-width">
+                  Simpan Problem Identification Report
+                </button>
+              </form>
+
+              <div id="s05-complete-box" class="complete-box" hidden aria-live="polite">
+                <h4>✓ Misi 1 (CP03) Selesai!</h4>
+                <p id="s05-score-summary"></p>
+                <p class="muted-copy">
+                  Catatan observasi &amp; analisis ditandai <strong>REVIEW_REQUIRED</strong> (dipisah dari skor praktik otomatis).
+                  Tahap berikutnya adalah <strong>Misi 2 — Design &amp; Build (CP04)</strong>.
+                </p>
+                <button type="button" id="open-journal-from-s05" class="btn-secondary full-width">
+                  Lihat Engineering Journal
+                </button>
               </div>
             </div>
-
-            <section id="quiz-box" class="quiz-box" aria-labelledby="quiz-heading">
-              <div class="quiz-header">
-                <h4 id="quiz-heading">Uji Pemahaman Dua Alur</h4>
-                <span id="explore-progress" class="explore-progress">0/4 ditinjau</span>
-              </div>
-              <p id="quiz-lock-note" class="quiz-note">
-                Tinjau keempat komponen di atas terlebih dahulu untuk membuka pertanyaan alur.
-              </p>
-              <div id="quiz-options" class="quiz-options" hidden>
-                <!-- Diisi dinamis oleh main.js -->
-              </div>
-              <div id="quiz-feedback" class="quiz-feedback" aria-live="polite" hidden></div>
-            </section>
-
-            <section id="pilot-complete-box" class="pilot-complete-box" hidden aria-live="polite">
-              <h4>Pilot S01–S04 Selesai</h4>
-              <p>
-                Kamu berhasil mengenali 4 komponen serta membedakan <strong>alur kendali</strong> dan <strong>alur pantau</strong>.
-                Tahap selanjutnya (<strong>Rakit aturan S05–S09</strong>) menunggu tinjauan &amp; persetujuan untuk dibuka pada fase penuh.
-              </p>
-              <div class="complete-actions">
-                <button type="button" id="back-lobby-btn" class="pill-btn">Kembali ke lobi</button>
-              </div>
-            </section>
           </aside>
         </div>
 
-        <footer id="lobby-footer" class="lobby-footer">
+        <!-- S03 Lobby Footer (Red Glassy START strictly below diorama) -->
+        <footer id="lobby-footer" class="lobby-footer" hidden>
           <p class="lobby-instruction">
-            Lobi transparan: lihat dua bedeng dan enam rambatan melon di balik kaca, lalu tekan <strong>START</strong> untuk masuk melalui pintu.
+            Greenhouse Konvensional (State 0): amati 2 bedeng dan 6 melon samar di balik kaca, lalu tekan <strong>START</strong> untuk membuka pintu dan masuk.
           </p>
           <button class="greenhouse-start" type="button" id="greenhouse-start">START</button>
         </footer>
+
+        <!-- Area Bawah: Dock Utilitas (Bab VIII §8.3) -->
+        <nav class="bottom-dock" aria-label="Utilitas Lab Maya">
+          <div class="dock-group">
+            <button type="button" id="dock-map-btn" class="pill-btn">Peta 11 Lokasi</button>
+            <button type="button" id="dock-journal-btn" class="pill-btn">Jurnal</button>
+            <button type="button" id="dock-guide-btn" class="pill-btn">Panduan</button>
+          </div>
+          <div class="dock-group">
+            <button type="button" id="toggle-motion-btn" class="pill-btn" aria-pressed="false">Gerak Rendah: Mati</button>
+            <button type="button" id="toggle-2d-btn" class="pill-btn" aria-pressed="false">Tampilan 2D</button>
+            <button type="button" id="toggle-audio-btn" class="pill-btn" aria-pressed="false">Suara: Mati</button>
+            <button type="button" id="dock-reset-btn" class="pill-btn pill-danger">Reset Sesi</button>
+          </div>
+        </nav>
       </section>
+
+      <!-- Reusable Accessible Modal (Panduan / Jurnal / Peta / Konfirmasi Reset) -->
+      <div id="modal-backdrop" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card">
+          <div class="modal-head">
+            <h3 id="modal-title">Judul Dialog</h3>
+            <button type="button" id="modal-close-btn" class="mini-btn">Tutup</button>
+          </div>
+          <div id="modal-body" class="modal-body"></div>
+          <div id="modal-footer" class="modal-footer"></div>
+        </div>
+      </div>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>

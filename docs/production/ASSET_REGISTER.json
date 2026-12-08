@@ -2,7 +2,7 @@
   "schemaVersion": "2.0.0",
   "blueprintReference": "docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md",
   "blueprintSha256": "c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef",
-  "approvalStatus": "CP02_APPROVED_LOCKED_OPTION_D__CP01_WAITING_APPROVAL",
+  "approvalStatus": "CP01_AND_CP02_APPROVED_LOCKED_OPTION_D",
   "budgetIDR": 0,
   "counts": {
     "visualAndUiAssets": 45,

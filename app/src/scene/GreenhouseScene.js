@@ -2,6 +2,24 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import denah from '../config/denah3d.json' with { type: 'json' };
 
+// Locked CP02 Option D — Bright School Practical Greenhouse
+export const OPTION_D_THEME = Object.freeze({
+  bgHex: 0xdde7dc,
+  pedestalHex: 0xaab7aa,
+  floorHex: 0xd3d9d4,
+  aisleHex: 0xbec6c0,
+  frameHex: 0x506066,
+  glassHex: 0xfafdfb,
+  edgeHex: 0x64857e,
+  soilDryHex: 0x8c6b4a,
+  soilMoistHex: 0x5d4532,
+  soilWetHex: 0x332216,
+  leafHex: 0x438a42,
+  melonHex: 0x92b854,
+  hoseIdleHex: 0x1d6fa5,
+  hoseFlowHex: 0x38bdf8,
+});
+
 export function detectWebGLSupport() {
   try {
     const canvas = document.createElement('canvas');
@@ -19,20 +37,19 @@ export class GreenhouseScene {
     this.onError = onError;
     this.disposed = false;
     this.reducedMotion = false;
-    this.stage = 'LOBBY_LOADING';
-    this.activeHighlight = null;
+    this.stageMode = 'LOBBY_LOADING';
     this.clock = new THREE.Clock();
     this.rafId = null;
     this.hotspots = {};
-    this.flowPipes = [];
-    this.pumpActive = false;
+    this.isFlowing = false;
+    this.waterPulses = [];
 
     try {
       this._initRenderer();
-      this._initScene();
+      this._initLights();
       this._buildPedestalAndFloor();
       this._buildGreenhouseShell();
-      this._buildInterior();
+      this._buildState0Interior();
       this._buildWarpStreaks();
       this._loadHeroMelonAsync();
       this.resize();
@@ -50,77 +67,55 @@ export class GreenhouseScene {
       powerPreference: 'high-performance',
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.setClearColor(0x091a1e, 1);
+    this.renderer.setClearColor(OPTION_D_THEME.bgHex, 1);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.domElement.className = 'greenhouse-canvas';
     this.renderer.domElement.setAttribute('aria-hidden', 'true');
     this.container.appendChild(this.renderer.domElement);
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x091a1e);
-    this.scene.fog = new THREE.FogExp2(0x091a1e, 0.022);
+    this.scene.background = new THREE.Color(OPTION_D_THEME.bgHex);
+    this.scene.fog = new THREE.FogExp2(OPTION_D_THEME.bgHex, 0.014);
 
-    this.camera = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 80);
+    this.camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 80);
     const lobbyCam = denah.camera.lobby;
     this.camera.position.set(...lobbyCam.pos);
     this.camera.lookAt(...lobbyCam.look);
   }
 
-  _initScene() {
-    const ambient = new THREE.AmbientLight(0xd9f5f2, 0.9);
-    this.scene.add(ambient);
+  _initLights() {
+    this.ambientLight = new THREE.AmbientLight(0xffffff, 1.24);
+    this.scene.add(this.ambientLight);
 
-    const keyLight = new THREE.DirectionalLight(0xf6fff9, 1.35);
-    keyLight.position.set(7, 11, 8);
-    this.scene.add(keyLight);
+    this.keyLight = new THREE.DirectionalLight(0xfff9e8, 1.5);
+    this.keyLight.position.set(7, 11, 8);
+    this.scene.add(this.keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x76d5cb, 0.75);
+    const rimLight = new THREE.DirectionalLight(OPTION_D_THEME.edgeHex, 0.55);
     rimLight.position.set(-8, 6, -9);
     this.scene.add(rimLight);
 
-    // Warm interior pool light so melon silhouettes read clearly behind translucent glass
-    const interiorGlow = new THREE.PointLight(0xffe1a8, 1.4, 14, 1.3);
-    interiorGlow.position.set(0, 2.2, -4.1);
-    this.scene.add(interiorGlow);
+    this.interiorGlow = new THREE.PointLight(0xfffbe6, 0.75, 15, 1.2);
+    this.interiorGlow.position.set(0, 2.25, -4.1);
+    this.scene.add(this.interiorGlow);
   }
 
   _buildPedestalAndFloor() {
     const { floor } = denah;
-    // Floating dark pedestal beneath the diorama (Bungalow Bay mood, original geometry)
-    const pedestalGeo = new THREE.BoxGeometry(floor.size[0] + 1.1, 0.16, floor.size[2] + 1.1);
-    const pedestalMat = new THREE.MeshStandardMaterial({
-      color: 0x0f272c,
-      roughness: 0.78,
-      metalness: 0.15,
-    });
-    const pedestal = new THREE.Mesh(pedestalGeo, pedestalMat);
+    const pedGeo = new THREE.BoxGeometry(floor.size[0] + 1.1, 0.16, floor.size[2] + 1.1);
+    const pedMat = new THREE.MeshStandardMaterial({ color: OPTION_D_THEME.pedestalHex, roughness: 0.82 });
+    const pedestal = new THREE.Mesh(pedGeo, pedMat);
     pedestal.position.set(floor.center[0], -0.14, floor.center[2]);
     this.scene.add(pedestal);
 
-    const pedEdge = new THREE.LineSegments(
-      new THREE.EdgesGeometry(pedestalGeo),
-      new THREE.LineBasicMaterial({ color: 0x3f8f88, transparent: true, opacity: 0.55 })
-    );
-    pedEdge.position.copy(pedestal.position);
-    this.scene.add(pedEdge);
-
-    // Greenhouse floor slab
     const floorGeo = new THREE.BoxGeometry(...floor.size);
-    const floorMat = new THREE.MeshStandardMaterial({
-      color: 0x163237,
-      roughness: 0.85,
-      metalness: 0.08,
-    });
+    const floorMat = new THREE.MeshStandardMaterial({ color: OPTION_D_THEME.floorHex, roughness: 0.88 });
     const floorMesh = new THREE.Mesh(floorGeo, floorMat);
     floorMesh.position.set(...floor.center);
     this.scene.add(floorMesh);
 
-    // Central aisle runner (width 1.8m)
     const aisleGeo = new THREE.BoxGeometry(denah.aisle.width, 0.02, floor.size[2] - 0.4);
-    const aisleMat = new THREE.MeshStandardMaterial({
-      color: 0x1e4349,
-      roughness: 0.7,
-    });
+    const aisleMat = new THREE.MeshStandardMaterial({ color: OPTION_D_THEME.aisleHex, roughness: 0.72 });
     const aisleMesh = new THREE.Mesh(aisleGeo, aisleMat);
     aisleMesh.position.set(0, 0.055, floor.center[2]);
     this.scene.add(aisleMesh);
@@ -128,115 +123,95 @@ export class GreenhouseScene {
 
   _buildGreenhouseShell() {
     const { shell, doors } = denah;
-    const w = shell.width; // 5.8
-    const d = shell.depth; // 8.4
-    const eave = shell.eave_height; // 2.5
-    const ridge = shell.ridge_height; // 3.6
-    const hw = w / 2; // 2.9
-    const halfDoorW = doors.opening_width / 2; // 0.9
-    const doorH = doors.opening_height; // 2.2
+    const w = shell.width;
+    const d = shell.depth;
+    const eave = shell.eave_height;
+    const ridge = shell.ridge_height;
+    const hw = w / 2;
+    const halfDoorW = doors.opening_width / 2;
+    const doorH = doors.opening_height;
 
     const frameMat = new THREE.MeshStandardMaterial({
-      color: 0x26343a,
-      roughness: 0.45,
-      metalness: 0.55,
+      color: OPTION_D_THEME.frameHex,
+      roughness: 0.44,
+      metalness: 0.45,
     });
     const glassMat = new THREE.MeshStandardMaterial({
-      color: 0x76d5cb,
+      color: OPTION_D_THEME.glassHex,
       transparent: true,
-      opacity: 0.21,
-      roughness: 0.18,
-      metalness: 0.08,
+      opacity: 0.27,
+      roughness: 0.14,
       side: THREE.DoubleSide,
       depthWrite: false,
     });
     const edgeMat = new THREE.LineBasicMaterial({
-      color: 0x76d5cb,
+      color: OPTION_D_THEME.edgeHex,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.8,
     });
 
-    const addGlassPanel = (width, height, pos, rotY = 0, rotX = 0) => {
-      const geo = new THREE.PlaneGeometry(width, height);
+    const addPanel = (pw, ph, pos, ry = 0) => {
+      const geo = new THREE.PlaneGeometry(pw, ph);
       const mesh = new THREE.Mesh(geo, glassMat);
       mesh.position.set(...pos);
-      mesh.rotation.set(rotX, rotY, 0);
+      mesh.rotation.y = ry;
       this.scene.add(mesh);
-
       const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeMat);
       edges.position.copy(mesh.position);
       edges.rotation.copy(mesh.rotation);
       this.scene.add(edges);
     };
 
-    const addBeam = (sx, sy, sz, px, py, pz, rotZ = 0) => {
-      const geo = new THREE.BoxGeometry(sx, sy, sz);
-      const mesh = new THREE.Mesh(geo, frameMat);
+    const addBeam = (sx, sy, sz, px, py, pz) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), frameMat);
       mesh.position.set(px, py, pz);
-      mesh.rotation.z = rotZ;
       this.scene.add(mesh);
     };
 
-    // Side walls (x = -hw and x = +hw)
-    addGlassPanel(d, eave, [-hw, eave / 2, -d / 2], Math.PI / 2);
-    addGlassPanel(d, eave, [hw, eave / 2, -d / 2], Math.PI / 2);
+    addPanel(d, eave, [-hw, eave / 2, -d / 2], Math.PI / 2);
+    addPanel(d, eave, [hw, eave / 2, -d / 2], Math.PI / 2);
+    addPanel(w, eave, [0, eave / 2, -d], 0);
 
-    // Back wall (z = -d)
-    addGlassPanel(w, eave, [0, eave / 2, -d], 0);
+    // Front facade z=0 with explicit unobstructed doorway [-0.9..+0.9, 0..2.2]
+    const sideFrontW = hw - halfDoorW;
+    addPanel(sideFrontW, eave, [-halfDoorW - sideFrontW / 2, eave / 2, 0], 0);
+    addPanel(sideFrontW, eave, [halfDoorW + sideFrontW / 2, eave / 2, 0], 0);
+    addPanel(doors.opening_width, eave - doorH, [0, doorH + (eave - doorH) / 2, 0], 0);
 
-    // Front facade (z = 0) with explicit doorway opening [-0.9..0.9, 0..2.2]
-    const sideFrontW = hw - halfDoorW; // 2.0
-    addGlassPanel(sideFrontW, eave, [-halfDoorW - sideFrontW / 2, eave / 2, 0], 0);
-    addGlassPanel(sideFrontW, eave, [halfDoorW + sideFrontW / 2, eave / 2, 0], 0);
-    addGlassPanel(doors.opening_width, eave - doorH, [0, doorH + (eave - doorH) / 2, 0], 0);
-
-    // Gable triangles (front z=0 and back z=-d)
     const gableShape = new THREE.Shape();
     gableShape.moveTo(-hw, eave);
     gableShape.lineTo(0, ridge);
     gableShape.lineTo(hw, eave);
     gableShape.closePath();
     const gableGeo = new THREE.ShapeGeometry(gableShape);
-    [0, -d].forEach((zPos) => {
-      const gableMesh = new THREE.Mesh(gableGeo, glassMat);
-      gableMesh.position.set(0, 0, zPos);
-      this.scene.add(gableMesh);
-      const gableEdges = new THREE.LineSegments(new THREE.EdgesGeometry(gableGeo), edgeMat);
-      gableEdges.position.set(0, 0, zPos);
-      this.scene.add(gableEdges);
+    [0, -d].forEach((zp) => {
+      const gm = new THREE.Mesh(gableGeo, glassMat);
+      gm.position.z = zp;
+      this.scene.add(gm);
+      const ge = new THREE.LineSegments(new THREE.EdgesGeometry(gableGeo), edgeMat);
+      ge.position.z = zp;
+      this.scene.add(ge);
     });
 
-    // Pitched roof panels
-    const roofRun = hw; // 2.9
-    const roofRise = ridge - eave; // 1.1
-    const slopeLen = Math.hypot(roofRun, roofRise);
-    const slopeAngle = Math.atan2(roofRise, roofRun);
-
-    const makeRoofSlope = (signX) => {
-      const geo = new THREE.PlaneGeometry(slopeLen, d);
-      const mesh = new THREE.Mesh(geo, glassMat);
-      mesh.position.set((signX * hw) / 2, eave + roofRise / 2, -d / 2);
-      mesh.rotation.x = -Math.PI / 2;
-      mesh.rotation.y = signX * slopeAngle;
-      // Compute clean orientation around Z by wrapping in a group
+    const slopeLen = Math.hypot(hw, ridge - eave);
+    const slopeAngle = Math.atan2(ridge - eave, hw);
+    [-1, 1].forEach((sx) => {
       const grp = new THREE.Group();
       grp.position.set(0, ridge, -d / 2);
-      const inner = new THREE.Mesh(new THREE.PlaneGeometry(slopeLen, d), glassMat);
-      inner.rotation.x = -Math.PI / 2;
-      inner.position.set((signX * slopeLen) / 2, 0, 0);
-      grp.rotation.z = -signX * slopeAngle;
-      grp.add(inner);
-      const edge = new THREE.LineSegments(new THREE.EdgesGeometry(inner.geometry), edgeMat);
-      edge.rotation.copy(inner.rotation);
-      edge.position.copy(inner.position);
-      grp.add(edge);
+      const rGeo = new THREE.PlaneGeometry(slopeLen, d);
+      const rm = new THREE.Mesh(rGeo, glassMat);
+      rm.rotation.x = -Math.PI / 2;
+      rm.position.set((sx * slopeLen) / 2, 0, 0);
+      grp.rotation.z = -sx * slopeAngle;
+      grp.add(rm);
+      const re = new THREE.LineSegments(new THREE.EdgesGeometry(rGeo), edgeMat);
+      re.rotation.copy(rm.rotation);
+      re.position.copy(rm.position);
+      grp.add(re);
       this.scene.add(grp);
-    };
-    makeRoofSlope(-1);
-    makeRoofSlope(1);
+    });
 
-    // Graphite corner & doorway structural posts
-    const post = 0.06;
+    const post = 0.065;
     [
       [-hw, 0],
       [hw, 0],
@@ -244,52 +219,32 @@ export class GreenhouseScene {
       [hw, -d],
       [-hw, -d / 2],
       [hw, -d / 2],
+      [-halfDoorW, 0],
+      [halfDoorW, 0],
     ].forEach(([px, pz]) => addBeam(post, eave, post, px, eave / 2, pz));
 
-    // Doorway frame posts and lintel
-    addBeam(post, doorH, post, -halfDoorW, doorH / 2, 0);
-    addBeam(post, doorH, post, halfDoorW, doorH / 2, 0);
     addBeam(doors.opening_width + post, post, post, 0, doorH, 0);
-
-    // Ridge beam & eave beams
     addBeam(post, post, d, 0, ridge, -d / 2);
     addBeam(post, post, d, -hw, eave, -d / 2);
     addBeam(post, post, d, hw, eave, -d / 2);
 
-    // Two separate pivoted door leaves (hinges: [-0.9, 0, 0] and [0.9, 0, 0])
+    // Two separate pivoted double doors
     const [leafW, leafH, leafD] = doors.leaf_size;
     const makeDoorLeaf = (hingePos, dirSign) => {
       const pivot = new THREE.Group();
       pivot.position.set(...hingePos);
-
-      const glassLeaf = new THREE.Mesh(
-        new THREE.BoxGeometry(leafW - 0.06, leafH - 0.06, leafD * 0.4),
-        new THREE.MeshStandardMaterial({
-          color: 0x76d5cb,
-          transparent: true,
-          opacity: 0.34,
-          roughness: 0.15,
-          depthWrite: false,
-        })
-      );
-      glassLeaf.position.set((dirSign * leafW) / 2, leafH / 2, 0);
-      pivot.add(glassLeaf);
-
-      const leafEdges = new THREE.LineSegments(
+      const leaf = new THREE.Mesh(new THREE.BoxGeometry(leafW - 0.05, leafH - 0.05, leafD * 0.4), glassMat);
+      leaf.position.set((dirSign * leafW) / 2, leafH / 2, 0);
+      pivot.add(leaf);
+      const edges = new THREE.LineSegments(
         new THREE.EdgesGeometry(new THREE.BoxGeometry(leafW, leafH, leafD)),
-        new THREE.LineBasicMaterial({ color: 0xaef4ec })
+        edgeMat
       );
-      leafEdges.position.set((dirSign * leafW) / 2, leafH / 2, 0);
-      pivot.add(leafEdges);
-
-      // Door handle
-      const handle = new THREE.Mesh(
-        new THREE.BoxGeometry(0.03, 0.22, 0.07),
-        frameMat
-      );
+      edges.position.copy(leaf.position);
+      pivot.add(edges);
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.22, 0.07), frameMat);
       handle.position.set(dirSign * (leafW - 0.09), 1.05, 0.03);
       pivot.add(handle);
-
       this.scene.add(pivot);
       return pivot;
     };
@@ -298,17 +253,19 @@ export class GreenhouseScene {
     this.rightDoorPivot = makeDoorLeaf(doors.hinges[1], -1);
   }
 
-  _buildInterior() {
-    const soilMat = new THREE.MeshStandardMaterial({ color: 0x4b3828, roughness: 0.95 });
-    const borderMat = new THREE.MeshStandardMaterial({ color: 0x2a3b40, roughness: 0.7 });
-    const stemMat = new THREE.MeshStandardMaterial({ color: 0x4d7c47, roughness: 0.75 });
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x5c9652, roughness: 0.65 });
-    const melonMat = new THREE.MeshStandardMaterial({ color: 0x8db668, roughness: 0.55 });
-    const trellisMat = new THREE.MeshStandardMaterial({ color: 0x3b5258, roughness: 0.6 });
+  _buildState0Interior() {
+    // STRICT STATE 0 CONVENTIONAL GREENHOUSE:
+    // Beds A/B, 6 melon vines, soil (dynamic Bed A), tank (dynamic water level), pump, manual switch, hose + drip.
+    // ZERO pre-installed IoT sensors, ESP32, or dashboard!
+    const borderMat = new THREE.MeshStandardMaterial({ color: OPTION_D_THEME.frameHex, roughness: 0.55 });
+    this.bedASoilMat = new THREE.MeshStandardMaterial({ color: OPTION_D_THEME.soilDryHex, roughness: 0.96 });
+    const bedBSoilMat = new THREE.MeshStandardMaterial({ color: OPTION_D_THEME.soilMoistHex, roughness: 0.94 });
+    const leafMat = new THREE.MeshStandardMaterial({ color: OPTION_D_THEME.leafHex, roughness: 0.65 });
+    const melonMat = new THREE.MeshStandardMaterial({ color: OPTION_D_THEME.melonHex, roughness: 0.48 });
 
     this.heroMelonPlaceholder = null;
 
-    denah.beds.forEach((bed, bedIndex) => {
+    denah.beds.forEach((bed, bi) => {
       const [bx, by, bz] = bed.center;
       const [bw, bh, bd] = bed.size;
 
@@ -316,145 +273,159 @@ export class GreenhouseScene {
       box.position.set(bx, by, bz);
       this.scene.add(box);
 
-      const soil = new THREE.Mesh(new THREE.BoxGeometry(bw - 0.1, 0.08, bd - 0.1), soilMat);
+      const soil = new THREE.Mesh(
+        new THREE.BoxGeometry(bw - 0.1, 0.08, bd - 0.1),
+        bi === 0 ? this.bedASoilMat : bedBSoilMat
+      );
       soil.position.set(bx, by + bh / 2 - 0.02, bz);
       this.scene.add(soil);
 
-      // Six melon trellis vines (3 per bed)
-      bed.trellis_centers.forEach(([tx, ty, tz], vineIdx) => {
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 1.85, 8), trellisMat);
-        pole.position.set(tx, ty + 0.92, tz);
+      bed.trellis_centers.forEach(([tx, ty, tz], vi) => {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 1.9, 8), borderMat);
+        pole.position.set(tx, ty + 0.95, tz);
         this.scene.add(pole);
 
-        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 1.55, 8), stemMat);
-        stem.position.set(tx + (bedIndex === 0 ? 0.08 : -0.08), ty + 0.78, tz);
-        this.scene.add(stem);
-
-        // Stylized melon leaves
-        for (let l = 0; l < 4; l++) {
+        for (let l = 0; l < 5; l++) {
           const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 6), leafMat);
-          leaf.scale.set(1.2, 0.22, 0.9);
-          const side = l % 2 === 0 ? 1 : -1;
-          leaf.position.set(tx + side * 0.22, ty + 0.48 + l * 0.34, tz + (l % 2 === 0 ? 0.08 : -0.08));
+          leaf.scale.set(1.25, 0.22, 0.92);
+          leaf.position.set(tx + (l % 2 === 0 ? 0.22 : -0.22), ty + 0.42 + l * 0.31, tz + (l % 2 === 0 ? 0.05 : -0.05));
           this.scene.add(leaf);
         }
 
-        // Procedural oval cantaloupe fruit
-        const melon = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), melonMat);
+        const melon = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10), melonMat);
         melon.scale.set(0.95, 1.18, 0.95);
-        const melonX = tx + (bedIndex === 0 ? 0.18 : -0.18);
-        const melonY = ty + 0.72 + (vineIdx % 2) * 0.24;
-        melon.position.set(melonX, melonY, tz + 0.1);
+        melon.position.set(tx + (bi === 0 ? 0.18 : -0.18), ty + 0.72 + (vi % 2) * 0.24, tz + 0.1);
         this.scene.add(melon);
-
-        if (bedIndex === 0 && vineIdx === 1) {
-          this.heroMelonPlaceholder = melon;
-        }
+        if (bi === 0 && vi === 1) this.heroMelonPlaceholder = melon;
       });
     });
 
-    // Interactive Component 1: Sensor A (near Bed A root; framed cleanly in mobile & desktop interior view)
-    const sensorGroup = new THREE.Group();
-    const sensorPos = [-1.25, 0.56, -4.2];
-    sensorGroup.position.set(...sensorPos);
-    const probe = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.025, 0.02, 0.42, 10),
-      new THREE.MeshStandardMaterial({ color: 0xcfe8e5, metalness: 0.4, roughness: 0.3 })
+    // Water Tank (outer shell + dynamic inner water column)
+    const [tx, ty, tz] = denah.tank;
+    const tankOuter = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.46, 0.46, 1.28, 20),
+      new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.38, roughness: 0.2 })
     );
-    probe.position.y = -0.05;
-    sensorGroup.add(probe);
-    const sensorHead = new THREE.Mesh(
-      new THREE.BoxGeometry(0.16, 0.14, 0.12),
-      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x075985, emissiveIntensity: 0.65 })
-    );
-    sensorHead.position.y = 0.2;
-    sensorGroup.add(sensorHead);
-    this.scene.add(sensorGroup);
-    this.hotspots.sensor = { group: sensorGroup, head: sensorHead, anchor: new THREE.Vector3(-1.25, 0.85, -4.2) };
+    tankOuter.position.set(tx, ty, tz);
+    this.scene.add(tankOuter);
 
-    // Front root sensor marker per DENAH_3D.json [-1.4, 0.47, -1.8] & [1.4, 0.47, -1.8]
-    [denah.beds[0].sensor, denah.beds[1].sensor].forEach((sp) => {
-      const marker = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.03, 0.03, 0.28, 8),
-        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0369a1, emissiveIntensity: 0.5 })
+    this.tankWaterMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.41, 0.41, 1.18, 16),
+      new THREE.MeshStandardMaterial({ color: 0x0284c7, transparent: true, opacity: 0.72, roughness: 0.2 })
+    );
+    this.tankWaterMesh.position.set(tx, ty, tz);
+    this.scene.add(this.tankWaterMesh);
+
+    // DC Pump
+    const [px, py, pz] = denah.pump;
+    this.pumpMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.20, 0.22, 0.38, 16),
+      new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.45 })
+    );
+    this.pumpMesh.position.set(px, py + 0.19, pz);
+    this.scene.add(this.pumpMesh);
+
+    // Manual Switch Box (State 0)
+    const swGroup = new THREE.Group();
+    swGroup.position.set(1.45, 1.12, -7.2);
+    const swBox = new THREE.Mesh(
+      new THREE.BoxGeometry(0.20, 0.30, 0.14),
+      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 })
+    );
+    swGroup.add(swBox);
+    this.switchLever = new THREE.Mesh(
+      new THREE.BoxGeometry(0.06, 0.10, 0.08),
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 })
+    );
+    this.switchLever.position.set(0, -0.02, 0.08);
+    swGroup.add(this.switchLever);
+    this.scene.add(swGroup);
+
+    // Irrigation hose routing (Bed A active line + Bed B passive line + 3 drip branches)
+    this.bedAHoseMat = new THREE.MeshStandardMaterial({
+      color: OPTION_D_THEME.hoseIdleHex,
+      emissive: 0x000000,
+      emissiveIntensity: 0,
+      roughness: 0.38,
+    });
+    const passiveHoseMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.55 });
+
+    const addTube = (pts, radius, mat) => {
+      const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
+      this.scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, radius, 10, false), mat));
+      return curve;
+    };
+
+    const manifoldCurve = addTube(
+      [
+        [2.4, 0.24, -7.8],
+        [1.8, 0.24, -7.8],
+        [1.25, 0.22, -7.45],
+        [-1.25, 0.22, -7.45],
+      ],
+      0.04,
+      this.bedAHoseMat
+    );
+    const bedACurve = addTube(
+      [
+        [-1.25, 0.22, -7.45],
+        [-1.25, 0.47, -7.15],
+        [-1.25, 0.47, -4.2],
+        [-1.25, 0.47, -1.65],
+      ],
+      0.038,
+      this.bedAHoseMat
+    );
+    addTube(
+      [
+        [1.25, 0.22, -7.45],
+        [1.25, 0.47, -7.15],
+        [1.25, 0.47, -4.2],
+        [1.25, 0.47, -1.65],
+      ],
+      0.032,
+      passiveHoseMat
+    );
+    [-2.0, -4.0, -6.0].forEach((tzPos) => {
+      addTube(
+        [
+          [-1.25, 0.47, tzPos],
+          [-1.52, 0.48, tzPos],
+          [-1.80, 0.45, tzPos],
+        ],
+        0.02,
+        this.bedAHoseMat
       );
-      marker.position.set(sp[0], sp[1] + 0.12, sp[2]);
-      this.scene.add(marker);
     });
 
-    // Interactive Component 2: Controller (left aisle wall post, framed cleanly at z=-5.0)
-    const ctrlGroup = new THREE.Group();
-    ctrlGroup.position.set(-2.05, 1.35, -5.0);
-    const ctrlBox = new THREE.Mesh(
-      new THREE.BoxGeometry(0.22, 0.42, 0.32),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.5 })
-    );
-    ctrlGroup.add(ctrlBox);
-    const ctrlScreen = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.2, 0.14),
-      new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 0.8 })
-    );
-    ctrlScreen.rotation.y = Math.PI / 2;
-    ctrlScreen.position.set(0.115, 0.08, 0);
-    ctrlGroup.add(ctrlScreen);
-    this.scene.add(ctrlGroup);
-    this.hotspots.controller = { group: ctrlGroup, head: ctrlScreen, anchor: new THREE.Vector3(-1.9, 1.45, -5.0) };
-
-    // Interactive Component 3: Pump & Tank + grounded colored irrigation pipes
-    const [px, py, pz] = denah.pump;
-    const [tx, ty, tz] = denah.tank;
-    const tankMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.45, 0.45, 1.25, 16),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45, roughness: 0.2 })
-    );
-    tankMesh.position.set(tx, ty, tz);
-    this.scene.add(tankMesh);
-
-    const pumpGroup = new THREE.Group();
-    pumpGroup.position.set(px, py + 0.18, pz);
-    const pumpBody = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.18, 0.2, 0.36, 12),
-      new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x78350f, emissiveIntensity: 0.35 })
-    );
-    pumpGroup.add(pumpBody);
-    this.scene.add(pumpGroup);
-    this.hotspots.pump = { group: pumpGroup, head: pumpBody, anchor: new THREE.Vector3(px - 0.55, py + 0.35, pz) };
-
-    // Grounded colored irrigation pipes connecting tank/pump along the beds
-    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x2dd4bf, roughness: 0.4 });
-    const makePipe = (len, x, y, z, rotY = 0) => {
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, len, 8), pipeMat);
-      m.rotation.x = Math.PI / 2;
-      m.rotation.z = rotY;
-      m.position.set(x, y, z);
+    // FX-001 / FX-002 animated water droplets/pulses (visible ONLY when pump flowing!)
+    const pulseMat = new THREE.MeshStandardMaterial({
+      color: 0x7dd3fc,
+      emissive: 0x0ea5e9,
+      emissiveIntensity: 0.9,
+    });
+    const pulseGeo = new THREE.SphereGeometry(0.055, 8, 8);
+    for (let i = 0; i < 8; i++) {
+      const m = new THREE.Mesh(pulseGeo, pulseMat);
+      m.visible = false;
       this.scene.add(m);
-      this.flowPipes.push(m);
-    };
-    makePipe(5.8, -1.25, 0.46, -4.4);
-    makePipe(5.8, 1.25, 0.46, -4.4);
+      this.waterPulses.push({
+        mesh: m,
+        curve: i < 3 ? manifoldCurve : bedACurve,
+        offset: (i % 5) / 5,
+      });
+    }
 
-    // Interactive Component 4: Remote Dashboard panel on right aisle post
-    const dashGroup = new THREE.Group();
-    dashGroup.position.set(2.25, 1.38, -5.2);
-    const dashFrame = new THREE.Mesh(
-      new THREE.BoxGeometry(0.12, 0.38, 0.54),
-      new THREE.MeshStandardMaterial({ color: 0x16242c, roughness: 0.35 })
-    );
-    dashGroup.add(dashFrame);
-    const dashScreen = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.46, 0.30),
-      new THREE.MeshStandardMaterial({ color: 0x76d5cb, emissive: 0x0f766e, emissiveIntensity: 0.75 })
-    );
-    dashScreen.rotation.y = -Math.PI / 2;
-    dashScreen.position.set(-0.065, 0, 0);
-    dashGroup.add(dashScreen);
-    this.scene.add(dashGroup);
-    this.hotspots.dashboard = { group: dashGroup, head: dashScreen, anchor: new THREE.Vector3(2.05, 1.75, -5.2) };
+    // 3 State-0 Hotspots for S03 exploration (well-separated in 3D & screen space)
+    this.hotspots = {
+      bedA: { anchor: new THREE.Vector3(-1.65, 0.72, -4.1) },
+      tank: { anchor: new THREE.Vector3(2.15, 1.72, -7.6) },
+      pumpStation: { anchor: new THREE.Vector3(1.25, 0.42, -6.2) },
+    };
   }
 
   _buildWarpStreaks() {
-    // Peripheral warp lines around outer frame (never blocking doorway center)
-    const count = 36;
+    const count = 32;
     const positions = new Float32Array(count * 6);
     for (let i = 0; i < count; i++) {
       const angle = (i / count) * Math.PI * 2;
@@ -462,17 +433,13 @@ export class GreenhouseScene {
       const x = Math.cos(angle) * r;
       const y = Math.sin(angle) * r * 0.72;
       const zStart = -1.5 - (i % 4) * 1.1;
-      const zEnd = zStart - 1.4;
-      positions.set([x, y, zStart, x, y, zEnd], i * 6);
+      positions.set([x, y, zStart, x, y, zStart - 1.3], i * 6);
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    this.warpMat = new THREE.LineBasicMaterial({
-      color: 0xaef4ec,
-      transparent: true,
-      opacity: 0,
-    });
+    this.warpMat = new THREE.LineBasicMaterial({ color: 0x64857e, transparent: true, opacity: 0 });
     this.warpStreaks = new THREE.LineSegments(geo, this.warpMat);
+    this.warpStreaks.visible = false;
     this.camera.add(this.warpStreaks);
     this.scene.add(this.camera);
   }
@@ -490,34 +457,12 @@ export class GreenhouseScene {
         this.scene.add(model);
       },
       undefined,
-      () => {
-        // Keep procedural melon silently if GLB fails on restricted device
-      }
+      () => {}
     );
   }
 
   setReducedMotion(reduced) {
     this.reducedMotion = Boolean(reduced);
-  }
-
-  setStage(stage) {
-    this.stage = stage;
-    if (stage === 'LOBBY_READY' || stage === 'LOBBY_LOADING') {
-      this.setDoorAngle(0);
-      this.warpMat.opacity = 0;
-      if (this.warpStreaks) this.warpStreaks.visible = false;
-      const lobbyCam = denah.camera.lobby;
-      this.camera.position.set(...lobbyCam.pos);
-      this.camera.lookAt(...lobbyCam.look);
-    } else if (stage === 'EXPLORE') {
-      this.setDoorAngle(95);
-      this.warpMat.opacity = 0;
-      if (this.warpStreaks) this.warpStreaks.visible = false;
-      const stopCam = denah.camera.interior_stop;
-      this.camera.position.set(...stopCam.pos);
-      this.camera.lookAt(...stopCam.look);
-    }
-    this.resize();
   }
 
   setDoorAngle(deg) {
@@ -526,38 +471,105 @@ export class GreenhouseScene {
     if (this.rightDoorPivot) this.rightDoorPivot.rotation.y = rad;
   }
 
+  setStageMode(mode) {
+    this.stageMode = mode;
+    if (mode === 'LOBBY_READY' || mode === 'LOBBY_LOADING') {
+      this.setDoorAngle(0);
+      this.warpMat.opacity = 0;
+      this.warpStreaks.visible = false;
+      this.camera.position.set(...denah.camera.lobby.pos);
+      this.camera.lookAt(...denah.camera.lobby.look);
+    } else if (mode === 'EXPLORE' || mode === 'MANUAL_SIM') {
+      this.setDoorAngle(95);
+      this.warpMat.opacity = 0;
+      this.warpStreaks.visible = false;
+      if (mode === 'MANUAL_SIM') {
+        this.camera.position.set(0.55, 1.62, -1.55);
+        this.camera.lookAt(-0.75, 0.85, -5.2);
+      } else {
+        this.camera.position.set(...denah.camera.interior_stop.pos);
+        this.camera.lookAt(...denah.camera.interior_stop.look);
+      }
+    }
+    this.resize();
+  }
+
   applyEntryFrame(frame) {
     this.setDoorAngle(frame.doorAngleDeg);
     this.camera.position.set(...frame.pos);
     this.camera.lookAt(...frame.look);
     this.warpMat.opacity = frame.warpIntensity;
-    if (this.warpStreaks) this.warpStreaks.visible = frame.warpIntensity > 0.01;
+    this.warpStreaks.visible = frame.warpIntensity > 0.01;
     this.camera.rotation.z = 0;
   }
 
-  setHighlight(componentId) {
-    this.activeHighlight = componentId;
-    Object.entries(this.hotspots).forEach(([id, obj]) => {
-      const isSelected = id === componentId;
-      if (obj.head?.material?.emissiveIntensity !== undefined) {
-        obj.head.material.emissiveIntensity = isSelected ? 1.8 : 0.6;
+  /**
+   * Synchronize visual 3D state strictly from Single Source of Truth simulation state (Bab XI §11.2).
+   */
+  syncSimulationVisuals({ visualBand, pumpOn, isFlowing, tankLevelPct, weatherPhase }) {
+    // Soil moisture visual state (OBJ-002 / OBJ-003 / OBJ-004)
+    if (this.bedASoilMat) {
+      if (visualBand === 'DRY') {
+        this.bedASoilMat.color.setHex(OPTION_D_THEME.soilDryHex);
+        this.bedASoilMat.roughness = 0.98;
+      } else if (visualBand === 'WET') {
+        this.bedASoilMat.color.setHex(OPTION_D_THEME.soilWetHex);
+        this.bedASoilMat.roughness = 0.28;
+      } else {
+        this.bedASoilMat.color.setHex(OPTION_D_THEME.soilMoistHex);
+        this.bedASoilMat.roughness = 0.85;
       }
-      obj.group.scale.setScalar(isSelected ? 1.15 : 1.0);
-    });
+    }
+
+    // Manual switch physical toggle (AN-002)
+    if (this.switchLever) {
+      this.switchLever.position.y = pumpOn ? 0.04 : -0.04;
+      this.switchLever.material.color.setHex(pumpOn ? 0x16a34a : 0xdc2626);
+    }
+
+    // Irrigation hose & water pulses (AN-004 / AN-005: NEVER flows if pump OFF!)
+    this.isFlowing = Boolean(isFlowing);
+    if (this.bedAHoseMat) {
+      this.bedAHoseMat.color.setHex(this.isFlowing ? OPTION_D_THEME.hoseFlowHex : OPTION_D_THEME.hoseIdleHex);
+      this.bedAHoseMat.emissive.setHex(this.isFlowing ? 0x0284c7 : 0x000000);
+      this.bedAHoseMat.emissiveIntensity = this.isFlowing ? 0.35 : 0;
+    }
+
+    // Tank water height scaled strictly to tankLevelPct
+    if (this.tankWaterMesh) {
+      const frac = Math.max(0.02, Math.min(1, tankLevelPct / 100));
+      this.tankWaterMesh.scale.y = frac;
+      this.tankWaterMesh.position.y = denah.tank[1] - (1 - frac) * 0.59;
+      this.tankWaterMesh.visible = tankLevelPct > 0;
+    }
+
+    // Daylight shift (FX-008 / AN-016)
+    const skyByPhase = {
+      Pagi: { bg: 0xdde7dc, amb: 1.24, key: 1.5 },
+      Siang: { bg: 0xe6efe6, amb: 1.38, key: 1.65 },
+      Sore: { bg: 0xd9dfd2, amb: 1.05, key: 1.25 },
+      Malam: { bg: 0x9aa9a4, amb: 0.75, key: 0.85 },
+    };
+    const sky = skyByPhase[weatherPhase] || skyByPhase.Pagi;
+    this.scene.background.setHex(sky.bg);
+    this.scene.fog.color.setHex(sky.bg);
+    this.renderer.setClearColor(sky.bg, 1);
+    this.ambientLight.intensity = sky.amb;
+    this.keyLight.intensity = sky.key;
   }
 
   projectHotspots() {
     const rect = this.renderer.domElement.getBoundingClientRect();
     const isNarrow = rect.width < 520;
-    const minX = isNarrow ? 21 : 14;
-    const maxX = isNarrow ? 79 : 86;
+    const minX = isNarrow ? 20 : 14;
+    const maxX = isNarrow ? 80 : 86;
     const out = {};
     Object.entries(this.hotspots).forEach(([id, obj]) => {
       const v = obj.anchor.clone().project(this.camera);
-      const visible = v.z >= -1 && v.z <= 1;
-      const xPct = Math.max(minX, Math.min(maxX, (v.x * 0.5 + 0.5) * 100));
-      const yPct = Math.max(18, Math.min(82, (-v.y * 0.5 + 0.5) * 100));
-      out[id] = { xPct, yPct, visible, width: rect.width, height: rect.height };
+      out[id] = {
+        xPct: Math.max(minX, Math.min(maxX, (v.x * 0.5 + 0.5) * 100)),
+        yPct: Math.max(34, Math.min(84, (-v.y * 0.5 + 0.5) * 100)),
+      };
     });
     return out;
   }
@@ -567,9 +579,8 @@ export class GreenhouseScene {
     const width = Math.max(1, this.container.clientWidth);
     const height = Math.max(1, this.container.clientHeight);
     this.camera.aspect = width / height;
-    const isLobby = this.stage === 'LOBBY_READY' || this.stage === 'LOBBY_LOADING';
-    // Frame diorama prominently in lobby; widen slightly inside aisle for mobile & desktop
-    this.camera.fov = width < 520 ? (isLobby ? 52 : 64) : (isLobby ? 36 : 52);
+    const isLobby = this.stageMode === 'LOBBY_READY' || this.stageMode === 'LOBBY_LOADING';
+    this.camera.fov = width < 520 ? (isLobby ? 52 : 64) : (isLobby ? 36 : 53);
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height, false);
   }
@@ -579,15 +590,26 @@ export class GreenhouseScene {
       if (this.disposed) return;
       const t = this.clock.getElapsedTime();
 
-      if (this.stage === 'LOBBY_READY' && !this.reducedMotion) {
+      if (this.stageMode === 'LOBBY_READY' && !this.reducedMotion) {
         const base = denah.camera.lobby;
         this.camera.position.set(
-          base.pos[0] + Math.sin(t * 0.55) * 0.18,
-          base.pos[1] + Math.cos(t * 0.42) * 0.08,
-          base.pos[2] + Math.cos(t * 0.5) * 0.14
+          base.pos[0] + Math.sin(t * 0.55) * 0.16,
+          base.pos[1] + Math.cos(t * 0.42) * 0.07,
+          base.pos[2] + Math.cos(t * 0.5) * 0.12
         );
         this.camera.lookAt(...base.look);
       }
+
+      // Water pulses animate ONLY when pump is actively flowing (disabled on OFF or reduced motion)
+      this.waterPulses.forEach((wp) => {
+        if (!this.isFlowing) {
+          wp.mesh.visible = false;
+          return;
+        }
+        wp.mesh.visible = true;
+        const u = this.reducedMotion ? wp.offset : (wp.offset + t * 0.55) % 1;
+        wp.mesh.position.copy(wp.curve.getPointAt(u));
+      });
 
       this.renderer.render(this.scene, this.camera);
       this.rafId = requestAnimationFrame(tick);

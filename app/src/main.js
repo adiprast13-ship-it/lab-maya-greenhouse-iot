@@ -1,116 +1,259 @@
 import './styles.css';
 import {
-  COMPONENTS,
-  QUIZ_OPTIONS,
-  STAGES,
+  MANUAL_WEAKNESS_OPTIONS,
+  S03_PHASES,
+  SCENES,
   computeEntryFrame,
-  createPilotStore,
-} from './state/pilotState.js';
+  createGreenhouseStore,
+} from './core/simulation/greenhouseStore.js';
+import {
+  clearLocalSession,
+  loadLocalSession,
+  saveLocalSession,
+} from './core/storage/localSession.js';
 import { AudioManager } from './audio/audioManager.js';
 import { GreenhouseScene, detectWebGLSupport } from './scene/GreenhouseScene.js';
 
 const mediaReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-const store = createPilotStore({
+const store = createGreenhouseStore({
   reducedMotion: mediaReduced,
   renderMode: '3d',
   muted: true,
 });
 const audio = new AudioManager();
 
-const appEl = document.getElementById('app');
-const screenCover = document.getElementById('screen-cover');
-const screenStage = document.getElementById('screen-stage');
-const openLabBtn = document.getElementById('open-lab-btn');
-const startBtn = document.getElementById('greenhouse-start');
-const skipEntryBtn = document.getElementById('skip-entry-btn');
-const toggleMotionBtn = document.getElementById('toggle-motion-btn');
-const toggle2DBtn = document.getElementById('toggle-2d-btn');
-const toggleAudioBtn = document.getElementById('toggle-audio-btn');
-const dioramaViewport = document.getElementById('diorama-viewport');
-const webglMount = document.getElementById('webgl-mount');
-const fallback2DLayer = document.getElementById('fallback-2d-layer');
-const loadingOverlay = document.getElementById('loading-overlay');
-const entryHud = document.getElementById('entry-hud');
-const hotspotOverlay = document.getElementById('hotspot-overlay');
-const modeBadge = document.getElementById('mode-badge');
-const lobbyFooter = document.getElementById('lobby-footer');
-const missionPanel = document.getElementById('mission-panel');
-const missionHeading = document.getElementById('mission-heading');
-const componentDetail = document.getElementById('component-detail');
-const exploreProgress = document.getElementById('explore-progress');
-const quizLockNote = document.getElementById('quiz-lock-note');
-const quizOptionsEl = document.getElementById('quiz-options');
-const quizFeedbackEl = document.getElementById('quiz-feedback');
-const pilotCompleteBox = document.getElementById('pilot-complete-box');
-const backLobbyBtn = document.getElementById('back-lobby-btn');
-const coverDesktopTitleTarget = document.querySelector('.cover-hero-desktop');
+const el = (id) => document.getElementById(id);
+const appEl = el('app');
+const screenS00 = el('screen-s00');
+const screenS01 = el('screen-s01');
+const screenS02 = el('screen-s02');
+const screenWorkspace = el('screen-workspace');
+const openLabBtn = el('open-lab-btn');
+const resumeSessionBtn = el('resume-session-btn');
+const coverGuideBtn = el('cover-guide-btn');
+const identityForm = el('identity-form');
+const studentNameInput = el('student-name-input');
+const identityError = el('identity-error');
+const s01BackBtn = el('s01-back-btn');
+const s02AcceptBtn = el('s02-accept-btn');
+const topSceneTitle = el('top-scene-title');
+const metaStudent = el('meta-student');
+const metaMission = el('meta-mission');
+const metaClock = el('meta-clock');
+const workspaceBody = document.querySelector('.workspace-body');
+const dioramaViewport = el('diorama-viewport');
+const webglMount = el('webgl-mount');
+const fallback2DLayer = el('fallback-2d-layer');
+const fallback2DImg = el('fallback-2d-img');
+const fallbackSoilIndicator = el('fallback-soil-indicator');
+const s03HotspotOverlay = el('s03-hotspot-overlay');
+const entryHud = el('entry-hud');
+const skipEntryBtn = el('skip-entry-btn');
+const loadingOverlay = el('loading-overlay');
+const leftInstructionCard = el('left-instruction-card');
+const toggleLeftInstBtn = el('toggle-left-inst-btn');
+const leftInstBody = el('left-inst-body');
+const modeBadge = el('mode-badge');
+const rightPanel = el('right-panel');
+const panelS03Explore = el('panel-s03-explore');
+const panelS04Manual = el('panel-s04-manual');
+const panelS05Report = el('panel-s05-report');
+const s03ZoneDetail = el('s03-zone-detail');
+const gotoS04Btn = el('goto-s04-btn');
+const s04SoilVisual = el('s04-soil-visual');
+const s04SoilDesc = el('s04-soil-desc');
+const s04PumpStatus = el('s04-pump-status');
+const s04TankStatus = el('s04-tank-status');
+const btnInspectMedia = el('btn-inspect-media');
+const btnTogglePump = el('btn-toggle-pump');
+const btnPauseClock = el('btn-pause-clock');
+const btnAdv10m = el('btn-adv-10m');
+const btnAdv1h = el('btn-adv-1h');
+const btnRefillTank = el('btn-refill-tank');
+const btnResetSim = el('btn-reset-sim');
+const btnScenarioAway = el('btn-scenario-away');
+const btnScenarioForgot = el('btn-scenario-forgot');
+const gotoS05Btn = el('goto-s05-btn');
+const problemForm = el('problem-form');
+const obsNotesInput = el('obs-notes-input');
+const weaknessContainer = el('weakness-checkboxes');
+const proposalInput = el('proposal-input');
+const s05Error = el('s05-error');
+const s05CompleteBox = el('s05-complete-box');
+const s05ScoreSummary = el('s05-score-summary');
+const openJournalFromS05 = el('open-journal-from-s05');
+const lobbyFooter = el('lobby-footer');
+const startBtn = el('greenhouse-start');
+const dockMapBtn = el('dock-map-btn');
+const dockJournalBtn = el('dock-journal-btn');
+const dockGuideBtn = el('dock-guide-btn');
+const toggleMotionBtn = el('toggle-motion-btn');
+const toggle2DBtn = el('toggle-2d-btn');
+const toggleAudioBtn = el('toggle-audio-btn');
+const dockResetBtn = el('dock-reset-btn');
+const modalBackdrop = el('modal-backdrop');
+const modalTitle = el('modal-title');
+const modalBody = el('modal-body');
+const modalFooter = el('modal-footer');
+const modalCloseBtn = el('modal-close-btn');
 
-let scene3d = null;
-let desktopSrHeading = null;
-let entryRafId = null;
-let entryCutTimerId = null;
-let entryStartWallMs = 0;
-let warpAudioPlayed = false;
-const entryTrace = [];
-
-const FALLBACK_2D_POSITIONS = {
-  sensor: { left: '37%', top: '62%' },
-  controller: { left: '31%', top: '44%' },
-  pump: { left: '66%', top: '57%' },
-  dashboard: { left: '62%', top: '39%' },
+const ZONE_DESCRIPTIONS = {
+  bedA: 'Bed A berisi 3 rambatan melon dengan media tanam konvensional. Belum terpasang sensor kelembapan digital — petugas hanya dapat menilai secara visual.',
+  tank: 'Tangki air utama berkapasitas penuh (100%). Menyuplai air ke pompa air DC yang mengalirkan air lewat selang biru menuju Bed A.',
+  pumpStation: 'Pompa air dan sakelar manual merah berada di bagian belakang kanan. Pompa hanya bisa dinyalakan dan dimatikan langsung oleh tangan petugas.',
 };
 
-function syncCoverHeadingAccessibility() {
-  const isMobile = window.innerWidth < 768;
-  const mobileTitle = document.getElementById('cover-title');
-  if (isMobile) {
-    mobileTitle.removeAttribute('aria-hidden');
-    if (desktopSrHeading) {
-      desktopSrHeading.remove();
-      desktopSrHeading = null;
-    }
-    screenCover.setAttribute('aria-labelledby', 'cover-title');
-  } else {
-    mobileTitle.setAttribute('aria-hidden', 'true');
-    if (!desktopSrHeading) {
-      desktopSrHeading = document.createElement('h1');
-      desktopSrHeading.id = 'cover-title-sr';
-      desktopSrHeading.className = 'sr-only';
-      desktopSrHeading.textContent = 'GREENHOUSE IoT SEKOLAH — Lab Maya KKA XII';
-      coverDesktopTitleTarget.prepend(desktopSrHeading);
-    }
-    screenCover.setAttribute('aria-labelledby', 'cover-title-sr');
-  }
-}
+const FALLBACK_2D_ZONE_PINS = {
+  bedA: { left: '25%', top: '70%' },
+  tank: { left: '76%', top: '34%' },
+  pumpStation: { left: '66%', top: '68%' },
+};
 
-function buildQuizOptionsOnce() {
-  if (quizOptionsEl.childElementCount > 0) return;
-  QUIZ_OPTIONS.forEach((opt) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'quiz-option-btn';
-    btn.dataset.optionId = opt.id;
-    btn.setAttribute('role', 'radio');
-    btn.setAttribute('aria-checked', 'false');
-    btn.textContent = opt.label;
-    btn.addEventListener('click', () => {
-      store.submitQuiz(opt.id);
-      render();
-    });
-    quizOptionsEl.appendChild(btn);
+let scene3d = null;
+let entryRafId = null;
+let entryCutTimerId = null;
+let liveTickTimerId = null;
+let entryStartWallMs = 0;
+let warpAudioPlayed = false;
+let leftInstCollapsed = window.innerWidth < 520;
+const entryTrace = [];
+
+function buildWeaknessCheckboxes() {
+  if (weaknessContainer.childElementCount > 0) return;
+  MANUAL_WEAKNESS_OPTIONS.forEach((opt) => {
+    const label = document.createElement('label');
+    label.className = 'weakness-label';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.name = 'weakness';
+    cb.value = opt.id;
+    const span = document.createElement('span');
+    span.textContent = opt.label;
+    label.append(cb, span);
+    weaknessContainer.appendChild(label);
   });
 }
 
-function syncHotspotOverlayPositions() {
-  const { stage, renderMode } = store.state;
-  if (stage !== STAGES.EXPLORE) return;
+function persistProgress() {
+  if (store.state.sceneId !== SCENES.S00) {
+    saveLocalSession(store.exportSnapshot());
+  }
+}
 
-  const pins = hotspotOverlay.querySelectorAll('.hotspot-pin');
+function openModal(title, bodyHtml, footerButtons = []) {
+  modalTitle.textContent = title;
+  modalBody.innerHTML = bodyHtml;
+  modalFooter.innerHTML = '';
+  footerButtons.forEach(({ label, className, onClick }) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = className || 'btn-secondary';
+    btn.textContent = label;
+    btn.addEventListener('click', onClick);
+    modalFooter.appendChild(btn);
+  });
+  modalBackdrop.hidden = false;
+  modalCloseBtn.focus();
+}
+
+function closeModal() {
+  modalBackdrop.hidden = true;
+}
+
+function showGuideModal() {
+  openModal(
+    'Panduan Lab Maya — Smart Greenhouse IoT',
+    `<p><strong>Prinsip:</strong> Kamu tidak memakai Smart Greenhouse yang sudah jadi — kamu membangunnya langkah demi langkah dari greenhouse manual (<strong>State 0</strong>).</p>
+     <ul>
+       <li><strong>S03:</strong> Buka pintu greenhouse dan amati Bed A, tangki air, dan sakelar pompa manual.</li>
+       <li><strong>S04:</strong> Uji penyiraman manual (ON/OFF), percepat waktu, lalu jalankan skenario petugas pergi dan pompa lupa dimatikan.</li>
+       <li><strong>S05:</strong> Catat hasil observasi dan identifikasi minimal 2 kelemahan sistem manual untuk <em>Problem Identification Report</em>.</li>
+       <li><strong>Aksesibilitas:</strong> Mendukung keyboard (Tab/Enter), mode Gerak Rendah, dan tampilan 2D bila WebGL tidak tersedia.</li>
+     </ul>`,
+    [{ label: 'Mengerti', className: 'btn-primary', onClick: closeModal }]
+  );
+}
+
+function showMapModal() {
+  openModal(
+    'Peta 11 Lokasi — Master Greenhouse Opsi D',
+    `<p>Greenhouse konvensional berukuran <strong>5,8 m × 8,4 m</strong> (pintu di <code>z = 0</code>, lorong steril <code>1,8 m</code>).</p>
+     <ol style="columns:2;padding-left:18px">
+       <li>Pintu masuk (z = 0)</li>
+       <li>Jalur pejalan kaki</li>
+       <li>Bed A (Misi inti)</li>
+       <li>Bed B (Ekspansi opsional S24)</li>
+       <li>Tangki air</li>
+       <li>Stasiun pompa &amp; sakelar manual</li>
+       <li>Engineering Workshop (CP04)</li>
+       <li>Kotak kontrol elektronik (CP04)</li>
+       <li>Control Room (CP05)</li>
+       <li>Coding Station (CP06)</li>
+       <li>Testing Station (CP07)</li>
+     </ol>`,
+    [{ label: 'Tutup', className: 'btn-secondary', onClick: closeModal }]
+  );
+}
+
+function showJournalModal() {
+  const { studentIdentity, entries, problemReport } = store.state.journal;
+  const rows = entries
+    .slice(-25)
+    .reverse()
+    .map((e) => `<li><strong>[${e.sceneId} • ${e.clockLabel}]</strong> ${e.detail}</li>`)
+    .join('');
+  const reportBlock = problemReport
+    ? `<div class="complete-box" style="margin-bottom:10px">
+         <strong>Problem Identification Report</strong><br/>
+         Skor Praktik Otomatis: ${problemReport.autoPracticeScore} • Jawaban Terbuka (${problemReport.openAnswerPointsPendingTeacherReview} poin): <strong>REVIEW_REQUIRED</strong><br/>
+         <em>${problemReport.simulationBoundaryNotice}</em>
+       </div>`
+    : '';
+  openModal(
+    `Engineering Journal — ${studentIdentity || 'Belum diisi'}`,
+    `${reportBlock}<ol class="journal-list">${rows || '<li>Belum ada catatan aktivitas.</li>'}</ol>`,
+    [{ label: 'Tutup', className: 'btn-secondary', onClick: closeModal }]
+  );
+}
+
+function showResetConfirmModal() {
+  openModal(
+    'Konfirmasi Reset Sesi',
+    '<p>Tindakan ini akan menghapus bersih nama siswa, riwayat penyiraman manual, catatan observasi, dan mengembalikan simulasi ke <strong>State 0 awal</strong>. Lanjutkan?</p>',
+    [
+      { label: 'Batal', className: 'btn-secondary', onClick: closeModal },
+      {
+        label: 'Ya, Reset Bersih',
+        className: 'btn-primary',
+        onClick: () => {
+          cancelTimers();
+          clearLocalSession();
+          audio.setMuted(true);
+          audio.toggleBgm(false);
+          store.resetFullSession();
+          studentNameInput.value = '';
+          obsNotesInput.value = '';
+          proposalInput.value = '';
+          weaknessContainer.querySelectorAll('input[type="checkbox"]').forEach((c) => {
+            c.checked = false;
+          });
+          closeModal();
+          render();
+          openLabBtn.focus();
+        },
+      },
+    ]
+  );
+}
+
+function syncS03HotspotPins() {
+  const { sceneId, s03Phase, renderMode } = store.state;
+  if (sceneId !== SCENES.S03 || s03Phase !== S03_PHASES.EXPLORE) return;
+  const pins = Array.from(s03HotspotOverlay.querySelectorAll('.hotspot-pin'));
   if (renderMode === '3d' && scene3d) {
     const projected = scene3d.projectHotspots();
     pins.forEach((pin) => {
-      const id = pin.dataset.component;
-      const pos = projected[id];
+      const pos = projected[pin.dataset.zone];
       if (pos) {
         pin.style.left = `${pos.xPct}%`;
         pin.style.top = `${pos.yPct}%`;
@@ -118,131 +261,228 @@ function syncHotspotOverlayPositions() {
     });
   } else {
     pins.forEach((pin) => {
-      const pos = FALLBACK_2D_POSITIONS[pin.dataset.component];
+      const pos = FALLBACK_2D_ZONE_PINS[pin.dataset.zone];
       if (pos) {
         pin.style.left = pos.left;
         pin.style.top = pos.top;
       }
     });
   }
+  // Deterministic de-overlap pass for narrow viewports
+  const stageRect = s03HotspotOverlay.getBoundingClientRect();
+  if (stageRect.height > 100) {
+    for (let i = 0; i < pins.length; i++) {
+      for (let j = i + 1; j < pins.length; j++) {
+        const a = pins[i].getBoundingClientRect();
+        const b = pins[j].getBoundingClientRect();
+        const overlapX = !(a.right + 4 <= b.left || b.right + 4 <= a.left);
+        const overlapY = !(a.bottom + 4 <= b.top || b.bottom + 4 <= a.top);
+        if (overlapX && overlapY) {
+          const curTopPct = parseFloat(pins[j].style.top) || 60;
+          const shiftPct = ((a.height + 10) / stageRect.height) * 100;
+          const nextTop = curTopPct + shiftPct <= 88 ? curTopPct + shiftPct : Math.max(22, curTopPct - shiftPct);
+          pins[j].style.top = `${nextTop.toFixed(1)}%`;
+        }
+      }
+    }
+  }
 }
 
-function renderExplorePanel() {
-  const { explored, selectedComponent, quizSelected, quizStatus, quizFeedback, pilotCompleted } = store.state;
-
-  // Sync component pins & tabs
-  document.querySelectorAll('[data-component]').forEach((el) => {
-    const id = el.dataset.component;
-    const isActive = selectedComponent === id;
-    const isExplored = Boolean(explored[id]);
-    el.classList.toggle('is-active', isActive);
-    el.classList.toggle('is-explored', isExplored);
-    if (el.classList.contains('comp-btn')) {
-      el.setAttribute('aria-pressed', String(isActive));
-      const badge = el.querySelector('.comp-state');
-      if (badge) badge.textContent = isExplored ? '✓ Sudah ditinjau' : 'Belum ditinjau';
-    }
-  });
-
-  // Component definition card
-  if (selectedComponent && COMPONENTS[selectedComponent]) {
-    const comp = COMPONENTS[selectedComponent];
-    componentDetail.innerHTML = '';
-    const h4 = document.createElement('h4');
-    h4.textContent = `${comp.shortLabel} (${comp.name})`;
-    const pRole = document.createElement('p');
-    pRole.textContent = comp.role;
-    const pNote = document.createElement('p');
-    pNote.textContent = comp.pilotNote;
-    componentDetail.append(h4, pRole, pNote);
-  } else {
-    componentDetail.innerHTML =
-      '<p class="detail-placeholder">Pilih komponen pertama (<strong>Sensor A</strong>) untuk melihat definisi dan jalur datanya.</p>';
+function ensureLiveSimulationTicker() {
+  const shouldTick = store.state.sceneId === SCENES.S04 && !store.state.clock.paused;
+  if (shouldTick && !liveTickTimerId) {
+    liveTickTimerId = setInterval(() => {
+      if (store.state.sceneId !== SCENES.S04 || store.state.clock.paused) return;
+      // Advance 15 virtual seconds per real second when playing live so changes are immediately observable
+      store.advanceVirtualSeconds(15);
+      render();
+    }, 1000);
+  } else if (!shouldTick && liveTickTimerId) {
+    clearInterval(liveTickTimerId);
+    liveTickTimerId = null;
   }
-
-  // Highlight flow diagram node
-  document.querySelectorAll('[data-flow-node]').forEach((node) => {
-    node.classList.toggle('is-highlighted', node.dataset.flowNode === selectedComponent);
-  });
-
-  // Progress & Quiz
-  const count = Object.values(explored).filter(Boolean).length;
-  exploreProgress.textContent = `${count}/4 ditinjau`;
-
-  const allDone = store.allComponentsExplored();
-  quizLockNote.hidden = allDone;
-  quizOptionsEl.hidden = !allDone;
-  if (allDone) {
-    buildQuizOptionsOnce();
-    quizOptionsEl.querySelectorAll('.quiz-option-btn').forEach((btn) => {
-      btn.setAttribute('aria-checked', String(btn.dataset.optionId === quizSelected));
-    });
-  }
-
-  if (quizStatus === 'idle') {
-    quizFeedbackEl.hidden = true;
-  } else {
-    quizFeedbackEl.hidden = false;
-    quizFeedbackEl.className = `quiz-feedback ${quizStatus === 'correct' ? 'is-correct' : 'is-wrong'}`;
-    quizFeedbackEl.textContent = `${quizStatus === 'correct' ? '✓ Benar: ' : '✕ Petunjuk: '}${quizFeedback}`;
-  }
-
-  pilotCompleteBox.hidden = !pilotCompleted;
 }
 
 function render() {
-  const { stage, renderMode, reducedMotion, muted, selectedComponent } = store.state;
-  appEl.dataset.stage = stage;
-  appEl.dataset.renderMode = renderMode;
+  const s = store.state;
+  appEl.dataset.scene = s.sceneId;
+  appEl.dataset.s03Phase = s.s03Phase;
+  appEl.dataset.renderMode = s.renderMode;
+  appEl.dataset.worldState = String(s.worldState);
 
-  const isCover = stage === STAGES.COVER;
-  screenCover.hidden = !isCover;
-  screenStage.hidden = isCover;
+  screenS00.hidden = s.sceneId !== SCENES.S00;
+  screenS01.hidden = s.sceneId !== SCENES.S01;
+  screenS02.hidden = s.sceneId !== SCENES.S02;
+  const inWorkspace = s.sceneId === SCENES.S03 || s.sceneId === SCENES.S04 || s.sceneId === SCENES.S05;
+  screenWorkspace.hidden = !inWorkspace;
 
-  toggleMotionBtn.setAttribute('aria-pressed', String(reducedMotion));
-  toggleMotionBtn.textContent = `Gerak Rendah: ${reducedMotion ? 'Aktif' : 'Mati'}`;
+  if (s.sceneId === SCENES.S00) {
+    resumeSessionBtn.hidden = !loadLocalSession();
+  }
 
-  toggle2DBtn.setAttribute('aria-pressed', String(renderMode === '2d'));
-  toggle2DBtn.textContent = renderMode === '2d' ? 'Mode 2D Aktif' : 'Gunakan tampilan 2D';
+  if (!inWorkspace) {
+    ensureLiveSimulationTicker();
+    return;
+  }
 
-  toggleAudioBtn.setAttribute('aria-pressed', String(!muted));
-  toggleAudioBtn.textContent = `Suara: ${muted ? 'Mati' : 'Nyala'}`;
+  // Top bar
+  const titles = {
+    S03:
+      s.s03Phase === S03_PHASES.EXPLORE
+        ? 'S03 • Eksplorasi Greenhouse Konvensional (State 0)'
+        : 'S03 • Lobi Greenhouse Konvensional (State 0)',
+    S04: 'S04 • Praktik Penyiraman Manual (Bed A)',
+    S05: 'S05 • Identifikasi Masalah Sistem Manual',
+  };
+  topSceneTitle.textContent = titles[s.sceneId] || 'Smart Greenhouse IoT';
+  metaStudent.textContent = `Siswa: ${s.journal.studentIdentity || '-'}`;
+  metaMission.textContent = `Misi 1 • Skor Otomatis: ${s.assessment.autoScoreM1}/${s.assessment.autoMaxM1}`;
+  metaClock.hidden = s.sceneId === SCENES.S03;
+  metaClock.textContent = s.clock.label;
 
-  loadingOverlay.hidden = stage !== STAGES.LOBBY_LOADING;
-  fallback2DLayer.hidden = renderMode !== '2d';
-  webglMount.hidden = renderMode !== '3d';
-  entryHud.hidden = stage !== STAGES.ENTERING;
-  hotspotOverlay.hidden = stage !== STAGES.EXPLORE;
+  // Controls
+  toggleMotionBtn.setAttribute('aria-pressed', String(s.reducedMotion));
+  toggleMotionBtn.textContent = `Gerak Rendah: ${s.reducedMotion ? 'Aktif' : 'Mati'}`;
+  toggle2DBtn.setAttribute('aria-pressed', String(s.renderMode === '2d'));
+  toggle2DBtn.textContent = s.renderMode === '2d' ? 'Mode 2D Aktif' : 'Tampilan 2D';
+  toggleAudioBtn.setAttribute('aria-pressed', String(!s.muted));
+  toggleAudioBtn.textContent = `Suara: ${s.muted ? 'Mati' : 'Nyala'}`;
 
-  if (renderMode === '2d' && !isCover) {
+  // Stage layers
+  loadingOverlay.hidden = !(s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.LOBBY_LOADING);
+  entryHud.hidden = !(s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.ENTERING);
+  s03HotspotOverlay.hidden = !(s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.EXPLORE);
+  webglMount.hidden = s.renderMode !== '3d';
+  fallback2DLayer.hidden = s.renderMode !== '2d';
+
+  if (s.renderMode === '2d') {
+    const isLobby2d = s.sceneId === SCENES.S03 && (s.s03Phase === S03_PHASES.LOBBY_READY || s.s03Phase === S03_PHASES.LOBBY_LOADING);
+    fallback2DImg.src = isLobby2d
+      ? './assets/bg_greenhouse_exterior_v001.webp'
+      : s.sceneId === SCENES.S04
+        ? './assets/bg_bed_a_closeup_v001.webp'
+        : './assets/bg_greenhouse_master_v001.webp';
+    fallbackSoilIndicator.hidden = s.sceneId !== SCENES.S04;
+    if (s.sceneId === SCENES.S04) {
+      const vis = store.getStudentVisibleBedAStatus();
+      fallbackSoilIndicator.textContent = `Bed A (Visual): ${vis.visual.icon} ${vis.visual.label} • Pompa ${vis.pumpOn ? 'ON' : 'OFF'}`;
+    }
+  }
+
+  if (s.renderMode === '2d') {
     modeBadge.hidden = false;
-    modeBadge.textContent = 'Mode 2D aktif';
-  } else if (reducedMotion && !isCover) {
+    modeBadge.textContent = 'Mode 2D aktif (Opsi D)';
+  } else if (s.reducedMotion) {
     modeBadge.hidden = false;
     modeBadge.textContent = 'Mode gerak rendah aktif';
   } else {
     modeBadge.hidden = true;
   }
 
-  lobbyFooter.hidden = stage !== STAGES.LOBBY_READY && stage !== STAGES.LOBBY_LOADING;
-  startBtn.disabled = stage !== STAGES.LOBBY_READY;
-  missionPanel.hidden = stage !== STAGES.EXPLORE;
+  // Left collapsible instruction
+  const showLeftInst = (s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.EXPLORE) || s.sceneId === SCENES.S04;
+  leftInstructionCard.hidden = !showLeftInst;
+  if (showLeftInst) {
+    leftInstBody.hidden = leftInstCollapsed;
+    toggleLeftInstBtn.setAttribute('aria-expanded', String(!leftInstCollapsed));
+    toggleLeftInstBtn.textContent = leftInstCollapsed ? 'Tampilkan' : 'Sembunyikan';
+    leftInstBody.textContent =
+      s.sceneId === SCENES.S03
+        ? 'Periksa Bed A, Tangki Air, dan Stasiun Pompa Manual. Belum ada sensor digital di State 0.'
+        : 'Nyalakan/matikan sakelar pompa manual, amati perubahan media secara visual, lalu jalankan 2 skenario kelemahan.';
+  }
 
-  if (scene3d) {
-    scene3d.setReducedMotion(reducedMotion);
-    if (stage !== STAGES.ENTERING) {
-      scene3d.setStage(stage);
+  // Lobby footer vs Right panel
+  const isLobby = s.sceneId === SCENES.S03 && (s.s03Phase === S03_PHASES.LOBBY_READY || s.s03Phase === S03_PHASES.LOBBY_LOADING);
+  lobbyFooter.hidden = !isLobby;
+  startBtn.disabled = s.s03Phase !== S03_PHASES.LOBBY_READY;
+
+  const showRight =
+    (s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.EXPLORE) ||
+    s.sceneId === SCENES.S04 ||
+    s.sceneId === SCENES.S05;
+  rightPanel.hidden = !showRight;
+  workspaceBody.classList.toggle('has-right-panel', showRight);
+  panelS03Explore.hidden = !(s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.EXPLORE);
+  panelS04Manual.hidden = s.sceneId !== SCENES.S04;
+  panelS05Report.hidden = s.sceneId !== SCENES.S05;
+
+  // Render S03 Explore zone states
+  if (s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.EXPLORE) {
+    Object.entries(s.missions.M1.inspectedZones).forEach(([zoneId, done]) => {
+      document.querySelectorAll(`[data-zone="${zoneId}"]`).forEach((node) => {
+        node.classList.toggle('is-done', done);
+      });
+      const stateSpan = document.querySelector(`[data-zone-state="${zoneId}"]`);
+      if (stateSpan) stateSpan.textContent = done ? '✓ Sudah diamati' : 'Belum diamati';
+    });
+    gotoS04Btn.disabled = !store.allS03ZonesInspected();
+  }
+
+  // Render S04 Manual Irrigation (NO digital moisture number in State 0!)
+  if (s.sceneId === SCENES.S04) {
+    const vis = store.getStudentVisibleBedAStatus();
+    s04SoilVisual.textContent = `${vis.visual.icon} ${vis.visual.label}`;
+    s04SoilDesc.textContent = vis.visual.description;
+    s04PumpStatus.textContent = vis.pumpOn ? '▶ ON (Manual)' : '⏹ OFF';
+    s04TankStatus.textContent = `${vis.tankLevelPct}% • ${vis.isFlowing ? 'Air Mengalir' : 'Aliran Berhenti'}`;
+
+    btnTogglePump.setAttribute('aria-pressed', String(vis.pumpOn));
+    btnTogglePump.textContent = vis.pumpOn
+      ? 'Matikan Sakelar Pompa Manual (OFF)'
+      : 'Nyalakan Sakelar Pompa Manual (ON)';
+    btnPauseClock.textContent = s.clock.paused ? 'Lanjut' : 'Jeda';
+
+    const v = store.getM1PracticeValidation();
+    const setChk = (id, ok, text) => {
+      const node = el(id);
+      node.textContent = `${ok ? '✓' : '☐'} ${text}`;
+      node.classList.toggle('is-done', ok);
+    };
+    setChk('chk-cycle', v.pumpCycleOk, 'Siklus Pompa ON → OFF');
+    setChk('chk-changed', v.mediaChangedOk, 'Media berubah akibat penyiraman');
+    setChk('chk-away', v.noAttendantOk, 'Skenario petugas pergi (media kering)');
+    setChk('chk-forgot', v.forgotPumpOffOk, 'Skenario pompa lupa mati (media terlalu basah)');
+    gotoS05Btn.disabled = !v.readyForS05;
+  }
+
+  // Render S05 Problem Identification
+  if (s.sceneId === SCENES.S05) {
+    buildWeaknessCheckboxes();
+    const submitted = s.missions.M1.reportSubmitted;
+    s05CompleteBox.hidden = !submitted;
+    if (submitted && s.journal.problemReport) {
+      s05ScoreSummary.textContent = `Skor Praktik Otomatis: ${s.journal.problemReport.autoPracticeScore} • Catatan Observasi & Analisis (${s.journal.problemReport.openAnswerPointsPendingTeacherReview} poin): REVIEW_REQUIRED.`;
     }
-    scene3d.setHighlight(stage === STAGES.EXPLORE ? selectedComponent || 'sensor' : null);
   }
 
-  if (stage === STAGES.EXPLORE) {
-    renderExplorePanel();
-    syncHotspotOverlayPositions();
+  // Sync 3D Scene strictly from Single Source of Truth
+  if (scene3d) {
+    scene3d.setReducedMotion(s.reducedMotion);
+    const desiredMode =
+      s.sceneId === SCENES.S03
+        ? s.s03Phase
+        : s.sceneId === SCENES.S04
+          ? 'MANUAL_SIM'
+          : 'EXPLORE';
+    if (desiredMode !== 'ENTERING' && scene3d.stageMode !== desiredMode) {
+      scene3d.setStageMode(desiredMode);
+    }
+    scene3d.syncSimulationVisuals({
+      visualBand: s.bedA.visual.band,
+      pumpOn: s.bedA.pump.on,
+      isFlowing: s.bedA.irrigation.isFlowing,
+      tankLevelPct: s.tank.levelPct,
+      weatherPhase: s.weather.phase,
+    });
+    syncS03HotspotPins();
   }
+
+  ensureLiveSimulationTicker();
+  persistProgress();
 }
 
-function cancelEntryTimers() {
+function cancelTimers() {
   if (entryRafId) {
     cancelAnimationFrame(entryRafId);
     entryRafId = null;
@@ -251,76 +491,20 @@ function cancelEntryTimers() {
     clearTimeout(entryCutTimerId);
     entryCutTimerId = null;
   }
+  if (liveTickTimerId) {
+    clearInterval(liveTickTimerId);
+    liveTickTimerId = null;
+  }
   dioramaViewport.classList.remove('is-crossfading');
 }
 
-function completeEntryToExplore() {
-  cancelEntryTimers();
-  store.state.actualEntryMs = Math.round(performance.now() - entryStartWallMs);
-  store.finishEntry();
-  render();
-  // Ensure scene resized for 2-column EXPLORE layout then project pins accurately
-  if (scene3d) {
-    scene3d.resize();
-    syncHotspotOverlayPositions();
-  }
-  missionHeading.focus();
-}
-
-function runEntrySequence() {
-  cancelEntryTimers();
-  entryTrace.length = 0;
-  warpAudioPlayed = false;
-  entryStartWallMs = performance.now();
-
-  if (store.state.reducedMotion || store.state.renderMode === '2d') {
-    // 160ms soft cut without warp/zoom/shake/whoosh
-    dioramaViewport.classList.add('is-crossfading');
-    entryCutTimerId = setTimeout(() => {
-      completeEntryToExplore();
-    }, 160);
-    return;
-  }
-
-  const startTime = entryStartWallMs;
-  const step = (now) => {
-    if (store.state.stage !== STAGES.ENTERING) return;
-    const elapsed = now - startTime;
-    const frame = computeEntryFrame(elapsed);
-    store.state.entryElapsedMs = elapsed;
-    entryTrace.push({
-      t: Math.round(elapsed),
-      z: Number(frame.pos[2].toFixed(3)),
-      doorDeg: Number(frame.doorAngleDeg.toFixed(1)),
-      crossed: frame.crossedThreshold,
-    });
-
-    if (elapsed >= 460 && !warpAudioPlayed) {
-      warpAudioPlayed = true;
-      audio.playWarpAccent();
-    }
-
-    if (scene3d) {
-      scene3d.applyEntryFrame(frame);
-      if (frame.highlightSensorA) {
-        scene3d.setHighlight('sensor');
-      }
-    }
-
-    if (frame.done) {
-      completeEntryToExplore();
-      return;
-    }
-    entryRafId = requestAnimationFrame(step);
-  };
-  entryRafId = requestAnimationFrame(step);
-}
-
-function initLobbyRenderer() {
+function init3DRendererForWorkspace() {
   if (store.state.renderMode === '2d' || !detectWebGLSupport()) {
     store.force2DMode();
     render();
-    startBtn.focus();
+    if (store.state.sceneId === SCENES.S03 && store.state.s03Phase === S03_PHASES.LOBBY_READY) {
+      startBtn.focus();
+    }
     return;
   }
 
@@ -329,7 +513,9 @@ function initLobbyRenderer() {
       onReady: () => {
         store.markLobbyReady();
         render();
-        startBtn.focus();
+        if (store.state.sceneId === SCENES.S03 && store.state.s03Phase === S03_PHASES.LOBBY_READY) {
+          startBtn.focus();
+        }
       },
       onError: () => {
         store.force2DMode();
@@ -340,51 +526,250 @@ function initLobbyRenderer() {
   } else {
     store.markLobbyReady();
     render();
-    startBtn.focus();
+    if (store.state.sceneId === SCENES.S03 && store.state.s03Phase === S03_PHASES.LOBBY_READY) {
+      startBtn.focus();
+    }
   }
 }
 
-openLabBtn.addEventListener('click', () => {
-  if (!store.openLab()) return;
-  render();
-  requestAnimationFrame(() => {
-    initLobbyRenderer();
-  });
-});
+function completeDoorEntry() {
+  if (entryRafId) cancelAnimationFrame(entryRafId);
+  if (entryCutTimerId) clearTimeout(entryCutTimerId);
+  entryRafId = null;
+  entryCutTimerId = null;
+  dioramaViewport.classList.remove('is-crossfading');
 
-startBtn.addEventListener('click', () => {
-  if (!store.startEntry()) return;
+  store.state.actualEntryMs = Math.round(performance.now() - entryStartWallMs);
+  store.finishDoorEntry();
+  render();
+  if (scene3d) {
+    scene3d.resize();
+    syncS03HotspotPins();
+  }
+  el('panel-heading').focus();
+}
+
+function runDoorEntryAnimation() {
+  entryTrace.length = 0;
+  warpAudioPlayed = false;
+  entryStartWallMs = performance.now();
+
+  if (store.state.reducedMotion || store.state.renderMode === '2d') {
+    dioramaViewport.classList.add('is-crossfading');
+    entryCutTimerId = setTimeout(completeDoorEntry, 160);
+    return;
+  }
+
+  const startTime = entryStartWallMs;
+  const step = (now) => {
+    if (store.state.s03Phase !== S03_PHASES.ENTERING) return;
+    const elapsed = now - startTime;
+    const frame = computeEntryFrame(elapsed);
+    store.state.entryElapsedMs = elapsed;
+    entryTrace.push({
+      t: Math.round(elapsed),
+      z: Number(frame.pos[2].toFixed(3)),
+      doorDeg: Number(frame.doorAngleDeg.toFixed(1)),
+      crossed: frame.crossedThreshold,
+    });
+    if (elapsed >= 460 && !warpAudioPlayed) {
+      warpAudioPlayed = true;
+      audio.playWarpAccent();
+    }
+    if (scene3d) scene3d.applyEntryFrame(frame);
+    if (frame.done) {
+      completeDoorEntry();
+      return;
+    }
+    entryRafId = requestAnimationFrame(step);
+  };
+  entryRafId = requestAnimationFrame(step);
+}
+
+// Event bindings
+openLabBtn.addEventListener('click', () => {
+  if (!store.startFromCover()) return;
   audio.playClick();
   render();
-  runEntrySequence();
+  studentNameInput.focus();
 });
 
-skipEntryBtn.addEventListener('click', () => {
-  if (store.state.stage === STAGES.ENTERING) {
-    completeEntryToExplore();
+resumeSessionBtn.addEventListener('click', () => {
+  const saved = loadLocalSession();
+  if (!saved) return;
+  store.restoreSnapshot(saved);
+  studentNameInput.value = store.state.journal.studentIdentity || '';
+  obsNotesInput.value = store.state.missions.M1.observationNotes || '';
+  proposalInput.value = store.state.missions.M1.automationProposal || '';
+  buildWeaknessCheckboxes();
+  const sel = new Set(store.state.missions.M1.selectedWeaknesses || []);
+  weaknessContainer.querySelectorAll('input[type="checkbox"]').forEach((c) => {
+    c.checked = sel.has(c.value);
+  });
+  render();
+  if (store.state.sceneId === SCENES.S03 || store.state.sceneId === SCENES.S04 || store.state.sceneId === SCENES.S05) {
+    requestAnimationFrame(init3DRendererForWorkspace);
   }
 });
 
-document.querySelectorAll('[data-component]').forEach((btn) => {
+coverGuideBtn.addEventListener('click', showGuideModal);
+
+s01BackBtn.addEventListener('click', () => {
+  store.state.sceneId = SCENES.S00;
+  render();
+  openLabBtn.focus();
+});
+
+identityForm.addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  if (!store.submitIdentity(studentNameInput.value)) {
+    identityError.hidden = false;
+    identityError.textContent = 'Masukkan nama minimal 2 karakter untuk catatan Engineering Journal lokal.';
+    studentNameInput.focus();
+    return;
+  }
+  identityError.hidden = true;
+  audio.playClick();
+  render();
+  el('s02-heading').focus();
+});
+
+s02AcceptBtn.addEventListener('click', () => {
+  if (!store.acceptBriefing()) return;
+  audio.playClick();
+  render();
+  requestAnimationFrame(init3DRendererForWorkspace);
+});
+
+startBtn.addEventListener('click', () => {
+  if (!store.startDoorEntry()) return;
+  audio.playClick();
+  render();
+  runDoorEntryAnimation();
+});
+
+skipEntryBtn.addEventListener('click', () => {
+  if (store.state.s03Phase === S03_PHASES.ENTERING) completeDoorEntry();
+});
+
+document.querySelectorAll('[data-zone]').forEach((btn) => {
   btn.addEventListener('click', () => {
-    const id = btn.dataset.component;
-    if (store.selectComponent(id)) {
+    const zoneId = btn.dataset.zone;
+    if (store.inspectZoneS03(zoneId)) {
       audio.playClick();
+      s03ZoneDetail.textContent = ZONE_DESCRIPTIONS[zoneId] || '';
       render();
     }
   });
 });
 
-backLobbyBtn.addEventListener('click', () => {
-  cancelEntryTimers();
-  store.returnToLobby();
+gotoS04Btn.addEventListener('click', () => {
+  if (!store.proceedToS04()) return;
+  audio.playClick();
   render();
   if (scene3d) scene3d.resize();
-  startBtn.focus();
+  el('s04-heading').focus();
+});
+
+btnInspectMedia.addEventListener('click', () => {
+  store.inspectBedAMedia();
+  audio.playClick();
+  render();
+});
+
+btnTogglePump.addEventListener('click', () => {
+  store.setManualPump(!store.state.bedA.pump.on);
+  audio.playClick();
+  render();
+});
+
+btnPauseClock.addEventListener('click', () => {
+  store.setPaused(!store.state.clock.paused);
+  render();
+});
+
+btnAdv10m.addEventListener('click', () => {
+  store.advanceVirtualSeconds(600);
+  audio.playClick();
+  render();
+});
+
+btnAdv1h.addEventListener('click', () => {
+  store.advanceVirtualSeconds(3600);
+  audio.playClick();
+  render();
+});
+
+btnRefillTank.addEventListener('click', () => {
+  store.refillTank();
+  audio.playClick();
+  render();
+});
+
+btnResetSim.addEventListener('click', () => {
+  store.resetManualSimulation();
+  audio.playClick();
+  render();
+});
+
+btnScenarioAway.addEventListener('click', () => {
+  store.runScenarioNoAttendant();
+  audio.playClick();
+  render();
+});
+
+btnScenarioForgot.addEventListener('click', () => {
+  store.runScenarioForgotPumpOff();
+  audio.playClick();
+  render();
+});
+
+gotoS05Btn.addEventListener('click', () => {
+  if (!store.proceedToS05()) return;
+  audio.playClick();
+  render();
+  el('s05-heading').focus();
+});
+
+problemForm.addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const checked = Array.from(weaknessContainer.querySelectorAll('input[type="checkbox"]:checked')).map((c) => c.value);
+  const res = store.submitProblemReport({
+    observationNotes: obsNotesInput.value,
+    selectedWeaknesses: checked,
+    automationProposal: proposalInput.value,
+  });
+  if (!res.ok) {
+    s05Error.hidden = false;
+    s05Error.textContent = res.reason;
+    return;
+  }
+  s05Error.hidden = true;
+  audio.playClick();
+  render();
+});
+
+openJournalFromS05.addEventListener('click', showJournalModal);
+
+toggleLeftInstBtn.addEventListener('click', () => {
+  leftInstCollapsed = !leftInstCollapsed;
+  render();
+});
+
+dockMapBtn.addEventListener('click', showMapModal);
+dockJournalBtn.addEventListener('click', showJournalModal);
+dockGuideBtn.addEventListener('click', showGuideModal);
+dockResetBtn.addEventListener('click', showResetConfirmModal);
+modalCloseBtn.addEventListener('click', closeModal);
+modalBackdrop.addEventListener('click', (ev) => {
+  if (ev.target === modalBackdrop) closeModal();
+});
+window.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && !modalBackdrop.hidden) closeModal();
 });
 
 toggleMotionBtn.addEventListener('click', () => {
-  store.setReducedMotion(!store.state.reducedMotion);
+  store.state.reducedMotion = !store.state.reducedMotion;
   render();
 });
 
@@ -393,9 +778,9 @@ toggle2DBtn.addEventListener('click', () => {
     if (detectWebGLSupport()) {
       store.state.renderMode = '3d';
       if (!scene3d) {
-        store.state.stage = STAGES.LOBBY_LOADING;
+        if (store.state.sceneId === SCENES.S03) store.state.s03Phase = S03_PHASES.LOBBY_LOADING;
         render();
-        requestAnimationFrame(initLobbyRenderer);
+        requestAnimationFrame(init3DRendererForWorkspace);
         return;
       }
     }
@@ -404,30 +789,28 @@ toggle2DBtn.addEventListener('click', () => {
   }
   render();
   if (scene3d) scene3d.resize();
-  syncHotspotOverlayPositions();
+  syncS03HotspotPins();
 });
 
 toggleAudioBtn.addEventListener('click', () => {
   const nextMuted = !store.state.muted;
-  store.setMuted(nextMuted);
+  store.state.muted = nextMuted;
   audio.setMuted(nextMuted);
   audio.toggleBgm(!nextMuted);
   render();
 });
 
 window.addEventListener('resize', () => {
-  syncCoverHeadingAccessibility();
   if (scene3d) scene3d.resize();
-  syncHotspotOverlayPositions();
+  syncS03HotspotPins();
 });
 
-// Deterministic inspection hook for E2E verification
-window.__GHS_PILOT__ = {
+// Deterministic inspection hook for automated testing
+window.__GHS_CP03__ = {
   store,
   entryTrace,
   getScene: () => scene3d,
 };
 
-syncCoverHeadingAccessibility();
 render();
 openLabBtn.focus();

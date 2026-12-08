@@ -1,8 +1,8 @@
 {
-  "schemaVersion": "2.1.0",
+  "schemaVersion": "2.2.0",
   "projectId": "GHS-001",
   "projectName": "Lab Maya Smart Greenhouse IoT — From Manual Farming to Smart Farming",
-  "updatedAtWIB": "2026-12-08T14:32:00+07:00",
+  "updatedAtWIB": "2026-12-08T15:33:00+07:00",
   "workspacePath": "/Volumes/ADI/Lab Maya Greenhouse",
   "masterBlueprint": {
     "sourcePath": "/Volumes/ADI/Katana/MASTER_PRODUCTION_BLUEPRINT_v1.0.md",
@@ -15,7 +15,7 @@
   "git": {
     "branch": "pilot/ghs-001",
     "baselineAppRevision": "fc4689d",
-    "baselineAppSourceUnchanged": true
+    "activeAppVersion": "0.2.0"
   },
   "guardrails": {
     "budgetMaxIDR": 0,
@@ -25,8 +25,7 @@
     "allowModifyOtherRepos": false,
     "ttsForProductionVoiceover": false,
     "noBulkAssetProductionBeforeCP08": true,
-    "noFinalDashboardBeforeApproval": true,
-    "cp03BlockedUntilCP01Approved": true
+    "noFinalDashboardBeforeApproval": true
   },
   "blockers": [
     {
@@ -41,9 +40,9 @@
     {
       "gateId": "CP01",
       "name": "Learning Design Lock (Storyboard S00-S27, Learning Objectives, Mission Matrix, Assessment Rubric, Master Asset Register)",
-      "status": "WAITING_SEPARATE_OWNER_APPROVAL",
-      "approvedBy": null,
-      "approvedAtWIB": null
+      "status": "APPROVED_LOCKED",
+      "approvedBy": "Owner (Adi)",
+      "approvedAtWIB": "2026-12-08T15:17:00+07:00"
     },
     {
       "gateId": "CP02",
@@ -60,6 +59,13 @@
         "docs/production/master_visual_D/cp02_ui_wireframe_option_d.png",
         "docs/production/concepts/concept_B_map_and_camera_route.png"
       ]
+    },
+    {
+      "gateId": "CP03",
+      "name": "Core Simulation (Misi 1 Manual Irrigation S00-S05)",
+      "status": "PASS",
+      "completedAtWIB": "2026-12-08T15:33:00+07:00",
+      "evidence": "evidence/checkpoints/CP03/REPORT.md"
     }
   ]
 }

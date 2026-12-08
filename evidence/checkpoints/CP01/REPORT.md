@@ -3,7 +3,7 @@ CHECKPOINT REPORT
 Project: Lab Maya Smart Greenhouse IoT
 Checkpoint: CP01 — Learning Design Lock
 Version: pilot/ghs-001 (aligned to MASTER_PRODUCTION_BLUEPRINT_v1.0.md)
-Status: WAITING_SEPARATE_OWNER_APPROVAL
+Status: APPROVED_LOCKED (Owner approved 2026-12-08 15:17 WIB)
 
 OBJECTIVE
 Menyelaraskan capaian pembelajaran, storyboard 6 misi / 28 scene (S00-S27), mission matrix, rubrik penilaian 100 poin, dan Master Asset Register (45 visual/UI/FX + 15 audio + 26 dubbing) ke MASTER_PRODUCTION_BLUEPRINT_v1.0.md sebelum dikunci Owner.
@@ -44,7 +44,7 @@ COST
 Rp0
 
 APPROVAL REQUIRED
-Persetujuan terpisah Owner untuk mengunci CP01 (Storyboard S00-S27, Rubrik 100 poin, & Master Asset Register P0/P1/P2).
+CLOSED — Disetujui oleh Owner (Adi) pada 2026-12-08 15:17 WIB ("ok approve"). CP01 (Storyboard S00-S27, Learning Objectives, Mission Matrix, Rubrik 100 poin, & Master Asset Register P0/P1/P2) resmi dikunci.
 
 NEXT ACTION
-Berhenti pada Gate CP01 hingga Owner menyetujui (atau meminta revisi).
+Lanjut ke CP03 — Core Simulation (Misi 1 Manual Irrigation S00-S05) berbasis Master Visual Opsi D yang telah dikunci pada CP02.

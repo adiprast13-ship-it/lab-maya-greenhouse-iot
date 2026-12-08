@@ -1,15 +1,15 @@
 {
   "name": "greenhouse-iot-sekolah",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Lab Maya Greenhouse IoT Sekolah - Pilot S01-S04 (GHS-001)",
+  "description": "Lab Maya Smart Greenhouse IoT — CP03 Core Simulation & Misi 1 (From Manual Farming to Smart Farming)",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "test:unit": "node --test tests/unit/*.test.js",
-    "test:e2e": "node tests/e2e/pilot.test.mjs",
+    "test:e2e": "node tests/e2e/cp03.test.mjs",
     "test": "npm run test:unit && npm run test:e2e"
   },
   "dependencies": {
