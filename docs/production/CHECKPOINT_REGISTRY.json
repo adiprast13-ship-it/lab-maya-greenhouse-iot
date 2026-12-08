@@ -1,13 +1,21 @@
 {
-  "schemaVersion": "2.0.0",
-  "updatedAtWIB": "2026-12-08T13:07:00+07:00",
+  "schemaVersion": "2.1.0",
+  "updatedAtWIB": "2026-12-08T14:32:00+07:00",
   "blueprintSha256": "c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef",
   "blockerBLK001": "CLOSED_VERIFIED",
   "checkpoints": [
     { "id": "CP00", "name": "Project Audit", "status": "PASS", "evidence": "evidence/checkpoints/CP00/REPORT.md" },
     { "id": "CP01", "name": "Learning Design Lock", "status": "WAITING_SEPARATE_OWNER_APPROVAL", "evidence": "evidence/checkpoints/CP01/REPORT.md" },
-    { "id": "CP02", "name": "Master World Design Lock", "status": "WAITING_SEPARATE_OWNER_APPROVAL", "evidence": "evidence/checkpoints/CP02/REPORT.md" },
-    { "id": "CP03", "name": "Core Simulation (Misi 1)", "status": "LOCKED" },
+    {
+      "id": "CP02",
+      "name": "Master World Design Lock",
+      "status": "APPROVED_LOCKED",
+      "approvedOption": "Option D — Bright School Practical Greenhouse",
+      "approvedAtWIB": "2026-12-08T14:28:29+07:00",
+      "evidence": "evidence/checkpoints/CP02/REPORT.md",
+      "lockDoc": "docs/production/CP02_MASTER_VISUAL_LOCK_OPTION_D.md"
+    },
+    { "id": "CP03", "name": "Core Simulation (Misi 1)", "status": "LOCKED", "dependsOn": ["CP01"] },
     { "id": "CP04", "name": "Virtual Hardware (Misi 2)", "status": "LOCKED" },
     { "id": "CP05", "name": "IoT and MQTT (Misi 3)", "status": "LOCKED" },
     { "id": "CP06", "name": "Algorithm and OOP Runtime (Misi 4)", "status": "LOCKED" },

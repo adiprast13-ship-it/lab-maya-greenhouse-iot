@@ -1,8 +1,8 @@
 {
-  "schemaVersion": "2.0.0",
+  "schemaVersion": "2.1.0",
   "projectId": "GHS-001",
   "projectName": "Lab Maya Smart Greenhouse IoT — From Manual Farming to Smart Farming",
-  "updatedAtWIB": "2026-12-08T13:07:00+07:00",
+  "updatedAtWIB": "2026-12-08T14:32:00+07:00",
   "workspacePath": "/Volumes/ADI/Lab Maya Greenhouse",
   "masterBlueprint": {
     "sourcePath": "/Volumes/ADI/Katana/MASTER_PRODUCTION_BLUEPRINT_v1.0.md",
@@ -24,17 +24,17 @@
     "allowDeployOrPush": false,
     "allowModifyOtherRepos": false,
     "ttsForProductionVoiceover": false,
-    "noBulkAssetProductionBeforeCP02": true,
-    "noFinalDashboardBeforeApproval": true
+    "noBulkAssetProductionBeforeCP08": true,
+    "noFinalDashboardBeforeApproval": true,
+    "cp03BlockedUntilCP01Approved": true
   },
   "blockers": [
     {
       "id": "BLK-001",
       "severity": "HIGH",
       "status": "CLOSED_VERIFIED",
-      "title": "MASTER_PRODUCTION_BLUEPRINT_v1.0.md telah diverifikasi dapat dibaca dan disalin ke docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md",
-      "closedAtWIB": "2026-12-08T12:54:36+07:00",
-      "sha256": "c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef"
+      "title": "MASTER_PRODUCTION_BLUEPRINT_v1.0.md diverifikasi dapat dibaca dan diarsipkan di docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md",
+      "closedAtWIB": "2026-12-08T12:54:36+07:00"
     }
   ],
   "activeGates": [
@@ -42,29 +42,22 @@
       "gateId": "CP01",
       "name": "Learning Design Lock (Storyboard S00-S27, Learning Objectives, Mission Matrix, Assessment Rubric, Master Asset Register)",
       "status": "WAITING_SEPARATE_OWNER_APPROVAL",
-      "deliverables": [
-        "docs/production/07_ALIGNMENT_DELTA_BLUEPRINT_v1.0.md",
-        "docs/production/LEARNING_OBJECTIVES.md",
-        "docs/production/02_STORYBOARD_6_MISI_28_SCENE.md",
-        "docs/production/manifests/scenes_v1.0.json",
-        "docs/production/MISSION_MATRIX.md",
-        "docs/production/ASSESSMENT_RUBRIC.md",
-        "docs/production/03_ASSET_REGISTER_P0_P1_P2.md",
-        "docs/production/ASSET_REGISTER.json"
-      ]
+      "approvedBy": null,
+      "approvedAtWIB": null
     },
     {
       "gateId": "CP02",
-      "name": "Master World Design Lock (3 Preview Kamera Identik Selaras Bab VIII/X, Prioritas Mockup Opsi B, Peta 11 Lokasi & Rute Pintu)",
-      "status": "WAITING_SEPARATE_OWNER_APPROVAL",
-      "mockupPriority": "Option B — Daylight Agritech Conservatory",
-      "deliverables": [
-        "docs/production/05_KONSEP_MASTER_GREENHOUSE_DAN_PETA_OBJEK.md",
-        "docs/production/06_ALTERNATIF_KONSEP_ENVIRONMENT.md",
-        "docs/production/concepts/concept_B_daylight_conservatory.png",
-        "docs/production/concepts/concept_A_teal_glass_lab.png",
-        "docs/production/concepts/concept_D_bright_school_lab.png",
-        "docs/production/concepts/concept_ABC_same_camera_compare.png",
+      "name": "Master World Design Lock — Opsi D (Bright School Practical Greenhouse)",
+      "status": "APPROVED_LOCKED",
+      "approvedBy": "Owner (Adi)",
+      "approvedAtWIB": "2026-12-08T14:28:29+07:00",
+      "approvedOption": "Option D — Bright School Practical Greenhouse",
+      "lockedDeliverables": [
+        "docs/production/CP02_MASTER_VISUAL_LOCK_OPTION_D.md",
+        "docs/production/master_visual_D/bg_greenhouse_exterior_v001.webp",
+        "docs/production/master_visual_D/bg_greenhouse_master_v001.webp",
+        "docs/production/master_visual_D/bg_bed_a_closeup_v001.webp",
+        "docs/production/master_visual_D/cp02_ui_wireframe_option_d.png",
         "docs/production/concepts/concept_B_map_and_camera_route.png"
       ]
     }

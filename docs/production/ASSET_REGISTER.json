@@ -2,7 +2,7 @@
   "schemaVersion": "2.0.0",
   "blueprintReference": "docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md",
   "blueprintSha256": "c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef",
-  "approvalStatus": "WAITING_SEPARATE_OWNER_APPROVAL_CP01_CP02",
+  "approvalStatus": "CP02_APPROVED_LOCKED_OPTION_D__CP01_WAITING_APPROVAL",
   "budgetIDR": 0,
   "counts": {
     "visualAndUiAssets": 45,
@@ -30,7 +30,7 @@
     },
     {
       "asset_id": "BG-002",
-      "filename": "bg_greenhouse_exterior_v001.webp",
+      "filename": "docs/production/master_visual_D/bg_greenhouse_exterior_v001.webp",
       "version": "v001",
       "category": "background",
       "priority": "P0",
@@ -43,7 +43,7 @@
       "anchor_point": "center",
       "snap_points": [],
       "z_index": 0,
-      "approval_status": "MOCKUP_CP02_PRIORITY_B"
+      "approval_status": "APPROVED_LOCKED_CP02_OPTION_D"
     },
     {
       "asset_id": "BG-003",
@@ -64,7 +64,7 @@
     },
     {
       "asset_id": "BG-004",
-      "filename": "bg_greenhouse_master_v001.webp",
+      "filename": "docs/production/master_visual_D/bg_greenhouse_master_v001.webp",
       "version": "v001",
       "category": "background",
       "priority": "P0",
@@ -77,11 +77,11 @@
       "anchor_point": "center",
       "snap_points": [],
       "z_index": 0,
-      "approval_status": "MOCKUP_CP02_PRIORITY_B"
+      "approval_status": "APPROVED_LOCKED_CP02_OPTION_D"
     },
     {
       "asset_id": "BG-005",
-      "filename": "bg_bed_a_closeup_v001.webp",
+      "filename": "docs/production/master_visual_D/bg_bed_a_closeup_v001.webp",
       "version": "v001",
       "category": "background",
       "priority": "P0",
@@ -94,7 +94,7 @@
       "anchor_point": "center",
       "snap_points": [],
       "z_index": 0,
-      "approval_status": "MOCKUP_CP02_PREVIEWED"
+      "approval_status": "APPROVED_LOCKED_CP02_OPTION_D"
     },
     {
       "asset_id": "BG-006",
