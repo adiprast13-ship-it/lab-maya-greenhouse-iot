@@ -43,7 +43,7 @@
         </div>
       </section>
 
-      <!-- S02-S04: Panggung Lobi & Eksplorasi -->
+      <!-- S02-S04: Panggung Lobi, Warp & Eksplorasi -->
       <section id="screen-stage" class="screen screen-stage" hidden aria-label="Panggung Lab Maya Greenhouse">
         <header class="stage-header">
           <div class="stage-brand">
@@ -63,8 +63,8 @@
           </div>
         </header>
 
-        <div class="stage-workspace">
-          <div id="diorama-viewport" class="diorama-viewport" aria-live="polite">
+        <div id="stage-workspace" class="stage-workspace">
+          <div id="diorama-viewport" class="diorama-viewport">
             <div id="webgl-mount" class="webgl-mount"></div>
 
             <div id="fallback-2d-layer" class="fallback-2d-layer" hidden>
@@ -73,6 +73,34 @@
                 alt="Tampilan 2D diorama greenhouse kaca dengan dua bedeng dan enam rambatan melon"
                 class="fallback-poster-img"
               />
+            </div>
+
+            <!-- Hotspot interaktif di atas panggung (aktif saat EXPLORE, sinkron 3D & 2D) -->
+            <div id="hotspot-overlay" class="hotspot-overlay" hidden>
+              <button type="button" class="hotspot-pin" data-component="sensor" style="left: 28%; top: 64%;">
+                <span class="pin-dot" aria-hidden="true"></span>
+                <span>Sensor A</span>
+              </button>
+              <button type="button" class="hotspot-pin" data-component="controller" style="left: 20%; top: 38%;">
+                <span class="pin-dot" aria-hidden="true"></span>
+                <span>Pengendali</span>
+              </button>
+              <button type="button" class="hotspot-pin" data-component="pump" style="left: 72%; top: 66%;">
+                <span class="pin-dot" aria-hidden="true"></span>
+                <span>Pompa</span>
+              </button>
+              <button type="button" class="hotspot-pin" data-component="dashboard" style="left: 78%; top: 38%;">
+                <span class="pin-dot" aria-hidden="true"></span>
+                <span>Dasbor</span>
+              </button>
+            </div>
+
+            <!-- S03 Entry Status + Skip -->
+            <div id="entry-hud" class="entry-hud" hidden aria-live="polite">
+              <span class="entry-hud-text">Masuk greenhouse…</span>
+              <button type="button" id="skip-entry-btn" class="pill-btn pill-compact">
+                Lewati animasi
+              </button>
             </div>
 
             <div id="loading-overlay" class="loading-overlay" hidden>
@@ -91,9 +119,82 @@
             <div id="mode-badge" class="mode-badge" hidden></div>
           </div>
 
+          <!-- S04 Mission Panel -->
           <aside id="mission-panel" class="mission-panel" hidden aria-labelledby="mission-heading">
-            <h3 id="mission-heading" tabindex="-1">Kenali Sistem Irigasi</h3>
-            <p id="mission-status"></p>
+            <div class="mission-head">
+              <span class="eyebrow">MISI S04 • KENALI SISTEM</span>
+              <h3 id="mission-heading" tabindex="-1">Temukan Sensor A &amp; Alur Data</h3>
+              <p id="mission-status" class="mission-lead">
+                Sentuh <strong>Sensor A</strong> di dekat akar melon atau pilih keempat komponen di bawah ini untuk melihat perannya.
+              </p>
+            </div>
+
+            <div class="component-tabs" role="group" aria-label="Daftar komponen sistem irigasi">
+              <button type="button" class="comp-btn" data-component="sensor">
+                <span class="comp-name">1. Sensor</span>
+                <span class="comp-state" data-state-for="sensor">Belum ditinjau</span>
+              </button>
+              <button type="button" class="comp-btn" data-component="controller">
+                <span class="comp-name">2. Pengendali</span>
+                <span class="comp-state" data-state-for="controller">Belum ditinjau</span>
+              </button>
+              <button type="button" class="comp-btn" data-component="pump">
+                <span class="comp-name">3. Pompa</span>
+                <span class="comp-state" data-state-for="pump">Belum ditinjau</span>
+              </button>
+              <button type="button" class="comp-btn" data-component="dashboard">
+                <span class="comp-name">4. Dasbor</span>
+                <span class="comp-state" data-state-for="dashboard">Belum ditinjau</span>
+              </button>
+            </div>
+
+            <div id="component-detail" class="component-detail" aria-live="polite">
+              <p class="detail-placeholder">Pilih komponen pertama (<strong>Sensor A</strong>) untuk melihat definisi dan jalur datanya.</p>
+            </div>
+
+            <div class="flow-diagram" aria-label="Ringkasan alur kendali dan alur pantau">
+              <div class="flow-row">
+                <span class="flow-label">Kendali:</span>
+                <span class="flow-node" data-flow-node="sensor">Sensor</span>
+                <span aria-hidden="true">→</span>
+                <span class="flow-node" data-flow-node="controller">Pengendali</span>
+                <span aria-hidden="true">→</span>
+                <span class="flow-node" data-flow-node="pump">Pompa</span>
+              </div>
+              <div class="flow-row">
+                <span class="flow-label">Pantau:</span>
+                <span class="flow-node" data-flow-node="controller">Pengendali</span>
+                <span aria-hidden="true">→</span>
+                <span class="flow-node">Jaringan</span>
+                <span aria-hidden="true">→</span>
+                <span class="flow-node" data-flow-node="dashboard">Dasbor</span>
+              </div>
+            </div>
+
+            <section id="quiz-box" class="quiz-box" aria-labelledby="quiz-heading">
+              <div class="quiz-header">
+                <h4 id="quiz-heading">Uji Pemahaman Dua Alur</h4>
+                <span id="explore-progress" class="explore-progress">0/4 ditinjau</span>
+              </div>
+              <p id="quiz-lock-note" class="quiz-note">
+                Tinjau keempat komponen di atas terlebih dahulu untuk membuka pertanyaan alur.
+              </p>
+              <div id="quiz-options" class="quiz-options" hidden>
+                <!-- Diisi dinamis oleh main.js -->
+              </div>
+              <div id="quiz-feedback" class="quiz-feedback" aria-live="polite" hidden></div>
+            </section>
+
+            <section id="pilot-complete-box" class="pilot-complete-box" hidden aria-live="polite">
+              <h4>Pilot S01–S04 Selesai</h4>
+              <p>
+                Kamu berhasil mengenali 4 komponen serta membedakan <strong>alur kendali</strong> dan <strong>alur pantau</strong>.
+                Tahap selanjutnya (<strong>Rakit aturan S05–S09</strong>) menunggu tinjauan &amp; persetujuan untuk dibuka pada fase penuh.
+              </p>
+              <div class="complete-actions">
+                <button type="button" id="back-lobby-btn" class="pill-btn">Kembali ke lobi</button>
+              </div>
+            </section>
           </aside>
         </div>
 

@@ -418,7 +418,7 @@ export class GreenhouseScene {
     );
     pumpGroup.add(pumpBody);
     this.scene.add(pumpGroup);
-    this.hotspots.pump = { group: pumpGroup, head: pumpBody, anchor: new THREE.Vector3(px, py + 0.55, pz) };
+    this.hotspots.pump = { group: pumpGroup, head: pumpBody, anchor: new THREE.Vector3(px - 0.55, py + 0.35, pz) };
 
     // Grounded colored irrigation pipes connecting tank/pump along the beds
     const pipeMat = new THREE.MeshStandardMaterial({ color: 0x2dd4bf, roughness: 0.4 });
@@ -449,7 +449,7 @@ export class GreenhouseScene {
     dashScreen.position.set(-0.065, 0, 0);
     dashGroup.add(dashScreen);
     this.scene.add(dashGroup);
-    this.hotspots.dashboard = { group: dashGroup, head: dashScreen, anchor: new THREE.Vector3(2.1, 1.45, -5.2) };
+    this.hotspots.dashboard = { group: dashGroup, head: dashScreen, anchor: new THREE.Vector3(2.05, 1.75, -5.2) };
   }
 
   _buildWarpStreaks() {
@@ -505,12 +505,14 @@ export class GreenhouseScene {
     if (stage === 'LOBBY_READY' || stage === 'LOBBY_LOADING') {
       this.setDoorAngle(0);
       this.warpMat.opacity = 0;
+      if (this.warpStreaks) this.warpStreaks.visible = false;
       const lobbyCam = denah.camera.lobby;
       this.camera.position.set(...lobbyCam.pos);
       this.camera.lookAt(...lobbyCam.look);
     } else if (stage === 'EXPLORE') {
       this.setDoorAngle(95);
       this.warpMat.opacity = 0;
+      if (this.warpStreaks) this.warpStreaks.visible = false;
       const stopCam = denah.camera.interior_stop;
       this.camera.position.set(...stopCam.pos);
       this.camera.lookAt(...stopCam.look);
@@ -529,6 +531,7 @@ export class GreenhouseScene {
     this.camera.position.set(...frame.pos);
     this.camera.lookAt(...frame.look);
     this.warpMat.opacity = frame.warpIntensity;
+    if (this.warpStreaks) this.warpStreaks.visible = frame.warpIntensity > 0.01;
     this.camera.rotation.z = 0;
   }
 
@@ -545,12 +548,15 @@ export class GreenhouseScene {
 
   projectHotspots() {
     const rect = this.renderer.domElement.getBoundingClientRect();
+    const isNarrow = rect.width < 520;
+    const minX = isNarrow ? 21 : 14;
+    const maxX = isNarrow ? 79 : 86;
     const out = {};
     Object.entries(this.hotspots).forEach(([id, obj]) => {
       const v = obj.anchor.clone().project(this.camera);
       const visible = v.z >= -1 && v.z <= 1;
-      const xPct = Math.max(12, Math.min(88, (v.x * 0.5 + 0.5) * 100));
-      const yPct = Math.max(16, Math.min(84, (-v.y * 0.5 + 0.5) * 100));
+      const xPct = Math.max(minX, Math.min(maxX, (v.x * 0.5 + 0.5) * 100));
+      const yPct = Math.max(18, Math.min(82, (-v.y * 0.5 + 0.5) * 100));
       out[id] = { xPct, yPct, visible, width: rect.width, height: rect.height };
     });
     return out;

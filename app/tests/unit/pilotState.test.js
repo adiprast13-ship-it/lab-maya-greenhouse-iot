@@ -19,6 +19,9 @@ test('pilotState: COVER -> LOBBY_LOADING -> LOBBY_READY dan START idempoten', ()
   assert.equal(store.startEntry(), false);
   assert.equal(store.state.entryCount, 1);
   assert.equal(store.state.stage, STAGES.ENTERING);
+
+  assert.equal(store.finishEntry(), true);
+  assert.equal(store.state.stage, STAGES.EXPLORE);
 });
 
 test('computeEntryFrame: pintu terbuka >= 80 deg sebelum kamera melintasi z=0', () => {
@@ -35,4 +38,29 @@ test('computeEntryFrame: pintu terbuka >= 80 deg sebelum kamera melintasi z=0', 
   assert.equal(end.done, true);
   assert.equal(end.warpIntensity, 0);
   assert.deepEqual(end.pos, [0, 1.54, -2.4]);
+});
+
+test('pilotState S04: eksplorasi 4 komponen dan kuis dua alur tidak mereset progres saat salah', () => {
+  const store = createPilotStore();
+  store.openLab();
+  store.markLobbyReady();
+  store.startEntry();
+  store.finishEntry();
+
+  assert.equal(store.allComponentsExplored(), false);
+  ['sensor', 'controller', 'pump', 'dashboard'].forEach((id) => {
+    assert.equal(store.selectComponent(id), true);
+  });
+  assert.equal(store.allComponentsExplored(), true);
+
+  // Jawaban salah memberi petunjuk, tidak mereset eksplorasi
+  assert.equal(store.submitQuiz('opt-b'), true);
+  assert.equal(store.state.quizStatus, 'wrong');
+  assert.equal(store.state.pilotCompleted, false);
+  assert.equal(store.allComponentsExplored(), true);
+
+  // Jawaban benar menuntaskan pilot
+  assert.equal(store.submitQuiz('opt-a'), true);
+  assert.equal(store.state.quizStatus, 'correct');
+  assert.equal(store.state.pilotCompleted, true);
 });
