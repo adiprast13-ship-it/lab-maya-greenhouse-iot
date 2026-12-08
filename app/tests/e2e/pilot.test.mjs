@@ -7,9 +7,11 @@ import { chromium } from 'playwright';
 const REPORT_SHOTS_DIR = path.resolve('../CHECKPOINT_REPORTS/screenshots');
 fs.mkdirSync(REPORT_SHOTS_DIR, { recursive: true });
 
+const TEST_PORT = process.env.TEST_PORT || '4174';
+
 function startPreviewServer() {
   return new Promise((resolve, reject) => {
-    const proc = spawn('npx', ['--no-install', 'vite', 'preview', '--host', '127.0.0.1', '--port', '4173'], {
+    const proc = spawn('npx', ['--no-install', 'vite', 'preview', '--host', '127.0.0.1', '--port', TEST_PORT], {
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let output = '';
@@ -20,7 +22,7 @@ function startPreviewServer() {
 
     proc.stdout.on('data', (chunk) => {
       output += chunk.toString();
-      if (output.includes('4173')) {
+      if (output.includes(TEST_PORT)) {
         clearTimeout(timer);
         resolve(proc);
       }
@@ -39,7 +41,7 @@ async function run() {
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'],
   });
 
-  const url = 'http://127.0.0.1:4173/';
+  const url = `http://127.0.0.1:${TEST_PORT}/`;
   const errors = [];
   const externalRequests = [];
   const bgmRequestsWhenMuted = [];
@@ -51,7 +53,7 @@ async function run() {
     page.on('pageerror', (e) => errors.push(`desktop pageerror: ${e.message}`));
     page.on('request', (req) => {
       const reqUrl = req.url();
-      if (!reqUrl.startsWith('http://127.0.0.1:4173/') && !reqUrl.startsWith('data:') && !reqUrl.startsWith('blob:')) {
+      if (!reqUrl.startsWith(url) && !reqUrl.startsWith('data:') && !reqUrl.startsWith('blob:')) {
         externalRequests.push(reqUrl);
       }
       if (reqUrl.includes('bgm_exploration')) {

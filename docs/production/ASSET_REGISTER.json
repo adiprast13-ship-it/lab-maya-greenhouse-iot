@@ -1,0 +1,165 @@
+{
+  "schemaVersion": "1.0.0",
+  "updatedAtWIB": "2026-12-08T11:02:00+07:00",
+  "budgetIDR": 0,
+  "assets": [
+    {
+      "id": "AST-P0-01",
+      "priority": "P0",
+      "name": "Sampul Hero 16:9",
+      "path": "app/public/assets/THUMBNAIL_PROTOTIPE_1920x1080.png",
+      "format": "png",
+      "dimensions": "1920x1080",
+      "sizeBytes": 360855,
+      "license": "Original Project Asset (Starter v0.1)",
+      "status": "ACTIVE_PLACEHOLDER",
+      "inRuntimeBuild": true
+    },
+    {
+      "id": "AST-P0-02",
+      "priority": "P0",
+      "name": "Poster Fallback 2D",
+      "path": "app/public/assets/POSTER_FALLBACK_1920x1080.png",
+      "format": "png",
+      "dimensions": "1920x1080",
+      "sizeBytes": 502071,
+      "license": "Original Project Asset (Starter v0.1)",
+      "status": "ACTIVE_PLACEHOLDER",
+      "inRuntimeBuild": true
+    },
+    {
+      "id": "AST-P0-03",
+      "priority": "P0",
+      "name": "Procedural Glass Greenhouse Shell & Pivoted Double Doors",
+      "path": "app/src/scene/GreenhouseScene.js",
+      "format": "threejs-procedural",
+      "license": "Original Project Code",
+      "status": "VERIFIED_PASS",
+      "inRuntimeBuild": true
+    },
+    {
+      "id": "AST-P0-04",
+      "priority": "P0",
+      "name": "2 Melon Beds & 6 Procedural Trellis Vines",
+      "path": "app/src/scene/GreenhouseScene.js",
+      "format": "threejs-procedural",
+      "license": "Original Project Code",
+      "status": "VERIFIED_PASS",
+      "inRuntimeBuild": true
+    },
+    {
+      "id": "AST-P0-05",
+      "priority": "P0",
+      "name": "4 Interactive IoT Components & DOM Hotspots",
+      "path": "app/src/scene/GreenhouseScene.js",
+      "format": "threejs-and-dom",
+      "license": "Original Project Code",
+      "status": "VERIFIED_PASS",
+      "inRuntimeBuild": true
+    },
+    {
+      "id": "AST-P0-06",
+      "priority": "P0",
+      "name": "Native Red Glassy START Button",
+      "path": "app/src/styles.css",
+      "format": "html-css",
+      "license": "Original Project UI (Addendum v0.2)",
+      "status": "VERIFIED_PASS",
+      "inRuntimeBuild": true
+    },
+    {
+      "id": "AST-P0-07",
+      "priority": "P0",
+      "name": "Non-Color Status Badges & Icons (Misi 2-6)",
+      "path": "TBD_AFTER_CP02",
+      "format": "inline-svg",
+      "license": "Original Project Asset",
+      "status": "PENDING_GATE_CP01_CP02",
+      "inRuntimeBuild": false
+    },
+    {
+      "id": "AST-P1-01",
+      "priority": "P1",
+      "name": "Hero Cantaloupe Melon 3D Mesh",
+      "path": "app/public/assets/melon_cantaloupe_cc0.glb",
+      "format": "glb-v2",
+      "sizeBytes": 2381768,
+      "triangles": 19012,
+      "sha256": "40c8ec13a533b6156eee07a80ae8090bd195a0377cbe7d4937800783d48ea17d",
+      "license": "CC0 1.0 (Mint)",
+      "status": "ACTIVE_ASYNC_NEEDS_REAL_MOBILE_TEST",
+      "inRuntimeBuild": true
+    },
+    {
+      "id": "AST-P1-02",
+      "priority": "P1",
+      "name": "UI Click SFX",
+      "path": "app/public/assets/click_kenney_cc0.wav",
+      "format": "wav-pcm16-44100hz-stereo",
+      "durationSec": 0.094,
+      "sizeBytes": 16596,
+      "sha256": "359c8c98ecd48368f45b84d3a9b9d7e68cf3ac2fefcdbf32367b8482da76c9c7",
+      "license": "CC0 1.0 (Kenney)",
+      "status": "VERIFIED_PASS",
+      "inRuntimeBuild": true
+    },
+    {
+      "id": "AST-P1-03",
+      "priority": "P1",
+      "name": "Doorway Warp Accent SFX",
+      "path": "app/public/assets/warp_accent_artisticdude_cc0.wav",
+      "format": "wav-pcm24-44100hz-stereo",
+      "durationSec": 0.197,
+      "sizeBytes": 52906,
+      "sha256": "123883f006ce55feecbff11eea5f87c4493df4399989983037144570a23723c1",
+      "license": "CC0 1.0 (artisticdude)",
+      "status": "VERIFIED_PASS",
+      "inRuntimeBuild": true
+    },
+    {
+      "id": "AST-P1-04",
+      "priority": "P1",
+      "name": "Master Environment Theme & Lighting Profile",
+      "path": "TBD_AFTER_CP02",
+      "format": "threejs-and-css-tokens",
+      "license": "Original Project Asset",
+      "status": "WAITING_GATE_CP02",
+      "inRuntimeBuild": false
+    },
+    {
+      "id": "AST-P2-01",
+      "priority": "P2",
+      "name": "Optional Exploration BGM",
+      "path": "app/public/assets/bgm_exploration_kauffman_cc0.m4a",
+      "format": "m4a-aac-44100hz-stereo",
+      "durationSec": 134.4,
+      "sizeBytes": 1388177,
+      "sha256": "5a9fba62d1847902eef2f6508c100398eee5665f1a1f777a974817e863f1a9cd",
+      "license": "CC0 1.0 (Cleyton Kauffman)",
+      "status": "VERIFIED_LAZY_LOADED",
+      "inRuntimeBuild": true
+    },
+    {
+      "id": "AST-P2-02",
+      "priority": "P2",
+      "name": "Adi Original Voiceover Pack (9 Cues)",
+      "path": "PRIVATE_OFFLINE_RECORDING",
+      "format": "wav-mono-48khz",
+      "license": "Original Owner Recording (No TTS/Clone)",
+      "status": "NOT_RECORDED",
+      "inRuntimeBuild": false
+    },
+    {
+      "id": "AST-ARCHIVE-01",
+      "priority": "REJECTED_RUNTIME",
+      "name": "Reference Aluminium Greenhouse 6x8ft GLB",
+      "path": "Addendum_Greenhouse_IoT_v0.2/assets/greenhouse_aluminium_ref_cc0.glb",
+      "format": "glb-v2",
+      "sizeBytes": 269652,
+      "sha256": "01062d6f2067ed8327adf753e744aa92a31ca2d6817d4642529d07ea4b46ef82",
+      "license": "CC0 1.0 (Innerscene)",
+      "status": "EXCLUDED_FAILED_DOOR_GATE",
+      "inRuntimeBuild": false
+    }
+  ]
+}

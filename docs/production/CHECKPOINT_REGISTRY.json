@@ -1,0 +1,55 @@
+{
+  "updatedAtWIB": "2026-12-08T11:00:00+07:00",
+  "baselineRevision": "fc4689d",
+  "masterProductionTrack": [
+    {
+      "id": "MP-CP00",
+      "name": "Audit Baseline, Gap Analysis & Registry",
+      "status": "PASS_WITH_BLOCKER",
+      "blockers": ["BLK-001"],
+      "artifacts": [
+        "docs/production/01_AUDIT_DAN_GAP_ANALYSIS.md",
+        "docs/production/04_AUDIT_ALAT_IMAGE_DAN_AUDIO.md",
+        "docs/production/PRODUCTION_REGISTRY.json",
+        "docs/production/CHECKPOINT_REGISTRY.json"
+      ]
+    },
+    {
+      "id": "MP-CP01",
+      "name": "Storyboard 6 Misi / 28 Scene & Asset Register P0/P1/P2",
+      "status": "WAITING_OWNER_APPROVAL",
+      "gate": "GATE-CP01",
+      "artifacts": [
+        "docs/production/02_STORYBOARD_6_MISI_28_SCENE.md",
+        "docs/production/03_ASSET_REGISTER_P0_P1_P2.md",
+        "docs/production/ASSET_REGISTER.json"
+      ]
+    },
+    {
+      "id": "MP-CP02",
+      "name": "Konsep Master Greenhouse, Peta Objek & 3 Alternatif Environment",
+      "status": "WAITING_OWNER_APPROVAL",
+      "gate": "GATE-CP02",
+      "artifacts": [
+        "docs/production/05_KONSEP_MASTER_GREENHOUSE_DAN_PETA_OBJEK.md",
+        "docs/production/06_ALTERNATIF_KONSEP_ENVIRONMENT.md",
+        "docs/production/concepts/concept_A_teal_glass_lab.png",
+        "docs/production/concepts/concept_B_daylight_conservatory.png",
+        "docs/production/concepts/concept_C_cyber_botanical.png"
+      ]
+    },
+    {
+      "id": "MP-CP03",
+      "name": "Produksi Aset Final & Implementasi Misi 2-6 / Dasbor Final",
+      "status": "LOCKED",
+      "dependsOn": ["GATE-CP01", "GATE-CP02"]
+    }
+  ],
+  "pilotStarterHistory": [
+    { "id": "CP00", "status": "PASS", "report": "CHECKPOINT_REPORTS/CP00-2026-12-07.md" },
+    { "id": "CP01", "status": "PASS", "revision": "f98f7bc", "report": "CHECKPOINT_REPORTS/CP01-2026-12-08.md" },
+    { "id": "CP02", "status": "PASS", "revision": "2447248", "report": "CHECKPOINT_REPORTS/CP02-2026-12-08.md" },
+    { "id": "CP03", "status": "PASS", "revision": "fc4689d", "report": "CHECKPOINT_REPORTS/CP03-2026-12-08.md" },
+    { "id": "CP04", "status": "WAITING_GATE", "revision": "fc4689d", "report": "CHECKPOINT_REPORTS/CP04-2026-12-08.md" }
+  ]
+}
