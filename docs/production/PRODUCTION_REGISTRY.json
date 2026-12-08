@@ -1,13 +1,21 @@
 {
-  "schemaVersion": "1.1.0",
+  "schemaVersion": "2.0.0",
   "projectId": "GHS-001",
-  "projectName": "Smart Greenhouse IoT Sekolah (Lab Maya KKA XII)",
-  "updatedAtWIB": "2026-12-08T12:48:00+07:00",
+  "projectName": "Lab Maya Smart Greenhouse IoT — From Manual Farming to Smart Farming",
+  "updatedAtWIB": "2026-12-08T13:07:00+07:00",
   "workspacePath": "/Volumes/ADI/Lab Maya Greenhouse",
+  "masterBlueprint": {
+    "sourcePath": "/Volumes/ADI/Katana/MASTER_PRODUCTION_BLUEPRINT_v1.0.md",
+    "archivedPath": "docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md",
+    "sha256": "c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef",
+    "lines": 2506,
+    "bytes": 71977,
+    "verifiedReadable": true
+  },
   "git": {
     "branch": "pilot/ghs-001",
     "baselineAppRevision": "fc4689d",
-    "baselineScope": "Pilot S01-S04 (Cover, Lobby 3D/2D, Door-Open Warp 1.55s, S04 Hotspots & Two-Flow Quiz)"
+    "baselineAppSourceUnchanged": true
   },
   "guardrails": {
     "budgetMaxIDR": 0,
@@ -16,7 +24,6 @@
     "allowDeployOrPush": false,
     "allowModifyOtherRepos": false,
     "ttsForProductionVoiceover": false,
-    "starterV01IsNotBlueprintReplacement": true,
     "noBulkAssetProductionBeforeCP02": true,
     "noFinalDashboardBeforeApproval": true
   },
@@ -24,41 +31,42 @@
     {
       "id": "BLK-001",
       "severity": "HIGH",
-      "status": "OPEN",
-      "title": "Dokumen MASTER PRODUCTION BLUEPRINT v1.0 belum tersedia di workspace",
-      "ownerDecision": "Biarkan tetap OPEN sampai MASTER PRODUCTION BLUEPRINT v1.0 tersedia; jangan gunakan Starter v0.1 sebagai pengganti; laporkan daftar penyelarasan setelah dokumen tersedia.",
-      "evidence": "Tidak ditemukan di workspace lokal maupun Google Drive sumber."
+      "status": "CLOSED_VERIFIED",
+      "title": "MASTER_PRODUCTION_BLUEPRINT_v1.0.md telah diverifikasi dapat dibaca dan disalin ke docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md",
+      "closedAtWIB": "2026-12-08T12:54:36+07:00",
+      "sha256": "c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef"
     }
   ],
   "activeGates": [
     {
-      "gateId": "GATE-CP01",
-      "name": "Persetujuan Terpisah CP01 — Storyboard 6 Misi / 28 Scene & Asset Register P0/P1/P2",
+      "gateId": "CP01",
+      "name": "Learning Design Lock (Storyboard S00-S27, Learning Objectives, Mission Matrix, Assessment Rubric, Master Asset Register)",
       "status": "WAITING_SEPARATE_OWNER_APPROVAL",
-      "workingStructureApproved": true,
-      "finalApproved": false,
       "deliverables": [
+        "docs/production/07_ALIGNMENT_DELTA_BLUEPRINT_v1.0.md",
+        "docs/production/LEARNING_OBJECTIVES.md",
         "docs/production/02_STORYBOARD_6_MISI_28_SCENE.md",
+        "docs/production/manifests/scenes_v1.0.json",
+        "docs/production/MISSION_MATRIX.md",
+        "docs/production/ASSESSMENT_RUBRIC.md",
         "docs/production/03_ASSET_REGISTER_P0_P1_P2.md",
         "docs/production/ASSET_REGISTER.json"
       ]
     },
     {
-      "gateId": "GATE-CP02",
-      "name": "Persetujuan Terpisah CP02 — Mockup Prioritas Opsi B, Perbandingan A/B/C Kamera Sama, Peta Objek & Rute Pintu",
+      "gateId": "CP02",
+      "name": "Master World Design Lock (3 Preview Kamera Identik Selaras Bab VIII/X, Prioritas Mockup Opsi B, Peta 11 Lokasi & Rute Pintu)",
       "status": "WAITING_SEPARATE_OWNER_APPROVAL",
-      "mockupPriority": "Option B — Daylight Agritech Conservatory (mockup only, not final production)",
-      "finalApproved": false,
+      "mockupPriority": "Option B — Daylight Agritech Conservatory",
       "deliverables": [
         "docs/production/05_KONSEP_MASTER_GREENHOUSE_DAN_PETA_OBJEK.md",
         "docs/production/06_ALTERNATIF_KONSEP_ENVIRONMENT.md",
-        "docs/production/concepts/concept_A_teal_glass_lab.png",
         "docs/production/concepts/concept_B_daylight_conservatory.png",
-        "docs/production/concepts/concept_C_cyber_botanical.png",
+        "docs/production/concepts/concept_A_teal_glass_lab.png",
+        "docs/production/concepts/concept_D_bright_school_lab.png",
         "docs/production/concepts/concept_ABC_same_camera_compare.png",
         "docs/production/concepts/concept_B_map_and_camera_route.png"
       ]
     }
-  ],
-  "reviewBundle": "docs/production/REVIEW_BUNDLE_CP01_CP02.md"
+  ]
 }

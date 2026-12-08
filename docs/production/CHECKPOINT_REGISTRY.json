@@ -1,62 +1,24 @@
 {
-  "updatedAtWIB": "2026-12-08T12:52:00+07:00",
-  "baselineAppRevision": "fc4689d",
-  "openBlockers": [
-    {
-      "id": "BLK-001",
-      "status": "OPEN",
-      "rule": "Biarkan terbuka sampai MASTER PRODUCTION BLUEPRINT v1.0 tersedia di workspace; jangan gunakan Starter v0.1 sebagai pengganti."
-    }
-  ],
-  "masterProductionTrack": [
-    {
-      "id": "MP-CP00",
-      "name": "Audit Baseline, Registry & Audit Alat Rp0",
-      "status": "PASS_WITH_OPEN_BLOCKER",
-      "blockers": ["BLK-001"],
-      "artifacts": [
-        "docs/production/01_AUDIT_DAN_GAP_ANALYSIS.md",
-        "docs/production/04_AUDIT_ALAT_IMAGE_DAN_AUDIO.md",
-        "docs/production/PRODUCTION_REGISTRY.json",
-        "docs/production/CHECKPOINT_REGISTRY.json"
-      ]
-    },
-    {
-      "id": "MP-CP01",
-      "name": "Struktur Kerja Storyboard 6 Misi / 28 Scene & Asset Register P0/P1/P2",
-      "status": "WAITING_SEPARATE_CP01_APPROVAL",
-      "workingStructureOnly": true,
-      "finalApproved": false,
-      "gate": "GATE-CP01",
-      "artifacts": [
-        "docs/production/02_STORYBOARD_6_MISI_28_SCENE.md",
-        "docs/production/03_ASSET_REGISTER_P0_P1_P2.md",
-        "docs/production/ASSET_REGISTER.json"
-      ]
-    },
-    {
-      "id": "MP-CP02",
-      "name": "Mockup Prioritas Opsi B, Perbandingan A/B/C Kamera Identik, Peta Objek & Rute Pintu",
-      "status": "WAITING_SEPARATE_CP02_APPROVAL",
-      "mockupPriority": "Option B (Daylight Agritech Conservatory)",
-      "finalApproved": false,
-      "gate": "GATE-CP02",
-      "artifacts": [
-        "docs/production/05_KONSEP_MASTER_GREENHOUSE_DAN_PETA_OBJEK.md",
-        "docs/production/06_ALTERNATIF_KONSEP_ENVIRONMENT.md",
-        "docs/production/concepts/concept_A_teal_glass_lab.png",
-        "docs/production/concepts/concept_B_daylight_conservatory.png",
-        "docs/production/concepts/concept_C_cyber_botanical.png",
-        "docs/production/concepts/concept_ABC_same_camera_compare.png",
-        "docs/production/concepts/concept_B_map_and_camera_route.png"
-      ]
-    },
-    {
-      "id": "MP-CP03",
-      "name": "Produksi Aset Final, Implementasi Misi 2-6 & Dasbor Final",
-      "status": "LOCKED",
-      "dependsOn": ["GATE-CP01", "GATE-CP02", "BLK-001"]
-    }
-  ],
-  "reviewBundle": "docs/production/REVIEW_BUNDLE_CP01_CP02.md"
+  "schemaVersion": "2.0.0",
+  "updatedAtWIB": "2026-12-08T13:07:00+07:00",
+  "blueprintSha256": "c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef",
+  "blockerBLK001": "CLOSED_VERIFIED",
+  "checkpoints": [
+    { "id": "CP00", "name": "Project Audit", "status": "PASS", "evidence": "evidence/checkpoints/CP00/REPORT.md" },
+    { "id": "CP01", "name": "Learning Design Lock", "status": "WAITING_SEPARATE_OWNER_APPROVAL", "evidence": "evidence/checkpoints/CP01/REPORT.md" },
+    { "id": "CP02", "name": "Master World Design Lock", "status": "WAITING_SEPARATE_OWNER_APPROVAL", "evidence": "evidence/checkpoints/CP02/REPORT.md" },
+    { "id": "CP03", "name": "Core Simulation (Misi 1)", "status": "LOCKED" },
+    { "id": "CP04", "name": "Virtual Hardware (Misi 2)", "status": "LOCKED" },
+    { "id": "CP05", "name": "IoT and MQTT (Misi 3)", "status": "LOCKED" },
+    { "id": "CP06", "name": "Algorithm and OOP Runtime (Misi 4)", "status": "LOCKED" },
+    { "id": "CP07", "name": "Fault and Debugging (Misi 5)", "status": "LOCKED" },
+    { "id": "CP08", "name": "Vertical Slice Acceptance (Bed A)", "status": "LOCKED" },
+    { "id": "CP09", "name": "Final Asset Production", "status": "LOCKED" },
+    { "id": "CP10", "name": "Audio Integration", "status": "LOCKED" },
+    { "id": "CP11", "name": "Assessment and Report (Misi 6)", "status": "LOCKED" },
+    { "id": "CP12", "name": "Optional Bed B", "status": "LOCKED" },
+    { "id": "CP13", "name": "Final QA (QA01-QA50)", "status": "LOCKED" },
+    { "id": "CP14", "name": "Release Candidate", "status": "LOCKED" },
+    { "id": "CP15", "name": "Owner Acceptance", "status": "LOCKED" }
+  ]
 }

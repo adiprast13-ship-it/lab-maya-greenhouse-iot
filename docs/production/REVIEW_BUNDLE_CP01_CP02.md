@@ -1,61 +1,34 @@
-# Bundel Review CP01 & CP02 — Smart Greenhouse IoT Sekolah
+# Bundel Review CP01 & CP02 (Selaras `MASTER_PRODUCTION_BLUEPRINT_v1.0.md`)
 
-- **Tanggal/WIB:** 2026-12-08 12:53 WIB
-- **Cabang & Revisi:** `pilot/ghs-001` (kode aplikasi baseline tetap di `fc4689d`; bundel dokumentasi & mockup pada revisi terbaru git)
-- **Biaya:** **Rp0** (seluruh render, audit, dan tes berjalan lokal tanpa API berbayar, tanpa instalasi global, tanpa deploy/push)
-- **Status Blocker `BLK-001`:** **`OPEN`** — `MASTER PRODUCTION BLUEPRINT v1.0` belum tersedia di workspace. **Starter v0.1 tidak digunakan sebagai pengganti blueprint.** Begitu dokumen tersedia di workspace, akan langsung dilakukan audit delta dan dilaporkan poin penyelarasan yang dibutuhkan.
+- **Tanggal/WIB:** 2026-12-08 13:08 WIB
+- **Status `BLK-001`:** **`CLOSED_VERIFIED`** — `MASTER_PRODUCTION_BLUEPRINT_v1.0.md` diverifikasi dapat dibaca (`2.506` baris, `71.977` byte, SHA256 `c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef`) dan diarsipkan di `docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md`.
+- **Biaya:** **Rp0** • **Kode Baseline `app/src/`:** Utuh (`fc4689d`, 0 perubahan) • **Tidak mulai ulang, tidak produksi aset massal, tidak bangun dasbor final, tidak deploy.**
 
----
+## 1. Laporan Penyelarasan (Delta vs Blueprint v1.0)
+Lihat rincian 9 area penyelarasan di [07_ALIGNMENT_DELTA_BLUEPRINT_v1.0.md](./07_ALIGNMENT_DELTA_BLUEPRINT_v1.0.md):
+1. **State 0 Konvensional:** Tidak menampilkan sensor/ESP32/dashboard sebelum dipasang siswa; hanya tanaman, media, pompa, tangki, selang, & sakelar manual (perangkat IoT dipisah ke layer foreground).
+2. **Storyboard Kanonis `S00`–`S27`:** Menambahkan `S01` Player Identity, `S02` Briefing, `S04` Manual Irrigation tanpa angka digital sensor, `S07–S10` Workshop/ESP32/MOSFET/Wiring/Kalibrasi, `S11–S13` MQTT 2s + Dashboard Builder kosong, `S14–S18` Flowchart + OOP 3 kelas + **JavaScript sandbox** `T01–T10`, `S19–S22` Stale 6s / Sensor Timeout 10s / **Fault Latch terkunci**, `S23–S27` Evaluasi manual vs auto + **Bed B opsional (`S24`)**.
+3. **Rubrik 100 Poin:** Diubah dari 20/35/30/15 ke **10 / 20 / 15 / 30 / 20 / 5** (KKM 75 + pisah nilai otomatis vs review guru).
+4. **Master Asset Register:** Diperluas ke 45 aset visual/UI/FX (`BG-001..011`, `OBJ-001..019`, `CHR-001..002`, `FX-001..008`, `UI-001..005`) + 15 audio (`AUD-001..015`) + 26 dubbing (`DUB-S02..S27`) lengkap dengan 14 metadata wajib.
+5. **Art Direction Bab VIII & X:** Opsi C lama (*Cyber-Botanical* grid neon) melanggar larangan neon/cyberpunk sehingga diganti **Opsi D (*Bright School Practical Greenhouse*)**.
+6. **Workflow & Evidence:** Selaras `CP00`–`CP15`, `QA01`–`QA50`, dan laporan Bab XIX di `evidence/checkpoints/CP00..CP02/REPORT.md`.
 
-## 1. Status Audit Baseline & Pekerjaan Non-Locking
+## 2. Paket Persetujuan Terpisah — CP01 (`Learning Design Lock`)
+- [LEARNING_OBJECTIVES.md](./LEARNING_OBJECTIVES.md)
+- [02_STORYBOARD_6_MISI_28_SCENE.md](./02_STORYBOARD_6_MISI_28_SCENE.md) (`S00`–`S27`) & [manifests/scenes_v1.0.json](./manifests/scenes_v1.0.json) (17 field/scene)
+- [MISSION_MATRIX.md](./MISSION_MATRIX.md) & [ASSESSMENT_RUBRIC.md](./ASSESSMENT_RUBRIC.md)
+- [03_ASSET_REGISTER_P0_P1_P2.md](./03_ASSET_REGISTER_P0_P1_P2.md) & [ASSET_REGISTER.json](./ASSET_REGISTER.json) (14 metadata/aset)
+- Laporan Bab XIX: `evidence/checkpoints/CP01/REPORT.md`
 
-| Pemeriksaan | Hasil Aktual | Catatan |
-|---|---|---|
-| **Kode Aplikasi Baseline (`app/src/`)** | **Utuh (tidak diubah sejak `fc4689d`)** | Tidak membuat ulang proyek, tidak membuat dasbor final, tidak memproduksi aset massal. |
-| **Unit Test (`npm run test:unit`)** | **4/4 PASS** (`node --test`) | Termasuk invariant `doorAngleDeg >= 80°` sebelum `z <= 0`, idempotensi `START`, & logika S04. |
-| **Production Build (`npm run build`)** | **PASS** (`dist/assets/index-*.js`: `619,35 KB` / `162,01 KB` gzip) | Temuan non-locking: perlu code-split Three.js (`manualChunks`/dynamic import) pada fase implementasi agar muat sampul awal <50 KB. |
-| **Playwright E2E (`npm run test:e2e`, port `4174`)** | **`PILOT E2E PASS (P01-P06, P08)`** | Teruji desktop `1280×720`, mobile touch `360×800`, keyboard `Enter`/Tab, `prefers-reduced-motion: reduce`, WebGL-off 2D, 0 request eksternal, 0 load BGM saat mute. |
-| **Fixture Validator (`python3 qa/validate_fixture.py`)** | **`PASS`** | 14 kasus independen + komparasi 1 vs 2 ambang + isolasi bedeng + silence/recovery + telemetri. |
-| **Checksum Addendum (`shasum -a 256 -c SHA256SUMS.txt`)** | **`7/7 OK`** | Seluruh aset CC0 terverifikasi utuh. |
-| **Isolasi Repo `Lab_Maya_HACCP_K3`** | **Bersih (`0` perubahan)** | Tidak tersentuh. |
-| **Uji Belum Berjalan (`NOT_RUN`)** | **`P07` (iPhone/Safari nyata) & Review Independen Codex** | Emulasi Chrome tidak diklaim sebagai bukti iPhone fisik. |
+## 3. Paket Persetujuan Terpisah — CP02 (`Master World Design Lock`)
+- **3 Preview Visual Kamera Identik (Patuh Natural Tropical Greenhouse, Tanpa Neon/Cyberpunk):**
+  1. **Opsi B — *Daylight Agritech Conservatory* ★ *(Prioritas Mockup CP02)*:** [concept_B_daylight_conservatory.png](./concepts/concept_B_daylight_conservatory.png)
+  2. **Opsi A — *Warm Tropical Shadehouse (Teal)*:** [concept_A_teal_glass_lab.png](./concepts/concept_A_teal_glass_lab.png)
+  3. **Opsi D — *Bright School Practical Greenhouse* *(Pengganti Opsi C non-neon)*:** [concept_D_bright_school_lab.png](./concepts/concept_D_bright_school_lab.png)
+- **Papan Perbandingan 3 Kolom Kamera Identik:** [concept_ABC_same_camera_compare.png](./concepts/concept_ABC_same_camera_compare.png)
+- **Peta Dunia 11 Lokasi & Rute Kamera Melewati Pintu (`95° >= 80°` sebelum `z = 0`):** [concept_B_map_and_camera_route.png](./concepts/concept_B_map_and_camera_route.png)
+- Dokumen & Laporan: [05_KONSEP_MASTER_GREENHOUSE_DAN_PETA_OBJEK.md](./05_KONSEP_MASTER_GREENHOUSE_DAN_PETA_OBJEK.md), [06_ALTERNATIF_KONSEP_ENVIRONMENT.md](./06_ALTERNATIF_KONSEP_ENVIRONMENT.md), `evidence/checkpoints/CP02/REPORT.md`.
 
----
-
-## 2. Paket Review Terpisah — GATE CP01 (Struktur Kerja, Belum Persetujuan Final)
-
-- **Storyboard Lengkap 6 Misi & 28 Scene (`SC-01` s.d. `SC-28`):** [02_STORYBOARD_6_MISI_28_SCENE.md](./02_STORYBOARD_6_MISI_28_SCENE.md)
-  - Setiap scene kini memuat tegas: **Apa yang Siswa Lakukan (Aksi Nyata)**, **Syarat Lulus Scene**, dan **Bukti Hasil Siswa**.
-  - Misi bukan sekadar klik hotspot — mencakup praktik nyata:
-    1. **Memasang perangkat virtual:** `SC-04`, `SC-05`, `SC-16` (pasang Sensor A/B, Pengendali, Pompa/Tandon, kabel sinyal/aktuator, & jalur selang irigasi ke slot yang benar + uji kontinuitas).
-    2. **Menyetel koneksi IoT:** `SC-06`, `SC-07`, `SC-09` (atur ID perangkat, topik telemetri, interval kirim, pairing subscribe Dasbor, & smoke test putus-sambung jaringan).
-    3. **Mengubah kode:** `SC-13` (aturan dua ambang/histeresis), `SC-16`, `SC-17` (kelas `PengendaliIrigasi` & 2 instans `bedeng_a`/`bedeng_b`), `SC-22` (sisipkan guard validasi `no_data`, `invalid`, `stale >= 10 s` sebelum cabang ambang).
-    4. **Menguji dan memperbaiki:** `SC-11..15`, `SC-18..25` (prediksi, uji batas `34/35/44/45`, kontras angka `40`, loncat waktu `9s/10s`, sensor putus vs dasbor offline, komparasi Before/After input identik, batch 14 kasus deterministik, & laporan).
-- **Asset Register Prioritas P0, P1, P2:** [03_ASSET_REGISTER_P0_P1_P2.md](./03_ASSET_REGISTER_P0_P1_P2.md) & [ASSET_REGISTER.json](./ASSET_REGISTER.json)
-  - Memasukkan kebutuhan P0 kit instalasi perangkat virtual (`AST-P0-05`), jalur selang 3D/2D (`AST-P0-06`), ikon non-warna (`AST-P0-08`), dan panel konfigurasi IoT/editor kode (`AST-P0-09`) dengan status terkunci sampai persetujuan gerbang.
-
----
-
-## 3. Paket Review Terpisah — GATE CP02 (Mockup Prioritas Opsi B, Belum Produksi Final)
-
-- **Perbandingan A / B / C Sudut Kamera Identik:** [concept_ABC_same_camera_compare.png](./concepts/concept_ABC_same_camera_compare.png)
-- **Preview Individual Kamera Identik (`pos luar [8,5,11]`; `pos dalam [0.55,1.62,-1.55]`):**
-  1. **Opsi B — *Daylight Agritech Conservatory* (PRIORITAS MOCKUP CP02):** [concept_B_daylight_conservatory.png](./concepts/concept_B_daylight_conservatory.png)
-     - Memperlihatkan tampak luar 3/4 greenhouse kaca pagi transparan + 6 rambatan melon samar + tombol **`START` merah glassy teks putih** di bawah diorama, serta tampak dalam **Bed A**, **Sensor A** (dekat akar + kabel sinyal ke Pengendali), dan **jalur selang irigasi** (Tandon → Pompa → manifold → pipa Bed A/B + 3 cabang drip).
-  2. **Opsi A — *Teal Glass Lab* (Pembanding):** [concept_A_teal_glass_lab.png](./concepts/concept_A_teal_glass_lab.png)
-  3. **Opsi C — *Cyber-Botanical Blueprint Studio* (Pembanding):** [concept_C_cyber_botanical.png](./concepts/concept_C_cyber_botanical.png)
-- **Peta Penempatan Objek & Rute Kamera Melintasi Pintu:**
-  - Diagram visual 2D top-down + jadwal sudut pintu (`95° >= 80°` pada `t = 480 ms` sebelum `crossing z = 0` pada `t = 700 ms`): [concept_B_map_and_camera_route.png](./concepts/concept_B_map_and_camera_route.png)
-  - Spesifikasi koordinat lengkap & 7 preset kamera: [05_KONSEP_MASTER_GREENHOUSE_DAN_PETA_OBJEK.md](./05_KONSEP_MASTER_GREENHOUSE_DAN_PETA_OBJEK.md)
-  - Analisis perbandingan & catatan kontras WCAG Opsi B: [06_ALTERNATIF_KONSEP_ENVIRONMENT.md](./06_ALTERNATIF_KONSEP_ENVIRONMENT.md)
-
----
-
-## 4. Keputusan Terpisah yang Diminta dari Owner
-
-1. **Persetujuan CP01 (Terpisah):**
-   - Apakah struktur kerja **6 Misi & 28 Scene** (`02_STORYBOARD_6_MISI_28_SCENE.md`) dan **Asset Register P0/P1/P2** (`03_ASSET_REGISTER_P0_P1_P2.md`) disetujui untuk lanjut ke tahap perincian/sinkronisasi (dengan catatan `BLK-001` tetap `OPEN` sampai `MASTER PRODUCTION BLUEPRINT v1.0` tersedia)?
-2. **Persetujuan CP02 (Terpisah):**
-   - Apakah mockup **Opsi B (*Daylight Agritech Conservatory*)**, **peta penempatan objek**, dan **rute kamera melewati pintu** disetujui (atau perlu revisi visual pada mockup B sebelum masuk ke tahap produksi)?
-3. **Tindak Lanjut `BLK-001`:**
-   - Saat `MASTER PRODUCTION BLUEPRINT v1.0` sudah tersedia di workspace, beri tahu lokasi berkasnya agar daftar penyelarasan (delta) segera disusun.
+## 4. Verifikasi Baseline Aplikasi
+- `npm run test:unit` (4/4 PASS), `npm run build` (PASS), `npm run test:e2e` (`PILOT E2E PASS P01-P06, P08`), `validate_fixture.py` (PASS), `git diff fc4689d -- app/src/` (0 perubahan), `Lab_Maya_HACCP_K3` (0 perubahan).
+- `NOT_RUN`: iPhone/Safari fisik (`P07`), Laptop Core i3 8 GB, Firefox, dan review independen Codex.

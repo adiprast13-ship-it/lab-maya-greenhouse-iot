@@ -1,0 +1,1001 @@
+{
+  "schemaVersion": "1.0.0",
+  "blueprintReference": "docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md",
+  "blueprintSha256": "c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef",
+  "approvalStatus": "WAITING_SEPARATE_OWNER_APPROVAL_CP01",
+  "totalScenes": 28,
+  "scenes": [
+    {
+      "scene_id": "S00",
+      "title": "Cover",
+      "mission": "Pembuka",
+      "world_state": 0,
+      "learning_objective": "Sesuai Pembuka — Cover (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Awal aplikasi",
+      "background": "BG-001",
+      "foreground_assets": [
+        "UI-002"
+      ],
+      "hotspots": [
+        "btn-start",
+        "btn-guide"
+      ],
+      "interaction": "Klik/Enter Start atau Panduan",
+      "student_instruction": "Tekan START untuk memulai Lab Maya Smart Greenhouse.",
+      "dubbing": null,
+      "sfx_and_bgm": [
+        "AUD-001 (opsional)"
+      ],
+      "state_changes": [
+        "session.started=true"
+      ],
+      "validator": "val_cover_nav",
+      "fail_condition": "Halaman gagal render",
+      "feedback": "Tampilkan fallback 2D/teks.",
+      "pass_condition": "Siswa menekan START",
+      "next_scene": "S01",
+      "learning_evidence_saved": "sessionStartTimestamp"
+    },
+    {
+      "scene_id": "S01",
+      "title": "Player Identity",
+      "mission": "Pembuka",
+      "world_state": 0,
+      "learning_objective": "Sesuai Pembuka — Player Identity (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-001",
+      "foreground_assets": [
+        "UI-002"
+      ],
+      "hotspots": [
+        "input-name",
+        "btn-continue"
+      ],
+      "interaction": "Memasukkan nama siswa lokal",
+      "student_instruction": "Masukkan namamu untuk dicatat di Engineering Journal lokal.",
+      "dubbing": null,
+      "sfx_and_bgm": [
+        "AUD-015"
+      ],
+      "state_changes": [
+        "journal.studentIdentity"
+      ],
+      "validator": "val_identity_nonempty",
+      "fail_condition": "Nama kosong",
+      "feedback": "Isi nama terlebih dahulu.",
+      "pass_condition": "Nama terisi valid lokal",
+      "next_scene": "S02",
+      "learning_evidence_saved": "studentIdentityLocal"
+    },
+    {
+      "scene_id": "S02",
+      "title": "Project Briefing",
+      "mission": "Pembuka",
+      "world_state": 0,
+      "learning_objective": "Sesuai Pembuka — Project Briefing (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-002",
+      "foreground_assets": [
+        "CHR-001",
+        "CHR-002"
+      ],
+      "hotspots": [
+        "btn-accept-brief"
+      ],
+      "interaction": "Mendengarkan/membaca penugasan petugas",
+      "student_instruction": "Simak masalah penyiraman manual dan terima penugasan Junior IoT Engineer.",
+      "dubbing": "DUB-S02",
+      "sfx_and_bgm": [
+        "AUD-002",
+        "AUD-015"
+      ],
+      "state_changes": [
+        "missions.briefingDone=true"
+      ],
+      "validator": "val_briefing_ack",
+      "fail_condition": "Briefing belum selesai",
+      "feedback": "Selesaikan briefing sebelum masuk.",
+      "pass_condition": "Siswa mengonfirmasi penugasan",
+      "next_scene": "S03",
+      "learning_evidence_saved": "briefingAck"
+    },
+    {
+      "scene_id": "S03",
+      "title": "Enter Greenhouse",
+      "mission": "Misi 1",
+      "world_state": 0,
+      "learning_objective": "Sesuai Misi 1 — Enter Greenhouse (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-003",
+      "foreground_assets": [
+        "BG-004",
+        "OBJ-001",
+        "OBJ-005",
+        "OBJ-006",
+        "OBJ-007",
+        "OBJ-008"
+      ],
+      "hotspots": [
+        "door-entrance",
+        "bed-a",
+        "pump-station"
+      ],
+      "interaction": "Membuka pintu dan eksplorasi greenhouse konvensional (State 0)",
+      "student_instruction": "Buka pintu greenhouse dan amati Bed A, tangki air, pompa, selang, dan sakelar manual.",
+      "dubbing": "DUB-S03",
+      "sfx_and_bgm": [
+        "AUD-003",
+        "AUD-002"
+      ],
+      "state_changes": [
+        "door.open=true",
+        "camera=interior"
+      ],
+      "validator": "val_enter_state0",
+      "fail_condition": "Pintu belum terbuka / area belum diamati",
+      "feedback": "Buka pintu dan periksa Bed A serta stasiun pompa.",
+      "pass_condition": "Pintu terbuka >=80 deg sebelum crossing; area utama diamati",
+      "next_scene": "S04",
+      "learning_evidence_saved": "state0ExplorationLog"
+    },
+    {
+      "scene_id": "S04",
+      "title": "Manual Irrigation",
+      "mission": "Misi 1",
+      "world_state": 0,
+      "learning_objective": "Sesuai Misi 1 — Manual Irrigation (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-004",
+      "foreground_assets": [
+        "BG-005",
+        "OBJ-002",
+        "OBJ-003",
+        "OBJ-004",
+        "OBJ-006",
+        "OBJ-007",
+        "OBJ-008",
+        "FX-001"
+      ],
+      "hotspots": [
+        "switch-manual",
+        "time-fast-forward",
+        "bed-a-inspect"
+      ],
+      "interaction": "Menyalakan/mematikan pompa manual, percepat waktu, uji petugas pergi & lupa matikan (tanpa angka digital sensor)",
+      "student_instruction": "Periksa media secara visual, operasikan sakelar pompa, lalu jalankan skenario tanpa petugas dan lupa mematikan.",
+      "dubbing": "DUB-S04",
+      "sfx_and_bgm": [
+        "AUD-004",
+        "AUD-005",
+        "AUD-006",
+        "AUD-007"
+      ],
+      "state_changes": [
+        "bedA.moistureIndex",
+        "pump.manualStatus",
+        "clock.virtualTime"
+      ],
+      "validator": "val_manual_scenarios",
+      "fail_condition": "Belum melakukan siklus ON/OFF atau belum jalankan 2 skenario gagal",
+      "feedback": "Lakukan penyiraman ON-OFF dan jalankan kedua skenario gangguan manual.",
+      "pass_condition": "Siklus ON/OFF mengubah media + 2 skenario gagal selesai",
+      "next_scene": "S05",
+      "learning_evidence_saved": "manualIrrigationHistory"
+    },
+    {
+      "scene_id": "S05",
+      "title": "Problem Identification",
+      "mission": "Misi 1",
+      "world_state": 0,
+      "learning_objective": "Sesuai Misi 1 — Problem Identification (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-004",
+      "foreground_assets": [
+        "UI-001"
+      ],
+      "hotspots": [
+        "journal-notes",
+        "problem-checklist"
+      ],
+      "interaction": "Mencatat observasi & mengidentifikasi minimal 2 kelemahan sistem konvensional",
+      "student_instruction": "Catat hasil pengamatanmu dan identifikasi minimal dua kelemahan sistem manual.",
+      "dubbing": "DUB-S05",
+      "sfx_and_bgm": [
+        "AUD-014",
+        "AUD-015"
+      ],
+      "state_changes": [
+        "missions.M1=PASSED_OR_REVIEW_REQUIRED"
+      ],
+      "validator": "val_problem_report",
+      "fail_condition": "Kelemahan teridentifikasi < 2 atau observasi kosong",
+      "feedback": "Tuliskan minimal dua kelemahan berdasarkan percobaan manual tadi.",
+      "pass_condition": ">=2 kelemahan valid tercatat; jawaban terbuka bertanda review guru",
+      "next_scene": "S06",
+      "learning_evidence_saved": "problemIdentificationReport"
+    },
+    {
+      "scene_id": "S06",
+      "title": "Design Solution",
+      "mission": "Misi 2",
+      "world_state": 0,
+      "learning_objective": "Sesuai Misi 2 — Design Solution (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-008",
+      "foreground_assets": [
+        "UI-004"
+      ],
+      "hotspots": [
+        "slot-input",
+        "slot-process",
+        "slot-output"
+      ],
+      "interaction": "Menyusun arsitektur Input-Process-Output sistem irigasi",
+      "student_instruction": "Tentukan komponen Input, Process, dan Output untuk mengatasi masalah penyiraman manual.",
+      "dubbing": "DUB-S06",
+      "sfx_and_bgm": [
+        "AUD-015"
+      ],
+      "state_changes": [
+        "design.architectureValid=true"
+      ],
+      "validator": "val_ipo_architecture",
+      "fail_condition": "Blok IPO tidak sesuai fungsi",
+      "feedback": "Sensor = Input, ESP32 = Process, Driver+Pompa = Output.",
+      "pass_condition": "Diagram arsitektur IPO valid",
+      "next_scene": "S07",
+      "learning_evidence_saved": "architectureDiagram"
+    },
+    {
+      "scene_id": "S07",
+      "title": "Engineering Workshop",
+      "mission": "Misi 2",
+      "world_state": 0,
+      "learning_objective": "Sesuai Misi 2 — Engineering Workshop (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-008",
+      "foreground_assets": [
+        "OBJ-010",
+        "OBJ-011",
+        "OBJ-012",
+        "OBJ-013",
+        "OBJ-007",
+        "OBJ-019"
+      ],
+      "hotspots": [
+        "inv-sensor",
+        "inv-esp32",
+        "inv-mosfet",
+        "inv-psu",
+        "inv-pump",
+        "inv-hose"
+      ],
+      "interaction": "Memilih komponen elektronik & hidrolik dari meja kerja",
+      "student_instruction": "Pilih sensor kapasitif, ESP32, driver MOSFET, catu daya, pompa DC, dan selang.",
+      "dubbing": "DUB-S07",
+      "sfx_and_bgm": [
+        "AUD-008",
+        "AUD-015"
+      ],
+      "state_changes": [
+        "hardware.inventorySelected"
+      ],
+      "validator": "val_component_selection",
+      "fail_condition": "Komponen wajib belum lengkap (mis. tanpa driver MOSFET)",
+      "feedback": "Pastikan seluruh komponen wajib termasuk driver MOSFET terpilih.",
+      "pass_condition": "Seluruh komponen wajib terpilih",
+      "next_scene": "S08",
+      "learning_evidence_saved": "selectedComponentsList"
+    },
+    {
+      "scene_id": "S08",
+      "title": "Installation",
+      "mission": "Misi 2",
+      "world_state": 1,
+      "learning_objective": "Sesuai Misi 2 — Installation (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-004",
+      "foreground_assets": [
+        "BG-005",
+        "BG-009",
+        "OBJ-010",
+        "OBJ-011",
+        "OBJ-012",
+        "OBJ-013",
+        "OBJ-014",
+        "OBJ-008",
+        "OBJ-009"
+      ],
+      "hotspots": [
+        "snap-root-bed-a",
+        "snap-control-box",
+        "snap-pump-hose"
+      ],
+      "interaction": "Memasang sensor di zona akar Bed A, ESP32+MOSFET+PSU di kotak kontrol, dan selang ke Bed A (drag/drop + alternatif keyboard)",
+      "student_instruction": "Pasang setiap perangkat ke posisi snap point yang sesuai pada greenhouse.",
+      "dubbing": "DUB-S08",
+      "sfx_and_bgm": [
+        "AUD-008"
+      ],
+      "state_changes": [
+        "worldState=1",
+        "hardware.installed"
+      ],
+      "validator": "val_installation_positions",
+      "fail_condition": "Sensor di luar zona akar atau selang ke zona salah",
+      "feedback": "Pindahkan sensor tepat ke zona akar Bed A dan arahkan selang ke Bed A.",
+      "pass_condition": "Seluruh perangkat di posisi valid",
+      "next_scene": "S09",
+      "learning_evidence_saved": "hardwareInstallationMap"
+    },
+    {
+      "scene_id": "S09",
+      "title": "Wiring Station",
+      "mission": "Misi 2",
+      "world_state": 1,
+      "learning_objective": "Sesuai Misi 2 — Wiring Station (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-009",
+      "foreground_assets": [
+        "OBJ-010",
+        "OBJ-011",
+        "OBJ-012",
+        "OBJ-013",
+        "OBJ-015",
+        "OBJ-016",
+        "UI-005"
+      ],
+      "hotspots": [
+        "pin-gpio34",
+        "pin-gpio26",
+        "pin-gnd",
+        "pin-mosfet-in",
+        "pin-pump-out"
+      ],
+      "interaction": "Merangkai kabel terminal (Sensor->GPIO34, GPIO26->MOSFET->Pompa, PSU+GND)",
+      "student_instruction": "Hubungkan terminal sensor, ESP32, driver MOSFET, pompa, dan ground referensi. Jangan hubungkan pompa langsung ke GPIO.",
+      "dubbing": "DUB-S09",
+      "sfx_and_bgm": [
+        "AUD-009",
+        "AUD-011"
+      ],
+      "state_changes": [
+        "wiring.graphValid=true"
+      ],
+      "validator": "val_wiring_topology",
+      "fail_condition": "Pompa langsung ke GPIO / GND hilang / pin salah",
+      "feedback": "Pompa membutuhkan driver MOSFET pada GPIO26 dengan ground bersama.",
+      "pass_condition": "Topologi rangkaian 100% valid",
+      "next_scene": "S10",
+      "learning_evidence_saved": "wiringDiagramValidated"
+    },
+    {
+      "scene_id": "S10",
+      "title": "Hardware Testing",
+      "mission": "Misi 2",
+      "world_state": 1,
+      "learning_objective": "Sesuai Misi 2 — Hardware Testing (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-005",
+      "foreground_assets": [
+        "OBJ-011",
+        "OBJ-007",
+        "OBJ-008",
+        "FX-001",
+        "FX-004"
+      ],
+      "hotspots": [
+        "btn-cal-dry",
+        "btn-cal-wet",
+        "btn-test-pump"
+      ],
+      "interaction": "Mengambil referensi kalibrasi kering/basah & menguji aktuator pompa via driver",
+      "student_instruction": "Kalibrasi sensor pada kondisi kering dan basah, lalu uji pompa agar air mengalir hanya ke Bed A.",
+      "dubbing": "DUB-S10",
+      "sfx_and_bgm": [
+        "AUD-004",
+        "AUD-006",
+        "AUD-010",
+        "AUD-014"
+      ],
+      "state_changes": [
+        "calibration.valid=true",
+        "missions.M2=PASSED"
+      ],
+      "validator": "val_hw_calibration_and_pump",
+      "fail_condition": "Rentang kalibrasi tidak memadai atau pompa gagal melalui driver",
+      "feedback": "Ambil nilai referensi kering dan basah yang berbeda lalu pastikan jalur air Bed A aktif.",
+      "pass_condition": "Kalibrasi valid, pompa aktif via driver, hanya Bed A berubah",
+      "next_scene": "S11",
+      "learning_evidence_saved": "hardwareInstallationAndCalibrationReport"
+    },
+    {
+      "scene_id": "S11",
+      "title": "Network Configuration",
+      "mission": "Misi 3",
+      "world_state": 1,
+      "learning_objective": "Sesuai Misi 3 — Network Configuration (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-009",
+      "foreground_assets": [
+        "OBJ-014",
+        "OBJ-017",
+        "FX-004"
+      ],
+      "hotspots": [
+        "input-device-id",
+        "select-network",
+        "input-broker",
+        "input-interval",
+        "btn-connect"
+      ],
+      "interaction": "Mengatur device_id=bed-a, jaringan Greenhouse-Lab, broker mqtt://lab-broker, interval 2s",
+      "student_instruction": "Atur identitas perangkat, jaringan virtual, alamat broker, dan interval telemetry 2 detik.",
+      "dubbing": "DUB-S11",
+      "sfx_and_bgm": [
+        "AUD-012",
+        "AUD-015"
+      ],
+      "state_changes": [
+        "network.connected=true"
+      ],
+      "validator": "val_network_config",
+      "fail_condition": "Jaringan/broker salah atau interval tidak valid",
+      "feedback": "Periksa kembali nama jaringan (Greenhouse-Lab) dan broker (mqtt://lab-broker).",
+      "pass_condition": "Perangkat terhubung ke broker virtual",
+      "next_scene": "S12",
+      "learning_evidence_saved": "networkConfigProfile"
+    },
+    {
+      "scene_id": "S12",
+      "title": "MQTT Communication",
+      "mission": "Misi 3",
+      "world_state": 2,
+      "learning_objective": "Sesuai Misi 3 — MQTT Communication (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-010",
+      "foreground_assets": [
+        "OBJ-017",
+        "FX-005",
+        "UI-003"
+      ],
+      "hotspots": [
+        "input-pub-topic",
+        "btn-trigger-wrong-topic",
+        "log-mqtt"
+      ],
+      "interaction": "Mengatur publish topic greenhouse/bed-a/telemetry, mengamati payload JSON 7 field tiap 2s, menguji & memperbaiki salah topik",
+      "student_instruction": "Atur publish topic, amati pesan tiap 2 detik, lalu uji dan perbaiki skenario kesalahan topik.",
+      "dubbing": "DUB-S12",
+      "sfx_and_bgm": [
+        "AUD-012",
+        "AUD-010"
+      ],
+      "state_changes": [
+        "worldState=2",
+        "mqtt.publishActive=true",
+        "mqtt.wrongTopicRecovered=true"
+      ],
+      "validator": "val_mqtt_pub_and_fix",
+      "fail_condition": "Topik tidak cocok atau perbaikan salah topik belum dijalankan",
+      "feedback": "Samakan publish dan subscribe topic ke greenhouse/bed-a/telemetry.",
+      "pass_condition": "Publish 2s aktif dengan sequence & timestamp + >=1 salah topik diperbaiki",
+      "next_scene": "S13",
+      "learning_evidence_saved": "mqttCommunicationLog"
+    },
+    {
+      "scene_id": "S13",
+      "title": "Dashboard Builder",
+      "mission": "Misi 3",
+      "world_state": 2,
+      "learning_objective": "Sesuai Misi 3 — Dashboard Builder (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-010",
+      "foreground_assets": [
+        "OBJ-018",
+        "UI-003",
+        "FX-005"
+      ],
+      "hotspots": [
+        "add-widget-moisture",
+        "add-widget-pump",
+        "add-widget-conn",
+        "add-widget-time",
+        "input-sub-topic"
+      ],
+      "interaction": "Membangun 4 widget pada dashboard kosong & subscribe ke topik broker",
+      "student_instruction": "Tambahkan widget kelembapan, pompa, koneksi, dan waktu kirim, lalu hubungkan via subscribe topic.",
+      "dubbing": "DUB-S13",
+      "sfx_and_bgm": [
+        "AUD-012",
+        "AUD-014"
+      ],
+      "state_changes": [
+        "dashboard.widgetsReady=true",
+        "missions.M3=PASSED"
+      ],
+      "validator": "val_dashboard_provenance",
+      "fail_condition": "Widget kurang atau topik subscribe salah",
+      "feedback": "Pastikan 4 widget terpasang dan subscribe ke topik yang sama.",
+      "pass_condition": "4 widget aktif menerima data murni dari broker virtual",
+      "next_scene": "S14",
+      "learning_evidence_saved": "iotConfigurationReport"
+    },
+    {
+      "scene_id": "S14",
+      "title": "Algorithm Design",
+      "mission": "Misi 4",
+      "world_state": 2,
+      "learning_objective": "Sesuai Misi 4 — Algorithm Design (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-010",
+      "foreground_assets": [
+        "UI-004"
+      ],
+      "hotspots": [
+        "flowchart-canvas",
+        "predict-inputs"
+      ],
+      "interaction": "Menentukan batas <35 ON / >=45 OFF / 35-<45 tetap, memprediksi input, dan menyusun flowchart",
+      "student_instruction": "Susun flowchart pengendalian dua ambang (histeresis) beserta prediksi output.",
+      "dubbing": "DUB-S14",
+      "sfx_and_bgm": [
+        "AUD-015"
+      ],
+      "state_changes": [
+        "algorithm.flowchartValid=true"
+      ],
+      "validator": "val_flowchart_hysteresis",
+      "fail_condition": "Cabang IF/ELSE IF/ELSE belum lengkap atau tanpa histeresis",
+      "feedback": "Tambahkan cabang <35 ON, >=45 OFF, dan zona tengah mempertahankan status.",
+      "pass_condition": "Flowchart 3 cabang valid + prediksi tersimpan",
+      "next_scene": "S15",
+      "learning_evidence_saved": "studentFlowchart"
+    },
+    {
+      "scene_id": "S15",
+      "title": "OOP Learning",
+      "mission": "Misi 4",
+      "world_state": 2,
+      "learning_objective": "Sesuai Misi 4 — OOP Learning (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-010",
+      "foreground_assets": [
+        "UI-004"
+      ],
+      "hotspots": [
+        "oop-class-map"
+      ],
+      "interaction": "Memetakan 3 kelas (SensorKelembapan, Pompa, PengendaliIrigasi), attribute, method & komposisi",
+      "student_instruction": "Kenali struktur kelas SensorKelembapan, Pompa, dan PengendaliIrigasi beserta relasi komposisinya.",
+      "dubbing": "DUB-S15",
+      "sfx_and_bgm": [
+        "AUD-015"
+      ],
+      "state_changes": [
+        "oop.conceptChecked=true"
+      ],
+      "validator": "val_oop_mapping",
+      "fail_condition": "Pemetaan attribute/method belum tepat",
+      "feedback": "Pisahkan data (attribute) dari perilaku (method) pada tiap kelas.",
+      "pass_condition": "Pemetaan 3 kelas OOP lulus",
+      "next_scene": "S16",
+      "learning_evidence_saved": "oopMappingEvidence"
+    },
+    {
+      "scene_id": "S16",
+      "title": "Coding Station",
+      "mission": "Misi 4",
+      "world_state": 2,
+      "learning_objective": "Sesuai Misi 4 — Coding Station (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-010",
+      "foreground_assets": [
+        "OBJ-018",
+        "UI-001"
+      ],
+      "hotspots": [
+        "code-editor",
+        "btn-run",
+        "btn-stop",
+        "btn-reset-code",
+        "test-panel"
+      ],
+      "interaction": "Melengkapi starter code JS SensorKelembapan & PengendaliIrigasi, memperbaiki error, lulus T01-T10 + hidden tests",
+      "student_instruction": "Lengkapi kelas JavaScript pada Code Editor dan pastikan seluruh test case (T01-T10) serta uji tersembunyi lulus.",
+      "dubbing": "DUB-S16",
+      "sfx_and_bgm": [
+        "AUD-010",
+        "AUD-011"
+      ],
+      "state_changes": [
+        "runtime.codePassed=true",
+        "journal.codeVersions"
+      ],
+      "validator": "val_sandbox_js_tests",
+      "fail_condition": "Syntax/runtime error, infinite loop, hardcoded, atau test gagal",
+      "feedback": "Baca pesan Console, periksa batas <35 dan >=45, lalu jalankan ulang.",
+      "pass_condition": "Kode JS valid di sandbox, OOP terpakai, T01-T10 & hidden tests PASS",
+      "next_scene": "S17",
+      "learning_evidence_saved": "studentSourceCodeAndTestResults"
+    },
+    {
+      "scene_id": "S17",
+      "title": "System Integration",
+      "mission": "Misi 4",
+      "world_state": 3,
+      "learning_objective": "Sesuai Misi 4 — System Integration (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-009",
+      "foreground_assets": [
+        "OBJ-010",
+        "OBJ-014",
+        "FX-004"
+      ],
+      "hotspots": [
+        "btn-deploy-esp32",
+        "toggle-auto-mode"
+      ],
+      "interaction": "Mengintegrasikan program JS siswa ke ESP32 virtual & mengaktifkan mode AUTO",
+      "student_instruction": "Integrasikan kode lulus uji ke mikrokontroler virtual dan aktifkan mode AUTO.",
+      "dubbing": "DUB-S17",
+      "sfx_and_bgm": [
+        "AUD-010",
+        "AUD-015"
+      ],
+      "state_changes": [
+        "worldState=3",
+        "controller.mode=AUTO"
+      ],
+      "validator": "val_auto_integration",
+      "fail_condition": "Kode belum lulus tes dasar",
+      "feedback": "Luluskan uji Coding Station sebelum mengaktifkan mode AUTO.",
+      "pass_condition": "ESP32 menjalankan program siswa pada mode AUTO",
+      "next_scene": "S18",
+      "learning_evidence_saved": "integrationLog"
+    },
+    {
+      "scene_id": "S18",
+      "title": "Normal Operation",
+      "mission": "Misi 4",
+      "world_state": 3,
+      "learning_objective": "Sesuai Misi 4 — Normal Operation (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-004",
+      "foreground_assets": [
+        "OBJ-001",
+        "OBJ-002",
+        "OBJ-003",
+        "OBJ-007",
+        "OBJ-008",
+        "FX-001",
+        "FX-004"
+      ],
+      "hotspots": [
+        "sim-run-auto",
+        "sim-fluctuate"
+      ],
+      "interaction": "Mengamati operasi otomatis & menguji kestabilan fluktuasi di sekitar ambang",
+      "student_instruction": "Jalankan simulasi otomatis dan amati kestabilan histeresis saat nilai berfluktuasi.",
+      "dubbing": "DUB-S18",
+      "sfx_and_bgm": [
+        "AUD-004",
+        "AUD-006",
+        "AUD-014"
+      ],
+      "state_changes": [
+        "missions.M4=PASSED"
+      ],
+      "validator": "val_normal_auto_operation",
+      "fail_condition": "Pompa tidak mengikuti kode siswa atau berosilasi",
+      "feedback": "Periksa kembali logika zona tengah 35-<45 pada kodemu.",
+      "pass_condition": "Pompa dikendalikan kode siswa dan stabil saat fluktuasi",
+      "next_scene": "S19",
+      "learning_evidence_saved": "normalOperationLog"
+    },
+    {
+      "scene_id": "S19",
+      "title": "Network Failure",
+      "mission": "Misi 5",
+      "world_state": 3,
+      "learning_objective": "Sesuai Misi 5 — Network Failure (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-011",
+      "foreground_assets": [
+        "OBJ-017",
+        "OBJ-018",
+        "FX-005",
+        "FX-006"
+      ],
+      "hotspots": [
+        "fault-net-disconnect",
+        "btn-net-reconnect"
+      ],
+      "interaction": "Memutus koneksi MQTT, menguji kontrol lokal tetap berjalan, dashboard stale setelah 6s, lalu rekoneksi",
+      "student_instruction": "Putuskan koneksi MQTT dan buktikan kontrol lokal tetap bekerja sementara dashboard menandai data lama (6 detik).",
+      "dubbing": "DUB-S19",
+      "sfx_and_bgm": [
+        "AUD-012",
+        "AUD-013"
+      ],
+      "state_changes": [
+        "faults.networkTested=true"
+      ],
+      "validator": "val_network_fault_local_ok",
+      "fail_condition": "Kontrol lokal ikut berhenti atau dashboard tidak menandai stale 6s",
+      "feedback": "Pastikan keputusan pompa tetap dijalankan lokal dan dashboard memeriksa umur pesan >=6s.",
+      "pass_condition": "Kontrol lokal offline PASS, dashboard stale 6s PASS, reconnect PASS",
+      "next_scene": "S20",
+      "learning_evidence_saved": "networkFailureEvidence"
+    },
+    {
+      "scene_id": "S20",
+      "title": "Sensor Failure",
+      "mission": "Misi 5",
+      "world_state": 3,
+      "learning_objective": "Sesuai Misi 5 — Sensor Failure (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-011",
+      "foreground_assets": [
+        "OBJ-011",
+        "FX-006"
+      ],
+      "hotspots": [
+        "fault-sensor-disconnect",
+        "fault-startup-no-sample"
+      ],
+      "interaction": "Memutus sensor saat pompa ON (uji timeout 10s & event SENSOR_TIMEOUT) + uji startup tanpa sampel valid",
+      "student_instruction": "Putuskan sensor saat pompa menyala; amati apakah pompa mati pada timeout 10 detik dan tetap OFF saat startup tanpa sampel.",
+      "dubbing": "DUB-S20",
+      "sfx_and_bgm": [
+        "AUD-013",
+        "AUD-011"
+      ],
+      "state_changes": [
+        "faults.sensorTested=true",
+        "events.SENSOR_TIMEOUT"
+      ],
+      "validator": "val_sensor_timeout_observed",
+      "fail_condition": "Skenario sensor putus belum dijalankan hingga 10s",
+      "feedback": "Jalankan simulasi hingga melewati batas timeout 10 detik.",
+      "pass_condition": "Bukti uji awal gagal (atau baseline pembanding tanpa fail-safe) + SENSOR_TIMEOUT tercatat",
+      "next_scene": "S21",
+      "learning_evidence_saved": "sensorFailureInitialEvidence"
+    },
+    {
+      "scene_id": "S21",
+      "title": "Debugging Station",
+      "mission": "Misi 5",
+      "world_state": 3,
+      "learning_objective": "Sesuai Misi 5 — Debugging Station (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-011",
+      "foreground_assets": [
+        "OBJ-018",
+        "UI-001"
+      ],
+      "hotspots": [
+        "code-editor-debug",
+        "console-log",
+        "btn-retest",
+        "btn-confirm-recovery"
+      ],
+      "interaction": "Membaca Console, memperbaiki kode (timeout 10s, startup OFF, fault latch terkunci sampai konfirmasi siswa), menyimpan revisi, & retest",
+      "student_instruction": "Perbaiki program untuk menangani timeout 10 detik, startup tanpa data, dan pemulihan terkunci, lalu uji ulang.",
+      "dubbing": "DUB-S21",
+      "sfx_and_bgm": [
+        "AUD-010",
+        "AUD-011"
+      ],
+      "state_changes": [
+        "journal.codeRevisions",
+        "faults.recoveryPolicyPassed=true"
+      ],
+      "validator": "val_debug_and_retest",
+      "fail_condition": "Timeout >10s, pompa hidup sebelum sampel valid, atau fault tidak terkunci",
+      "feedback": "Tambahkan pengecekan validitas & umur sampel >=10s serta kunci fault sampai dikonfirmasi.",
+      "pass_condition": "Riwayat kode v1->v2 tersimpan + bukti gagal->berhasil PASS",
+      "next_scene": "S22",
+      "learning_evidence_saved": "debuggingReportAndCodeDiff"
+    },
+    {
+      "scene_id": "S22",
+      "title": "Final Commissioning",
+      "mission": "Misi 5",
+      "world_state": 4,
+      "learning_objective": "Sesuai Misi 5 — Final Commissioning (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-011",
+      "foreground_assets": [
+        "BG-004",
+        "FX-004",
+        "FX-006"
+      ],
+      "hotspots": [
+        "btn-run-commissioning",
+        "fluctuation-explain"
+      ],
+      "interaction": "Menjalankan seluruh pengujian akhir (normal, fluktuasi 1 vs 2 ambang + penjelasan, jaringan 6s, sensor 10s, recovery)",
+      "student_instruction": "Jalankan paket commissioning akhir untuk membuktikan keandalan seluruh sistem.",
+      "dubbing": "DUB-S22",
+      "sfx_and_bgm": [
+        "AUD-010",
+        "AUD-014"
+      ],
+      "state_changes": [
+        "worldState=4",
+        "missions.M5=PASSED"
+      ],
+      "validator": "val_final_commissioning",
+      "fail_condition": "Ada critical safety test yang gagal",
+      "feedback": "Kembali ke Debugging Station untuk memperbaiki test yang gagal.",
+      "pass_condition": "Semua critical safety tests lulus tanpa bypass; sertifikat internal terbit",
+      "next_scene": "S23",
+      "learning_evidence_saved": "finalCommissioningCertificateInternal"
+    },
+    {
+      "scene_id": "S23",
+      "title": "Evaluation",
+      "mission": "Misi 6",
+      "world_state": 4,
+      "learning_objective": "Sesuai Misi 6 — Evaluation (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-010",
+      "foreground_assets": [
+        "UI-003"
+      ],
+      "hotspots": [
+        "btn-run-manual-bench",
+        "btn-run-auto-bench",
+        "eval-conclusion"
+      ],
+      "interaction": "Menjalankan perbandingan simulasi manual vs otomatis kondisi awal identik (7 indikator) & menulis kesimpulan berbasis data",
+      "student_instruction": "Bandingkan hasil simulasi manual dan otomatis pada kondisi awal sama, lalu tulis kesimpulanmu berdasarkan data aktual.",
+      "dubbing": "DUB-S23",
+      "sfx_and_bgm": [
+        "AUD-015"
+      ],
+      "state_changes": [
+        "evaluation.compared=true"
+      ],
+      "validator": "val_evaluation_comparison",
+      "fail_condition": "Salah satu mode belum dijalankan atau kesimpulan kosong",
+      "feedback": "Jalankan kedua simulasi dari kondisi awal sama dan tulis kesimpulan berbasis angka aktual.",
+      "pass_condition": "7 indikator terisi dari simulasi nyata + kesimpulan bertanda review guru",
+      "next_scene": "S24",
+      "learning_evidence_saved": "evaluationComparisonData"
+    },
+    {
+      "scene_id": "S24",
+      "title": "Expansion Challenge",
+      "mission": "Misi 6 (Opsional)",
+      "world_state": 5,
+      "learning_objective": "Sesuai Misi 6 (Opsional) — Expansion Challenge (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-006",
+      "foreground_assets": [
+        "OBJ-001",
+        "OBJ-008",
+        "OBJ-011",
+        "OBJ-007"
+      ],
+      "hotspots": [
+        "btn-start-bed-b",
+        "btn-skip-bed-b"
+      ],
+      "interaction": "(Opsional setelah Bed A lulus) Gunakan kelas yang sama untuk objek Bed B (device_id: bed-b, greenhouse/bed-b/telemetry) & uji isolasi",
+      "student_instruction": "Tantangan opsional: terapkan kelas pengendali yang sama pada Bed B secara independen, atau lanjutkan ke laporan.",
+      "dubbing": "DUB-S24",
+      "sfx_and_bgm": [
+        "AUD-010",
+        "AUD-015"
+      ],
+      "state_changes": [
+        "worldState=5 (jika dikerjakan)",
+        "bedB.isolated"
+      ],
+      "validator": "val_bed_b_optional",
+      "fail_condition": "State Bed B memengaruhi Bed A (bila dikerjakan)",
+      "feedback": "Pastikan Bed B memakai instans objek, device_id, dan topic terpisah.",
+      "pass_condition": "Bed B terisolasi penuh ATAU dilewati tanpa menghalangi kelulusan Bed A",
+      "next_scene": "S25",
+      "learning_evidence_saved": "bedBExpansionLogOrSkipped"
+    },
+    {
+      "scene_id": "S25",
+      "title": "Engineering Report",
+      "mission": "Misi 6",
+      "world_state": 4,
+      "learning_objective": "Sesuai Misi 6 — Engineering Report (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-010",
+      "foreground_assets": [
+        "UI-001"
+      ],
+      "hotspots": [
+        "btn-export-report"
+      ],
+      "interaction": "Meninjau & mengekspor Engineering Report offline lengkap (skor otomatis terpisah dari review guru)",
+      "student_instruction": "Periksa kelengkapan Engineering Report dari seluruh aktivitasmu dan ekspor laporan secara lokal.",
+      "dubbing": "DUB-S25",
+      "sfx_and_bgm": [
+        "AUD-014",
+        "AUD-015"
+      ],
+      "state_changes": [
+        "report.exported=true",
+        "missions.M6=PASSED"
+      ],
+      "validator": "val_report_provenance",
+      "fail_condition": "Data laporan tidak lengkap",
+      "feedback": "Pastikan seluruh misi inti telah menghasilkan bukti nyata.",
+      "pass_condition": "Engineering Report lengkap ter-ekspor offline tanpa server",
+      "next_scene": "S26",
+      "learning_evidence_saved": "engineeringReportExport"
+    },
+    {
+      "scene_id": "S26",
+      "title": "Learning Summary",
+      "mission": "Misi 6",
+      "world_state": 4,
+      "learning_objective": "Sesuai Misi 6 — Learning Summary (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-010",
+      "foreground_assets": [
+        "UI-001"
+      ],
+      "hotspots": [
+        "reflection-form",
+        "btn-save-progress"
+      ],
+      "interaction": "Menyelesaikan refleksi pembelajaran & memeriksa simpan/lanjut progres lokal",
+      "student_instruction": "Tulis refleksi pembelajaranmu tentang proses rekayasa dari greenhouse manual ke IoT.",
+      "dubbing": "DUB-S26",
+      "sfx_and_bgm": [
+        "AUD-015"
+      ],
+      "state_changes": [
+        "journal.reflectionSaved=true"
+      ],
+      "validator": "val_learning_summary",
+      "fail_condition": "Refleksi belum diisi",
+      "feedback": "Isi ringkasan refleksi pembelajaran.",
+      "pass_condition": "Refleksi tersimpan lokal (review guru terpisah)",
+      "next_scene": "S27",
+      "learning_evidence_saved": "learningSummaryReflection"
+    },
+    {
+      "scene_id": "S27",
+      "title": "Closing",
+      "mission": "Penutup",
+      "world_state": 4,
+      "learning_objective": "Sesuai Penutup — Closing (lihat LEARNING_OBJECTIVES.md)",
+      "entry_condition": "Scene sebelumnya lulus validator",
+      "background": "BG-001",
+      "foreground_assets": [
+        "CHR-001",
+        "UI-001"
+      ],
+      "hotspots": [
+        "btn-credits",
+        "btn-reset-session"
+      ],
+      "interaction": "Melihat kredit/daftar pustaka/lisensi dan memilih selesai atau Reset Session dengan konfirmasi",
+      "student_instruction": "Lihat daftar pustaka & kredit; gunakan Reset Session dengan konfirmasi bila ingin memulai sesi baru yang bersih.",
+      "dubbing": "DUB-S27",
+      "sfx_and_bgm": [
+        "AUD-001 (opsional)",
+        "AUD-015"
+      ],
+      "state_changes": [
+        "session.closed_or_reset"
+      ],
+      "validator": "val_clean_reset",
+      "fail_condition": "Reset masih menyisakan identitas/jawaban lama",
+      "feedback": "Pastikan dialog konfirmasi menghapus bersih seluruh data sesi lokal.",
+      "pass_condition": "Sesi tuntas atau reset bersih terverifikasi (QA41)",
+      "next_scene": "S00",
+      "learning_evidence_saved": "closingCompletionOrCleanReset"
+    }
+  ]
+}
