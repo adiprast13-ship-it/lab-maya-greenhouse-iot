@@ -2,14 +2,109 @@
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Greenhouse IoT Sekolah — Lab Maya KKA XII</title>
   </head>
   <body>
-    <main id="app" data-stage="PREFLIGHT">
-      <h1>GREENHOUSE IoT SEKOLAH</h1>
-      <p>Preflight build aktif. Implementasi S01–S04 dimulai pada CP02.</p>
-    </main>
+    <div id="app" class="app-shell" data-stage="COVER" data-render-mode="3d">
+      <!-- S01: Sampul (COVER) -->
+      <section id="screen-cover" class="screen screen-cover" aria-labelledby="cover-title">
+        <div class="cover-card">
+          <div class="cover-hero-desktop">
+            <img
+              src="./assets/THUMBNAIL_PROTOTIPE_1920x1080.png"
+              alt=""
+              aria-hidden="true"
+              class="cover-hero-img"
+            />
+          </div>
+
+          <div class="cover-hero-mobile">
+            <div class="cover-mobile-media">
+              <img
+                src="./assets/POSTER_FALLBACK_1920x1080.png"
+                alt="Ilustrasi diorama greenhouse kaca transparan berisi dua bedeng tanaman melon"
+                class="cover-mobile-img"
+              />
+            </div>
+            <div class="cover-mobile-copy">
+              <p class="eyebrow">LAB MAYA • KKA KELAS XII</p>
+              <h1 id="cover-title" class="cover-title">GREENHOUSE<br />IoT SEKOLAH</h1>
+              <p class="cover-subtitle">Misi irigasi melon: kenali alur sensor, pengendali, pompa, dan dasbor.</p>
+            </div>
+          </div>
+
+          <div class="cover-actions">
+            <p class="cover-hint">Fase F • Algoritma Pemrograman (Simulasi Lokal)</p>
+            <button type="button" id="open-lab-btn" class="btn-open-lab" autofocus>
+              BUKA LAB
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- S02-S04: Panggung Lobi & Eksplorasi -->
+      <section id="screen-stage" class="screen screen-stage" hidden aria-label="Panggung Lab Maya Greenhouse">
+        <header class="stage-header">
+          <div class="stage-brand">
+            <span class="eyebrow">LAB MAYA • KKA XII</span>
+            <h2 id="stage-title" class="stage-title">GREENHOUSE IoT SEKOLAH</h2>
+          </div>
+          <div class="stage-toggles" role="group" aria-label="Pengaturan aksesibilitas dan tampilan">
+            <button type="button" id="toggle-motion-btn" class="pill-btn" aria-pressed="false">
+              Gerak Rendah: Mati
+            </button>
+            <button type="button" id="toggle-2d-btn" class="pill-btn" aria-pressed="false">
+              Gunakan tampilan 2D
+            </button>
+            <button type="button" id="toggle-audio-btn" class="pill-btn" aria-pressed="false">
+              Suara: Mati
+            </button>
+          </div>
+        </header>
+
+        <div class="stage-workspace">
+          <div id="diorama-viewport" class="diorama-viewport" aria-live="polite">
+            <div id="webgl-mount" class="webgl-mount"></div>
+
+            <div id="fallback-2d-layer" class="fallback-2d-layer" hidden>
+              <img
+                src="./assets/POSTER_FALLBACK_1920x1080.png"
+                alt="Tampilan 2D diorama greenhouse kaca dengan dua bedeng dan enam rambatan melon"
+                class="fallback-poster-img"
+              />
+            </div>
+
+            <div id="loading-overlay" class="loading-overlay" hidden>
+              <img
+                src="./assets/POSTER_FALLBACK_1920x1080.png"
+                alt=""
+                aria-hidden="true"
+                class="loading-poster-bg"
+              />
+              <div class="loading-badge">
+                <span class="spinner" aria-hidden="true"></span>
+                <span id="loading-text">Memuat greenhouse…</span>
+              </div>
+            </div>
+
+            <div id="mode-badge" class="mode-badge" hidden></div>
+          </div>
+
+          <aside id="mission-panel" class="mission-panel" hidden aria-labelledby="mission-heading">
+            <h3 id="mission-heading" tabindex="-1">Kenali Sistem Irigasi</h3>
+            <p id="mission-status"></p>
+          </aside>
+        </div>
+
+        <footer id="lobby-footer" class="lobby-footer">
+          <p class="lobby-instruction">
+            Lobi transparan: lihat dua bedeng dan enam rambatan melon di balik kaca, lalu tekan <strong>START</strong> untuk masuk melalui pintu.
+          </p>
+          <button class="greenhouse-start" type="button" id="greenhouse-start">START</button>
+        </footer>
+      </section>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

@@ -1,0 +1,424 @@
+:root {
+  --bg-deep: #091a1e;
+  --bg-panel: rgba(13, 37, 43, 0.88);
+  --bg-card: #0e252b;
+  --glass-teal: #76d5cb;
+  --text-main: #f7fafa;
+  --text-muted: #b8dbd7;
+  --accent-red: #b91c2e;
+  --focus-ring: #ffffff;
+  --border-subtle: rgba(118, 213, 203, 0.28);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.45;
+  overflow-x: hidden;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* S01: Cover */
+.screen-cover {
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.cover-card {
+  width: 100%;
+  max-width: 1040px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.cover-hero-desktop {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(118, 213, 203, 0.22);
+  background: var(--bg-deep);
+}
+
+.cover-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cover-hero-mobile {
+  display: none;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--glass-teal);
+  text-transform: uppercase;
+}
+
+.cover-title {
+  margin: 4px 0 8px;
+  font-size: clamp(1.65rem, 6vw, 2.5rem);
+  line-height: 1.08;
+  color: var(--text-main);
+}
+
+.cover-subtitle {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.cover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.cover-hint {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.btn-open-lab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  min-width: 168px;
+  padding: 12px 28px;
+  border-radius: 999px;
+  border: 1px solid #8ef0e5;
+  background: linear-gradient(180deg, #1a7a74 0%, #115854 100%);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.22), 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.btn-open-lab:hover {
+  filter: brightness(1.08);
+}
+
+.btn-open-lab:focus-visible,
+.pill-btn:focus-visible,
+.greenhouse-start:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+@media (max-width: 767px) {
+  .screen-cover {
+    padding: 12px;
+  }
+
+  .cover-card {
+    padding: 12px;
+  }
+
+  .cover-hero-desktop {
+    display: none;
+  }
+
+  .cover-hero-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .cover-mobile-media {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .cover-mobile-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .cover-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-open-lab {
+    width: 100%;
+  }
+}
+
+/* S02-S04: Stage */
+.screen-stage {
+  padding: 12px 16px 16px;
+  gap: 12px;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.stage-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stage-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stage-title {
+  margin: 0;
+  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+  color: var(--text-main);
+}
+
+.stage-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(18, 48, 55, 0.85);
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pill-btn[aria-pressed='true'] {
+  background: rgba(118, 213, 203, 0.2);
+  border-color: var(--glass-teal);
+  color: #ffffff;
+}
+
+.stage-workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  min-height: 0;
+}
+
+.diorama-viewport {
+  position: relative;
+  width: 100%;
+  min-height: clamp(270px, 54dvh, 580px);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: radial-gradient(circle at 50% 42%, #113138 0%, #091a1e 75%);
+}
+
+.webgl-mount,
+.greenhouse-canvas,
+.fallback-2d-layer,
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.fallback-poster-img,
+.loading-poster-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.loading-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(9, 26, 30, 0.55);
+}
+
+.loading-badge {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(9, 26, 30, 0.9);
+  border: 1px solid var(--glass-teal);
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(118, 213, 203, 0.3);
+  border-top-color: var(--glass-teal);
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.mode-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(9, 26, 30, 0.85);
+  border: 1px solid var(--glass-teal);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+/* S02 Lobby footer strictly below diorama */
+.lobby-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 12px 6px;
+  border-top: 1px solid rgba(118, 213, 203, 0.14);
+}
+
+.lobby-instruction {
+  margin: 0;
+  text-align: center;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  max-width: 640px;
+}
+
+/* Exact Addendum v0.2 START button styling */
+.greenhouse-start {
+  display: inline-grid;
+  place-items: center;
+  min-block-size: 48px;
+  min-inline-size: 152px;
+  padding: 10px 28px;
+  border: 1px solid #ffa6ad;
+  border-radius: 999px;
+  background: linear-gradient(#c13c4b 0%, #a82032 47%, #8a1123 100%);
+  box-shadow: inset 0 3px 3px #ffffff26, 0 5px 14px #00000066;
+  color: #fff;
+  font: 700 1rem/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.greenhouse-start:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+.greenhouse-start:active {
+  background: #8a1123;
+}
+
+.greenhouse-start:disabled {
+  cursor: default;
+  opacity: 0.72;
+}
+
+@media (max-width: 520px) {
+  .screen-stage {
+    padding: 10px 12px 14px;
+  }
+
+  .stage-toggles {
+    width: 100%;
+  }
+
+  .pill-btn {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+
+  .diorama-viewport {
+    min-height: 250px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
