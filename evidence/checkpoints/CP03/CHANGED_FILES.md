@@ -1,6 +1,14 @@
 # Changed Files — CP03 (Core Simulation & Misi 1)
 
 ## Ditambahkan
+- `app/public/assets/bg_greenhouse_exterior_v002.webp` (master realistis v002 Opsi D — v001 tetap utuh)
+- `app/public/assets/bg_greenhouse_master_v002.webp` (master realistis v002 Opsi D — v001 tetap utuh)
+- `app/public/assets/bg_bed_a_closeup_v002.webp` (master realistis v002 Opsi D — v001 tetap utuh)
+- `docs/production/master_visual_D/bg_*_v002.{png,webp}`
+- `app/src/scene/pbrTextures.js` (generator tekstur PBR lokal Rp0: daun melon 5-lobus bergerigi, kulit melon jaring, tanah 3 kondisi, lantai beton, dinding bedeng galvanis, rumput halaman, langit pagi)
+- `app/src/scene/assetFactory.js` (geometri & rakitan 3D realistis: tanaman melon rambat + buah + tali penyangga, bedeng galvanis berbingkai kayu + tanah 3D, tangki HDPE berusuk + sight-glass, pompa DC bersirip, sakelar IP65, pipa PE + fitting PVC + drip emitter + tetesan air, arsitektur greenhouse + pintu berbingkai aluminium)
+- `app/scripts/render_realistic_assets_v002.mjs`
+- `evidence/checkpoints/CP03/screenshots/asset_showcase_realistic.png`
 - `app/public/assets/bg_greenhouse_exterior_v001.webp` (salinan master terkunci CP02 Opsi D)
 - `app/public/assets/bg_greenhouse_master_v001.webp` (salinan master terkunci CP02 Opsi D)
 - `app/public/assets/bg_bed_a_closeup_v001.webp` (salinan master terkunci CP02 Opsi D)

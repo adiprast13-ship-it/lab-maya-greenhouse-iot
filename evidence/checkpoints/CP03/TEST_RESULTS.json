@@ -1,7 +1,7 @@
 {
   "checkpoint": "CP03",
-  "testedVersion": "pilot/ghs-001 (app v0.2.0)",
-  "testedAtWIB": "2026-12-08T15:32:00+07:00",
+  "testedVersion": "pilot/ghs-001 (app v0.2.1 realistic v002 assets)",
+  "testedAtWIB": "2026-12-09T09:10:00+07:00",
   "testEnvironment": {
     "os": "macOS (Apple Silicon MacBook Air)",
     "node": "v26.13.0",
@@ -52,7 +52,7 @@
       "scenario": "Greenhouse dimulai pada State 0 Konvensional (manual)",
       "preconditions": "Masuk S03 dari S02",
       "expectedResult": "worldState=0, nol perangkat IoT/ESP32/sensor terpasang, pintu terbuka >=80 deg sebelum kamera melintasi z=0, angka kelembapan digital tidak ditampilkan.",
-      "actualResult": "worldState=0, hardware.installed=false, sensor.installed=false, moistureNumber=null; 37 crossing frame seluruhnya dengan minDoorDeg=95 deg (badCount=0, actualEntryMs=1584ms).",
+      "actualResult": "worldState=0, hardware.installed=false, sensor.installed=false, moistureNumber=null; 8 crossing frame seluruhnya dengan minDoorDeg=95 deg (badCount=0, actualEntryMs=1658ms); melon, daun, tanah, tangki, pompa & sakelar tampil realistis.",
       "status": "PASS",
       "evidence": "evidence/checkpoints/CP03/screenshots/s03_lobby_option_d.png; s03_warp_crossing.png; s03_state0_explore.png",
       "testedVersion": "app v0.2.0",
@@ -162,7 +162,7 @@
       "scenario": "Reduced motion & WebGL-off 2D fallback",
       "preconditions": "Konteks prefers-reduced-motion: reduce & konteks getContext=null",
       "expectedResult": "Transisi masuk <=350ms tanpa warp trace pada reduced motion; WebGL-off otomatis memakai WebP Opsi D dan tetap interaktif S03–S04.",
-      "actualResult": "Reduced motion actualEntryMs=162ms (traceLen=0); WebGL-off otomatis masuk data-render-mode='2d', memuat bg_bed_a_closeup_v001.webp (1920x1080), dan kontrol pompa bekerja penuh.",
+      "actualResult": "Reduced motion actualEntryMs=161ms (traceLen=0); WebGL-off otomatis masuk data-render-mode='2d', memuat bg_bed_a_closeup_v002.webp (1920x1080), dan kontrol pompa bekerja penuh.",
       "status": "PASS",
       "evidence": "evidence/checkpoints/CP03/screenshots/s04_webgl_off_2d.png; app/tests/e2e/cp03.test.mjs",
       "testedVersion": "app v0.2.0",

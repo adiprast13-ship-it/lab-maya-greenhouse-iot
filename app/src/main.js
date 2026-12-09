@@ -358,10 +358,10 @@ function render() {
   if (s.renderMode === '2d') {
     const isLobby2d = s.sceneId === SCENES.S03 && (s.s03Phase === S03_PHASES.LOBBY_READY || s.s03Phase === S03_PHASES.LOBBY_LOADING);
     fallback2DImg.src = isLobby2d
-      ? './assets/bg_greenhouse_exterior_v001.webp'
+      ? './assets/bg_greenhouse_exterior_v002.webp'
       : s.sceneId === SCENES.S04
-        ? './assets/bg_bed_a_closeup_v001.webp'
-        : './assets/bg_greenhouse_master_v001.webp';
+        ? './assets/bg_bed_a_closeup_v002.webp'
+        : './assets/bg_greenhouse_master_v002.webp';
     fallbackSoilIndicator.hidden = s.sceneId !== SCENES.S04;
     if (s.sceneId === SCENES.S04) {
       const vis = store.getStudentVisibleBedAStatus();

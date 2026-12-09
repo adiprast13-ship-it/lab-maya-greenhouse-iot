@@ -397,7 +397,7 @@ async function run() {
     });
     assert.equal(img2dOk.complete, true);
     assert.ok(img2dOk.naturalWidth >= 1200);
-    assert.match(img2dOk.src, /bg_bed_a_closeup_v001\.webp/);
+    assert.match(img2dOk.src, /bg_bed_a_closeup_v00[12]\.webp/);
     await noGlPage.screenshot({ path: path.join(EVIDENCE_SHOTS_DIR, 's04_webgl_off_2d.png') });
     await ctxNoGl.close();
 

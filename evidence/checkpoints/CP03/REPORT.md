@@ -2,7 +2,7 @@ CHECKPOINT REPORT
 
 Project: Lab Maya Smart Greenhouse IoT (GHS-001)
 Checkpoint: CP03 — Core Simulation (Misi 1: Manual Irrigation, S00–S05)
-Version: pilot/ghs-001 (app v0.2.0 — locked Option D Master Visual + locked CP01 Storyboard)
+Version: pilot/ghs-001 (app v0.2.1 — visual asset upgrade v002 realistic botanical & mechanical PBR assets + locked Option D)
 Status: PASS (macOS Chrome headless verified; perangkat fisik eksternal/Firefox/Codex berstatus NOT RUN)
 
 OBJECTIVE
@@ -15,22 +15,30 @@ COMPLETED
   - simulation/moistureModel.js: model deterministik kelembapan tanah & tangki air strictly clamped [0, 100]; klasifikasi visual kualitatif (DRY <35 Kering, MOIST 35..75 Lembap Cukup, WET >75 Terlalu Basah); tangki kosong menghentikan aliran meski sakelar ON.
   - simulation/greenhouseStore.js: Single Source of Truth State 0 (worldState=0, nol sensor/ESP32/dashboard aktif, Bed B terisolasi, angka kelembapan digital disembunyikan pada State 0 via getStudentVisibleBedAStatus()); validator Misi 1 nyata (ON->OFF, perubahan media oleh penyiraman, skenario petugas pergi 4 jam -> Kering, skenario pompa lupa dimatikan 45 menit -> Terlalu Basah); pemisahan skor praktik otomatis (4/4) dari jawaban terbuka bertanda REVIEW_REQUIRED (6 poin).
   - storage/localSession.js: simpan/lanjutkan sesi offline di localStorage & hapus bersih total saat reset.
-- Upgrade 3D Scene & UI 5 Zona Opsi D (app/src/scene/GreenhouseScene.js, app/index.html, app/src/styles.css, app/src/main.js):
-  - Palet terkunci Opsi D (#DDE7DC, rangka #506066, kaca #FAFDFB, selang #1D6FA5, HUD gelap-kontras #142622, START merah glassy #B91C2E).
-  - Perubahan visual Bed A real-time (warna & roughness tanah DRY/MOIST/WET), ketinggian air tangki dinamis, tuas sakelar manual fisik merah/hijau, pulsa aliran air sepanjang selang hanya saat pompa aktif mengalir, dan pergeseran cahaya siang/sore/malam.
-  - Tata letak 5 zona Bab VIII §8.3 terkunci pada 100dvh di desktop (1366x768 & 1920x1080) dengan panel kanan scrollable mandiri, target sentuh >=44px, mode Gerak Rendah, fallback 2D WebP Opsi D, serta layout responsif mobile 360x800.
+- Upgrade 3D Scene, Aset Realistis PBR v002, & UI 5 Zona Opsi D (app/src/scene/pbrTextures.js, assetFactory.js, GreenhouseScene.js, index.html, styles.css, main.js):
+  - Aset botanis & mekanis realistis sesuai wujud benda nyata (Rp0, 100% lokal/offline):
+    - Melon (OBJ-001): melon rockmelon/cantaloupe 10-rusuk dengan tekstur jaring gabus (albedo+bump+roughness 1024x512), kelopak bintang 5, tangkai melengkung, dan tali penyangga nilon putih menggantung ke kawat trellis.
+    - Daun & Tanaman Melon (OBJ-001): 20 daun melon 5-lobus bergerigi bertulang daun (512x512 RGBA+bump) melengkung 3D pada tangkai daun, batang rambat melilit tali ajir, sulur spiral, dan bunga melon kuning 5-kelopak.
+    - Media Tanam 3 Kondisi (OBJ-002/003/004): bedeng galvanis bergelombang berbingkai kayu berisi tanah 3D bergelombang — Kering retak-retak pucat, Lembap gembur gelap, dan Terlalu Basah dengan genangan air reflektif mengilap.
+    - Tangki Air (OBJ-005): toren HDPE berusuk di atas dudukan baja 4 kaki, tutup ulir biru tua, kolom air dinamis, sight-glass indikator level luar, bulkhead kuningan & katup bola merah.
+    - Pompa DC (OBJ-007): motor DC biru bersirip pendingin di atas plint beton + dudukan karet, rumah volute, fitting kuningan, klem selang, dan getaran halus saat menyala (FX-003).
+    - Sakelar Manual IP65 (OBJ-006): boks enclosure IP65 di tiang galvanis, 4 sekrup, kelenjar kabel PG9 + kabel ke pompa, tuas sakelar fisik miring ON/OFF, dan lampu pilot LED hijau/merah.
+    - Selang & Drip Emitter (OBJ-008/009/FX-001/FX-002): pipa PE biru flush dengan fitting siku/T PVC hitam, selang mikro 4mm, pasak dripper di akar Bed A, pulsa air & tetesan air jatuh + riak basah hanya saat mengalir.
+    - Arsitektur Greenhouse & Halaman Sekolah: lantai beton bertekstur dengan nat, pondasi keliling, rangka baja galvanis + kuda-kuda atap, pintu kaca ganda berbingkai aluminium + engsel + gagang, halaman rumput & langit pagi (PMREM IBL reflection), nol pohon kartun.
+  - Render ulang master 2D WebP v002 (bg_greenhouse_exterior_v002.webp, bg_greenhouse_master_v002.webp, bg_bed_a_closeup_v002.webp) tanpa menimpa v001 terkunci (Bab IX §9.6), plus Asset Proof Sheet 4-panel (asset_showcase_realistic.png).
+  - Tata letak 5 zona Bab VIII §8.3 terkunci pada 100dvh di desktop (1366x768 & 1920x1080) dengan panel kanan scrollable mandiri, target sentuh >=44px, mode Gerak Rendah, fallback 2D WebP v002 Opsi D, serta layout responsif mobile 360x800.
   - Code splitting Three.js pada app/vite.config.js (manualChunks).
 - Suite pengujian terotomasi lengkap: app/tests/unit/cp03_simulation.test.js & app/tests/e2e/cp03.test.mjs (port isolasi 4174).
 
 TEST RESULTS
 PASS:
-- Unit Tests (node --test tests/unit/*.test.js): 10/10 PASS (59.08 ms) — mencakup QA02, QA03, QA04, QA05, QA06, QA07, QA36 (Bed B isolation), QA38 (REVIEW_REQUIRED), QA40, QA41, serta preflight & door-open math.
-- Production Build (vite build): PASS (556 ms) — dist/ total 6.8 MB (<< 100 MB target offline), index.js 91.48 kB (gzip 30.26 kB), three chunk terpisah 549.77 kB (gzip 139.90 kB), 3 master WebP Opsi D terbundel.
+- Unit Tests (node --test tests/unit/*.test.js): 10/10 PASS (58.11 ms) — mencakup QA02, QA03, QA04, QA05, QA06, QA07, QA36 (Bed B isolation), QA38 (REVIEW_REQUIRED), QA40, QA41, serta preflight & door-open math.
+- Production Build (vite build): PASS (497 ms) — index.js 72.05 kB (gzip 25.83 kB), three chunk terpisah 505.17 kB (gzip 127.86 kB), 3 master WebP v002 Opsi D terbundel (v001 tetap utuh).
 - E2E Playwright Suite (node tests/e2e/cp03.test.mjs pada macOS Chrome v158.0.8127.108, port 4174): PASS — mencakup QA01, QA02, QA03, QA04, QA05, QA06, QA07, QA38, QA40, QA41, QA46, QA47, QA48 di 1366x768, 1920x1080, 1280x720 (Reduced Motion & WebGL-Off 2D), dan 360x800 Mobile Touch.
-  - Door-Open Warp: entryCount=1 (idempoten), 50 frame, 37 crossing frame, badCount=0, minDoorDegAtCrossing=95 deg (>=80 deg), actualEntryMs=1584 ms.
-  - Reduced Motion: actualEntryMs=162 ms (<=350 ms), traceLen=0.
+  - Door-Open Warp: entryCount=1 (idempoten), 12 frame, 8 crossing frame, badCount=0, minDoorDegAtCrossing=95 deg (>=80 deg), actualEntryMs=1658 ms.
+  - Reduced Motion: actualEntryMs=161 ms (<=350 ms), traceLen=0.
   - Runtime Errors / HTTP >=400 / External Requests / Muted BGM Fetches: 0 / 0 / 0 / 0.
-- Inspeksi Visual Manual 10 Screenshot CP03: PASS (seluruh 5 zona, kontras, pin tanpa tumpang tindih, perubahan visual tanah/aliran air/tangki, fallback 2D, dan mobile 360px diverifikasi langsung).
+- Inspeksi Visual Manual 10 Screenshot CP03 + Asset Proof Sheet 4-panel (asset_showcase_realistic.png): PASS.
 - Isolasi Repositori Lain (git -C "/Volumes/ADI/Lab_Maya_HACCP_K3" status --short): PASS (bersih, 0 perubahan).
 
 FAIL: 0
@@ -45,6 +53,7 @@ EVIDENCE
 - evidence/checkpoints/CP03/TEST_RESULTS.json
 - evidence/checkpoints/CP03/CHANGED_FILES.md
 - evidence/checkpoints/CP03/KNOWN_ISSUES.md
+- evidence/checkpoints/CP03/screenshots/asset_showcase_realistic.png
 - evidence/checkpoints/CP03/screenshots/s00_cover.png
 - evidence/checkpoints/CP03/screenshots/s01_identity.png
 - evidence/checkpoints/CP03/screenshots/s02_briefing.png
