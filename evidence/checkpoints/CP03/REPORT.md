@@ -2,7 +2,7 @@ CHECKPOINT REPORT
 
 Project: Lab Maya Smart Greenhouse IoT (GHS-001)
 Checkpoint: CP03 — Core Simulation (Misi 1: Manual Irrigation, S00–S05)
-Version: pilot/ghs-001 (app v0.2.1 — visual asset upgrade v002 realistic botanical & mechanical PBR assets + locked Option D)
+Version: pilot/ghs-001 (app v0.2.2 — remediated Codex findings GHS-REV-001..006 + v002 realistic PBR assets)
 Status: PASS (macOS Chrome headless verified; perangkat fisik eksternal/Firefox/Codex berstatus NOT RUN)
 
 OBJECTIVE
@@ -28,16 +28,24 @@ COMPLETED
   - Render ulang master 2D WebP v002 (bg_greenhouse_exterior_v002.webp, bg_greenhouse_master_v002.webp, bg_bed_a_closeup_v002.webp) tanpa menimpa v001 terkunci (Bab IX §9.6), plus Asset Proof Sheet 4-panel (asset_showcase_realistic.png).
   - Tata letak 5 zona Bab VIII §8.3 terkunci pada 100dvh di desktop (1366x768 & 1920x1080) dengan panel kanan scrollable mandiri, target sentuh >=44px, mode Gerak Rendah, fallback 2D WebP v002 Opsi D, serta layout responsif mobile 360x800.
   - Code splitting Three.js pada app/vite.config.js (manualChunks).
-- Suite pengujian terotomasi lengkap: app/tests/unit/cp03_simulation.test.js & app/tests/e2e/cp03.test.mjs (port isolasi 4174).
+- Penutupan temuan Audit Independen Codex (GHS-REV-001 s.d. GHS-REV-006):
+  - GHS-REV-001 (S1 Stored XSS): seluruh innerHTML dihapus 100% dari app/src/; modal Panduan/Peta/Jurnal/Reset dibangun murni dengan createElement() + textContent; ditambah CSP ketat pada index.html dan regression test XSS (payload <img onerror>/<script> sebelum & sesudah reload/resume).
+  - GHS-REV-002 (S2 Modal Focus): penyimpanan elemen pemicu, background inert/aria-hidden saat modal terbuka, focus trap Tab/Shift+Tab siklis di dalam .modal-card, dan pemulihan fokus otomatis setelah Escape / klik backdrop.
+  - GHS-REV-003 (S3 GPU Disposal): GreenhouseScene.dispose() kini men-traverse dan membuang seluruh BufferGeometry, Material, Texture prosedural, directional light shadow.map, envRT, serta pagehide teardown (terbukti E2E: 482 geometries & 23 textures -> 0 & 0, lalu recreate bersih).
+  - GHS-REV-004 (S3 Reset Simulasi): resetManualSimulation() kini mereset tuntas kondisi fisik + counter + flag bukti M1 + skor otomatis + status laporan ke kondisi awal S04 (teruji deepEqual).
+  - GHS-REV-005 (S3 Snapshot Validation): SNAPSHOT_SCHEMA_VERSION = 2, allowlist ketat di restoreSnapshot(), clamping angka [0, 100], penegakan invarian State 0, recompute skor murni dari evidence, dan banner pemulihan aman (#corrupt-session-notice) di S00 untuk snapshot rusak.
+  - GHS-REV-006 (S3 Bundle Hygiene): aset legacy pilot v0.1 dipindahkan (diarsipkan, bukan dihapus permanen) ke docs/archive/legacy_pilot_public_assets/ sehingga app/dist/ turun dari 5.8 MB menjadi 3.3 MB.
+- Suite pengujian terotomasi lengkap: app/tests/unit/cp03_simulation.test.js (11/11 PASS) & app/tests/e2e/cp03.test.mjs (port isolasi 4174).
 
 TEST RESULTS
 PASS:
-- Unit Tests (node --test tests/unit/*.test.js): 10/10 PASS (58.11 ms) — mencakup QA02, QA03, QA04, QA05, QA06, QA07, QA36 (Bed B isolation), QA38 (REVIEW_REQUIRED), QA40, QA41, serta preflight & door-open math.
-- Production Build (vite build): PASS (497 ms) — index.js 72.05 kB (gzip 25.83 kB), three chunk terpisah 505.17 kB (gzip 127.86 kB), 3 master WebP v002 Opsi D terbundel (v001 tetap utuh).
-- E2E Playwright Suite (node tests/e2e/cp03.test.mjs pada macOS Chrome v158.0.8127.108, port 4174): PASS — mencakup QA01, QA02, QA03, QA04, QA05, QA06, QA07, QA38, QA40, QA41, QA46, QA47, QA48 di 1366x768, 1920x1080, 1280x720 (Reduced Motion & WebGL-Off 2D), dan 360x800 Mobile Touch.
-  - Door-Open Warp: entryCount=1 (idempoten), 12 frame, 8 crossing frame, badCount=0, minDoorDegAtCrossing=95 deg (>=80 deg), actualEntryMs=1658 ms.
+- Unit Tests (node --test tests/unit/*.test.js): 11/11 PASS (65.88 ms) — mencakup QA02, QA03, QA04, QA05, QA06, QA07, QA36 (Bed B isolation), QA38 (REVIEW_REQUIRED), QA40, QA41, deep-reset GHS-REV-004, snapshot schema & anti-tamper GHS-REV-005, serta preflight & door-open math.
+- Production Build (vite build): PASS (515 ms) — dist/ total 3.3 MB (<< 100 MB target offline), index.js 81.22 kB (gzip 28.33 kB), three chunk terpisah 505.17 kB (gzip 127.86 kB), hanya 9 aset aktif di dist/assets/ (aset legacy diarsipkan di luar public/).
+- E2E Playwright Suite (node tests/e2e/cp03.test.mjs pada macOS Chrome v158.0.8127.108, port 4174): PASS — mencakup QA01–QA07, QA38, QA40–QA41, QA46–QA48, plus regresi Stored XSS (GHS-REV-001), Modal Focus Trap & Restoration (GHS-REV-002), GPU Disposal 482/23 -> 0/0 (GHS-REV-003), dan pemulihan snapshot rusak (GHS-REV-005) di 1366x768, 1920x1080, 1280x720 (Reduced Motion & WebGL-Off 2D), dan 360x800 Mobile Touch.
+  - Door-Open Warp: entryCount=1 (idempoten), 12 frame, 8 crossing frame, badCount=0, minDoorDegAtCrossing=95 deg (>=80 deg), actualEntryMs=1646 ms.
+  - GPU Disposal Lifecycle: before=(482 geometries, 23 textures) -> after=(0 geometries, 0 textures), rebuiltOk=true.
   - Reduced Motion: actualEntryMs=161 ms (<=350 ms), traceLen=0.
-  - Runtime Errors / HTTP >=400 / External Requests / Muted BGM Fetches: 0 / 0 / 0 / 0.
+  - Runtime Errors / CSP Violations / HTTP >=400 / External Requests / Muted BGM Fetches: 0 / 0 / 0 / 0 / 0.
 - Inspeksi Visual Manual 10 Screenshot CP03 + Asset Proof Sheet 4-panel (asset_showcase_realistic.png): PASS.
 - Isolasi Repositori Lain (git -C "/Volumes/ADI/Lab_Maya_HACCP_K3" status --short): PASS (bersih, 0 perubahan).
 

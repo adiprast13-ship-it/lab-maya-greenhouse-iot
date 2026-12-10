@@ -1,6 +1,17 @@
 # Changed Files — CP03 (Core Simulation & Misi 1)
 
-## Ditambahkan
+## Perbaikan Audit Codex (`app v0.2.2` — `GHS-REV-001` s.d. `GHS-REV-006`)
+- `app/index.html` (penambahan CSP ketat `<meta http-equiv="Content-Security-Policy">` & banner `#corrupt-session-notice` di S00)
+- `app/package.json` (versi `0.2.2`)
+- `app/src/main.js` (penghapusan 100% `innerHTML`, DOM builder aman `createElement` + `textContent`, modal focus trap `Tab`/`Shift+Tab`, background `inert`, focus restoration pada `Escape`/backdrop, `pagehide` teardown, pemulihan snapshot rusak)
+- `app/src/core/storage/localSession.js` (`SNAPSHOT_SCHEMA_VERSION = 2`, `inspectLocalSession()`)
+- `app/src/core/simulation/greenhouseStore.js` (reset penuh deterministik `resetManualSimulation()`, allowlist & clamping ketat + recompute skor dari evidence di `restoreSnapshot()`)
+- `app/src/scene/GreenhouseScene.js` (disposal penuh GPU geometry/material/texture/`shadow.map`/`envRT`)
+- `app/tests/unit/cp03_simulation.test.js` (tes deep-equal reset & validasi/anti-tamper snapshot)
+- `app/tests/e2e/cp03.test.mjs` (tes regresi Stored XSS sebelum/sesudah reload, focus trap & restoration modal, GPU dispose `482/23 -> 0/0`, dan pemulihan snapshot rusak)
+- `docs/archive/legacy_pilot_public_assets/*` (pengarsipan 6 aset legacy dari `app/public/assets/` agar `dist/` ramping `3.3 MB`)
+
+## Ditambahkan (CP03 Awal & v002)
 - `app/public/assets/bg_greenhouse_exterior_v002.webp` (master realistis v002 Opsi D — v001 tetap utuh)
 - `app/public/assets/bg_greenhouse_master_v002.webp` (master realistis v002 Opsi D — v001 tetap utuh)
 - `app/public/assets/bg_bed_a_closeup_v002.webp` (master realistis v002 Opsi D — v001 tetap utuh)

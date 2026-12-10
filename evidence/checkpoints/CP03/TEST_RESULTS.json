@@ -1,7 +1,7 @@
 {
   "checkpoint": "CP03",
-  "testedVersion": "pilot/ghs-001 (app v0.2.1 realistic v002 assets)",
-  "testedAtWIB": "2026-12-09T09:10:00+07:00",
+  "testedVersion": "pilot/ghs-001 (app v0.2.2 — Codex GHS-REV-001..006 remediated)",
+  "testedAtWIB": "2026-12-10T12:50:00+07:00",
   "testEnvironment": {
     "os": "macOS (Apple Silicon MacBook Air)",
     "node": "v26.13.0",
@@ -16,13 +16,14 @@
     ]
   },
   "summary": {
-    "unitTestsPassed": 10,
+    "unitTestsPassed": 11,
     "unitTestsFailed": 0,
     "buildStatus": "PASS",
-    "distSizeMB": 6.8,
+    "distSizeMB": 3.3,
     "e2eStatus": "PASS",
     "runtimeErrors": 0,
-    "externalRequests": 0
+    "externalRequests": 0,
+    "codexFindingsClosed": ["GHS-REV-001", "GHS-REV-002", "GHS-REV-003", "GHS-REV-004", "GHS-REV-005", "GHS-REV-006"]
   },
   "results": [
     {
@@ -151,7 +152,7 @@
       "scenario": "Aksesibilitas keyboard, fokus, kontras, dan tap target >=44px",
       "preconditions": "Navigasi keyboard & inspeksi layout desktop/mobile",
       "expectedResult": "Enter membuka lab & submit identitas, Escape menutup modal, indikator fokus visible, pin hotspot tidak tumpang tindih & >=44px, nol scroll horizontal di 360px.",
-      "actualResult": "Seluruh alur keyboard Enter/Escape lulus, seluruh pin S03 disjoint & >=44px pada 1366px maupun 360px, 0 horizontal overflow.",
+      "actualResult": "Seluruh alur keyboard Enter/Escape lulus, modal focus trap Tab/Shift+Tab & focus restoration (Escape + backdrop) lulus (GHS-REV-002), seluruh pin S03 disjoint & >=44px pada 1366px maupun 360px, 0 horizontal overflow.",
       "status": "PASS",
       "evidence": "evidence/checkpoints/CP03/screenshots/s04_mobile_360.png; app/tests/e2e/cp03.test.mjs",
       "testedVersion": "app v0.2.0",
@@ -173,7 +174,7 @@
       "scenario": "Offline runtime & nol runtime error",
       "preconditions": "Seluruh 5 konteks E2E dijalankan pada server lokal 127.0.0.1:4174",
       "expectedResult": "0 permintaan jaringan eksternal, 0 pageerror, 0 console.error, 0 HTTP >=400.",
-      "actualResult": "externalRequests=0, errors=0, bgmRequestsWhenMuted=0.",
+      "actualResult": "externalRequests=0, errors=0, bgmRequestsWhenMuted=0; 0 innerHTML di app/src/; payload Stored XSS (<img onerror>/<script>) dinetralkan sebelum & sesudah reload (GHS-REV-001); CSP ketat aktif tanpa error; GPU dispose 482/23 -> 0/0 (GHS-REV-003).",
       "status": "PASS",
       "evidence": "app/tests/e2e/cp03.test.mjs",
       "testedVersion": "app v0.2.0",

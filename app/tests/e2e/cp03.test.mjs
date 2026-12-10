@@ -292,14 +292,65 @@ async function run() {
     assert.match(scoreSummary, /REVIEW_REQUIRED/);
     await page.screenshot({ path: path.join(EVIDENCE_SHOTS_DIR, 's05_problem_report.png') });
 
-    // Journal modal + Escape close (QA46)
-    await page.click('#open-journal-from-s05');
+    // Journal modal + Focus Trap + Focus Restoration (GHS-REV-002 / QA46)
+    await page.focus('#dock-journal-btn');
+    await page.keyboard.press('Enter');
     assert.equal(await page.isVisible('#modal-backdrop'), true);
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'modal-close-btn');
     const journalBody = await page.textContent('#modal-body');
     assert.match(journalBody, /REVIEW_REQUIRED/);
     assert.match(journalBody, /simulasi/i);
+
+    // Tab & Shift+Tab must remain trapped inside modal-card
+    await page.keyboard.press('Tab');
+    assert.equal(
+      await page.evaluate(() => document.getElementById('modal-backdrop').contains(document.activeElement)),
+      true,
+      'Tab focus must stay inside modal'
+    );
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'modal-close-btn', 'Tab must wrap cyclically');
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(
+      await page.evaluate(() => document.getElementById('modal-footer').contains(document.activeElement)),
+      true,
+      'Shift+Tab from first button must wrap to last footer button'
+    );
+
+    // Escape closes modal AND restores focus to #dock-journal-btn
     await page.keyboard.press('Escape');
     assert.equal(await page.isVisible('#modal-backdrop'), false);
+    assert.equal(
+      await page.evaluate(() => document.activeElement?.id),
+      'dock-journal-btn',
+      'Focus must return to trigger button after Escape'
+    );
+
+    // Backdrop click closes modal AND restores focus to #dock-map-btn
+    await page.click('#dock-map-btn');
+    assert.equal(await page.isVisible('#modal-backdrop'), true);
+    await page.mouse.click(8, 8);
+    assert.equal(await page.isVisible('#modal-backdrop'), false);
+    assert.equal(
+      await page.evaluate(() => document.activeElement?.id),
+      'dock-map-btn',
+      'Focus must return to trigger button after backdrop click'
+    );
+
+    // GHS-REV-003: GPU dispose -> recreate memory lifecycle check
+    const disposeMem = await page.evaluate(() => {
+      const sc = window.__GHS_CP03__.getScene();
+      const before = { ...sc.renderer.info.memory };
+      sc.dispose();
+      const after = { ...sc.renderer.info.memory };
+      const rebuilt = window.__GHS_CP03__.recreateScene();
+      return { before, after, rebuiltOk: Boolean(rebuilt && !rebuilt.disposed) };
+    });
+    assert.ok(disposeMem.before.geometries > 0 && disposeMem.before.textures > 0);
+    assert.equal(disposeMem.after.geometries, 0, 'All GPU geometries must be disposed');
+    assert.equal(disposeMem.after.textures, 0, 'All GPU textures must be disposed');
+    assert.equal(disposeMem.rebuiltOk, true);
+    metrics.gpuDisposal = disposeMem;
 
     // QA40: Reload & Resume local session
     await page.reload({ waitUntil: 'networkidle' });
@@ -323,6 +374,56 @@ async function run() {
     assert.equal(afterReset.storage, null);
     assert.equal(afterReset.identity, '');
     assert.equal(afterReset.entries, 0);
+
+    // =========================================================================
+    // 1B. GHS-REV-001 Stored DOM XSS Regression + GHS-REV-005 Corrupted Snapshot UI
+    // =========================================================================
+    const xssPayload = `<img src=x onerror="window.__XSS_PWNED__=true"> & "'Raka'" <script>window.__XSS_PWNED__=true</script>`;
+    await page.click('#open-lab-btn');
+    await page.fill('#student-name-input', xssPayload);
+    await page.click('#s01-submit-btn');
+    await page.click('#s02-accept-btn');
+    await page.waitForFunction(() => document.getElementById('app').dataset.s03Phase === 'LOBBY_READY');
+
+    // Open Engineering Journal with XSS payload in studentIdentity & journal entry
+    await page.click('#dock-journal-btn');
+    assert.equal(await page.isVisible('#modal-backdrop'), true);
+    const xssCheck1 = await page.evaluate(() => ({
+      pwned: Boolean(window.__XSS_PWNED__),
+      injectedTags: document.querySelectorAll('#modal-body img, #modal-body script, #modal-body svg').length,
+      titleText: document.getElementById('modal-title').textContent,
+      bodyText: document.getElementById('modal-body').textContent,
+    }));
+    assert.equal(xssCheck1.pwned, false, 'Stored XSS must NEVER execute');
+    assert.equal(xssCheck1.injectedTags, 0, 'HTML tags must NEVER be parsed inside modal-body');
+    assert.match(xssCheck1.titleText, /<img src=x/);
+    assert.match(xssCheck1.bodyText, /<img src=x/);
+    await page.keyboard.press('Escape');
+
+    // Reload -> Resume -> Re-open Journal to confirm stored XSS remains neutralized after localStorage reload
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.click('#resume-session-btn');
+    await page.waitForFunction(() => document.getElementById('app').dataset.scene === 'S03');
+    await page.click('#dock-journal-btn');
+    const xssCheck2 = await page.evaluate(() => ({
+      pwned: Boolean(window.__XSS_PWNED__),
+      injectedTags: document.querySelectorAll('#modal-body img, #modal-body script, #modal-body svg').length,
+    }));
+    assert.equal(xssCheck2.pwned, false);
+    assert.equal(xssCheck2.injectedTags, 0);
+    await page.keyboard.press('Escape');
+
+    // Corrupted localStorage snapshot recovery notice (GHS-REV-005)
+    await page.evaluate(() => {
+      localStorage.setItem('ghs_smart_greenhouse_session_v1', JSON.stringify({ schemaVersion: 999, hacked: true }));
+    });
+    await page.reload({ waitUntil: 'networkidle' });
+    assert.equal(await page.isVisible('#resume-session-btn'), false);
+    assert.equal(await page.isVisible('#corrupt-session-notice'), true);
+    await page.click('#clear-corrupt-btn');
+    assert.equal(await page.isVisible('#corrupt-session-notice'), false);
+    assert.equal(await page.evaluate(() => localStorage.getItem('ghs_smart_greenhouse_session_v1')), null);
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'open-lab-btn');
 
     await ctx1366.close();
 

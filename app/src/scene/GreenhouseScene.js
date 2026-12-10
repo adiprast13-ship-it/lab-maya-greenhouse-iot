@@ -419,12 +419,104 @@ export class GreenhouseScene {
   }
 
   dispose() {
+    if (this.disposed) return;
     this.disposed = true;
-    if (this.rafId) cancelAnimationFrame(this.rafId);
-    if (this.envRT) this.envRT.dispose();
-    this.renderer.dispose();
-    if (this.renderer.domElement.parentNode === this.container) {
-      this.container.removeChild(this.renderer.domElement);
+    if (this.rafId) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+
+    const disposedGeometries = new Set();
+    const disposedMaterials = new Set();
+    const disposedTextures = new Set();
+
+    const disposeTex = (tex) => {
+      if (tex && typeof tex.dispose === 'function' && !disposedTextures.has(tex)) {
+        disposedTextures.add(tex);
+        tex.dispose();
+      }
+    };
+
+    const disposeMat = (mat) => {
+      if (!mat || disposedMaterials.has(mat)) return;
+      disposedMaterials.add(mat);
+      for (const key of ['map', 'bumpMap', 'roughnessMap', 'metalnessMap', 'normalMap', 'alphaMap', 'emissiveMap', 'envMap']) {
+        disposeTex(mat[key]);
+      }
+      if (typeof mat.dispose === 'function') mat.dispose();
+    };
+
+    if (this.scene) {
+      this.scene.traverse((obj) => {
+        if (obj.geometry && typeof obj.geometry.dispose === 'function' && !disposedGeometries.has(obj.geometry)) {
+          disposedGeometries.add(obj.geometry);
+          obj.geometry.dispose();
+        }
+        if (Array.isArray(obj.material)) {
+          obj.material.forEach(disposeMat);
+        } else if (obj.material) {
+          disposeMat(obj.material);
+        }
+        if (obj.shadow?.map && typeof obj.shadow.map.dispose === 'function') {
+          obj.shadow.map.dispose();
+          obj.shadow.map = null;
+        }
+        if (obj.isLight && typeof obj.dispose === 'function') {
+          obj.dispose();
+        }
+      });
+    }
+
+    if (this.sharedGeos) {
+      Object.values(this.sharedGeos).forEach((g) => {
+        if (g && typeof g.dispose === 'function' && !disposedGeometries.has(g)) {
+          disposedGeometries.add(g);
+          g.dispose();
+        }
+      });
+    }
+    if (this.sharedMats) {
+      Object.values(this.sharedMats).forEach(disposeMat);
+    }
+
+    if (this.textures) {
+      disposeTex(this.textures.leaf?.map);
+      disposeTex(this.textures.leaf?.bumpMap);
+      disposeTex(this.textures.melon?.map);
+      disposeTex(this.textures.melon?.bumpMap);
+      disposeTex(this.textures.melon?.roughnessMap);
+      if (this.textures.soil) {
+        Object.values(this.textures.soil).forEach((s) => {
+          disposeTex(s?.map);
+          disposeTex(s?.bumpMap);
+          disposeTex(s?.roughnessMap);
+        });
+      }
+      disposeTex(this.textures.concrete?.map);
+      disposeTex(this.textures.concrete?.bumpMap);
+      disposeTex(this.textures.raisedBed?.map);
+      disposeTex(this.textures.raisedBed?.bumpMap);
+      disposeTex(this.textures.grass);
+      disposeTex(this.textures.sky);
+    }
+
+    if (this.envRT) {
+      this.envRT.dispose();
+      this.envRT = null;
+    }
+
+    if (this.scene) {
+      this.scene.background = null;
+      this.scene.environment = null;
+      this.scene.clear();
+    }
+
+    if (this.renderer) {
+      this.renderer.renderLists?.dispose?.();
+      this.renderer.dispose();
+      if (this.renderer.domElement.parentNode === this.container) {
+        this.container.removeChild(this.renderer.domElement);
+      }
     }
   }
 }

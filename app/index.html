@@ -3,6 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' ws://127.0.0.1:*; object-src 'none'; base-uri 'self'"
+    />
     <title>Smart Greenhouse IoT — Lab Maya KKA Fase F</title>
     <link
       rel="icon"
@@ -33,6 +37,11 @@
               <button type="button" id="resume-session-btn" class="btn-secondary" hidden>Lanjutkan Sesi</button>
               <button type="button" id="cover-guide-btn" class="btn-secondary">Panduan</button>
             </div>
+          </div>
+          <div id="corrupt-session-notice" class="error-banner" role="alert" hidden>
+            Data sesi lokal rusak atau versi tidak kompatibel. Klik
+            <button type="button" id="clear-corrupt-btn" class="mini-btn">Bersihkan Sesi Rusak</button>
+            untuk memulai ulang dengan aman.
           </div>
         </div>
       </section>

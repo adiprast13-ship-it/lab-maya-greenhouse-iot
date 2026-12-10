@@ -1,6 +1,6 @@
 {
   "name": "greenhouse-iot-sekolah",
-  "version": "0.2.0",
+  "version": "0.2.2",
   "private": true,
   "type": "module",
   "description": "Lab Maya Smart Greenhouse IoT — CP03 Core Simulation & Misi 1 (From Manual Farming to Smart Farming)",

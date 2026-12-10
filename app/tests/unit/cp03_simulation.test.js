@@ -12,7 +12,9 @@ import {
   createGreenhouseStore,
 } from '../../src/core/simulation/greenhouseStore.js';
 import {
+  SNAPSHOT_SCHEMA_VERSION,
   clearLocalSession,
+  inspectLocalSession,
   loadLocalSession,
   saveLocalSession,
 } from '../../src/core/storage/localSession.js';
@@ -140,15 +142,34 @@ test('Manual reset and full session reset deterministically restore clean initia
 
   store.setManualPump(true);
   store.advanceVirtualSeconds(900);
+  store.setManualPump(false);
+  store.runScenarioNoAttendant();
+  store.runScenarioForgotPumpOff();
   assert.notEqual(store.state.bedA.moistureIndex, DEFAULT_MOISTURE_PARAMS.initialMoistureBedA);
-  assert.ok(store.state.clock.nowSec > 0);
+  assert.equal(store.state.assessment.autoScoreM1, 4);
+
+  // Build clean reference store freshly entered into S04 for deep comparison (GHS-REV-004)
+  const freshS04 = createGreenhouseStore();
+  freshS04.startFromCover();
+  freshS04.submitIdentity('Nadia Putri');
+  freshS04.acceptBriefing();
+  freshS04.markLobbyReady();
+  freshS04.startDoorEntry();
+  freshS04.finishDoorEntry();
+  freshS04.inspectZoneS03('bedA');
+  freshS04.inspectZoneS03('tank');
+  freshS04.inspectZoneS03('pumpStation');
+  freshS04.proceedToS04();
+  freshS04.state.bedA.soilInspected = false; // resetManualSimulation resets inspection flag too
 
   store.resetManualSimulation();
-  assert.equal(store.state.bedA.moistureIndex, DEFAULT_MOISTURE_PARAMS.initialMoistureBedA);
-  assert.equal(store.state.tank.levelPct, DEFAULT_MOISTURE_PARAMS.initialTankLevelPct);
-  assert.equal(store.state.clock.nowSec, 0);
-  assert.equal(store.state.bedA.pump.on, false);
-  assert.equal(store.state.bedA.irrigation.isFlowing, false);
+  assert.deepEqual(store.state.bedA, freshS04.state.bedA);
+  assert.deepEqual(store.state.bedB, freshS04.state.bedB);
+  assert.deepEqual(store.state.tank, freshS04.state.tank);
+  assert.deepEqual(store.state.clock, freshS04.state.clock);
+  assert.deepEqual(store.state.missions, freshS04.state.missions);
+  assert.deepEqual(store.state.assessment, freshS04.state.assessment);
+  assert.equal(store.state.journal.problemReport, null);
 
   // Save/restore roundtrip using in-memory storage mock
   const mem = new Map();
@@ -158,6 +179,9 @@ test('Manual reset and full session reset deterministically restore clean initia
     removeItem: (k) => mem.delete(k),
   };
   assert.equal(saveLocalSession(store.exportSnapshot(), mockStorage), true);
+  const inspected = inspectLocalSession(mockStorage);
+  assert.equal(inspected.status, 'VALID');
+  assert.equal(inspected.snapshot.schemaVersion, SNAPSHOT_SCHEMA_VERSION);
   const loaded = loadLocalSession(mockStorage);
   assert.equal(loaded.journal.studentIdentity, 'Nadia Putri');
   assert.equal(loaded.sceneId, SCENES.S04);
@@ -165,11 +189,81 @@ test('Manual reset and full session reset deterministically restore clean initia
   // Full reset leaves zero residual identity or answers
   clearLocalSession(mockStorage);
   assert.equal(loadLocalSession(mockStorage), null);
+  assert.equal(inspectLocalSession(mockStorage).status, 'EMPTY');
   store.resetFullSession();
   assert.equal(store.state.sceneId, SCENES.S00);
   assert.equal(store.state.journal.studentIdentity, '');
   assert.equal(store.state.journal.entries.length, 0);
   assert.equal(store.state.journal.problemReport, null);
+});
+
+test('Snapshot schema validation rejects corrupt data, clamps ranges, enforces State 0 & recomputes score from evidence (GHS-REV-005)', () => {
+  const mem = new Map();
+  const mockStorage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: (k) => mem.delete(k),
+  };
+
+  // Wrong schema version or broken JSON rejected cleanly
+  mockStorage.setItem('ghs_smart_greenhouse_session_v1', '{broken-json');
+  assert.equal(inspectLocalSession(mockStorage).status, 'CORRUPTED');
+  assert.equal(loadLocalSession(mockStorage), null);
+
+  mockStorage.setItem('ghs_smart_greenhouse_session_v1', JSON.stringify({ schemaVersion: 1, sceneId: 'S04' }));
+  assert.equal(inspectLocalSession(mockStorage).status, 'CORRUPTED');
+
+  const store = createGreenhouseStore();
+  assert.equal(store.restoreSnapshot({ schemaVersion: 999, sceneId: 'S05' }), false);
+  assert.equal(store.restoreSnapshot({ schemaVersion: SNAPSHOT_SCHEMA_VERSION, sceneId: 'INVALID_SCENE' }), false);
+
+  // Tampered snapshot trying to forge score=4, jump to S05, activate dashboard/sensor, and overflow numbers
+  const tampered = {
+    schemaVersion: SNAPSHOT_SCHEMA_VERSION,
+    worldState: 5,
+    sceneId: 'S05',
+    s03Phase: 'EXPLORE',
+    clock: { nowSec: -999, paused: false },
+    tank: { levelPct: -50 },
+    bedA: { moistureIndex: 9999, sensor: { installed: true }, pump: { on: true } },
+    bedB: { moistureIndex: -20 },
+    dashboard: { active: true },
+    hardware: { installed: true },
+    missions: {
+      M1: {
+        status: 'COMPLETED',
+        inspectedZones: { bedA: true, tank: true, pumpStation: true },
+        pumpTurnedOn: false,
+        pumpTurnedOff: false,
+        mediaChangedByWatering: false,
+        noAttendantScenarioDone: false,
+        forgotPumpOffScenarioDone: false,
+        reportSubmitted: true,
+      },
+      M2: { status: 'AVAILABLE' },
+    },
+    assessment: { autoScoreM1: 4, reviewStatus: 'PASSED' },
+    journal: {
+      studentIdentity: '<img src=x onerror=alert(1)>',
+      entries: [{ timeSec: 1, clockLabel: 'Hari 1', sceneId: 'S01', eventType: 'X', detail: '<script>evil()</script>' }],
+    },
+  };
+
+  assert.equal(store.restoreSnapshot(tampered), true);
+  // Invariants enforced & forged fields defeated:
+  assert.equal(store.state.worldState, 0);
+  assert.equal(store.state.dashboard.active, false);
+  assert.equal(store.state.hardware.installed, false);
+  assert.equal(store.state.bedA.sensor.installed, false);
+  assert.equal(store.getStudentVisibleBedAStatus().moistureNumber, null);
+  assert.equal(store.state.bedA.moistureIndex, 100, 'Out-of-range moisture must clamp to 100');
+  assert.equal(store.state.bedB.moistureIndex, 0, 'Negative moisture must clamp to 0');
+  assert.equal(store.state.tank.levelPct, 0, 'Negative tank must clamp to 0');
+  assert.equal(store.state.clock.nowSec, 0, 'Negative clock must clamp to 0');
+  assert.equal(store.state.assessment.autoScoreM1, 0, 'Score MUST be recomputed from evidence, not forged');
+  assert.equal(store.state.missions.M1.reportSubmitted, false);
+  assert.equal(store.state.missions.M2.status, 'LOCKED');
+  assert.equal(store.state.sceneId, SCENES.S04, 'Cannot jump to S05 without M1 practice evidence');
 });
 
 test('Full Mission 1 (S00-S05) validators enforce real state changes and REVIEW_REQUIRED separation (QA02, QA38)', () => {

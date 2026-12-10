@@ -8,6 +8,7 @@ import {
 } from './core/simulation/greenhouseStore.js';
 import {
   clearLocalSession,
+  inspectLocalSession,
   loadLocalSession,
   saveLocalSession,
 } from './core/storage/localSession.js';
@@ -31,6 +32,8 @@ const screenWorkspace = el('screen-workspace');
 const openLabBtn = el('open-lab-btn');
 const resumeSessionBtn = el('resume-session-btn');
 const coverGuideBtn = el('cover-guide-btn');
+const corruptSessionNotice = el('corrupt-session-notice');
+const clearCorruptBtn = el('clear-corrupt-btn');
 const identityForm = el('identity-form');
 const studentNameInput = el('student-name-input');
 const identityError = el('identity-error');
@@ -116,7 +119,43 @@ let liveTickTimerId = null;
 let entryStartWallMs = 0;
 let warpAudioPlayed = false;
 let leftInstCollapsed = window.innerWidth < 520;
+let lastFocusedBeforeModal = null;
 const entryTrace = [];
+
+const backgroundScreens = [screenS00, screenS01, screenS02, screenWorkspace];
+
+function createEl(tag, { className, text, attrs } = {}, children = []) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = String(text);
+  if (attrs) {
+    Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, String(v)));
+  }
+  children.forEach((child) => {
+    if (typeof child === 'string') node.appendChild(document.createTextNode(child));
+    else if (child) node.appendChild(child);
+  });
+  return node;
+}
+
+function getModalFocusableElements() {
+  const card = modalBackdrop.querySelector('.modal-card');
+  if (!card) return [];
+  return Array.from(
+    card.querySelectorAll(
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )
+  ).filter((node) => !node.hidden && node.offsetParent !== null);
+}
+
+function setBackgroundInert(isInert) {
+  backgroundScreens.forEach((scr) => {
+    if (!scr) return;
+    scr.inert = isInert;
+    if (isInert) scr.setAttribute('aria-hidden', 'true');
+    else scr.removeAttribute('aria-hidden');
+  });
+}
 
 function buildWeaknessCheckboxes() {
   if (weaknessContainer.childElementCount > 0) return;
@@ -140,110 +179,169 @@ function persistProgress() {
   }
 }
 
-function openModal(title, bodyHtml, footerButtons = []) {
-  modalTitle.textContent = title;
-  modalBody.innerHTML = bodyHtml;
-  modalFooter.innerHTML = '';
+function openModal(title, contentNode, footerButtons = []) {
+  lastFocusedBeforeModal = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  modalTitle.textContent = String(title);
+  modalBody.replaceChildren();
+  if (contentNode instanceof Node) {
+    modalBody.appendChild(contentNode);
+  }
+  modalFooter.replaceChildren();
   footerButtons.forEach(({ label, className, onClick }) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = className || 'btn-secondary';
-    btn.textContent = label;
+    const btn = createEl('button', {
+      className: className || 'btn-secondary',
+      text: label,
+      attrs: { type: 'button' },
+    });
     btn.addEventListener('click', onClick);
     modalFooter.appendChild(btn);
   });
+  setBackgroundInert(true);
   modalBackdrop.hidden = false;
   modalCloseBtn.focus();
 }
 
-function closeModal() {
+function closeModal({ restoreFocus = true } = {}) {
+  if (modalBackdrop.hidden) return;
   modalBackdrop.hidden = true;
+  setBackgroundInert(false);
+  const target = lastFocusedBeforeModal;
+  lastFocusedBeforeModal = null;
+  if (restoreFocus && target && document.contains(target) && !target.hidden && !target.disabled) {
+    target.focus();
+  }
 }
 
 function showGuideModal() {
-  openModal(
-    'Panduan Lab Maya — Smart Greenhouse IoT',
-    `<p><strong>Prinsip:</strong> Kamu tidak memakai Smart Greenhouse yang sudah jadi — kamu membangunnya langkah demi langkah dari greenhouse manual (<strong>State 0</strong>).</p>
-     <ul>
-       <li><strong>S03:</strong> Buka pintu greenhouse dan amati Bed A, tangki air, dan sakelar pompa manual.</li>
-       <li><strong>S04:</strong> Uji penyiraman manual (ON/OFF), percepat waktu, lalu jalankan skenario petugas pergi dan pompa lupa dimatikan.</li>
-       <li><strong>S05:</strong> Catat hasil observasi dan identifikasi minimal 2 kelemahan sistem manual untuk <em>Problem Identification Report</em>.</li>
-       <li><strong>Aksesibilitas:</strong> Mendukung keyboard (Tab/Enter), mode Gerak Rendah, dan tampilan 2D bila WebGL tidak tersedia.</li>
-     </ul>`,
-    [{ label: 'Mengerti', className: 'btn-primary', onClick: closeModal }]
+  const frag = document.createDocumentFragment();
+  frag.appendChild(
+    createEl('p', {}, [
+      createEl('strong', { text: 'Prinsip: ' }),
+      'Kamu tidak memakai Smart Greenhouse yang sudah jadi — kamu membangunnya langkah demi langkah dari greenhouse manual (',
+      createEl('strong', { text: 'State 0' }),
+      ').',
+    ])
   );
+  const items = [
+    ['S03: ', 'Buka pintu greenhouse dan amati Bed A, tangki air, dan sakelar pompa manual.'],
+    ['S04: ', 'Uji penyiraman manual (ON/OFF), percepat waktu, lalu jalankan skenario petugas pergi dan pompa lupa dimatikan.'],
+    ['S05: ', 'Catat hasil observasi dan identifikasi minimal 2 kelemahan sistem manual untuk Problem Identification Report.'],
+    ['Aksesibilitas: ', 'Mendukung keyboard (Tab/Enter/Escape), mode Gerak Rendah, dan tampilan 2D bila WebGL tidak tersedia.'],
+  ];
+  const ul = createEl(
+    'ul',
+    {},
+    items.map(([lead, rest]) => createEl('li', {}, [createEl('strong', { text: lead }), rest]))
+  );
+  frag.appendChild(ul);
+  openModal('Panduan Lab Maya — Smart Greenhouse IoT', frag, [
+    { label: 'Mengerti', className: 'btn-primary', onClick: () => closeModal() },
+  ]);
 }
 
 function showMapModal() {
-  openModal(
-    'Peta 11 Lokasi — Master Greenhouse Opsi D',
-    `<p>Greenhouse konvensional berukuran <strong>5,8 m × 8,4 m</strong> (pintu di <code>z = 0</code>, lorong steril <code>1,8 m</code>).</p>
-     <ol style="columns:2;padding-left:18px">
-       <li>Pintu masuk (z = 0)</li>
-       <li>Jalur pejalan kaki</li>
-       <li>Bed A (Misi inti)</li>
-       <li>Bed B (Ekspansi opsional S24)</li>
-       <li>Tangki air</li>
-       <li>Stasiun pompa &amp; sakelar manual</li>
-       <li>Engineering Workshop (CP04)</li>
-       <li>Kotak kontrol elektronik (CP04)</li>
-       <li>Control Room (CP05)</li>
-       <li>Coding Station (CP06)</li>
-       <li>Testing Station (CP07)</li>
-     </ol>`,
-    [{ label: 'Tutup', className: 'btn-secondary', onClick: closeModal }]
+  const frag = document.createDocumentFragment();
+  frag.appendChild(
+    createEl('p', {}, [
+      'Greenhouse konvensional berukuran ',
+      createEl('strong', { text: '5,8 m × 8,4 m' }),
+      ' (pintu di ',
+      createEl('code', { text: 'z = 0' }),
+      ', lorong steril ',
+      createEl('code', { text: '1,8 m' }),
+      ').',
+    ])
   );
+  const locations = [
+    'Pintu masuk (z = 0)',
+    'Jalur pejalan kaki',
+    'Bed A (Misi inti)',
+    'Bed B (Ekspansi opsional S24)',
+    'Tangki air',
+    'Stasiun pompa & sakelar manual',
+    'Engineering Workshop (CP04)',
+    'Kotak kontrol elektronik (CP04)',
+    'Control Room (CP05)',
+    'Coding Station (CP06)',
+    'Testing Station (CP07)',
+  ];
+  const ol = createEl(
+    'ol',
+    { attrs: { style: 'columns:2;padding-left:18px' } },
+    locations.map((loc) => createEl('li', { text: loc }))
+  );
+  frag.appendChild(ol);
+  openModal('Peta 11 Lokasi — Master Greenhouse Opsi D', frag, [
+    { label: 'Tutup', className: 'btn-secondary', onClick: () => closeModal() },
+  ]);
 }
 
 function showJournalModal() {
   const { studentIdentity, entries, problemReport } = store.state.journal;
-  const rows = entries
-    .slice(-25)
-    .reverse()
-    .map((e) => `<li><strong>[${e.sceneId} • ${e.clockLabel}]</strong> ${e.detail}</li>`)
-    .join('');
-  const reportBlock = problemReport
-    ? `<div class="complete-box" style="margin-bottom:10px">
-         <strong>Problem Identification Report</strong><br/>
-         Skor Praktik Otomatis: ${problemReport.autoPracticeScore} • Jawaban Terbuka (${problemReport.openAnswerPointsPendingTeacherReview} poin): <strong>REVIEW_REQUIRED</strong><br/>
-         <em>${problemReport.simulationBoundaryNotice}</em>
-       </div>`
-    : '';
-  openModal(
-    `Engineering Journal — ${studentIdentity || 'Belum diisi'}`,
-    `${reportBlock}<ol class="journal-list">${rows || '<li>Belum ada catatan aktivitas.</li>'}</ol>`,
-    [{ label: 'Tutup', className: 'btn-secondary', onClick: closeModal }]
-  );
+  const frag = document.createDocumentFragment();
+
+  if (problemReport) {
+    const box = createEl('div', { className: 'complete-box', attrs: { style: 'margin-bottom:10px' } }, [
+      createEl('strong', { text: 'Problem Identification Report' }),
+      document.createElement('br'),
+      `Skor Praktik Otomatis: ${problemReport.autoPracticeScore} • Jawaban Terbuka (${problemReport.openAnswerPointsPendingTeacherReview} poin): `,
+      createEl('strong', { text: 'REVIEW_REQUIRED' }),
+      document.createElement('br'),
+      createEl('em', { text: problemReport.simulationBoundaryNotice }),
+    ]);
+    frag.appendChild(box);
+  }
+
+  const list = createEl('ol', { className: 'journal-list' });
+  const recent = entries.slice(-25).reverse();
+  if (recent.length === 0) {
+    list.appendChild(createEl('li', { text: 'Belum ada catatan aktivitas.' }));
+  } else {
+    recent.forEach((e) => {
+      list.appendChild(
+        createEl('li', {}, [
+          createEl('strong', { text: `[${e.sceneId} • ${e.clockLabel}] ` }),
+          document.createTextNode(String(e.detail || '')),
+        ])
+      );
+    });
+  }
+  frag.appendChild(list);
+
+  openModal(`Engineering Journal — ${studentIdentity || 'Belum diisi'}`, frag, [
+    { label: 'Tutup', className: 'btn-secondary', onClick: () => closeModal() },
+  ]);
 }
 
 function showResetConfirmModal() {
-  openModal(
-    'Konfirmasi Reset Sesi',
-    '<p>Tindakan ini akan menghapus bersih nama siswa, riwayat penyiraman manual, catatan observasi, dan mengembalikan simulasi ke <strong>State 0 awal</strong>. Lanjutkan?</p>',
-    [
-      { label: 'Batal', className: 'btn-secondary', onClick: closeModal },
-      {
-        label: 'Ya, Reset Bersih',
-        className: 'btn-primary',
-        onClick: () => {
-          cancelTimers();
-          clearLocalSession();
-          audio.setMuted(true);
-          audio.toggleBgm(false);
-          store.resetFullSession();
-          studentNameInput.value = '';
-          obsNotesInput.value = '';
-          proposalInput.value = '';
-          weaknessContainer.querySelectorAll('input[type="checkbox"]').forEach((c) => {
-            c.checked = false;
-          });
-          closeModal();
-          render();
-          openLabBtn.focus();
-        },
+  const p = createEl('p', {}, [
+    'Tindakan ini akan menghapus bersih nama siswa, riwayat penyiraman manual, catatan observasi, dan mengembalikan simulasi ke ',
+    createEl('strong', { text: 'State 0 awal' }),
+    '. Lanjutkan?',
+  ]);
+  openModal('Konfirmasi Reset Sesi', p, [
+    { label: 'Batal', className: 'btn-secondary', onClick: () => closeModal() },
+    {
+      label: 'Ya, Reset Bersih',
+      className: 'btn-primary',
+      onClick: () => {
+        cancelTimers();
+        clearLocalSession();
+        audio.setMuted(true);
+        audio.toggleBgm(false);
+        store.resetFullSession();
+        studentNameInput.value = '';
+        obsNotesInput.value = '';
+        proposalInput.value = '';
+        weaknessContainer.querySelectorAll('input[type="checkbox"]').forEach((c) => {
+          c.checked = false;
+        });
+        closeModal({ restoreFocus: false });
+        render();
+        openLabBtn.focus();
       },
-    ]
-  );
+    },
+  ]);
 }
 
 function syncS03HotspotPins() {
@@ -317,7 +415,9 @@ function render() {
   screenWorkspace.hidden = !inWorkspace;
 
   if (s.sceneId === SCENES.S00) {
-    resumeSessionBtn.hidden = !loadLocalSession();
+    const inspected = inspectLocalSession();
+    resumeSessionBtn.hidden = inspected.status !== 'VALID';
+    corruptSessionNotice.hidden = inspected.status !== 'CORRUPTED';
   }
 
   if (!inWorkspace) {
@@ -596,8 +696,11 @@ openLabBtn.addEventListener('click', () => {
 
 resumeSessionBtn.addEventListener('click', () => {
   const saved = loadLocalSession();
-  if (!saved) return;
-  store.restoreSnapshot(saved);
+  if (!saved || !store.restoreSnapshot(saved)) {
+    corruptSessionNotice.hidden = false;
+    resumeSessionBtn.hidden = true;
+    return;
+  }
   studentNameInput.value = store.state.journal.studentIdentity || '';
   obsNotesInput.value = store.state.missions.M1.observationNotes || '';
   proposalInput.value = store.state.missions.M1.automationProposal || '';
@@ -610,6 +713,12 @@ resumeSessionBtn.addEventListener('click', () => {
   if (store.state.sceneId === SCENES.S03 || store.state.sceneId === SCENES.S04 || store.state.sceneId === SCENES.S05) {
     requestAnimationFrame(init3DRendererForWorkspace);
   }
+});
+
+clearCorruptBtn.addEventListener('click', () => {
+  clearLocalSession();
+  render();
+  openLabBtn.focus();
 });
 
 coverGuideBtn.addEventListener('click', showGuideModal);
@@ -760,12 +869,36 @@ dockMapBtn.addEventListener('click', showMapModal);
 dockJournalBtn.addEventListener('click', showJournalModal);
 dockGuideBtn.addEventListener('click', showGuideModal);
 dockResetBtn.addEventListener('click', showResetConfirmModal);
-modalCloseBtn.addEventListener('click', closeModal);
+modalCloseBtn.addEventListener('click', () => closeModal());
 modalBackdrop.addEventListener('click', (ev) => {
   if (ev.target === modalBackdrop) closeModal();
 });
 window.addEventListener('keydown', (ev) => {
-  if (ev.key === 'Escape' && !modalBackdrop.hidden) closeModal();
+  if (modalBackdrop.hidden) return;
+  if (ev.key === 'Escape') {
+    ev.preventDefault();
+    closeModal();
+    return;
+  }
+  if (ev.key === 'Tab') {
+    const focusables = getModalFocusableElements();
+    if (focusables.length === 0) {
+      ev.preventDefault();
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement;
+    if (ev.shiftKey) {
+      if (active === first || !modalBackdrop.contains(active)) {
+        ev.preventDefault();
+        last.focus();
+      }
+    } else if (active === last || !modalBackdrop.contains(active)) {
+      ev.preventDefault();
+      first.focus();
+    }
+  }
 });
 
 toggleMotionBtn.addEventListener('click', () => {
@@ -805,11 +938,30 @@ window.addEventListener('resize', () => {
   syncS03HotspotPins();
 });
 
+function teardownApp() {
+  cancelTimers();
+  audio.dispose();
+  if (scene3d) {
+    scene3d.dispose();
+    scene3d = null;
+  }
+}
+
+window.addEventListener('pagehide', teardownApp);
+
 // Deterministic inspection hook for automated testing
 window.__GHS_CP03__ = {
   store,
   entryTrace,
   getScene: () => scene3d,
+  recreateScene: () => {
+    if (scene3d) {
+      scene3d.dispose();
+      scene3d = null;
+    }
+    init3DRendererForWorkspace();
+    return scene3d;
+  },
 };
 
 render();

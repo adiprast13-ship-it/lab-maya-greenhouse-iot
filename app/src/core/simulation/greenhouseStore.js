@@ -1,9 +1,11 @@
 import { createVirtualClock } from '../clock/virtualClock.js';
 import {
   DEFAULT_MOISTURE_PARAMS,
+  clamp,
   classifySoilVisual,
   stepMoisture,
 } from './moistureModel.js';
+import { SNAPSHOT_SCHEMA_VERSION } from '../storage/localSession.js';
 import { computeEntryFrame } from '../../state/pilotState.js';
 
 export { computeEntryFrame };
@@ -393,15 +395,44 @@ export function createGreenhouseStore({
   }
 
   function resetManualSimulation() {
+    // True deterministic reset of S04 physical + M1 practice state (Codex Audit GHS-REV-004).
+    // Preserves student identity & S03 zone inspection while resetting all S04 physical conditions,
+    // counters, practice flags, report status, and auto score back to clean S04 entry state.
     clock.reset(0);
     state.bedA.moistureIndex = params.initialMoistureBedA;
     state.bedA.visual = classifySoilVisual(params.initialMoistureBedA, params);
+    state.bedA.soilInspected = false;
     state.bedA.pump.on = false;
     state.bedA.irrigation.isFlowing = false;
     state.bedA.irrigation.totalWaterLiters = 0;
+    state.bedA.irrigation.pumpCycles = 0;
+
+    state.bedB.moistureIndex = params.initialMoistureBedB;
+    state.bedB.visual = classifySoilVisual(params.initialMoistureBedB, params);
     state.tank.levelPct = params.initialTankLevelPct;
+
+    const m = state.missions.M1;
+    m.status = 'IN_PROGRESS';
+    m.pumpTurnedOn = false;
+    m.pumpTurnedOff = false;
+    m.mediaChangedByWatering = false;
+    m.noAttendantScenarioDone = false;
+    m.forgotPumpOffScenarioDone = false;
+    m.observationNotes = '';
+    m.selectedWeaknesses = [];
+    m.automationProposal = '';
+    m.reportSubmitted = false;
+
+    state.missions.M2.status = 'LOCKED';
+    state.assessment.autoScoreM1 = 0;
+    state.assessment.reviewStatus = 'NOT_SUBMITTED';
+    state.journal.problemReport = null;
+
     syncClockSnapshot();
-    addJournal('SIM_RESET', 'Simulasi manual direset ke kondisi awal (Hari 1, 07:00, Pompa OFF).');
+    addJournal(
+      'SIM_RESET',
+      'Simulasi & praktik manual direset penuh ke kondisi awal S04 (Hari 1, 07:00, Pompa OFF, bukti praktik dibersihkan).'
+    );
     return true;
   }
 
@@ -499,18 +530,196 @@ export function createGreenhouseStore({
   }
 
   function exportSnapshot() {
-    return JSON.parse(JSON.stringify(state));
+    const copy = JSON.parse(JSON.stringify(state));
+    copy.schemaVersion = SNAPSHOT_SCHEMA_VERSION;
+    return copy;
   }
 
+  function safeNonNegNum(val, fallback = 0, max = 1e9) {
+    return typeof val === 'number' && Number.isFinite(val) ? clamp(val, 0, max) : fallback;
+  }
+
+  function safeText(val, maxLen = 2000) {
+    return typeof val === 'string' ? val.slice(0, maxLen) : '';
+  }
+
+  /**
+   * Strict allowlisted snapshot restoration (Codex Audit GHS-REV-005):
+   * - Validates schemaVersion, enums, nested objects, and clamps all numbers.
+   * - Enforces State 0 hardware/dashboard invariants.
+   * - Recomputes visual state, mission status, and auto score strictly from verified evidence (never trusts serialized score).
+   */
   function restoreSnapshot(snap) {
-    if (!snap || typeof snap !== 'object') return false;
-    Object.assign(state, buildInitialState(), snap);
-    clock.reset(snap.clock?.nowSec || 0);
-    clock.setPaused(Boolean(snap.clock?.paused));
-    syncClockSnapshot();
-    if (state.sceneId === SCENES.S03 && state.s03Phase === S03_PHASES.ENTERING) {
-      state.s03Phase = S03_PHASES.EXPLORE;
+    if (!snap || typeof snap !== 'object' || Array.isArray(snap)) return false;
+    if (snap.schemaVersion !== SNAPSHOT_SCHEMA_VERSION) return false;
+
+    const validScenes = new Set(Object.values(SCENES));
+    const validPhases = new Set(Object.values(S03_PHASES));
+    if (!validScenes.has(snap.sceneId)) return false;
+    if (snap.s03Phase !== undefined && !validPhases.has(snap.s03Phase)) return false;
+
+    const fresh = buildInitialState();
+
+    // Allowlisted user preferences
+    fresh.renderMode = snap.renderMode === '2d' ? '2d' : '3d';
+    fresh.reducedMotion = Boolean(snap.reducedMotion);
+    fresh.muted = snap.muted !== false;
+    fresh.entryCount = Math.floor(safeNonNegNum(snap.entryCount, 0, 1000));
+    fresh.entryElapsedMs = safeNonNegNum(snap.entryElapsedMs, 0, 10000);
+    fresh.actualEntryMs = safeNonNegNum(snap.actualEntryMs, 0, 60000);
+
+    // Clock
+    const nowSec = Math.floor(safeNonNegNum(snap.clock?.nowSec, 0, 86400 * 365));
+    const paused = Boolean(snap.clock?.paused);
+
+    // Tank & beds (strictly clamped [0, 100])
+    fresh.tank.levelPct = clamp(
+      typeof snap.tank?.levelPct === 'number' && Number.isFinite(snap.tank.levelPct)
+        ? snap.tank.levelPct
+        : params.initialTankLevelPct,
+      0,
+      100
+    );
+
+    const bedAMoist = clamp(
+      typeof snap.bedA?.moistureIndex === 'number' && Number.isFinite(snap.bedA.moistureIndex)
+        ? snap.bedA.moistureIndex
+        : params.initialMoistureBedA,
+      0,
+      100
+    );
+    const bedBMoist = clamp(
+      typeof snap.bedB?.moistureIndex === 'number' && Number.isFinite(snap.bedB.moistureIndex)
+        ? snap.bedB.moistureIndex
+        : params.initialMoistureBedB,
+      0,
+      100
+    );
+
+    fresh.bedA.moistureIndex = bedAMoist;
+    fresh.bedA.visual = classifySoilVisual(bedAMoist, params);
+    fresh.bedA.soilInspected = Boolean(snap.bedA?.soilInspected);
+    fresh.bedA.pump.on = Boolean(snap.bedA?.pump?.on);
+    fresh.bedA.irrigation.hoseConnected = true;
+    fresh.bedA.irrigation.isFlowing = Boolean(!paused && fresh.bedA.pump.on && fresh.tank.levelPct > 0);
+    fresh.bedA.irrigation.totalWaterLiters = safeNonNegNum(snap.bedA?.irrigation?.totalWaterLiters, 0, 1e6);
+    fresh.bedA.irrigation.pumpCycles = Math.floor(safeNonNegNum(snap.bedA?.irrigation?.pumpCycles, 0, 10000));
+
+    fresh.bedB.moistureIndex = bedBMoist;
+    fresh.bedB.visual = classifySoilVisual(bedBMoist, params);
+
+    // Journal & identity (strict plain strings, bounded)
+    const identity = safeText(snap.journal?.studentIdentity, 120).trim();
+    fresh.journal.studentIdentity = identity;
+    if (Array.isArray(snap.journal?.entries)) {
+      fresh.journal.entries = snap.journal.entries
+        .slice(-200)
+        .filter((e) => e && typeof e === 'object')
+        .map((e) => ({
+          timeSec: Math.floor(safeNonNegNum(e.timeSec, 0, 86400 * 365)),
+          clockLabel: safeText(e.clockLabel, 64),
+          sceneId: validScenes.has(e.sceneId) ? e.sceneId : SCENES.S00,
+          eventType: safeText(e.eventType, 64),
+          detail: safeText(e.detail, 400),
+        }));
     }
+
+    // M1 Evidence (allowlisted fields only; score & statuses ALWAYS recomputed!)
+    const rawM1 = snap.missions?.M1;
+    const m1 = fresh.missions.M1;
+    if (rawM1 && typeof rawM1 === 'object') {
+      m1.inspectedZones = {
+        bedA: Boolean(rawM1.inspectedZones?.bedA),
+        tank: Boolean(rawM1.inspectedZones?.tank),
+        pumpStation: Boolean(rawM1.inspectedZones?.pumpStation),
+      };
+      m1.pumpTurnedOn = Boolean(rawM1.pumpTurnedOn);
+      m1.pumpTurnedOff = Boolean(rawM1.pumpTurnedOff);
+      m1.mediaChangedByWatering = Boolean(rawM1.mediaChangedByWatering);
+      m1.noAttendantScenarioDone = Boolean(rawM1.noAttendantScenarioDone);
+      m1.forgotPumpOffScenarioDone = Boolean(rawM1.forgotPumpOffScenarioDone);
+      m1.observationNotes = safeText(rawM1.observationNotes, 2000).trim();
+      m1.automationProposal = safeText(rawM1.automationProposal, 2000).trim();
+      m1.selectedWeaknesses = Array.isArray(rawM1.selectedWeaknesses)
+        ? Array.from(
+            new Set(
+              rawM1.selectedWeaknesses.filter((id) => MANUAL_WEAKNESS_OPTIONS.some((o) => o.id === id))
+            )
+          )
+        : [];
+    }
+
+    // Enforce scene progression gates against verified evidence
+    const allZonesOk = Object.values(m1.inspectedZones).every(Boolean);
+    const practiceReady = Boolean(
+      m1.pumpTurnedOn &&
+        m1.pumpTurnedOff &&
+        m1.mediaChangedByWatering &&
+        m1.noAttendantScenarioDone &&
+        m1.forgotPumpOffScenarioDone
+    );
+
+    let targetScene = snap.sceneId;
+    if (targetScene !== SCENES.S00 && targetScene !== SCENES.S01 && identity.length < 2) {
+      targetScene = SCENES.S01;
+    } else if (targetScene === SCENES.S04 && !allZonesOk) {
+      targetScene = SCENES.S03;
+    } else if (targetScene === SCENES.S05 && !practiceReady) {
+      targetScene = allZonesOk ? SCENES.S04 : SCENES.S03;
+    }
+
+    fresh.sceneId = targetScene;
+    fresh.s03Phase =
+      snap.s03Phase === S03_PHASES.ENTERING
+        ? S03_PHASES.EXPLORE
+        : snap.s03Phase || (targetScene === SCENES.S03 ? S03_PHASES.LOBBY_READY : S03_PHASES.EXPLORE);
+    if (targetScene === SCENES.S03 && allZonesOk) {
+      fresh.s03Phase = S03_PHASES.EXPLORE;
+    }
+
+    // Recompute report validity & scores strictly from evidence (never trust serialized score!)
+    const validReportSubmitted = Boolean(
+      rawM1?.reportSubmitted &&
+        practiceReady &&
+        m1.observationNotes.length >= 10 &&
+        m1.selectedWeaknesses.length >= 2 &&
+        m1.automationProposal.length >= 10
+    );
+    m1.reportSubmitted = validReportSubmitted;
+
+    // Commit sanitized state atomically
+    Object.keys(state).forEach((k) => delete state[k]);
+    Object.assign(state, fresh);
+
+    clock.reset(nowSec);
+    clock.setPaused(paused);
+    syncClockSnapshot();
+    recomputeM1AutoScore();
+
+    if (validReportSubmitted) {
+      state.missions.M1.status = 'REVIEW_REQUIRED';
+      state.missions.M2.status = 'AVAILABLE';
+      state.assessment.reviewStatus = 'REVIEW_REQUIRED';
+      state.journal.problemReport = {
+        studentIdentity: state.journal.studentIdentity,
+        submittedAtSec: Math.floor(safeNonNegNum(snap.journal?.problemReport?.submittedAtSec, nowSec, 86400 * 365)),
+        autoPracticeScore: `${state.assessment.autoScoreM1}/${state.assessment.autoMaxM1}`,
+        openAnswerPointsPendingTeacherReview: state.assessment.reviewRequiredMaxM1,
+        observationNotes: state.missions.M1.observationNotes,
+        selectedWeaknesses: state.missions.M1.selectedWeaknesses.map(
+          (id) => MANUAL_WEAKNESS_OPTIONS.find((o) => o.id === id)?.label || id
+        ),
+        automationProposal: state.missions.M1.automationProposal,
+        simulationBoundaryNotice:
+          'Catatan: Pengujian ini membuktikan keterbatasan pengendalian manual dalam simulasi, bukan hasil budidaya tanaman nyata.',
+      };
+    } else if (targetScene === SCENES.S03 || targetScene === SCENES.S04 || targetScene === SCENES.S05) {
+      state.missions.M1.status = 'IN_PROGRESS';
+      state.missions.M2.status = 'LOCKED';
+      state.assessment.reviewStatus = 'NOT_SUBMITTED';
+      state.journal.problemReport = null;
+    }
+
     return true;
   }
 
