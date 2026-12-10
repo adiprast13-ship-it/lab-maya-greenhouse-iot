@@ -1,12 +1,17 @@
 {
   "checkpoint": "CP03",
-  "testedVersion": "pilot/ghs-001 (app v0.2.2 — Codex GHS-REV-001..006 remediated)",
+  "testedVersion": "pilot/ghs-001 @ 1cc8703 (app v0.2.2 — Codex Delta APPROVE_WITH_NOTES)",
   "testedAtWIB": "2026-12-10T12:50:00+07:00",
   "testEnvironment": {
     "os": "macOS (Apple Silicon MacBook Air)",
     "node": "v26.13.0",
     "browser": "Google Chrome 158.0.8127.108 (Playwright headless, SwiftShader WebGL)",
-    "viewportsTested": ["1366x768", "1920x1080", "1280x720", "360x800 (touch)"],
+    "viewportsTested": [
+      "1366x768",
+      "1920x1080",
+      "1280x720",
+      "360x800 (touch)"
+    ],
     "serverPort": 4174,
     "notRunTargets": [
       "Intel Core i3 8 GB physical laptop",
@@ -23,7 +28,14 @@
     "e2eStatus": "PASS",
     "runtimeErrors": 0,
     "externalRequests": 0,
-    "codexFindingsClosed": ["GHS-REV-001", "GHS-REV-002", "GHS-REV-003", "GHS-REV-004", "GHS-REV-005", "GHS-REV-006"]
+    "codexFindingsClosed": [
+      "GHS-REV-001",
+      "GHS-REV-002",
+      "GHS-REV-003",
+      "GHS-REV-004",
+      "GHS-REV-005",
+      "GHS-REV-006"
+    ]
   },
   "results": [
     {
@@ -34,7 +46,7 @@
       "actualResult": "Gambar 1920x1080 dimuat utuh, activeElement='open-lab-btn', tombol Enter berpindah ke S01, 0 permintaan BGM saat muted.",
       "status": "PASS",
       "evidence": "evidence/checkpoints/CP03/screenshots/s00_cover.png; app/tests/e2e/cp03.test.mjs",
-      "testedVersion": "app v0.2.0",
+      "testedVersion": "app v0.2.2 (1cc8703)",
       "notes": "Verified on 1366x768 and 360x800."
     },
     {
@@ -45,7 +57,7 @@
       "actualResult": "Input 'A' ditolak dengan #identity-error tampil; input 'Raka Pratama (XII-A)' berpindah ke S02 dan tercatat di Engineering Journal.",
       "status": "PASS",
       "evidence": "evidence/checkpoints/CP03/screenshots/s01_identity.png; s02_briefing.png; app/tests/unit/cp03_simulation.test.js",
-      "testedVersion": "app v0.2.0",
+      "testedVersion": "app v0.2.2 (1cc8703)",
       "notes": "Tidak mengirim data ke server eksternal."
     },
     {
@@ -56,7 +68,7 @@
       "actualResult": "worldState=0, hardware.installed=false, sensor.installed=false, moistureNumber=null; 8 crossing frame seluruhnya dengan minDoorDeg=95 deg (badCount=0, actualEntryMs=1658ms); melon, daun, tanah, tangki, pompa & sakelar tampil realistis.",
       "status": "PASS",
       "evidence": "evidence/checkpoints/CP03/screenshots/s03_lobby_option_d.png; s03_warp_crossing.png; s03_state0_explore.png",
-      "testedVersion": "app v0.2.0",
+      "testedVersion": "app v0.2.2 (1cc8703)",
       "notes": "Double-click START idempoten (entryCount=1)."
     },
     {
@@ -67,7 +79,7 @@
       "actualResult": "dashboard.active=false terverifikasi di unit test dan E2E DOM audit.",
       "status": "PASS",
       "evidence": "app/tests/unit/cp03_simulation.test.js; app/tests/e2e/cp03.test.mjs",
-      "testedVersion": "app v0.2.0",
+      "testedVersion": "app v0.2.2 (1cc8703)",
       "notes": "Dashboard baru dibangun siswa di Misi 3 (CP05)."
     },
     {
@@ -78,7 +90,7 @@
       "actualResult": "Sakelar ON mengaktifkan aliran air + pulsa 3D + tuas hijau + menaikkan kelembapan Bed A (Kering -> Lembap Cukup, tangki 93%); Sakelar OFF langsung set isFlowing=false di store & 3D scene.",
       "status": "PASS",
       "evidence": "evidence/checkpoints/CP03/screenshots/s04_manual_sim.png; app/tests/unit/cp03_simulation.test.js",
-      "testedVersion": "app v0.2.0",
+      "testedVersion": "app v0.2.2 (1cc8703)",
       "notes": "Tanpa menampilkan angka kelembapan digital di UI State 0."
     },
     {
@@ -89,7 +101,7 @@
       "actualResult": "Terverifikasi pada 10.000 langkah kekeringan (clamped 0) dan 600 langkah penyiraman hingga tangki 0% (waterDepleted=true, isFlowing=false); skenario pergi 4 jam -> DRY, lupa mati 45 menit -> WET.",
       "status": "PASS",
       "evidence": "app/tests/unit/cp03_simulation.test.js; app/tests/e2e/cp03.test.mjs",
-      "testedVersion": "app v0.2.0",
+      "testedVersion": "app v0.2.2 (1cc8703)",
       "notes": "Bed B tetap terisolasi (QA36)."
     },
     {
@@ -100,7 +112,7 @@
       "actualResult": "Selisih antara akselerasi 1200s vs 1200x1s < 1e-9; tombol Jeda mencegah kemajuan waktu saat +10 Menit diklik.",
       "status": "PASS",
       "evidence": "app/tests/unit/cp03_simulation.test.js; app/tests/e2e/cp03.test.mjs",
-      "testedVersion": "app v0.2.0",
+      "testedVersion": "app v0.2.2 (1cc8703)",
       "notes": "Monotonik mulai Hari 1 07:00:00."
     },
     {
@@ -111,7 +123,7 @@
       "actualResult": "bedB.moistureIndex tetap 48 (identik sebelum & sesudah penyiraman Bed A).",
       "status": "PASS",
       "evidence": "app/tests/unit/cp03_simulation.test.js",
-      "testedVersion": "app v0.2.0",
+      "testedVersion": "app v0.2.2 (1cc8703)",
       "notes": "Ekspansi penuh Bed B tetap dijadwalkan di CP12."
     },
     {
@@ -122,7 +134,7 @@
       "actualResult": "Validasi menolak form kosong; submit valid menampilkan 'Skor Praktik Otomatis: 4/4' dan 'REVIEW_REQUIRED' di UI & Engineering Journal beserta batas klaim simulasi.",
       "status": "PASS",
       "evidence": "evidence/checkpoints/CP03/screenshots/s05_problem_report.png; app/tests/unit/cp03_simulation.test.js",
-      "testedVersion": "app v0.2.0",
+      "testedVersion": "app v0.2.2 (1cc8703)",
       "notes": "Membuka M2 status AVAILABLE."
     },
     {
@@ -133,7 +145,7 @@
       "actualResult": "Setelah reload, tombol #resume-session-btn tampil; klik memulihkan scene S05 dan identitas 'Raka Pratama (XII-A)'.",
       "status": "PASS",
       "evidence": "app/tests/e2e/cp03.test.mjs",
-      "testedVersion": "app v0.2.0",
+      "testedVersion": "app v0.2.2 (1cc8703)",
       "notes": "Disimpan lokal di localStorage."
     },
     {
@@ -144,7 +156,7 @@
       "actualResult": "Modal konfirmasi muncul; setelah klik 'Ya, Reset Bersih', kembali ke S00, #resume-session-btn tersembunyi, localStorage null, studentIdentity='', entries=0.",
       "status": "PASS",
       "evidence": "app/tests/e2e/cp03.test.mjs; app/tests/unit/cp03_simulation.test.js",
-      "testedVersion": "app v0.2.0",
+      "testedVersion": "app v0.2.2 (1cc8703)",
       "notes": "Audio juga dikembalikan ke muted."
     },
     {
@@ -155,7 +167,7 @@
       "actualResult": "Seluruh alur keyboard Enter/Escape lulus, modal focus trap Tab/Shift+Tab & focus restoration (Escape + backdrop) lulus (GHS-REV-002), seluruh pin S03 disjoint & >=44px pada 1366px maupun 360px, 0 horizontal overflow.",
       "status": "PASS",
       "evidence": "evidence/checkpoints/CP03/screenshots/s04_mobile_360.png; app/tests/e2e/cp03.test.mjs",
-      "testedVersion": "app v0.2.0",
+      "testedVersion": "app v0.2.2 (1cc8703)",
       "notes": "Status media memakai ikon + teks + warna."
     },
     {
@@ -166,7 +178,7 @@
       "actualResult": "Reduced motion actualEntryMs=161ms (traceLen=0); WebGL-off otomatis masuk data-render-mode='2d', memuat bg_bed_a_closeup_v002.webp (1920x1080), dan kontrol pompa bekerja penuh.",
       "status": "PASS",
       "evidence": "evidence/checkpoints/CP03/screenshots/s04_webgl_off_2d.png; app/tests/e2e/cp03.test.mjs",
-      "testedVersion": "app v0.2.0",
+      "testedVersion": "app v0.2.2 (1cc8703)",
       "notes": "Mematuhi fallback 2D Opsi D."
     },
     {
@@ -177,7 +189,7 @@
       "actualResult": "externalRequests=0, errors=0, bgmRequestsWhenMuted=0; 0 innerHTML di app/src/; payload Stored XSS (<img onerror>/<script>) dinetralkan sebelum & sesudah reload (GHS-REV-001); CSP ketat aktif tanpa error; GPU dispose 482/23 -> 0/0 (GHS-REV-003).",
       "status": "PASS",
       "evidence": "app/tests/e2e/cp03.test.mjs",
-      "testedVersion": "app v0.2.0",
+      "testedVersion": "app v0.2.2 (1cc8703)",
       "notes": "Inline SVG favicon menghilangkan 404 /favicon.ico."
     },
     {
@@ -188,8 +200,13 @@
       "actualResult": "Belum dijalankan — perangkat fisik Core i3, Firefox, dan iPhone tidak tersedia pada sesi lokal ini.",
       "status": "NOT RUN",
       "evidence": "N/A",
-      "testedVersion": "app v0.2.0",
+      "testedVersion": "app v0.2.2 (1cc8703)",
       "notes": "Dicatat jujur; direncanakan untuk verifikasi lapangan / CP13."
     }
-  ]
+  ],
+  "codexDeltaAudit": {
+    "auditedRevision": "1cc8703",
+    "verdict": "APPROVE_WITH_NOTES",
+    "reportPath": "evidence/checkpoints/CP03/CODEX_DELTA_AUDIT_1cc8703.md"
+  }
 }

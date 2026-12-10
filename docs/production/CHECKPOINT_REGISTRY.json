@@ -24,10 +24,12 @@
     {
       "id": "CP03",
       "name": "Core Simulation (Misi 1)",
-      "status": "PASS",
-      "completedAtWIB": "2026-12-08T15:33:00+07:00",
+      "status": "PASS_CODEX_APPROVE_WITH_NOTES",
+      "auditedCodeRevision": "1cc8703",
+      "completedAtWIB": "2026-12-10T12:54:00+07:00",
       "evidence": "evidence/checkpoints/CP03/REPORT.md",
-      "testResults": "evidence/checkpoints/CP03/TEST_RESULTS.json"
+      "testResults": "evidence/checkpoints/CP03/TEST_RESULTS.json",
+      "codexAuditReport": "evidence/checkpoints/CP03/CODEX_DELTA_AUDIT_1cc8703.md"
     },
     { "id": "CP04", "name": "Virtual Hardware (Misi 2)", "status": "READY_NEXT", "dependsOn": ["CP03"] },
     { "id": "CP05", "name": "IoT and MQTT (Misi 3)", "status": "LOCKED" },
