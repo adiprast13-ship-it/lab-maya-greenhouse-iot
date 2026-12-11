@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "2.0.0",
+  "checkpoint": "CP03-R1",
+  "title": "Learning Integrity & Reproducibility Hardening",
+  "branch": "pilot/ghs-001",
+  "baselineCodeRevision": "1cc8703",
+  "testedCodeRevisionFull": "155177bdb28751a33e23fa836948ca477649ad0c",
+  "testedCodeRevisionShort": "155177b",
+  "appVersion": "0.3.0",
+  "costRupiah": 0,
+  "environment": {
+    "os": "macOS 26.6.2 (25G83) / Darwin 25.6.0 arm64",
+    "node": "v26.13.0",
+    "npm": "11.20.0",
+    "python3": "3.12.10",
+    "ffmpeg": "9.0.2",
+    "browser": "Google Chrome 159.0.8154.58",
+    "playwrightBundledChromiumInstalled": false,
+    "linuxRunnerAvailableWithoutExtraCost": false,
+    "lockfileSha256": "49f781db8deedaada154d36df5e3ee8f05d9ca2a42d16d6e484fc782fc3e2242"
+  },
+  "verificationLayers": {
+    "builderSelfTestAGY": {
+      "executor": "AGY",
+      "executedAtWIB": "2026-12-11T09:18:16+07:00",
+      "overallStatus": "PASS_MACOS_ARM64",
+      "commands": [
+        {
+          "id": "01_unit_test",
+          "command": "cd app && npm run test:unit",
+          "exitCode": 0,
+          "status": "PASS",
+          "summary": "15/15 unit & regression tests PASS (REG-001..005, GHS-SUP-001/003/004, GHS-DELTA-001, pilotState, preflight)",
+          "log": "evidence/checkpoints/CP03-R1/logs/01_unit_test.stdout.log"
+        },
+        {
+          "id": "02_build_qa",
+          "command": "cd app && npm run build:qa",
+          "exitCode": 0,
+          "status": "PASS",
+          "summary": "Explicit QA build (VITE_ENABLE_QA_HOOK=true) succeeded",
+          "log": "evidence/checkpoints/CP03-R1/logs/02_build_qa.stdout.log"
+        },
+        {
+          "id": "03_e2e_qa_hooks",
+          "command": "cd app && TEST_PORT=4174 npm run test:e2e:qa",
+          "exitCode": 0,
+          "status": "PASS",
+          "browserSource": "playwright-channel:chrome",
+          "summary": "QA hook verified, moistureNumber === null, GPU dispose 478 geometries / 20 textures -> 0 / 0, rebuiltOk: true",
+          "log": "evidence/checkpoints/CP03-R1/logs/03_e2e_qa_hooks.stdout.log"
+        },
+        {
+          "id": "04_build_prod",
+          "command": "cd app && npm run build",
+          "exitCode": 0,
+          "status": "PASS",
+          "summary": "Clean student production build succeeded (dist/ = 3.3M, 17 modules, 0 __GHS_CP03__ references)",
+          "log": "evidence/checkpoints/CP03-R1/logs/04_build_prod.stdout.log"
+        },
+        {
+          "id": "05_e2e_prod",
+          "command": "cd app && TEST_PORT=4174 EVIDENCE_DIR=\"../evidence/checkpoints/CP03-R1\" npm run test:e2e",
+          "exitCode": 0,
+          "status": "PASS",
+          "browserSource": "playwright-channel:chrome",
+          "metrics": {
+            "productionMutableHookExposed": false,
+            "warpReport": {
+              "entryCount": 1,
+              "totalFrames": 12,
+              "crossedCount": 8,
+              "badCount": 0,
+              "minDoorDegAtCrossing": 95,
+              "actualEntryMs": 1671
+            },
+            "reducedMotionEntryMs": 163,
+            "errorsCount": 0,
+            "externalRequestsCount": 0,
+            "harnessResilience": "PASS"
+          },
+          "log": "evidence/checkpoints/CP03-R1/logs/05_e2e_prod.stdout.log"
+        },
+        {
+          "id": "06_e2e_chrome_env",
+          "command": "cd app && TEST_PORT=4174 CHROME_EXECUTABLE=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" EVIDENCE_DIR=\"../evidence/checkpoints/CP03-R1\" npm run test:e2e",
+          "exitCode": 0,
+          "status": "PASS",
+          "browserSource": "CHROME_EXECUTABLE (/Applications/Google Chrome.app/Contents/MacOS/Google Chrome)",
+          "metrics": {
+            "productionMutableHookExposed": false,
+            "errorsCount": 0,
+            "externalRequestsCount": 0,
+            "harnessResilience": "PASS"
+          },
+          "log": "evidence/checkpoints/CP03-R1/logs/06_e2e_chrome_env.stdout.log"
+        },
+        {
+          "id": "07_demo_recording",
+          "command": "cd app && TEST_PORT=4175 EVIDENCE_DIR=\"../evidence/checkpoints/CP03-R1\" npm run record:demo",
+          "exitCode": 0,
+          "status": "PASS",
+          "artifact": "evidence/checkpoints/CP03-R1/screenshots/cp03_r1_walkthrough.mp4",
+          "sizeKB": 1804,
+          "log": "evidence/checkpoints/CP03-R1/logs/07_demo_recording.stdout.log"
+        },
+        {
+          "id": "08_fixture_and_static",
+          "command": "python3 Greenhouse_IoT_Starter_v0.1/qa/validate_fixture.py + static security/isolation checks",
+          "exitCode": 0,
+          "status": "PASS",
+          "metrics": {
+            "fixtureCasesPassed": 14,
+            "distQaHookMatches": 0,
+            "srcInnerHtmlMatches": 0,
+            "distSize": "3.3M",
+            "haccpWorkspaceDirty": 0,
+            "cp03ArchiveDirty": 0
+          },
+          "log": "evidence/checkpoints/CP03-R1/logs/08_fixture_and_static.stdout.log"
+        }
+      ]
+    },
+    "independentCodexTest": {
+      "executor": "Codex",
+      "status": "PENDING_HANDOFF",
+      "note": "Not yet executed on 155177b. Must never inherit PASS from AGY self-test."
+    },
+    "supervisorStaticReview": {
+      "reviewer": "Supervisor",
+      "status": "PENDING_REVIEW"
+    },
+    "ownerAcceptance": {
+      "approver": "Owner (Adi)",
+      "status": "PENDING_APPROVAL"
+    }
+  },
+  "notRunScope": [
+    "Linux runner E2E execution (no local Docker/Linux runner available at Rp0)",
+    "Physical Intel Core i3 8 GB laptop FPS/memory benchmark",
+    "Mozilla Firefox browser test",
+    "Physical iPhone / Safari mobile test",
+    "Classroom pilot acceptance"
+  ],
+  "findingsDisposition": {
+    "GHS-SUP-001": "CLOSED_BY_AGY_PENDING_REVIEW",
+    "GHS-SUP-002": "CLOSED_BY_AGY_PENDING_REVIEW",
+    "GHS-SUP-003": "CLOSED_WITHIN_OFFLINE_BOUNDARY_PENDING_REVIEW",
+    "GHS-SUP-004": "CLOSED_BY_AGY_PENDING_REVIEW",
+    "GHS-DELTA-001": "CLOSED_BY_AGY_PENDING_REVIEW",
+    "GHS-REV-004": "CLOSED_BY_AGY_PENDING_REVIEW",
+    "GHS-REV-007": "OPEN_NOT_RUN_HARDWARE_OS_SCOPE"
+  }
+}

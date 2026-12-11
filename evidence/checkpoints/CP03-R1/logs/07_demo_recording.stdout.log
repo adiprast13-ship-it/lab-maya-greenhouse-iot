@@ -1,0 +1,18 @@
+
+> greenhouse-iot-sekolah@0.3.0 record:demo
+> node tests/e2e/record_cp03_r1_demo.mjs
+
+{
+  "status": "PASS",
+  "envInfo": {
+    "os": "darwin 25.6.0 (arm64)",
+    "node": "v26.13.0",
+    "browserVersion": "159.0.8154.58",
+    "browserSource": "playwright-channel:chrome",
+    "gitSha": "155177b",
+    "port": "4175",
+    "timestampISO": "2026-12-11T02:17:33.650Z"
+  },
+  "mp4": "/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP03-R1/screenshots/cp03_r1_walkthrough.mp4",
+  "mp4KB": 1804
+}

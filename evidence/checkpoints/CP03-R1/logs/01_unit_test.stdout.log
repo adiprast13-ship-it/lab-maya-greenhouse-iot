@@ -1,0 +1,27 @@
+
+> greenhouse-iot-sekolah@0.3.0 test:unit
+> node --test tests/unit/*.test.js
+
+✔ State 0 starts strictly conventional: zero IoT hardware, inactive dashboard, zero digital moisture exposed (QA03, QA04) (0.900625ms)
+✔ Pump ON raises Bed A moisture & drains tank while Bed B stays isolated; Pump OFF stops flow immediately (QA05, QA06, QA36) (2.566041ms)
+✔ Moisture index & tank level strictly stay within [0, 100] and empty tank stops watering (QA06) (2.330792ms)
+✔ Virtual clock is monotonic, executes every 1s logical tick identically on acceleration, and freezes on pause (QA07) (2.02975ms)
+✔ REG-001 (GHS-SUP-001): Fresh S04 -> Away Scenario -> Forgot Scenario keeps S05 strictly LOCKED (4.247166ms)
+✔ REG-002 (GHS-SUP-001): Fresh S04 -> Forgot Scenario -> Away Scenario keeps S05 strictly LOCKED (5.262ms)
+✔ REG-003 (GHS-SUP-001): Clicking ON and OFF immediately without media change does NOT complete practice (3.413ms)
+✔ REG-004 (GHS-SUP-001): Media inspection + student ON watering media change + OFF + both scenarios unlocks S05 (4/4 + 6 REVIEW_REQUIRED) (2.753791ms)
+✔ REG-005 (GHS-SUP-001 + GHS-DELTA-001): Reset Simulasi clears active evidence/score, increments attemptId, archives prior journal; Reset Sesi wipes all (2.923167ms)
+✔ GHS-SUP-004: Single flow derivation handles pause, pump ON/OFF, refill, resume, empty tank, hose disconnect, paused scenarios, & CP04 extension (0.544292ms)
+✔ GHS-SUP-003: Strict snapshot validation rejects invalid booleans, inconsistent evidence, forged progression/report/score, & accepts valid resume (3.773583ms)
+✔ pilotState: COVER -> LOBBY_LOADING -> LOBBY_READY dan START idempoten (0.463833ms)
+✔ computeEntryFrame: pintu terbuka >= 80 deg sebelum kamera melintasi z=0 (1.112792ms)
+✔ pilotState S04: eksplorasi 4 komponen dan kuis dua alur tidak mereset progres saat salah (0.12975ms)
+✔ preflight: package.json dan DENAH_3D.json tersedia dan valid (0.506917ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 81.529583

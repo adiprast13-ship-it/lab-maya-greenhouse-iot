@@ -1,19 +1,21 @@
 # Checkpoint Registry Kanonis (`CP00`–`CP15`) — Selaras Blueprint v1.0
 
 - **Acuan:** `docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md` (Bab XIV & XIX)
+- **Sumber Status Terkini:** `docs/production/CURRENT_STATUS.md`
 - **Blocker `BLK-001`:** **`CLOSED_VERIFIED`** (`docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md`, SHA256 `c14ea434…4a7bef`).
 - **Persetujuan Owner Terkunci:**
   - **CP02:** **`APPROVED_LOCKED`** (`2026-12-08 14:28 WIB`) pada **Opsi D (*Bright School Practical Greenhouse*)**.
   - **CP01:** **`APPROVED_LOCKED`** (`2026-12-08 15:17 WIB`) untuk Storyboard `S00`–`S27`, Rubrik 100 poin, & Master Asset Register.
-- **Checkpoint Terakhir Lulus & Diaudit Codex:** **CP03 — Core Simulation (Misi 1 `S00`–`S05`) = `PASS` + Codex Delta Audit `APPROVE_WITH_NOTES` pada revisi `1cc8703`** (`2026-12-10 12:54 WIB`; nol S0–S2 terbuka; build/E2E di sisi Codex `NOT_RUN` karena sandbox `read-only` & perangkat fisik Core i3/Firefox/iPhone `NOT_RUN`).
+- **Gate Aktif:** **CP03-R1 — Learning Integrity & Reproducibility Hardening (`155177b`, `app v0.3.0`)**: AGY self-test **PASS**; menunggu Independent Codex verification, Supervisor review, dan persetujuan Owner. **`CP04` berstatus `HOLD`.**
 
 | ID | Nama Checkpoint (Blueprint v1.0) | Status | Bukti / Artefak | Gate / Persetujuan |
 |---|---|---|---|---|
 | **CP00** | Project Audit | **PASS** | `01_AUDIT_DAN_GAP_ANALYSIS.md`, `07_ALIGNMENT_DELTA_BLUEPRINT_v1.0.md`, `RISK_REGISTER.md`, `04_AUDIT_ALAT_IMAGE_DAN_AUDIO.md`, `evidence/checkpoints/CP00/REPORT.md` | Selesai (`BLK-001` ditutup) |
 | **CP01** | Learning Design Lock | **APPROVED_LOCKED** | `LEARNING_OBJECTIVES.md`, `02_STORYBOARD_6_MISI_28_SCENE.md` (`S00–S27`), `manifests/scenes_v1.0.json`, `MISSION_MATRIX.md`, `ASSESSMENT_RUBRIC.md`, `03_ASSET_REGISTER_P0_P1_P2.md`, `ASSET_REGISTER.json`, `evidence/checkpoints/CP01/REPORT.md` | **Disetujui Owner (`2026-12-08 15:17 WIB`)** |
 | **CP02** | Master World Design Lock | **APPROVED_LOCKED (Opsi D)** | `CP02_MASTER_VISUAL_LOCK_OPTION_D.md`, `master_visual_D/bg_greenhouse_{exterior,master}_v001.webp`, `bg_bed_a_closeup_v001.webp`, `cp02_ui_wireframe_option_d.png`, `concepts/concept_B_map_and_camera_route.png`, `evidence/checkpoints/CP02/REPORT.md` | **Disetujui Owner (`2026-12-08 14:28 WIB`) — Opsi D terkunci** |
-| **CP03** | Core Simulation (Misi 1 Manual Irrigation) | **PASS (Codex: APPROVE_WITH_NOTES @ `1cc8703`)** | `app/src/core/*`, `app/src/scene/*`, `app/tests/*`, `evidence/checkpoints/CP03/REPORT.md`, `TEST_RESULTS.json`, `CODEX_AUDIT_REPORT_26392a9.md`, `CODEX_DELTA_AUDIT_1cc8703.md`, `screenshots/*.png` | **Unit 11/11, Build `3.3 MB`, E2E XSS/Focus/GPU PASS; Codex Delta `APPROVE_WITH_NOTES` (0 S0–S2)** |
-| **CP04** | Virtual Hardware (Misi 2 ESP32/MOSFET/Wiring/Kalibrasi) | **READY_NEXT** | — | Siap dimulai setelah konfirmasi Owner |
+| **CP03** | Core Simulation (Misi 1 Manual Irrigation — Baseline `1cc8703`) | **HISTORICAL (HOLD -> CP03-R1)** | `evidence/checkpoints/CP03/REPORT.md`, `CODEX_AUDIT_REPORT_26392a9.md`, `CODEX_DELTA_AUDIT_1cc8703.md`, `CODEX_FINAL_GATE_AUDIT_b1d8b25.md` | Arsip historis; temuan Supervisor (`GHS-SUP-001`..`004`) & `GHS-DELTA-001` diselesaikan di `CP03-R1` |
+| **CP03-R1** | Learning Integrity & Reproducibility Hardening (`155177b`) | **PENDING_CODEX_AND_SUPERVISOR_REVIEW** | `docs/production/CURRENT_STATUS.md`, `docs/production/SNAPSHOT_POLICY.md`, `evidence/checkpoints/CP03-R1/REPORT.md`, `TEST_RESULTS.json`, `REGRESSION_MATRIX.md`, `KNOWN_ISSUES.md`, `CHANGED_FILES.md`, `environment.txt`, `logs/*`, `screenshots/cp03_r1_walkthrough.mp4` | AGY Self-Test **PASS** (`15/15` unit, build `3.3M`, E2E prod & `CHROME_EXECUTABLE`, GPU `0/0`, `0` `__GHS_CP03__`); menunggu Codex independent verification, Supervisor review, & Owner approval |
+| **CP04** | Virtual Hardware (Misi 2 ESP32/MOSFET/Wiring/Kalibrasi) | **HOLD (Menunggu CP03-R1)** | — | **DILARANG dimulai** sebelum CP03-R1 disetujui Supervisor & Owner |
 | **CP05** | IoT and MQTT (Misi 3 Virtual Broker 2s & Dashboard Builder) | **LOCKED** | — | Menunggu CP04 |
 | **CP06** | Algorithm and OOP Runtime (Misi 4 JS Sandbox & T01–T10) | **LOCKED** | — | Menunggu CP05 + Approval Owner |
 | **CP07** | Fault and Debugging (Misi 5 Stale 6s, Timeout 10s, Fault Latch) | **LOCKED** | — | Menunggu CP06 |

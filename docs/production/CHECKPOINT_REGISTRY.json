@@ -1,6 +1,7 @@
 {
-  "schemaVersion": "2.2.0",
-  "updatedAtWIB": "2026-12-08T15:33:00+07:00",
+  "schemaVersion": "2.3.0",
+  "updatedAtWIB": "2026-12-11T09:20:00+07:00",
+  "currentStatusDoc": "docs/production/CURRENT_STATUS.md",
   "blueprintSha256": "c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef",
   "blockerBLK001": "CLOSED_VERIFIED",
   "checkpoints": [
@@ -23,15 +24,34 @@
     },
     {
       "id": "CP03",
-      "name": "Core Simulation (Misi 1)",
-      "status": "PASS_CODEX_APPROVE_WITH_NOTES",
+      "name": "Core Simulation (Misi 1 — Historical Baseline)",
+      "status": "HISTORICAL_SUPERSEDED_BY_CP03_R1",
       "auditedCodeRevision": "1cc8703",
       "completedAtWIB": "2026-12-10T12:54:00+07:00",
       "evidence": "evidence/checkpoints/CP03/REPORT.md",
       "testResults": "evidence/checkpoints/CP03/TEST_RESULTS.json",
-      "codexAuditReport": "evidence/checkpoints/CP03/CODEX_DELTA_AUDIT_1cc8703.md"
+      "codexAuditReport": "evidence/checkpoints/CP03/CODEX_FINAL_GATE_AUDIT_b1d8b25.md"
     },
-    { "id": "CP04", "name": "Virtual Hardware (Misi 2)", "status": "READY_NEXT", "dependsOn": ["CP03"] },
+    {
+      "id": "CP03-R1",
+      "name": "Learning Integrity & Reproducibility Hardening",
+      "status": "PENDING_CODEX_AND_SUPERVISOR_REVIEW",
+      "testedCodeRevision": "155177bdb28751a33e23fa836948ca477649ad0c",
+      "testedCodeRevisionShort": "155177b",
+      "appVersion": "0.3.0",
+      "verificationLayers": {
+        "builderSelfTestAGY": "PASS_MACOS_ARM64",
+        "independentCodexTest": "PENDING_HANDOFF",
+        "supervisorStaticReview": "PENDING_REVIEW",
+        "ownerAcceptance": "PENDING_APPROVAL"
+      },
+      "closedFindings": ["GHS-SUP-001", "GHS-SUP-002", "GHS-SUP-003", "GHS-SUP-004", "GHS-DELTA-001", "GHS-REV-004"],
+      "evidence": "evidence/checkpoints/CP03-R1/REPORT.md",
+      "testResults": "evidence/checkpoints/CP03-R1/TEST_RESULTS.json",
+      "regressionMatrix": "evidence/checkpoints/CP03-R1/REGRESSION_MATRIX.md",
+      "walkthroughVideo": "evidence/checkpoints/CP03-R1/screenshots/cp03_r1_walkthrough.mp4"
+    },
+    { "id": "CP04", "name": "Virtual Hardware (Misi 2)", "status": "HOLD_PENDING_CP03_R1_APPROVAL", "dependsOn": ["CP03-R1"] },
     { "id": "CP05", "name": "IoT and MQTT (Misi 3)", "status": "LOCKED" },
     { "id": "CP06", "name": "Algorithm and OOP Runtime (Misi 4)", "status": "LOCKED" },
     { "id": "CP07", "name": "Fault and Debugging (Misi 5)", "status": "LOCKED" },

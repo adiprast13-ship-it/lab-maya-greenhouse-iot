@@ -1,0 +1,33 @@
+
+> greenhouse-iot-sekolah@0.3.0 test:e2e
+> node tests/e2e/cp03.test.mjs
+
+{
+  "status": "PASS",
+  "checkpoint": "CP03-R1",
+  "envInfo": {
+    "os": "darwin 25.6.0 (arm64)",
+    "node": "v26.13.0",
+    "browserVersion": "159.0.8154.58",
+    "browserSource": "playwright-channel:chrome",
+    "gitSha": "155177b",
+    "port": "4174",
+    "timestampISO": "2026-12-11T02:15:18.220Z"
+  },
+  "metrics": {
+    "productionMutableHookExposed": false,
+    "warpReport": {
+      "entryCount": 1,
+      "totalFrames": 12,
+      "crossedCount": 8,
+      "badCount": 0,
+      "minDoorDegAtCrossing": 95,
+      "actualEntryMs": 1671
+    },
+    "reducedMotionEntryMs": 163
+  },
+  "errorsCount": 0,
+  "externalRequestsCount": 0,
+  "screenshotsDir": "/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP03-R1/screenshots"
+}
+{"harnessResilience":"PASS","strictPortCheck":true,"browserFailCleanup":true}
