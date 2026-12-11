@@ -4,10 +4,10 @@
 
 - **Tanggal Pembaruan:** `2026-12-11` (WIB)
 - **Branch Aktif:** `pilot/ghs-001`
-- **Revisi Kode Terkini (CP03-R1 Hardening):** `155177b` (`155177bdb28751a33e23fa836948ca477649ad0c`) — `app v0.3.0`
+- **Revisi Kode Terkini (CP04 Virtual Hardware):** `2454257` (`24542570b8aa482284a2ebd74a76c5c2b68b99c8`) — `app v0.4.0`
 - **Master Blueprint Acuan:** `docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md` (SHA256 `c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef`)
-- **Status Gate Aktif:** **`CP03-R1 APPROVED BY OWNER (2026-12-11 09:58 WIB) — CP04 VIRTUAL HARDWARE (MISI 2) SEDANG DIEKSEKUSI`**
-- **Status CP04 (Virtual Hardware):** **`IN_PROGRESS`** — Disetujui Owner untuk dikerjakan (`S06`–`S10`). MQTT (`CP05`), OOP runtime (`CP06`), Bed B aktif (`CP12`), dan dashboard aktif tetap terkunci (`LOCKED`).
+- **Status Gate Aktif:** **`CP04 VIRTUAL HARDWARE AGY SELF-TEST PASS (2454257) — MENUNGGU AUDIT INDEPENDEN CODEX & PERSETUJUAN OWNER DI GATE CP04`**
+- **Status CP05–CP15:** **`LOCKED`** — Dilarang memulai CP05 (IoT & MQTT), dashboard aktif, OOP runtime, atau deploy sebelum gate CP04 ditinjau Codex dan disetujui Owner.
 
 ---
 
@@ -47,6 +47,6 @@
 - `CP01` (Learning Design Lock): **APPROVED_LOCKED** (`2026-12-08 15:17 WIB`)
 - `CP02` (Master World Design Lock — Opsi D): **APPROVED_LOCKED** (`2026-12-08 14:28 WIB`)
 - `CP03` (Core Simulation Misi 1 — baseline `1cc8703`): **HISTORICAL — SUPERSEDED BY CP03-R1 GATE**
-- `CP03-R1` (Learning Integrity & Reproducibility Hardening — `155177b` / `4483f05`): **APPROVED BY OWNER (`2026-12-11 09:58 WIB`; AGY PASS + Codex `APPROVE_WITH_NOTES`)**
-- `CP04` (Virtual Hardware — Misi 2 `S06`–`S10`): **IN_PROGRESS**
-- `CP05`–`CP15`: **LOCKED**
+- `CP03-R1` (Learning Integrity & Reproducibility Hardening — `155177b` / `4483f05` / `d22783b`): **APPROVED_CLOSED (`2026-12-11 09:58 WIB`; AGY PASS + Codex `APPROVE_WITH_NOTES` + Owner Non-Sandbox E2E PASS)**
+- `CP04` (Virtual Hardware — Misi 2 `S06`–`S10`, kode `2454257`, `app v0.4.0`): **AGY SELF-TEST PASS (`20/20` unit, GPU `0/0`, build `3.4M`, E2E CP04 + regresi CP03-R1 PASS); PENDING CODEX AUDIT & OWNER GATE APPROVAL**
+- `CP05`–`CP15`: **LOCKED** (STOP di gate CP04!)

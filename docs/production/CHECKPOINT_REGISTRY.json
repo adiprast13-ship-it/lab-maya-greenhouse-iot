@@ -54,7 +54,22 @@
       "regressionMatrix": "evidence/checkpoints/CP03-R1/REGRESSION_MATRIX.md",
       "walkthroughVideo": "evidence/checkpoints/CP03-R1/screenshots/cp03_r1_walkthrough.mp4"
     },
-    { "id": "CP04", "name": "Virtual Hardware (Misi 2)", "status": "IN_PROGRESS", "dependsOn": ["CP03-R1"] },
+    {
+      "id": "CP04",
+      "name": "Virtual Hardware (Misi 2: S06-S10)",
+      "status": "PENDING_CODEX_AND_OWNER_GATE",
+      "dependsOn": ["CP03-R1"],
+      "testedCodeRevision": "24542570b8aa482284a2ebd74a76c5c2b68b99c8",
+      "testedCodeRevisionShort": "2454257",
+      "appVersion": "0.4.0",
+      "verificationLayers": {
+        "builderSelfTestAGY": "PASS_MACOS_ARM64",
+        "independentCodexTest": "PENDING_HANDOFF",
+        "ownerAcceptance": "PENDING_APPROVAL"
+      },
+      "evidence": "evidence/checkpoints/CP04/REPORT.md",
+      "testResults": "evidence/checkpoints/CP04/TEST_RESULTS.json"
+    },
     { "id": "CP05", "name": "IoT and MQTT (Misi 3)", "status": "LOCKED" },
     { "id": "CP06", "name": "Algorithm and OOP Runtime (Misi 4)", "status": "LOCKED" },
     { "id": "CP07", "name": "Fault and Debugging (Misi 5)", "status": "LOCKED" },

@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "2.0.0",
+  "checkpoint": "CP04",
+  "title": "Virtual Hardware & Misi 2 (S06-S10)",
+  "branch": "pilot/ghs-001",
+  "baselineRevision": "d22783b",
+  "testedCodeRevisionFull": "24542570b8aa482284a2ebd74a76c5c2b68b99c8",
+  "testedCodeRevisionShort": "2454257",
+  "appVersion": "0.4.0",
+  "snapshotSchemaVersion": 4,
+  "costRupiah": 0,
+  "verificationLayers": {
+    "builderSelfTestAGY": {
+      "executor": "AGY",
+      "executedAtWIB": "2026-12-11T10:26:12+07:00",
+      "overallStatus": "PASS_MACOS_ARM64",
+      "commands": [
+        {
+          "id": "01_unit_test",
+          "command": "cd app && npm run test:unit",
+          "exitCode": 0,
+          "status": "PASS",
+          "summary": "20/20 unit tests PASS (15 CP03-R1 + 5 CP04 S06-S10/QA08-QA13/QA36/v4 snapshot)",
+          "log": "evidence/checkpoints/CP04/logs/01_unit_test.stdout.log"
+        },
+        {
+          "id": "02_build_qa",
+          "command": "cd app && npm run build:qa",
+          "exitCode": 0,
+          "status": "PASS",
+          "log": "evidence/checkpoints/CP04/logs/02_build_qa.stdout.log"
+        },
+        {
+          "id": "03_e2e_qa_hooks",
+          "command": "cd app && TEST_PORT=4174 npm run test:e2e:qa",
+          "exitCode": 0,
+          "status": "PASS",
+          "summary": "GPU dispose 478 geometries / 20 textures -> 0 / 0 with CP04 3D hardware assemblies",
+          "log": "evidence/checkpoints/CP04/logs/03_e2e_qa_hooks.stdout.log"
+        },
+        {
+          "id": "04_build_prod",
+          "command": "cd app && npm run build",
+          "exitCode": 0,
+          "status": "PASS",
+          "summary": "Clean production build (21 modules, dist/ = 3.4M, 0 __GHS_CP03__)",
+          "log": "evidence/checkpoints/CP04/logs/04_build_prod.stdout.log"
+        },
+        {
+          "id": "05_e2e_cp04",
+          "command": "cd app && TEST_PORT=4174 EVIDENCE_DIR=\"../evidence/checkpoints/CP04\" npm run test:e2e:cp04",
+          "exitCode": 0,
+          "status": "PASS",
+          "metrics": {
+            "dryAdcBefore": 2785,
+            "wetAdcAfter": 1776,
+            "calibrationSpan": 1009,
+            "bedBIsolated": true,
+            "errorsCount": 0,
+            "externalRequestsCount": 0
+          },
+          "log": "evidence/checkpoints/CP04/logs/05_e2e_cp04.stdout.log"
+        },
+        {
+          "id": "06_e2e_cp03_regression",
+          "command": "cd app && TEST_PORT=4174 npm run test:e2e",
+          "exitCode": 0,
+          "status": "PASS",
+          "summary": "Full CP03-R1 regression PASS (productionMutableHookExposed: false, REG-001..005, XSS, modal focus, harnessResilience: PASS)",
+          "log": "evidence/checkpoints/CP04/logs/06_e2e_cp03_regression.stdout.log"
+        },
+        {
+          "id": "07_fixture_and_static",
+          "command": "validate_fixture.py + static security/isolation checks",
+          "exitCode": 0,
+          "status": "PASS",
+          "metrics": {
+            "fixtureCasesPassed": 14,
+            "distQaHookMatches": 0,
+            "srcInnerHtmlMatches": 0,
+            "distSize": "3.4M",
+            "haccpDirty": 0,
+            "cp03ArchiveDirty": 0
+          },
+          "log": "evidence/checkpoints/CP04/logs/07_fixture_and_static.stdout.log"
+        }
+      ]
+    },
+    "independentCodexTest": {
+      "executor": "Codex",
+      "status": "PENDING_HANDOFF"
+    },
+    "ownerAcceptance": {
+      "approver": "Owner (Adi)",
+      "status": "PENDING_APPROVAL"
+    }
+  },
+  "notRunScope": [
+    "Linux runner E2E execution (no local Docker/Linux runner at Rp0)",
+    "Physical Intel Core i3 8 GB laptop benchmark",
+    "Mozilla Firefox & physical iPhone/Safari test",
+    "CP05-CP15 features (MQTT, OOP runtime, Faults, Dashboard, Bed B active)"
+  ]
+}

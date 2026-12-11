@@ -1,20 +1,22 @@
 # Kebijakan Snapshot & Batas Kepercayaan Offline (`GHS-SUP-003`)
 
 - **Proyek:** Lab Maya Smart Greenhouse IoT (`GHS-001`)
-- **Berlaku sejak:** CP03-R1 (`app v0.3.0`, revisi kode `155177b`)
-- **Schema Aktif:** `schemaVersion = 3` (`STORAGE_KEY = "ghs_smart_greenhouse_session_v1"`)
+- **Berlaku sejak:** CP03-R1 (`v3`) → diperluas CP04 (`app v0.4.0`, revisi kode `2454257`, `v4`)
+- **Schema Aktif:** `schemaVersion = 4` (`STORAGE_KEY = "ghs_smart_greenhouse_session_v1"`)
 
 ## 1. Kebijakan Schema & Validasi Ketat (`validateSnapshotSchema`)
 
 Setiap snapshot yang dibaca dari `localStorage` wajib lulus seluruh validasi ketat di `app/src/core/simulation/greenhouseStore.js` sebelum dapat dipulihkan melalui tombol `Lanjutkan Sesi Terakhir`:
 
-1. **Versi Schema Exact:** Hanya `schemaVersion === 3` (integer ketat) yang diterima.
+1. **Versi Schema Exact:** Hanya `schemaVersion === 4` (integer ketat) yang diterima (snapshot lama v1/v2/v3 ditolak deterministik tanpa migrasi lossy).
 2. **Validasi Tipe Ketat (Tanpa Coercion Longgar):**
    - Seluruh field boolean (`clock.paused`, `bedA.pump.on`, `bedA.soilInspected`, `bedA.irrigation.hoseConnected`, `bedA.irrigation.isFlowing`, `world.hardwareInstalled`, `world.dashboardActive`, `world.sensorInstalled`, seluruh evidence M1, `journal.entries[].archived`, dll.) wajib bertipe JavaScript `typeof v === 'boolean'`.
    - String seperti `"false"`, `"true"`, angka `1`/`0`, atau `null` pada field boolean **ditolak keras** dan tidak pernah dikonversi menjadi `true`.
    - Seluruh angka wajib finite (`Number.isFinite`) dan berada pada rentang fisik legal (`[0, 100]` untuk `moistureIndex` dan `tank.levelPct`, integer non-negatif untuk `clock.elapsedSec`, integer `>= 1` untuk `attemptId`).
-3. **Konsistensi State 0 Konvensional:**
-   - Pada `world.worldState === 0`, wajib berlaku `hardwareInstalled === false`, `dashboardActive === false`, dan `sensorInstalled === false`.
+3. **Konsistensi State 0 & State 1 (CP04):**
+   - Pada `S00`–`S07`, wajib `worldState === 0`, `hardware.installed === false`, `bedA.sensor.installed === false`, dan `wiring.valid === false`.
+   - Pada seluruh cakupan CP04 (`S00`–`S10`), wajib berlaku `dashboard.active === false`, `network.connected === false`, dan `broker.connected === false`.
+   - Seluruh klaim Misi 2 (`architectureValid`, `inventoryValid`, `installationValid`, `wiringValid`, `calibrationValid`, `actuatorTestPassed`, `autoScoreM2`, `M2.status = PASSED`, `M3.status = AVAILABLE`) diverifikasi ulang langsung terhadap data `design.ipoSlots`, `hardware.selectedComponents`, `hardware.placements`, `wiring.connections`, dan `calibration.{dryAdc, wetAdc}`!
 4. **Konsistensi Urutan Evidence Praktik:**
    - `studentManualPumpOffAfterOnDone === true` ditolak jika `studentManualPumpOnDone !== true`.
    - `studentManualWateringChangedMedia === true` ditolak jika `studentManualPumpOnDone !== true`.

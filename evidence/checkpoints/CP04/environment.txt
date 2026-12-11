@@ -1,0 +1,14 @@
+=== CP04 AUTHORITATIVE ENVIRONMENT SNAPSHOT ===
+Timestamp: 2026-12-11T10:23:07+07:00
+OS: ProductName:		macOS ProductVersion:		26.6.2 BuildVersion:		25G83 
+Kernel: Darwin Ardillahs-MacBook-Air.local 25.6.0 Darwin Kernel Version 25.6.0: Fri Jul 31 19:18:43 PDT 2026; root:xnu-12377.161.14~5/RELEASE_ARM64_T8112 arm64
+Node: v26.13.0
+npm: 11.20.0
+Python3: Python 3.12.10
+System Chrome: Google Chrome 159.0.8154.58 
+Branch: pilot/ghs-001
+Tested Code Commit SHA (full): 24542570b8aa482284a2ebd74a76c5c2b68b99c8
+Tested Code Commit SHA (short): 2454257
+app/ working tree dirty files: 0
+app/package.json version: 0.4.0
+app/package-lock.json SHA256: 4fa4d49f874866ccc9e167e50e086063e593972c8788d86de903647f71d790e2

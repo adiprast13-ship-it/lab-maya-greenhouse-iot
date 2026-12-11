@@ -1,0 +1,28 @@
+
+> greenhouse-iot-sekolah@0.4.0 test:e2e:qa
+> node tests/e2e/cp03_qa_hooks.test.mjs
+
+{
+  "status": "PASS",
+  "suite": "cp03_qa_hooks",
+  "envInfo": {
+    "os": "darwin 25.6.0 (arm64)",
+    "node": "v26.13.0",
+    "browserVersion": "159.0.8154.58",
+    "browserSource": "playwright-channel:chrome",
+    "gitSha": "2454257",
+    "port": "4174",
+    "timestampISO": "2026-12-11T03:23:09.225Z"
+  },
+  "disposeMem": {
+    "before": {
+      "geometries": 478,
+      "textures": 20
+    },
+    "after": {
+      "geometries": 0,
+      "textures": 0
+    },
+    "rebuiltOk": true
+  }
+}
