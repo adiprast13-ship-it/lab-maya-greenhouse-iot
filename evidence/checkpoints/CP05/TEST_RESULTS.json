@@ -102,10 +102,20 @@
       ]
     },
     "independentCodexTest": {
-      "executor": "Codex",
-      "priorAuditOn34dc5ed": "REJECT (AUD-CP05-01 S1 coherent snapshot forgery of M3 publishVerified/wrongTopicRecovered without broker.messages — fixed in f6354c4; archived at evidence/checkpoints/CP05/CODEX_CP05_AUDIT_34dc5ed.md)",
-      "status": "PENDING_REAUDIT_ON_f6354c4",
-      "note": "Delta Re-Audit on f6354c4 to be executed immediately after evidence commit."
+      "executor": "Codex (codex-cli 0.162.1, gpt-5.6-sol, sandbox workspace-write)",
+      "executedAtWIB": "2026-12-11T14:00:02+07:00",
+      "priorAuditOn34dc5ed": "REJECT (AUD-CP05-01 S1 coherent snapshot forgery of M3 publishVerified/wrongTopicRecovered without broker.messages — closed in f6354c4; archived at evidence/checkpoints/CP05/CODEX_CP05_AUDIT_34dc5ed.md)",
+      "overallVerdict": "APPROVE_WITH_NOTES",
+      "report": "evidence/checkpoints/CP05/CODEX_CP05_REAUDIT_f6354c4.md",
+      "commands": [
+        { "command": "git diff f6354c4..HEAD -- app/", "exitCode": 0, "status": "PASS", "summary": "0 code changes after f6354c4; CP00-CP04 archive untouched; all 8 logs/*.meta.txt match f6354c4" },
+        { "command": "cd app && npm run test:unit", "exitCode": 0, "status": "PASS", "summary": "26/26 unit tests PASS" },
+        { "command": "cd app && npm run build", "exitCode": 0, "status": "PASS", "summary": "24 modules built; 0 __GHS_CP03__ in dist/; 0 innerHTML in src/" },
+        { "command": "Independent adversarial probe closing AUD-CP05-01", "exitCode": 0, "status": "PASS", "summary": "20/20 PASS (15 coherent forgery attacks A1..A6h rejected + 5 positive valid restore & 2s cadence controls accepted)" },
+        { "command": "python3 Greenhouse_IoT_Starter_v0.1/qa/validate_fixture.py", "exitCode": 0, "status": "PASS", "summary": "14/14 independent cases PASS" },
+        { "command": "TEST_PORT=4174 npm run test:e2e:cp05", "exitCode": 1, "status": "NOT_RUN", "summary": "BLOCKED_SANDBOX_EPERM: listen EPERM 127.0.0.1:4174" }
+      ],
+      "closedFindings": ["AUD-CP05-01"]
     },
     "ownerAcceptance": {
       "approver": "Owner (Adi)",

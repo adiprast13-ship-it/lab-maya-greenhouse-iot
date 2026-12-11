@@ -6,7 +6,7 @@
 - **Revisi Kode CP05 Diuji (Immutable):** `f6354c4` (`f6354c4f98bbee19e53e35c28a0d6713e3baf789`) — `app v0.5.0` *(menutup temuan Codex `AUD-CP05-01` S1 dari audit `34dc5ed`)*
 - **Tanggal Eksekusi:** `2026-12-11` (WIB)
 - **Acuan Otoritatif:** `docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md` (Bab III, IV, VI §6.6, VII, VIII, XI, XIV, XVI `QA14`–`QA19`, XIX)
-- **Status Gate:** `READY_FOR_CODEX_REAUDIT` *(Audit awal `34dc5ed` diarsipkan di `CODEX_CP05_AUDIT_34dc5ed.md`; menunggu Delta Re-Audit Codex pada `f6354c4` + persetujuan Owner sebelum membuka CP06)*
+- **Status Gate:** `READY_FOR_OWNER_APPROVAL` *(AGY 8/8 logs PASS + Codex Delta Re-Audit **`APPROVE_WITH_NOTES`** pada `f6354c4`, `0` S0–S3, `AUD-CP05-01 CLOSED`; STOP menunggu persetujuan Owner sebelum membuka CP06)*
 - **Biaya:** **Rp0** (100% offline virtual broker internal; `0` request jaringan eksternal)
 
 ---
@@ -67,6 +67,6 @@ Seluruh mekanisme Misi 3 dibangun di atas arsitektur CP03-R1 + CP04 tanpa mengub
 ## 4. Pemisahan Status Verifikasi & Cakupan `NOT_RUN`
 
 - **Builder Self-Test (AGY):** `PASS` pada macOS arm64 (Chrome 159 via Playwright, Node v26.13.0, port `4174`).
-- **Independent Codex Audit:** `PENDING` *(dijalankan segera setelah bundel bukti CP05 dikomit)*.
-- **Owner Acceptance:** `PENDING` *(Stop Rule: dilarang memulai CP06 atau deploy sebelum Codex audit & Owner Approve)*.
+- **Independent Codex Delta Re-Audit (`f6354c4`):** **`APPROVE_WITH_NOTES`** (`0` S0, `0` S1, `0` S2, `0` S3; `AUD-CP05-01 CLOSED`; `26/26` unit, build + `0` hooks/`0` `innerHTML`, `14/14` fixture, `20/20` adversarial + positive control PASS; E2E independen tercatat jujur sebagai `BLOCKED_SANDBOX_EPERM`). Laporan lengkap: `evidence/checkpoints/CP05/CODEX_CP05_REAUDIT_f6354c4.md`.
+- **Owner Acceptance:** `PENDING` *(Stop Rule: dilarang memulai CP06 atau deploy sebelum Owner Approve Gate CP05)*.
 - **`NOT_RUN` (Jujur):** Linux runner E2E (tanpa Docker/Linux gratis lokal), benchmark laptop fisik Intel Core i3 8 GB, Firefox & iPhone Safari fisik, serta fitur CP06–CP15.

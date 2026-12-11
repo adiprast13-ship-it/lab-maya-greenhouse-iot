@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.4.0",
-  "updatedAtWIB": "2026-12-11T11:42:00+07:00",
+  "updatedAtWIB": "2026-12-11T14:01:00+07:00",
   "currentStatusDoc": "docs/production/CURRENT_STATUS.md",
   "blueprintSha256": "c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef",
   "blockerBLK001": "CLOSED_VERIFIED",
@@ -75,17 +75,19 @@
     {
       "id": "CP05",
       "name": "IoT and MQTT (Misi 3: S11-S13)",
-      "status": "READY_FOR_CODEX_REAUDIT",
+      "status": "READY_FOR_OWNER_APPROVAL",
       "dependsOn": ["CP04"],
       "testedCodeRevision": "f6354c4f98bbee19e53e35c28a0d6713e3baf789",
       "testedCodeRevisionShort": "f6354c4",
       "appVersion": "0.5.0",
       "verificationLayers": {
         "builderSelfTestAGY": "PASS_MACOS_ARM64",
-        "independentCodexTest": "PENDING_REAUDIT_ON_f6354c4",
+        "independentCodexTest": "APPROVE_WITH_NOTES_UNIT_BUILD_ADVERSARIAL_20_20_FIXTURE_PASS_E2E_BLOCKED_SANDBOX_EPERM",
         "ownerAcceptance": "PENDING"
       },
+      "closedFindings": ["AUD-CP05-01"],
       "priorCodexAudit": "evidence/checkpoints/CP05/CODEX_CP05_AUDIT_34dc5ed.md",
+      "codexAuditReport": "evidence/checkpoints/CP05/CODEX_CP05_REAUDIT_f6354c4.md",
       "evidence": "evidence/checkpoints/CP05/REPORT.md",
       "testResults": "evidence/checkpoints/CP05/TEST_RESULTS.json"
     },
