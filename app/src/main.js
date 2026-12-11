@@ -908,10 +908,11 @@ function runDoorEntryAnimation() {
     scene3d.setStageMode('ENTERING');
     scene3d.resize();
   }
-  const startTime = entryStartWallMs;
+  let animStartMs = null;
   const step = (now) => {
     if (store.state.s03Phase !== S03_PHASES.ENTERING) return;
-    const elapsed = now - startTime;
+    if (animStartMs === null) animStartMs = now;
+    const elapsed = Math.max(0, now - animStartMs);
     const frame = computeEntryFrame(elapsed);
     store.state.entryElapsedMs = elapsed;
     if (elapsed >= 460 && !warpAudioPlayed) {
