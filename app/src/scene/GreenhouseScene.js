@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import denah from '../config/denah3d.json' with { type: 'json' };
 import { createAllPBRTextures } from './pbrTextures.js';
 import {
+  createCP04HardwareAssemblies,
   createCurvedMelonLeafGeometry,
   createGreenhouseArchitecture,
   createIrrigationAssembly,
@@ -44,6 +45,14 @@ export class GreenhouseScene {
     this.isFlowing = false;
     this.pumpOn = false;
     this.currentVisualBand = 'DRY';
+    this.currentBedBVisualBand = 'MOIST';
+    this.hardwareVisualState = {
+      worldState: 0,
+      placements: {},
+      esp32Powered: false,
+      driverActive: false,
+      wiringValid: false,
+    };
 
     try {
       this._initRenderer();
@@ -209,6 +218,7 @@ export class GreenhouseScene {
       const bedAsm = createRaisedBedAssembly(bed, this.textures, this.sharedMats, isBedA);
       this.scene.add(bedAsm.group);
       if (isBedA) this.bedASoilMat = bedAsm.soilMat;
+      else this.bedBSoilMat = bedAsm.soilMat;
 
       const aisleSign = isBedA ? 1 : -1;
       bed.trellis_centers.forEach(([tx, ty, tz], vi) => {
@@ -238,6 +248,10 @@ export class GreenhouseScene {
 
     this.irrigationAsm = createIrrigationAssembly(denah.beds[0], this.sharedMats);
     this.scene.add(this.irrigationAsm.group);
+
+    // 4. CP04 State-1 Virtual Hardware Assemblies (hidden strictly in State 0!)
+    this.cp04HardwareAsm = createCP04HardwareAssemblies(denah, this.sharedMats);
+    this.scene.add(this.cp04HardwareAsm.group);
 
     // 3 State-0 Hotspots for S03 exploration (well-separated in 3D & screen space)
     this.hotspots = {
@@ -285,13 +299,16 @@ export class GreenhouseScene {
       this.warpStreaks.visible = false;
       this.camera.position.set(...denah.camera.lobby.pos);
       this.camera.lookAt(...denah.camera.lobby.look);
-    } else if (mode === 'EXPLORE' || mode === 'MANUAL_SIM') {
+    } else if (mode === 'EXPLORE' || mode === 'MANUAL_SIM' || mode === 'HARDWARE_VIEW') {
       this.setDoorAngle(95);
       this.warpMat.opacity = 0;
       this.warpStreaks.visible = false;
       if (mode === 'MANUAL_SIM') {
         this.camera.position.set(0.58, 1.56, -1.6);
         this.camera.lookAt(-0.78, 0.88, -4.9);
+      } else if (mode === 'HARDWARE_VIEW') {
+        this.camera.position.set(0.12, 1.62, -1.45);
+        this.camera.lookAt(0.05, 0.96, -5.85);
       } else {
         this.camera.position.set(...denah.camera.interior_stop.pos);
         this.camera.lookAt(...denah.camera.interior_stop.look);
@@ -312,7 +329,7 @@ export class GreenhouseScene {
   /**
    * Synchronize visual 3D state strictly from Single Source of Truth simulation state (Bab XI §11.2).
    */
-  syncSimulationVisuals({ visualBand, pumpOn, isFlowing, tankLevelPct, weatherPhase }) {
+  syncSimulationVisuals({ visualBand, bedBVisualBand, pumpOn, isFlowing, tankLevelPct, weatherPhase, hardwareVisuals }) {
     // 1. Soil moisture PBR texture set swap (OBJ-002 DRY cracked / OBJ-003 MOIST humus / OBJ-004 WET glossy puddles)
     if (this.bedASoilMat && visualBand !== this.currentVisualBand) {
       this.currentVisualBand = visualBand;
@@ -322,6 +339,24 @@ export class GreenhouseScene {
       this.bedASoilMat.roughnessMap = set.roughnessMap;
       this.bedASoilMat.bumpScale = visualBand === 'DRY' ? 0.048 : visualBand === 'WET' ? 0.022 : 0.036;
       this.bedASoilMat.needsUpdate = true;
+    }
+    if (this.bedBSoilMat && bedBVisualBand && bedBVisualBand !== this.currentBedBVisualBand) {
+      this.currentBedBVisualBand = bedBVisualBand;
+      const setB = this.textures.soil[bedBVisualBand] || this.textures.soil.MOIST;
+      this.bedBSoilMat.map = setB.map;
+      this.bedBSoilMat.bumpMap = setB.bumpMap;
+      this.bedBSoilMat.roughnessMap = setB.roughnessMap;
+      this.bedBSoilMat.needsUpdate = true;
+    }
+    if (hardwareVisuals) {
+      this.hardwareVisualState = hardwareVisuals;
+      if (this.cp04HardwareAsm) {
+        this.cp04HardwareAsm.updateHardwareState({
+          ...hardwareVisuals,
+          timeSec: this.clock.getElapsedTime(),
+          reducedMotion: this.reducedMotion,
+        });
+      }
     }
 
     // 2. Manual IP65 switch physical toggle + pilot lens (AN-002)
@@ -399,6 +434,15 @@ export class GreenhouseScene {
       // Water flow pulses (FX-001) + Drip emitter droplets & wet ripples (FX-002)
       if (this.irrigationAsm) {
         this.irrigationAsm.updateFlowAnimation(t, this.isFlowing, this.reducedMotion);
+      }
+
+      // CP04 State-1 Hardware LED blink (AN-011)
+      if (this.cp04HardwareAsm && this.hardwareVisualState) {
+        this.cp04HardwareAsm.updateHardwareState({
+          ...this.hardwareVisualState,
+          timeSec: t,
+          reducedMotion: this.reducedMotion,
+        });
       }
 
       // Subtle pump vibration when running (FX-003)

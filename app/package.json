@@ -1,9 +1,9 @@
 {
   "name": "greenhouse-iot-sekolah",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
-  "description": "Lab Maya Smart Greenhouse IoT — CP03-R1 Core Simulation & Misi 1 (Hardened)",
+  "description": "Lab Maya Smart Greenhouse IoT — CP04 Virtual Hardware & Misi 1–2",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173",
     "build": "vite build",
@@ -11,9 +11,10 @@
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "test:unit": "node --test tests/unit/*.test.js",
     "test:e2e": "node tests/e2e/cp03.test.mjs",
+    "test:e2e:cp04": "node tests/e2e/cp04.test.mjs",
     "test:e2e:qa": "node tests/e2e/cp03_qa_hooks.test.mjs",
     "record:demo": "node tests/e2e/record_cp03_r1_demo.mjs",
-    "test": "npm run test:unit && npm run test:e2e"
+    "test": "npm run test:unit && npm run test:e2e && npm run test:e2e:cp04"
   },
   "dependencies": {
     "three": "^0.174.0"

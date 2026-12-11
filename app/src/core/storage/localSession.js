@@ -3,14 +3,15 @@
  * (Blueprint v1.0 Bab XIII §13.3 + CP03-R1 GHS-SUP-003).
  *
  * Snapshot Migration Policy:
- * - Current schemaVersion is 3 (adds event provenance, attemptId, and separate manual/scenario evidence).
- * - Snapshots from older schema versions (v1/v2) or with malformed/incompatible types are strictly REJECTED
+ * - Current schemaVersion is 4 (extends v3 with CP04 Misi 2 virtual hardware design, installation,
+ *   wiring graph, sensor calibration, actuator verification, and strict progression/score invariants).
+ * - Snapshots from older schema versions (v1/v2/v3) or with malformed/incompatible types are strictly REJECTED
  *   (no lossy auto-migration) and reported as CORRUPTED so the UI offers a safe session reset.
  * - Offline browser apps cannot guarantee absolute anti-cheat against local DevTools modification;
  *   this validation enforces structural integrity, strict typing, clamping, and logical evidence consistency.
  */
 export const STORAGE_KEY = 'ghs_smart_greenhouse_session_v1';
-export const SNAPSHOT_SCHEMA_VERSION = 3;
+export const SNAPSHOT_SCHEMA_VERSION = 4;
 
 export function saveLocalSession(snapshot, storage = globalThis.localStorage) {
   if (!storage || !snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) return false;

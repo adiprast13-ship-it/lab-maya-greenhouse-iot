@@ -838,7 +838,232 @@ h3:focus-visible {
   font-style: italic;
 }
 
+/* ============================================================================
+   CP04 — MISI 2 VIRTUAL HARDWARE UI (S06 - S10)
+   ============================================================================ */
+
+.ipo-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ipo-slot-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-height: 52px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1.5px dashed rgba(148, 163, 184, 0.55);
+  color: var(--text-light);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ipo-slot-btn.is-active,
+.ipo-slot-btn.is-dragover {
+  border-style: solid;
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.ipo-slot-btn.is-filled {
+  border-style: solid;
+  border-color: var(--accent-teal);
+  background: rgba(16, 185, 129, 0.14);
+}
+
+.slot-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #7dd3fc;
+  letter-spacing: 0.03em;
+}
+
+.card-bank,
+.inventory-list,
+.snap-zone-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.tray-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.hw-card-btn,
+.inv-item-btn,
+.tray-item-btn,
+.snap-zone-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 46px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--hud-border);
+  color: var(--text-light);
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+
+.hw-card-btn small,
+.inv-item-btn small,
+.tray-item-btn small,
+.snap-zone-btn small {
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  line-height: 1.3;
+}
+
+.hw-card-btn.is-selected,
+.inv-item-btn.is-selected,
+.tray-item-btn.is-selected,
+.snap-zone-btn.is-dragover {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.18);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+}
+
+.tray-item-btn.is-placed,
+.snap-zone-btn.is-valid-placed {
+  border-color: var(--accent-teal);
+  background: rgba(16, 185, 129, 0.16);
+}
+
+.snap-zone-btn.is-trap-placed {
+  border-color: #f87171;
+  background: rgba(239, 68, 68, 0.2);
+}
+
+/* S09 Interactive SVG Wiring Station Stage Overlay */
+.wiring-stage-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  background: linear-gradient(160deg, #0b1815 0%, #0f231e 100%);
+  overflow-y: auto;
+}
+
+.wiring-stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wiring-stage-title {
+  margin: 2px 0 0;
+  font-size: 0.98rem;
+  color: #f8fafc;
+}
+
+.wiring-board-wrap {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+}
+
+.wiring-svg {
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+  display: block;
+}
+
+.wb-pin {
+  cursor: pointer;
+}
+
+.wb-pin:focus-visible circle:nth-of-type(2) {
+  stroke: #ffffff;
+  stroke-width: 3;
+}
+
+.wb-wire-path {
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.wb-wire-path:hover {
+  opacity: 0.72;
+}
+
+.wiring-disclaimer {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fde68a;
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.wire-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wire-chip {
+  min-height: 36px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--hud-border);
+  color: #f1f5f9;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.wire-chip:hover {
+  border-color: #f87171;
+  background: rgba(239, 68, 68, 0.2);
+}
+
+.diag-ok {
+  color: #6ee7b7;
+  font-size: 0.82rem;
+}
+
+.diag-err {
+  color: #fca5a5;
+  font-size: 0.82rem;
+}
+
 @media (max-width: 520px) {
+  .tray-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wiring-stage-overlay {
+    position: relative;
+    inset: auto;
+    padding: 8px;
+  }
+
+  .wiring-board-wrap {
+    min-height: 190px;
+  }
+
   .screen-workspace {
     padding: 8px 10px;
   }

@@ -1,9 +1,14 @@
 import './styles.css';
 import {
   ACTORS,
+  INSTALLATION_ZONES,
+  IPO_CARDS,
+  IPO_SLOTS,
   MANUAL_WEAKNESS_OPTIONS,
+  REQUIRED_COMPONENT_IDS,
   S03_PHASES,
   SCENES,
+  WORKSHOP_INVENTORY,
   computeEntryFrame,
   createGreenhouseStore,
   validateSnapshotSchema,
@@ -16,6 +21,7 @@ import {
 } from './core/storage/localSession.js';
 import { AudioManager } from './audio/audioManager.js';
 import { GreenhouseScene, detectWebGLSupport } from './scene/GreenhouseScene.js';
+import { renderWiringBoardSvg } from './ui/wiringBoard.js';
 
 const mediaReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const store = createGreenhouseStore({
@@ -102,6 +108,57 @@ const modalTitle = el('modal-title');
 const modalBody = el('modal-body');
 const modalFooter = el('modal-footer');
 const modalCloseBtn = el('modal-close-btn');
+
+// CP04 Misi 2 DOM elements (S06 - S10)
+const gotoS06Btn = el('goto-s06-btn');
+const s09WiringStageOverlay = el('s09-wiring-stage-overlay');
+const s09WiringBoard = el('s09-wiring-board');
+const s09SelectedPinPill = el('s09-selected-pin-pill');
+const panelS06Design = el('panel-s06-design');
+const panelS07Workshop = el('panel-s07-workshop');
+const panelS08Install = el('panel-s08-install');
+const panelS09Wiring = el('panel-s09-wiring');
+const panelS10Testing = el('panel-s10-testing');
+const s06CardBank = el('s06-card-bank');
+const s06Feedback = el('s06-feedback');
+const btnValidateS06 = el('btn-validate-s06');
+const gotoS07Btn = el('goto-s07-btn');
+const s07InventoryList = el('s07-inventory-list');
+const s07Feedback = el('s07-feedback');
+const btnValidateS07 = el('btn-validate-s07');
+const gotoS08Btn = el('goto-s08-btn');
+const s08ComponentTray = el('s08-component-tray');
+const s08SnapZones = el('s08-snap-zones');
+const s08Feedback = el('s08-feedback');
+const btnValidateS08 = el('btn-validate-s08');
+const gotoS09Btn = el('goto-s09-btn');
+const s09DiagBox = el('s09-diag-box');
+const s09WireList = el('s09-wire-list');
+const s09Feedback = el('s09-feedback');
+const btnClearWires = el('btn-clear-wires');
+const btnValidateS09 = el('btn-validate-s09');
+const gotoS10Btn = el('goto-s10-btn');
+const s10RawAdc = el('s10-raw-adc');
+const s10CalPct = el('s10-cal-pct');
+const s10DriverStatus = el('s10-driver-status');
+const s10BedStatus = el('s10-bed-status');
+const btnCalDry = el('btn-cal-dry');
+const btnCalWet = el('btn-cal-wet');
+const btnPrepDryS10 = el('btn-prep-dry-s10');
+const btnApplyCal = el('btn-apply-cal');
+const s10CalSummary = el('s10-cal-summary');
+const btnS10DriverPump = el('btn-s10-driver-pump');
+const btnS10Adv10m = el('btn-s10-adv-10m');
+const btnS10Refill = el('btn-s10-refill');
+const s10Feedback = el('s10-feedback');
+const btnCompleteM2 = el('btn-complete-m2');
+const s10CompleteBox = el('s10-complete-box');
+const s10ScoreSummary = el('s10-score-summary');
+const openJournalFromS10 = el('open-journal-from-s10');
+
+let activeIpoSlot = 'input';
+let selectedInstallComponent = 'sensor';
+let selectedWiringTerminal = null;
 
 const ZONE_DESCRIPTIONS = {
   bedA: 'Bed A berisi 3 rambatan melon dengan media tanam konvensional. Belum terpasang sensor kelembapan digital — petugas hanya dapat menilai secara visual.',
@@ -280,13 +337,26 @@ function showMapModal() {
 }
 
 function showJournalModal() {
-  const { studentIdentity, entries, problemReport } = store.state.journal;
+  const { studentIdentity, entries, problemReport, hardwareReport } = store.state.journal;
   const frag = document.createDocumentFragment();
   const actorLabels = {
     [ACTORS.STUDENT]: 'Siswa',
     [ACTORS.SIMULATOR_SCENARIO]: 'Skenario',
     [ACTORS.SYSTEM]: 'Sistem',
   };
+
+  if (hardwareReport) {
+    const hwBox = createEl('div', { className: 'complete-box', attrs: { style: 'margin-bottom:10px' } }, [
+      createEl('strong', { text: 'Hardware Installation Report & Wiring Diagram (Misi 2 • CP04)' }),
+      document.createElement('br'),
+      `Skor Otomatis Misi 2: ${hardwareReport.autoScoreM2} • Kalibrasi ADC: Kering ${hardwareReport.calibration.dryAdc} / Basah ${hardwareReport.calibration.wetAdc} (rentang ${hardwareReport.calibration.span})`,
+      document.createElement('br'),
+      `Topologi Kabel (${hardwareReport.wiringDiagram.length} jalur): ${hardwareReport.wiringDiagram.join(' | ')}`,
+      document.createElement('br'),
+      createEl('em', { text: hardwareReport.educationalDisclaimer }),
+    ]);
+    frag.appendChild(hwBox);
+  }
 
   if (problemReport) {
     const box = createEl('div', { className: 'complete-box', attrs: { style: 'margin-bottom:10px' } }, [
@@ -439,11 +509,25 @@ function render() {
   appEl.dataset.flowReason = String(s.bedA.irrigation.flowReason);
   appEl.dataset.attemptId = String(s.missions.M1.attemptId);
   appEl.dataset.autoScoreM1 = String(s.assessment.autoScoreM1);
+  appEl.dataset.autoScoreM2 = String(s.assessment.autoScoreM2);
+  appEl.dataset.wiringValid = String(s.wiring.valid);
+  appEl.dataset.calibrationValid = String(s.calibration.valid);
+  appEl.dataset.m2Status = String(s.missions.M2.status);
+  appEl.dataset.m3Status = String(s.missions.M3.status);
+  appEl.dataset.bedBMoisture = String(Math.round(s.bedB.moistureIndex));
+  const liveSensorRead = s.bedA.sensor.installed ? store.getVirtualSensorReading() : null;
+  appEl.dataset.sensorAdc = liveSensorRead && liveSensorRead.rawAdc !== null ? String(liveSensorRead.rawAdc) : 'null';
 
   screenS00.hidden = s.sceneId !== SCENES.S00;
   screenS01.hidden = s.sceneId !== SCENES.S01;
   screenS02.hidden = s.sceneId !== SCENES.S02;
-  const inWorkspace = s.sceneId === SCENES.S03 || s.sceneId === SCENES.S04 || s.sceneId === SCENES.S05;
+  const isM2Scene =
+    s.sceneId === SCENES.S06 ||
+    s.sceneId === SCENES.S07 ||
+    s.sceneId === SCENES.S08 ||
+    s.sceneId === SCENES.S09 ||
+    s.sceneId === SCENES.S10;
+  const inWorkspace = s.sceneId === SCENES.S03 || s.sceneId === SCENES.S04 || s.sceneId === SCENES.S05 || isM2Scene;
   screenWorkspace.hidden = !inWorkspace;
 
   if (s.sceneId === SCENES.S00) {
@@ -466,10 +550,17 @@ function render() {
         : 'S03 • Lobi Greenhouse Konvensional (State 0)',
     S04: 'S04 • Praktik Penyiraman Manual (Bed A)',
     S05: 'S05 • Identifikasi Masalah Sistem Manual',
+    S06: 'S06 • Design Solution (Arsitektur IPO)',
+    S07: 'S07 • Engineering Workshop (Pilih Komponen)',
+    S08: 'S08 • Installation (Pasang Perangkat — State 1)',
+    S09: 'S09 • Wiring Station (Rangkai Kabel ESP32 + MOSFET)',
+    S10: 'S10 • Hardware Testing (Kalibrasi & Uji Pompa)',
   };
   topSceneTitle.textContent = titles[s.sceneId] || 'Smart Greenhouse IoT';
   metaStudent.textContent = `Siswa: ${s.journal.studentIdentity || '-'}`;
-  metaMission.textContent = `Misi 1 • Skor Otomatis: ${s.assessment.autoScoreM1}/${s.assessment.autoMaxM1}`;
+  metaMission.textContent = isM2Scene
+    ? `Misi 2 • Skor Otomatis: ${s.assessment.autoScoreM2}/${s.assessment.autoMaxM2}`
+    : `Misi 1 • Skor Otomatis: ${s.assessment.autoScoreM1}/${s.assessment.autoMaxM1}`;
   metaClock.hidden = s.sceneId === SCENES.S03;
   metaClock.textContent = s.clock.label;
 
@@ -485,6 +576,7 @@ function render() {
   loadingOverlay.hidden = !(s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.LOBBY_LOADING);
   entryHud.hidden = !(s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.ENTERING);
   s03HotspotOverlay.hidden = !(s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.EXPLORE);
+  s09WiringStageOverlay.hidden = s.sceneId !== SCENES.S09;
   webglMount.hidden = s.renderMode !== '3d';
   fallback2DLayer.hidden = s.renderMode !== '2d';
 
@@ -492,13 +584,17 @@ function render() {
     const isLobby2d = s.sceneId === SCENES.S03 && (s.s03Phase === S03_PHASES.LOBBY_READY || s.s03Phase === S03_PHASES.LOBBY_LOADING);
     fallback2DImg.src = isLobby2d
       ? './assets/bg_greenhouse_exterior_v002.webp'
-      : s.sceneId === SCENES.S04
+      : s.sceneId === SCENES.S04 || s.sceneId === SCENES.S10
         ? './assets/bg_bed_a_closeup_v002.webp'
         : './assets/bg_greenhouse_master_v002.webp';
-    fallbackSoilIndicator.hidden = s.sceneId !== SCENES.S04;
-    if (s.sceneId === SCENES.S04) {
+    fallbackSoilIndicator.hidden = !(s.sceneId === SCENES.S04 || s.sceneId === SCENES.S10);
+    if (s.sceneId === SCENES.S04 || s.sceneId === SCENES.S10) {
       const vis = store.getStudentVisibleBedAStatus();
-      fallbackSoilIndicator.textContent = `Bed A (Visual): ${vis.visual.icon} ${vis.visual.label} • Pompa ${vis.pumpOn ? 'ON' : 'OFF'}`;
+      const extra =
+        s.sceneId === SCENES.S10 && vis.sensorReading?.rawAdc !== null
+          ? ` • ADC ${vis.sensorReading.rawAdc}${vis.moistureNumber !== null ? ` (${vis.moistureNumber}%)` : ''}`
+          : '';
+      fallbackSoilIndicator.textContent = `Bed A (Visual): ${vis.visual.icon} ${vis.visual.label} • Pompa ${vis.pumpOn ? 'ON' : 'OFF'}${extra}`;
     }
   }
 
@@ -533,12 +629,18 @@ function render() {
   const showRight =
     (s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.EXPLORE) ||
     s.sceneId === SCENES.S04 ||
-    s.sceneId === SCENES.S05;
+    s.sceneId === SCENES.S05 ||
+    isM2Scene;
   rightPanel.hidden = !showRight;
   workspaceBody.classList.toggle('has-right-panel', showRight);
   panelS03Explore.hidden = !(s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.EXPLORE);
   panelS04Manual.hidden = s.sceneId !== SCENES.S04;
   panelS05Report.hidden = s.sceneId !== SCENES.S05;
+  panelS06Design.hidden = s.sceneId !== SCENES.S06;
+  panelS07Workshop.hidden = s.sceneId !== SCENES.S07;
+  panelS08Install.hidden = s.sceneId !== SCENES.S08;
+  panelS09Wiring.hidden = s.sceneId !== SCENES.S09;
+  panelS10Testing.hidden = s.sceneId !== SCENES.S10;
 
   // Render S03 Explore zone states
   if (s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.EXPLORE) {
@@ -594,6 +696,13 @@ function render() {
     }
   }
 
+  // Render S06 - S10 (CP04 Misi 2 Virtual Hardware)
+  if (s.sceneId === SCENES.S06) renderS06Panel(s);
+  if (s.sceneId === SCENES.S07) renderS07Panel(s);
+  if (s.sceneId === SCENES.S08) renderS08Panel(s);
+  if (s.sceneId === SCENES.S09) renderS09Panel(s);
+  if (s.sceneId === SCENES.S10) renderS10Panel(s);
+
   // Sync 3D Scene strictly from Single Source of Truth
   if (scene3d) {
     scene3d.setReducedMotion(s.reducedMotion);
@@ -602,16 +711,26 @@ function render() {
         ? s.s03Phase
         : s.sceneId === SCENES.S04
           ? 'MANUAL_SIM'
-          : 'EXPLORE';
+          : s.sceneId === SCENES.S08 || s.sceneId === SCENES.S10
+            ? 'HARDWARE_VIEW'
+            : 'EXPLORE';
     if (desiredMode !== 'ENTERING' && scene3d.stageMode !== desiredMode) {
       scene3d.setStageMode(desiredMode);
     }
     scene3d.syncSimulationVisuals({
       visualBand: s.bedA.visual.band,
+      bedBVisualBand: s.bedB.visual.band,
       pumpOn: s.bedA.pump.on,
       isFlowing: s.bedA.irrigation.isFlowing,
       tankLevelPct: s.tank.levelPct,
       weatherPhase: s.weather.phase,
+      hardwareVisuals: {
+        worldState: s.worldState,
+        placements: s.hardware.placements,
+        esp32Powered: s.wiring.esp32Powered,
+        driverActive: s.bedA.pump.mode === 'VIRTUAL_DRIVER' && s.bedA.pump.on && s.wiring.driverAvailable && !s.wiring.hardwareFault,
+        wiringValid: s.wiring.valid,
+      },
     });
     appEl.dataset.sceneFlowing = String(scene3d.isFlowing);
     syncS03HotspotPins();
@@ -931,6 +1050,510 @@ problemForm.addEventListener('submit', (ev) => {
 });
 
 openJournalFromS05.addEventListener('click', showJournalModal);
+
+// ============================================================================
+// CP04 — MISI 2 RENDERERS & EVENT HANDLERS (S06 - S10, safe DOM-only rendering!)
+// ============================================================================
+
+function renderS06Panel(s) {
+  IPO_SLOTS.forEach((slot) => {
+    const btn = el(`ipo-slot-${slot}`);
+    const valEl = el(`ipo-val-${slot}`);
+    const cardId = s.design.ipoSlots[slot];
+    const card = IPO_CARDS.find((c) => c.id === cardId);
+    valEl.textContent = card ? card.label : 'Belum diisi (klik / drop kartu)';
+    btn.classList.toggle('is-active', activeIpoSlot === slot);
+    btn.classList.toggle('is-filled', Boolean(card));
+  });
+
+  s06CardBank.replaceChildren();
+  IPO_CARDS.forEach((card) => {
+    const btn = createEl(
+      'button',
+      {
+        className: 'hw-card-btn',
+        attrs: { type: 'button', draggable: 'true', 'data-ipo-card': card.id },
+      },
+      [createEl('strong', { text: card.label }), createEl('small', { text: card.summary })]
+    );
+    btn.addEventListener('dragstart', (ev) => {
+      ev.dataTransfer?.setData('text/plain', card.id);
+    });
+    btn.addEventListener('click', () => {
+      store.setIpoSlot(activeIpoSlot, card.id);
+      const nextIdx = (IPO_SLOTS.indexOf(activeIpoSlot) + 1) % IPO_SLOTS.length;
+      activeIpoSlot = IPO_SLOTS[nextIdx];
+      s06Feedback.hidden = true;
+      render();
+    });
+    s06CardBank.appendChild(btn);
+  });
+
+  gotoS07Btn.disabled = !s.missions.M2.architectureValid;
+}
+
+function renderS07Panel(s) {
+  s07InventoryList.replaceChildren();
+  const chosen = new Set(s.hardware.selectedComponents);
+  WORKSHOP_INVENTORY.forEach((item) => {
+    const isSel = chosen.has(item.id);
+    const btn = createEl(
+      'button',
+      {
+        className: `inv-item-btn${isSel ? ' is-selected' : ''}`,
+        attrs: {
+          type: 'button',
+          'aria-pressed': String(isSel),
+          'data-inv-id': item.id,
+        },
+      },
+      [
+        createEl('strong', { text: `${isSel ? '✓ ' : '☐ '}${item.name} (${item.category})` }),
+        createEl('small', { text: item.spec }),
+      ]
+    );
+    btn.addEventListener('click', () => {
+      store.toggleInventoryComponent(item.id);
+      s07Feedback.hidden = true;
+      render();
+    });
+    s07InventoryList.appendChild(btn);
+  });
+  gotoS08Btn.disabled = !s.missions.M2.inventoryValid;
+}
+
+function renderS08Panel(s) {
+  s08ComponentTray.replaceChildren();
+  REQUIRED_COMPONENT_IDS.forEach((compId) => {
+    const item = WORKSHOP_INVENTORY.find((i) => i.id === compId);
+    const placedZoneId = s.hardware.placements[compId];
+    const zoneObj = INSTALLATION_ZONES.find((z) => z.id === placedZoneId);
+    const isSel = selectedInstallComponent === compId;
+    const btn = createEl(
+      'button',
+      {
+        className: `tray-item-btn${isSel ? ' is-selected' : ''}${placedZoneId ? ' is-placed' : ''}`,
+        attrs: {
+          type: 'button',
+          draggable: 'true',
+          'aria-pressed': String(isSel),
+          'data-hw-comp': compId,
+        },
+      },
+      [
+        createEl('strong', { text: item?.name || compId }),
+        createEl('small', { text: zoneObj ? `Terpasang: ${zoneObj.label}` : 'Belum dipasang' }),
+      ]
+    );
+    btn.addEventListener('dragstart', (ev) => {
+      selectedInstallComponent = compId;
+      ev.dataTransfer?.setData('text/plain', compId);
+    });
+    btn.addEventListener('click', () => {
+      selectedInstallComponent = compId;
+      s08Feedback.hidden = true;
+      render();
+    });
+    s08ComponentTray.appendChild(btn);
+  });
+
+  s08SnapZones.replaceChildren();
+  INSTALLATION_ZONES.forEach((zone) => {
+    const occupantId = Object.entries(s.hardware.placements).find(([, z]) => z === zone.id)?.[0] || null;
+    const occupant = occupantId ? WORKSHOP_INVENTORY.find((i) => i.id === occupantId) : null;
+    const cls = occupantId
+      ? zone.isTrapZone
+        ? 'snap-zone-btn is-trap-placed'
+        : 'snap-zone-btn is-valid-placed'
+      : 'snap-zone-btn';
+    const btn = createEl(
+      'button',
+      {
+        className: cls,
+        attrs: { type: 'button', 'data-snap-zone': zone.id },
+      },
+      [
+        createEl('strong', { text: zone.label }),
+        createEl('small', {
+          text: occupant
+            ? `Terisi: ${occupant.name}${zone.isTrapZone ? ' ⚠ (Zona Salah!)' : ' ✓'}`
+            : zone.hint,
+        }),
+      ]
+    );
+    btn.addEventListener('dragover', (ev) => {
+      ev.preventDefault();
+      btn.classList.add('is-dragover');
+    });
+    btn.addEventListener('dragleave', () => btn.classList.remove('is-dragover'));
+    btn.addEventListener('drop', (ev) => {
+      ev.preventDefault();
+      btn.classList.remove('is-dragover');
+      const compId = ev.dataTransfer?.getData('text/plain') || selectedInstallComponent;
+      const res = store.placeHardwareComponent(compId, zone.id);
+      if (!res.ok) {
+        s08Feedback.textContent = res.reason;
+        s08Feedback.hidden = false;
+      } else if (zone.isTrapZone) {
+        s08Feedback.textContent = res.validation.issues[0] || 'Posisi perangkat salah!';
+        s08Feedback.hidden = false;
+      } else {
+        s08Feedback.hidden = true;
+      }
+      render();
+    });
+    btn.addEventListener('click', () => {
+      const compId = selectedInstallComponent;
+      const res = store.placeHardwareComponent(compId, zone.id);
+      if (!res.ok) {
+        s08Feedback.textContent = res.reason;
+        s08Feedback.hidden = false;
+      } else if (zone.isTrapZone) {
+        s08Feedback.textContent = res.validation.issues[0] || 'Posisi perangkat salah!';
+        s08Feedback.hidden = false;
+      } else {
+        s08Feedback.hidden = true;
+        // Auto-select next unplaced required component for smooth keyboard/click workflow
+        const nextUnplaced = REQUIRED_COMPONENT_IDS.find((id) => !store.state.hardware.placements[id]);
+        if (nextUnplaced) selectedInstallComponent = nextUnplaced;
+      }
+      render();
+    });
+    s08SnapZones.appendChild(btn);
+  });
+
+  gotoS09Btn.disabled = !s.missions.M2.installationValid;
+}
+
+function renderS09Panel(s) {
+  const diag = store.getWiringDiagnostics();
+  s09SelectedPinPill.textContent = selectedWiringTerminal
+    ? `Terminal aktif: ${selectedWiringTerminal} → klik tujuan`
+    : `Kabel terpasang: ${s.wiring.connections.length} • Pilih terminal awal…`;
+
+  renderWiringBoardSvg(s09WiringBoard, {
+    wires: s.wiring.connections,
+    selectedTerminal: selectedWiringTerminal,
+    diag,
+    onSelectTerminal: (termId) => {
+      if (!selectedWiringTerminal) {
+        selectedWiringTerminal = termId;
+        s09Feedback.hidden = true;
+      } else if (selectedWiringTerminal === termId) {
+        selectedWiringTerminal = null;
+      } else {
+        const res = store.connectWire(selectedWiringTerminal, termId);
+        selectedWiringTerminal = null;
+        if (!res.ok) {
+          s09Feedback.textContent = res.reason;
+          s09Feedback.hidden = false;
+        } else if (res.diag.hardwareFault) {
+          s09Feedback.textContent = res.diag.issues[0] || `Kesalahan rangkaian: ${res.diag.hardwareFault}`;
+          s09Feedback.hidden = false;
+        } else {
+          s09Feedback.hidden = true;
+        }
+      }
+      render();
+    },
+    onRemoveWire: (wireId) => {
+      store.disconnectWire(wireId);
+      s09Feedback.hidden = true;
+      render();
+    },
+  });
+
+  s09DiagBox.replaceChildren();
+  const diagItems = [
+    [diag.esp32Powered, 'Daya ESP32 (PSU 5V+ → VIN & GND)'],
+    [diag.commonGroundValid, 'Ground Referensi Bersama (PSU, ESP32, Sensor, MOSFET)'],
+    [diag.sensorSignalValid, 'Sensor Kapasitif (3V3 → VCC, AOUT → GPIO34 ADC)'],
+    [diag.driverSignalValid, 'Sinyal Kendali Driver (GPIO26 → MOSFET IN)'],
+    [diag.driverPowerValid && diag.pumpOutputValid && !diag.directGpioPumpFault, 'Daya 12V MOSFET & Keluaran ke Pompa (bukan langsung GPIO)'],
+  ];
+  diagItems.forEach(([ok, label]) => {
+    s09DiagBox.appendChild(
+      createEl('div', { className: ok ? 'diag-ok' : 'diag-err', text: `${ok ? '✓' : '☐'} ${label}` })
+    );
+  });
+  if (diag.hardwareFault) {
+    s09DiagBox.appendChild(
+      createEl('div', { className: 'diag-err', text: `⚠ FAULT AKTIF: ${diag.issues[0]}` })
+    );
+  }
+
+  s09WireList.replaceChildren();
+  if (s.wiring.connections.length === 0) {
+    s09WireList.appendChild(createEl('span', { className: 'muted-copy', text: 'Belum ada kabel terpasang.' }));
+  } else {
+    s.wiring.connections.forEach((w) => {
+      const chip = createEl('button', {
+        className: 'wire-chip',
+        text: `${w.from} ↔ ${w.to} ×`,
+        attrs: { type: 'button', 'data-wire-id': w.id },
+      });
+      chip.addEventListener('click', () => {
+        store.disconnectWire(w.id);
+        s09Feedback.hidden = true;
+        render();
+      });
+      s09WireList.appendChild(chip);
+    });
+  }
+
+  gotoS10Btn.disabled = !diag.wiringValid;
+}
+
+function renderS10Panel(s) {
+  const reading = store.getVirtualSensorReading();
+  const vis = store.getStudentVisibleBedAStatus();
+  const bedBIsolated = Math.abs(s.bedB.moistureIndex - s.missions.M2.bedBBaselineMoisture) < 0.001;
+
+  s10RawAdc.textContent = reading.rawAdc !== null ? `${reading.rawAdc} / 4095` : 'Tidak Terbaca';
+  s10CalPct.textContent = reading.calibratedPct !== null ? `${reading.calibratedPct}%` : 'Belum Dikalibrasi';
+  s10DriverStatus.textContent =
+    s.bedA.pump.on && s.wiring.driverAvailable && !s.wiring.hardwareFault
+      ? `▶ HIGH (${vis.isFlowing ? 'Air Mengalir' : vis.flowReason})`
+      : '⏹ LOW (OFF)';
+  s10BedStatus.textContent = `A: ${vis.visual.label} • B: ${bedBIsolated ? 'Terisolasi ✓' : 'Berubah ⚠'}`;
+
+  const dryStr = s.calibration.dryAdc !== null ? String(s.calibration.dryAdc) : '—';
+  const wetStr = s.calibration.wetAdc !== null ? String(s.calibration.wetAdc) : '—';
+  s10CalSummary.textContent = `Ref. Kering: ${dryStr} • Ref. Basah: ${wetStr}${
+    s.calibration.valid ? ` • Rentang: ${s.calibration.dryAdc - s.calibration.wetAdc} ✓` : ''
+  }`;
+
+  btnS10DriverPump.setAttribute('aria-pressed', String(s.bedA.pump.on));
+  btnS10DriverPump.textContent = s.bedA.pump.on
+    ? 'Matikan Pompa via Driver MOSFET (GPIO26 LOW)'
+    : 'Aktifkan Pompa via Driver MOSFET (GPIO26 HIGH)';
+
+  const setChk = (id, ok, text) => {
+    const node = el(id);
+    node.textContent = `${ok ? '✓' : '☐'} ${text}`;
+    node.classList.toggle('is-done', ok);
+  };
+  setChk('chk-m2-cal', s.missions.M2.calibrationValid, 'Kalibrasi sensor kapasitif valid (selisih ADC ≥ 400)');
+  setChk('chk-m2-act', s.missions.M2.actuatorTestPassed, 'Pompa aktif via Driver MOSFET → air masuk Bed A saja');
+  setChk('chk-m2-iso', bedBIsolated, 'Bed B tetap terisolasi (tidak ikut berubah)');
+
+  const readyComplete = s.missions.M2.calibrationValid && s.missions.M2.actuatorTestPassed && bedBIsolated;
+  btnCompleteM2.disabled = !readyComplete;
+
+  s10CompleteBox.hidden = !s.missions.M2.reportGenerated;
+  if (s.missions.M2.reportGenerated && s.journal.hardwareReport) {
+    s10ScoreSummary.textContent = `Skor Otomatis Misi 2: ${s.journal.hardwareReport.autoScoreM2} • Misi 1 Review Guru (6 poin): REVIEW_REQUIRED • Misi 3 (CP05): AVAILABLE.`;
+  }
+}
+
+// S05 -> S06 transition
+gotoS06Btn.addEventListener('click', () => {
+  if (store.proceedToS06()) {
+    activeIpoSlot = 'input';
+    s06Feedback.hidden = true;
+    render();
+    el('s06-heading').focus();
+  }
+});
+
+// S06 IPO slot click & drag-drop handlers
+IPO_SLOTS.forEach((slot) => {
+  const slotBtn = el(`ipo-slot-${slot}`);
+  slotBtn.addEventListener('click', () => {
+    activeIpoSlot = slot;
+    render();
+  });
+  slotBtn.addEventListener('dragover', (ev) => {
+    ev.preventDefault();
+    slotBtn.classList.add('is-dragover');
+  });
+  slotBtn.addEventListener('dragleave', () => slotBtn.classList.remove('is-dragover'));
+  slotBtn.addEventListener('drop', (ev) => {
+    ev.preventDefault();
+    slotBtn.classList.remove('is-dragover');
+    const cardId = ev.dataTransfer?.getData('text/plain');
+    if (cardId) {
+      store.setIpoSlot(slot, cardId);
+      s06Feedback.hidden = true;
+      render();
+    }
+  });
+});
+
+btnValidateS06.addEventListener('click', () => {
+  const res = store.validateS06Architecture();
+  if (!res.valid) {
+    s06Feedback.textContent = res.issues[0];
+    s06Feedback.hidden = false;
+  } else {
+    s06Feedback.hidden = true;
+  }
+  render();
+});
+
+gotoS07Btn.addEventListener('click', () => {
+  const res = store.proceedToS07();
+  if (!res.ok) {
+    s06Feedback.textContent = res.issues[0];
+    s06Feedback.hidden = false;
+    return;
+  }
+  s07Feedback.hidden = true;
+  render();
+  el('s07-heading').focus();
+});
+
+btnValidateS07.addEventListener('click', () => {
+  const res = store.validateS07Inventory();
+  if (!res.valid) {
+    s07Feedback.textContent = res.issues[0];
+    s07Feedback.hidden = false;
+  } else {
+    s07Feedback.hidden = true;
+  }
+  render();
+});
+
+gotoS08Btn.addEventListener('click', () => {
+  const res = store.proceedToS08();
+  if (!res.ok) {
+    s07Feedback.textContent = res.issues[0];
+    s07Feedback.hidden = false;
+    return;
+  }
+  selectedInstallComponent = 'sensor';
+  s08Feedback.hidden = true;
+  render();
+  el('s08-heading').focus();
+});
+
+btnValidateS08.addEventListener('click', () => {
+  const res = store.validateS08Installation();
+  if (!res.valid) {
+    s08Feedback.textContent = res.issues[0];
+    s08Feedback.hidden = false;
+  } else {
+    s08Feedback.hidden = true;
+  }
+  render();
+});
+
+gotoS09Btn.addEventListener('click', () => {
+  const res = store.proceedToS09();
+  if (!res.ok) {
+    s08Feedback.textContent = res.issues[0];
+    s08Feedback.hidden = false;
+    return;
+  }
+  selectedWiringTerminal = null;
+  s09Feedback.hidden = true;
+  render();
+  el('s09-heading').focus();
+});
+
+btnClearWires.addEventListener('click', () => {
+  selectedWiringTerminal = null;
+  store.clearAllWires();
+  s09Feedback.hidden = true;
+  render();
+});
+
+btnValidateS09.addEventListener('click', () => {
+  const diag = store.validateS09Wiring();
+  if (!diag.wiringValid) {
+    s09Feedback.textContent = diag.issues[0];
+    s09Feedback.hidden = false;
+  } else {
+    s09Feedback.hidden = true;
+  }
+  render();
+});
+
+gotoS10Btn.addEventListener('click', () => {
+  const res = store.proceedToS10();
+  if (!res.ok) {
+    s09Feedback.textContent = res.issues[0];
+    s09Feedback.hidden = false;
+    return;
+  }
+  s10Feedback.hidden = true;
+  render();
+  el('s10-heading').focus();
+});
+
+btnCalDry.addEventListener('click', () => {
+  const res = store.captureDryCalibrationReference();
+  if (!res.ok) {
+    s10Feedback.textContent = res.reason;
+    s10Feedback.hidden = false;
+  } else {
+    s10Feedback.hidden = true;
+  }
+  render();
+});
+
+btnCalWet.addEventListener('click', () => {
+  const res = store.captureWetCalibrationReference();
+  if (!res.ok) {
+    s10Feedback.textContent = res.reason;
+    s10Feedback.hidden = false;
+  } else {
+    s10Feedback.hidden = true;
+  }
+  render();
+});
+
+btnPrepDryS10.addEventListener('click', () => {
+  store.prepareDryMediaSampleS10();
+  s10Feedback.hidden = true;
+  render();
+});
+
+btnApplyCal.addEventListener('click', () => {
+  const res = store.applySensorCalibration();
+  if (!res.ok) {
+    s10Feedback.textContent = res.reason;
+    s10Feedback.hidden = false;
+  } else {
+    s10Feedback.hidden = true;
+  }
+  render();
+});
+
+btnS10DriverPump.addEventListener('click', () => {
+  const next = !store.state.bedA.pump.on;
+  const res = store.setVirtualDriverPump(next);
+  if (!res.ok) {
+    s10Feedback.textContent = res.message;
+    s10Feedback.hidden = false;
+  } else {
+    s10Feedback.hidden = true;
+  }
+  render();
+});
+
+btnS10Adv10m.addEventListener('click', () => {
+  store.advanceVirtualSeconds(600);
+  render();
+});
+
+btnS10Refill.addEventListener('click', () => {
+  store.refillTank();
+  render();
+});
+
+btnCompleteM2.addEventListener('click', () => {
+  const res = store.completeMission2HardwareReport();
+  if (!res.ok) {
+    s10Feedback.textContent = res.reason;
+    s10Feedback.hidden = false;
+  } else {
+    s10Feedback.hidden = true;
+  }
+  render();
+});
+
+openJournalFromS10.addEventListener('click', showJournalModal);
 
 toggleLeftInstBtn.addEventListener('click', () => {
   leftInstCollapsed = !leftInstCollapsed;

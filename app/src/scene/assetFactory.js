@@ -1268,3 +1268,220 @@ export function createGreenhouseArchitecture(denah, textures, sharedMats) {
 
   return { group, leftDoorPivot, rightDoorPivot };
 }
+
+/**
+ * CP04 Virtual Hardware 3D Assemblies (World State 1, hidden strictly in State 0!):
+ * - Capacitive soil moisture sensor probe (dynamically moves to Bed A root zone OR dry walkway trap!)
+ * - IP65 IoT Control Enclosure holding ESP32 (with blinking status LED), MOSFET Driver (w/ heatsink & gate LED), & 12V/5V PSU
+ * - Optional Bed B misrouted hose visual when student places hose in wrong zone
+ */
+export function createCP04HardwareAssemblies(denah, sharedMats) {
+  const root = new THREE.Group();
+  root.visible = false;
+
+  // 1. Capacitive Soil Moisture Sensor Probe (OBJ-011)
+  const sensorGroup = new THREE.Group();
+  sensorGroup.visible = false;
+  const pcbBlackMat = new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: 0.45, metalness: 0.25 });
+  const goldTraceMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.25, metalness: 0.85 });
+  const whiteJstMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.55 });
+
+  const probeBlade = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.26, 0.012), pcbBlackMat);
+  probeBlade.position.y = 0.05;
+  probeBlade.castShadow = true;
+  sensorGroup.add(probeBlade);
+
+  const probeHead = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.075, 0.022), pcbBlackMat);
+  probeHead.position.y = 0.19;
+  probeHead.castShadow = true;
+  sensorGroup.add(probeHead);
+
+  [-0.014, 0.014].forEach((tx) => {
+    const trace = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.17, 0.015), goldTraceMat);
+    trace.position.set(tx, 0.02, 0);
+    sensorGroup.add(trace);
+  });
+
+  const jstConn = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.024, 0.026), whiteJstMat);
+  jstConn.position.set(0, 0.235, 0.004);
+  sensorGroup.add(jstConn);
+
+  const sensorLedMat = new THREE.MeshStandardMaterial({
+    color: 0x22d3ee,
+    emissive: 0x06b6d4,
+    emissiveIntensity: 0.1,
+    roughness: 0.2,
+  });
+  const sensorLed = new THREE.Mesh(new THREE.SphereGeometry(0.008, 10, 10), sensorLedMat);
+  sensorLed.position.set(0.022, 0.2, 0.014);
+  sensorGroup.add(sensorLed);
+  root.add(sensorGroup);
+
+  // 2. IP65 IoT Control Panel Box mounted beside manual switch (OBJ-014 + OBJ-010/012/013)
+  const controlBoxGroup = new THREE.Group();
+  controlBoxGroup.position.set(0.86, 1.42, -7.2);
+  controlBoxGroup.visible = false;
+
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.028, 1.42, 10), sharedMats.galvSteel);
+  pole.position.set(0, -0.71, -0.05);
+  pole.castShadow = true;
+  controlBoxGroup.add(pole);
+
+  const boxBackMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.48, metalness: 0.12 });
+  const enclosure = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.44, 0.15), boxBackMat);
+  enclosure.castShadow = true;
+  enclosure.receiveShadow = true;
+  controlBoxGroup.add(enclosure);
+
+  const interiorPlate = new THREE.Mesh(
+    new THREE.BoxGeometry(0.5, 0.38, 0.016),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.72, metalness: 0.35 })
+  );
+  interiorPlate.position.z = 0.072;
+  controlBoxGroup.add(interiorPlate);
+
+  const clearCover = new THREE.Mesh(
+    new THREE.BoxGeometry(0.54, 0.42, 0.012),
+    new THREE.MeshPhysicalMaterial({
+      color: 0xf8fafc,
+      transparent: true,
+      opacity: 0.22,
+      roughness: 0.12,
+      metalness: 0.05,
+    })
+  );
+  clearCover.position.z = 0.12;
+  controlBoxGroup.add(clearCover);
+
+  // 2a. ESP32 DevKit Board (OBJ-010)
+  const esp32Group = new THREE.Group();
+  esp32Group.position.set(-0.13, 0.09, 0.092);
+  esp32Group.visible = false;
+  const espPcb = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.095, 0.012), pcbBlackMat);
+  esp32Group.add(espPcb);
+  const rfShield = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.062, 0.016), sharedMats.galvSteel);
+  rfShield.position.set(-0.036, 0, 0.012);
+  esp32Group.add(rfShield);
+  const esp32LedMat = new THREE.MeshStandardMaterial({
+    color: 0x38bdf8,
+    emissive: 0x0284c7,
+    emissiveIntensity: 0.05,
+    roughness: 0.2,
+  });
+  const espLed = new THREE.Mesh(new THREE.SphereGeometry(0.009, 10, 10), esp32LedMat);
+  espLed.position.set(0.055, 0.022, 0.012);
+  esp32Group.add(espLed);
+  controlBoxGroup.add(esp32Group);
+
+  // 2b. MOSFET Driver Module + Heatsink + Flyback Diode (OBJ-012)
+  const mosfetGroup = new THREE.Group();
+  mosfetGroup.position.set(0.13, 0.09, 0.092);
+  mosfetGroup.visible = false;
+  const mosfetPcb = new THREE.Mesh(
+    new THREE.BoxGeometry(0.15, 0.095, 0.012),
+    new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.42, metalness: 0.18 })
+  );
+  mosfetGroup.add(mosfetPcb);
+  const heatsink = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.055, 0.028), sharedMats.galvSteel);
+  heatsink.position.set(-0.02, 0.006, 0.016);
+  mosfetGroup.add(heatsink);
+  const flybackDiode = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.038, 10), sharedMats.darkMetal);
+  flybackDiode.rotation.z = Math.PI * 0.5;
+  flybackDiode.position.set(0.036, -0.024, 0.012);
+  mosfetGroup.add(flybackDiode);
+  const mosfetLedMat = new THREE.MeshStandardMaterial({
+    color: 0x34d399,
+    emissive: 0x10b981,
+    emissiveIntensity: 0.05,
+    roughness: 0.2,
+  });
+  const mosfetLed = new THREE.Mesh(new THREE.SphereGeometry(0.009, 10, 10), mosfetLedMat);
+  mosfetLed.position.set(0.048, 0.024, 0.012);
+  mosfetGroup.add(mosfetLed);
+  controlBoxGroup.add(mosfetGroup);
+
+  // 2c. Industrial 12V / 5V Power Supply Unit (OBJ-013)
+  const psuGroup = new THREE.Group();
+  psuGroup.position.set(0, -0.1, 0.092);
+  psuGroup.visible = false;
+  const psuBody = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.095, 0.028), sharedMats.galvSteel);
+  psuGroup.add(psuBody);
+  const psuLedMat = new THREE.MeshStandardMaterial({
+    color: 0x22c55e,
+    emissive: 0x16a34a,
+    emissiveIntensity: 0.1,
+    roughness: 0.2,
+  });
+  const psuLed = new THREE.Mesh(new THREE.SphereGeometry(0.008, 10, 10), psuLedMat);
+  psuLed.position.set(0.145, 0.022, 0.018);
+  psuGroup.add(psuLed);
+  controlBoxGroup.add(psuGroup);
+
+  root.add(controlBoxGroup);
+
+  // 3. Bed B Misrouted Hose Visual (only visible when student routes hose to wrong Bed B!)
+  const bedB = denah.beds[1];
+  const bedBHoseGroup = new THREE.Group();
+  bedBHoseGroup.visible = false;
+  const wrongHosePts = [
+    new THREE.Vector3(denah.pump[0], 0.26, denah.pump[2] + 0.15),
+    new THREE.Vector3(bedB.center[0] - 0.52, 0.56, -6.1),
+    new THREE.Vector3(bedB.center[0] - 0.52, 0.56, -2.5),
+  ];
+  const wrongHoseCurve = new THREE.CatmullRomCurve3(wrongHosePts);
+  const wrongHoseMesh = new THREE.Mesh(
+    new THREE.TubeGeometry(wrongHoseCurve, 28, 0.026, 8, false),
+    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.36, metalness: 0.12 })
+  );
+  wrongHoseMesh.castShadow = true;
+  bedBHoseGroup.add(wrongHoseMesh);
+  root.add(bedBHoseGroup);
+
+  const bedA = denah.beds[0];
+  const rootZonePos = [bedA.center[0] + 0.22, 0.64, bedA.trellis_centers[1][2] + 0.32];
+  const walkwayTrapPos = [0.06, 0.06, -3.55];
+
+  function updateHardwareState({
+    worldState = 0,
+    placements = {},
+    esp32Powered = false,
+    driverActive = false,
+    wiringValid = false,
+    timeSec = 0,
+    reducedMotion = false,
+  }) {
+    const anyPlaced = Object.values(placements || {}).some(Boolean);
+    root.visible = worldState >= 1 || anyPlaced;
+    if (!root.visible) return;
+
+    // Sensor position (root zone Bed A vs dry concrete walkway trap!)
+    const sp = placements.sensor;
+    sensorGroup.visible = Boolean(sp);
+    if (sp === 'walkway-dry-tile') {
+      sensorGroup.position.set(...walkwayTrapPos);
+      sensorGroup.rotation.set(Math.PI * 0.48, 0.35, 0);
+    } else if (sp === 'root-zone-bed-a') {
+      sensorGroup.position.set(...rootZonePos);
+      sensorGroup.rotation.set(0, 0.25, 0);
+    }
+
+    // Control box components
+    const hasBoxPart = Boolean(placements.esp32 || placements.mosfet || placements.psu);
+    controlBoxGroup.visible = hasBoxPart;
+    esp32Group.visible = Boolean(placements.esp32);
+    mosfetGroup.visible = Boolean(placements.mosfet);
+    psuGroup.visible = Boolean(placements.psu);
+
+    // Bed B misrouted hose visual
+    bedBHoseGroup.visible = placements.hose === 'hose-target-bed-b';
+
+    // LED indicators (AN-011: ESP32 LED blinks when powered!)
+    const blink = reducedMotion ? 1.0 : Math.sin(timeSec * 5.2) > 0 ? 1.6 : 0.25;
+    esp32LedMat.emissiveIntensity = esp32Powered ? blink : 0.05;
+    psuLedMat.emissiveIntensity = placements.psu ? (esp32Powered ? 1.2 : 0.4) : 0.05;
+    sensorLedMat.emissiveIntensity = esp32Powered && wiringValid ? 1.15 : 0.08;
+    mosfetLedMat.emissiveIntensity = driverActive ? 1.85 : wiringValid ? 0.3 : 0.05;
+  }
+
+  return { group: root, updateHardwareState };
+}
