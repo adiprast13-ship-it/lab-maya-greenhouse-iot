@@ -279,6 +279,7 @@ button:disabled {
 
 button:focus-visible,
 input:focus-visible,
+select:focus-visible,
 textarea:focus-visible,
 h2:focus-visible,
 h3:focus-visible {
@@ -1049,7 +1050,230 @@ h3:focus-visible {
   font-size: 0.82rem;
 }
 
+/* ============================================================================
+   CP05 — MISI 3 IoT, VIRTUAL MQTT BROKER & DASHBOARD BUILDER (S11 - S13)
+   ============================================================================ */
+
+.iot-stage-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: linear-gradient(160deg, #0c1716 0%, #10201d 100%);
+  overflow-y: auto;
+}
+
+.iot-stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.iot-pill-ok {
+  border-color: var(--accent-teal);
+  color: #6ee7b7;
+}
+
+.iot-pill-err {
+  border-color: #f87171;
+  color: #fecaca;
+}
+
+.mqtt-flow-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.mqtt-node {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--hud-border);
+  min-width: 0;
+}
+
+.mqtt-node strong {
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+}
+
+.mqtt-node small {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.mqtt-node.is-ok {
+  border-color: var(--accent-teal);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.mqtt-node.is-warn {
+  border-color: var(--accent-amber);
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.mqtt-node.is-err {
+  border-color: #f87171;
+  background: rgba(239, 68, 68, 0.16);
+}
+
+.mqtt-arrow {
+  font-weight: 700;
+  color: #7dd3fc;
+  text-align: center;
+}
+
+.dash-widget-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dash-empty-box {
+  grid-column: 1 / -1;
+  padding: 16px;
+  border-radius: 10px;
+  border: 1.5px dashed rgba(148, 163, 184, 0.45);
+  background: rgba(255, 255, 255, 0.03);
+  text-align: center;
+}
+
+.dash-empty-box p {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.dash-widget-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(110, 231, 183, 0.35);
+}
+
+.dash-widget-val {
+  font-size: 1.18rem;
+  color: #f8fafc;
+}
+
+.dash-widget-card small {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.dash-provenance-tag {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #bae6fd;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.mqtt-log-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid var(--hud-border);
+}
+
+.mqtt-log-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.mqtt-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mqtt-log-empty {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.mqtt-log-row {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border-left: 3px solid var(--accent-teal);
+}
+
+.mqtt-log-row.is-dropped {
+  border-left-color: var(--accent-amber);
+}
+
+.mqtt-log-meta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  margin-bottom: 2px;
+}
+
+.topic-input-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.topic-input-row .pill-btn {
+  min-width: 56px;
+  min-height: 44px;
+}
+
+.mqtt-log-json {
+  display: block;
+  font-size: 0.67rem;
+  color: #a7f3d0;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
 @media (max-width: 520px) {
+  .iot-stage-overlay {
+    position: relative;
+    inset: auto;
+    padding: 8px;
+  }
+
+  .mqtt-flow-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .mqtt-arrow {
+    display: none;
+  }
+
+  .dash-widget-grid {
+    grid-template-columns: 1fr;
+  }
+
   .tray-grid {
     grid-template-columns: 1fr;
   }

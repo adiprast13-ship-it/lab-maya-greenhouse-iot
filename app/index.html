@@ -178,6 +178,9 @@
               </p>
             </div>
 
+            <!-- S12 / S13 Virtual MQTT Broker & Dashboard Builder Stage Overlay (UI-003) -->
+            <div id="s12-s13-iot-stage-overlay" class="iot-stage-overlay" hidden></div>
+
             <div id="mode-badge" class="mode-badge" hidden></div>
           </div>
 
@@ -493,8 +496,149 @@
                   Pompa masih dikendalikan manual melalui sistem virtual (dashboard &amp; MQTT belum aktif).
                   Tahap berikutnya adalah <strong>Misi 3 — IoT &amp; MQTT (CP05)</strong>.
                 </p>
+                <button type="button" id="goto-s11-btn" class="btn-primary full-width">
+                  Lanjut ke Misi 3: IoT &amp; MQTT (S11)
+                </button>
                 <button type="button" id="open-journal-from-s10" class="btn-secondary full-width">
                   Lihat Hardware Report di Jurnal
+                </button>
+              </div>
+            </div>
+
+            <!-- S11 Network Configuration (4 Poin) -->
+            <div id="panel-s11-network" class="panel-block" hidden>
+              <span class="eyebrow">MISI 3 • S11 NETWORK CONFIGURATION (4 POIN)</span>
+              <h3 id="s11-heading" tabindex="-1">Konfigurasi Perangkat &amp; Broker Virtual</h3>
+              <p class="panel-copy">
+                Hubungkan ESP32 Bed A ke jaringan virtual <strong>Greenhouse-Lab</strong> dan broker internal
+                <strong>mqtt://lab-broker</strong> dengan interval <strong>2 detik</strong>.
+              </p>
+              <div class="control-group">
+                <label for="s11-device-id" class="field-label">Device ID</label>
+                <input id="s11-device-id" type="text" class="text-input" placeholder="bed-a" autocomplete="off" />
+
+                <label for="s11-network-select" class="field-label">Jaringan Virtual</label>
+                <select id="s11-network-select" class="text-input">
+                  <option value="">-- Pilih jaringan virtual --</option>
+                  <option value="Greenhouse-Lab">Greenhouse-Lab (LAN Lokal Lab IoT)</option>
+                  <option value="Guest-School">Guest-School (VLAN Tamu Terisolasi)</option>
+                  <option value="Offline-Local">Offline-Local (Tanpa Jaringan)</option>
+                </select>
+
+                <label for="s11-broker-url" class="field-label">Alamat Broker Virtual (Identifier Internal)</label>
+                <input id="s11-broker-url" type="text" class="text-input" placeholder="mqtt://lab-broker" autocomplete="off" />
+
+                <label for="s11-interval-sec" class="field-label">Interval Telemetry (detik simulasi)</label>
+                <input id="s11-interval-sec" type="number" min="1" max="60" class="text-input" placeholder="2" />
+              </div>
+              <p id="s11-feedback" class="error-banner" role="alert" hidden></p>
+              <div class="checklist-box" aria-live="polite">
+                <div class="check-item" id="chk-m3-net">☐ Perangkat bed-a terhubung ke mqtt://lab-broker (interval 2s)</div>
+              </div>
+              <div class="btn-row-2">
+                <button type="button" id="btn-s11-connect" class="btn-secondary">Hubungkan Broker</button>
+                <button type="button" id="goto-s12-btn" class="btn-primary" disabled>Lanjut ke S12</button>
+              </div>
+            </div>
+
+            <!-- S12 MQTT Communication & Wrong-Topic Recovery (3 + 3 Poin) -->
+            <div id="panel-s12-mqtt" class="panel-block" hidden>
+              <span class="eyebrow">MISI 3 • S12 MQTT COMMUNICATION (WORLD STATE 2)</span>
+              <h3 id="s12-heading" tabindex="-1">Publish, Subscribe &amp; Uji Salah Topik</h3>
+              <p class="panel-copy">
+                Atur publish topic <strong>greenhouse/bed-a/telemetry</strong>, amati paket JSON tiap 2 detik,
+                lalu uji &amp; perbaiki skenario kesalahan topik.
+              </p>
+              <div class="control-group">
+                <label for="s12-pub-topic" class="field-label">Publish Topic Perangkat</label>
+                <div class="topic-input-row">
+                  <input id="s12-pub-topic" type="text" class="text-input" placeholder="greenhouse/bed-a/telemetry" autocomplete="off" />
+                  <button type="button" id="btn-s12-set-pub" class="pill-btn" aria-label="Atur publish topic">Set</button>
+                </div>
+
+                <label for="s12-sub-topic" class="field-label">Subscribe Topic Monitor</label>
+                <div class="topic-input-row">
+                  <input id="s12-sub-topic" type="text" class="text-input" placeholder="greenhouse/bed-a/telemetry" autocomplete="off" />
+                  <button type="button" id="btn-s12-set-sub" class="pill-btn" aria-label="Atur subscribe topic">Set</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <span class="group-title">Uji Pengiriman &amp; Skenario Salah Topik (Wajib)</span>
+                <div class="btn-row-2">
+                  <button type="button" id="btn-s12-adv-4s" class="pill-btn">+4 Detik Simulasi</button>
+                  <button type="button" id="btn-s12-toggle-broker" class="pill-btn">Putus Broker</button>
+                </div>
+                <button type="button" id="btn-s12-wrong-topic" class="btn-scenario full-width">
+                  Uji Skenario Salah Topik (Monitor → bed-b)
+                </button>
+              </div>
+
+              <p id="s12-feedback" class="error-banner" role="alert" hidden></p>
+
+              <div class="checklist-box" aria-label="Syarat lulus S12 MQTT">
+                <div class="check-item" id="chk-m3-pub">☐ Publish telemetry interval 2 detik (≥2 paket) pada topik benar</div>
+                <div class="check-item" id="chk-m3-wrong">☐ Amati 0 pesan saat salah topik lalu perbaiki hingga data masuk lagi</div>
+              </div>
+
+              <button type="button" id="goto-s13-btn" class="btn-primary full-width" disabled>
+                Lanjut ke Dashboard Builder (S13)
+              </button>
+            </div>
+
+            <!-- S13 Dashboard Builder (3 + 2 Poin -> Total Misi 3 = 15 Poin) -->
+            <div id="panel-s13-dashboard" class="panel-block" hidden>
+              <span class="eyebrow">MISI 3 • S13 DASHBOARD BUILDER (PROVENANCE BROKER)</span>
+              <h3 id="s13-heading" tabindex="-1">Susun 4 Widget &amp; Hubungkan Subscribe</h3>
+              <p class="panel-copy">
+                Dashboard dimulai dalam keadaan kosong. Tambahkan 4 widget lalu hubungkan ke broker melalui
+                <strong>subscribe topic</strong> (dashboard tidak membaca simulasi secara langsung).
+              </p>
+
+              <div class="control-group">
+                <span class="group-title">1. Tambah 4 Widget Wajib</span>
+                <div id="s13-widget-palette" class="tray-grid" role="group" aria-label="Pilihan widget dashboard"></div>
+              </div>
+
+              <div class="control-group">
+                <span class="group-title">2. Hubungkan Dashboard ke Broker Virtual</span>
+                <label for="s13-dash-broker" class="field-label">Broker Dashboard</label>
+                <input id="s13-dash-broker" type="text" class="text-input" placeholder="mqtt://lab-broker" autocomplete="off" />
+                <label for="s13-dash-sub-topic" class="field-label">Subscribe Topic Dashboard</label>
+                <input id="s13-dash-sub-topic" type="text" class="text-input" placeholder="greenhouse/bed-a/telemetry" autocomplete="off" />
+                <button type="button" id="btn-s13-connect-dash" class="btn-secondary full-width">
+                  Hubungkan &amp; Subscribe Dashboard
+                </button>
+              </div>
+
+              <div class="control-group">
+                <span class="group-title">3. Uji Perubahan Data Live via MQTT</span>
+                <div class="btn-row-2">
+                  <button type="button" id="btn-s13-toggle-pump" class="pill-btn">Pompa Driver: OFF</button>
+                  <button type="button" id="btn-s13-adv-4s" class="pill-btn">+4 Detik Simulasi</button>
+                </div>
+              </div>
+
+              <p id="s13-feedback" class="error-banner" role="alert" hidden></p>
+
+              <div class="checklist-box" aria-label="Syarat lulus Misi 3">
+                <div class="check-item" id="chk-m3-widgets">☐ 4 widget monitoring terpasang pada dashboard</div>
+                <div class="check-item" id="chk-m3-sub">☐ Dashboard menerima ≥2 paket langsung dari broker virtual</div>
+              </div>
+
+              <button type="button" id="btn-complete-m3" class="btn-primary full-width" disabled>
+                Simpan IoT Configuration Report (Misi 3)
+              </button>
+
+              <div id="s13-complete-box" class="complete-box" hidden aria-live="polite">
+                <h4>✓ Misi 3 (CP05) Selesai!</h4>
+                <p id="s13-score-summary"></p>
+                <p class="muted-copy">
+                  Sistem kini berada di <strong>World State 2 (Connected)</strong> dengan dashboard monitoring berbasis broker MQTT virtual.
+                  Pompa masih manual virtual — tahap berikutnya adalah <strong>Misi 4 — Algoritma &amp; OOP (CP06)</strong>.
+                </p>
+                <button type="button" id="open-journal-from-s13" class="btn-secondary full-width">
+                  Lihat IoT Report di Jurnal
                 </button>
               </div>
             </div>

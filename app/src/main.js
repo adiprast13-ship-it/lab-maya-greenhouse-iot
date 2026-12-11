@@ -1,6 +1,8 @@
 import './styles.css';
 import {
   ACTORS,
+  CANONICAL_TELEMETRY_TOPIC,
+  DASHBOARD_WIDGET_CATALOG,
   INSTALLATION_ZONES,
   IPO_CARDS,
   IPO_SLOTS,
@@ -8,6 +10,7 @@ import {
   REQUIRED_COMPONENT_IDS,
   S03_PHASES,
   SCENES,
+  VALID_BROKER_URL,
   WORKSHOP_INVENTORY,
   computeEntryFrame,
   createGreenhouseStore,
@@ -22,6 +25,7 @@ import {
 import { AudioManager } from './audio/audioManager.js';
 import { GreenhouseScene, detectWebGLSupport } from './scene/GreenhouseScene.js';
 import { renderWiringBoardSvg } from './ui/wiringBoard.js';
+import { renderIoTStageOverlay } from './ui/iotMonitorStage.js';
 
 const mediaReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const store = createGreenhouseStore({
@@ -155,6 +159,40 @@ const btnCompleteM2 = el('btn-complete-m2');
 const s10CompleteBox = el('s10-complete-box');
 const s10ScoreSummary = el('s10-score-summary');
 const openJournalFromS10 = el('open-journal-from-s10');
+
+// CP05 Misi 3 DOM elements (S11 - S13)
+const gotoS11Btn = el('goto-s11-btn');
+const s12S13IoTStageOverlay = el('s12-s13-iot-stage-overlay');
+const panelS11Network = el('panel-s11-network');
+const panelS12Mqtt = el('panel-s12-mqtt');
+const panelS13Dashboard = el('panel-s13-dashboard');
+const s11DeviceIdInput = el('s11-device-id');
+const s11NetworkSelect = el('s11-network-select');
+const s11BrokerUrlInput = el('s11-broker-url');
+const s11IntervalSecInput = el('s11-interval-sec');
+const s11Feedback = el('s11-feedback');
+const btnS11Connect = el('btn-s11-connect');
+const gotoS12Btn = el('goto-s12-btn');
+const s12PubTopicInput = el('s12-pub-topic');
+const btnS12SetPub = el('btn-s12-set-pub');
+const s12SubTopicInput = el('s12-sub-topic');
+const btnS12SetSub = el('btn-s12-set-sub');
+const btnS12Adv4s = el('btn-s12-adv-4s');
+const btnS12ToggleBroker = el('btn-s12-toggle-broker');
+const btnS12WrongTopic = el('btn-s12-wrong-topic');
+const s12Feedback = el('s12-feedback');
+const gotoS13Btn = el('goto-s13-btn');
+const s13WidgetPalette = el('s13-widget-palette');
+const s13DashBrokerInput = el('s13-dash-broker');
+const s13DashSubTopicInput = el('s13-dash-sub-topic');
+const btnS13ConnectDash = el('btn-s13-connect-dash');
+const btnS13TogglePump = el('btn-s13-toggle-pump');
+const btnS13Adv4s = el('btn-s13-adv-4s');
+const s13Feedback = el('s13-feedback');
+const btnCompleteM3 = el('btn-complete-m3');
+const s13CompleteBox = el('s13-complete-box');
+const s13ScoreSummary = el('s13-score-summary');
+const openJournalFromS13 = el('open-journal-from-s13');
 
 let activeIpoSlot = 'input';
 let selectedInstallComponent = 'sensor';
@@ -337,13 +375,26 @@ function showMapModal() {
 }
 
 function showJournalModal() {
-  const { studentIdentity, entries, problemReport, hardwareReport } = store.state.journal;
+  const { studentIdentity, entries, problemReport, hardwareReport, iotReport } = store.state.journal;
   const frag = document.createDocumentFragment();
   const actorLabels = {
     [ACTORS.STUDENT]: 'Siswa',
     [ACTORS.SIMULATOR_SCENARIO]: 'Skenario',
     [ACTORS.SYSTEM]: 'Sistem',
   };
+
+  if (iotReport) {
+    const iotBox = createEl('div', { className: 'complete-box', attrs: { style: 'margin-bottom:10px' } }, [
+      createEl('strong', { text: 'IoT Configuration Report & MQTT Communication Log (Misi 3 • CP05)' }),
+      document.createElement('br'),
+      `Skor Otomatis Misi 3: ${iotReport.autoScoreM3} • Device: ${iotReport.networkProfile.deviceId} • Jaringan: ${iotReport.networkProfile.virtualNetwork} • Broker: ${iotReport.networkProfile.brokerUrl} (${iotReport.networkProfile.intervalSec}s)`,
+      document.createElement('br'),
+      `Topik Pub/Sub: ${iotReport.mqttTopics.publishTopic} / ${iotReport.mqttTopics.subscribeTopic} • Terkirim: ${iotReport.mqttTopics.publishedCount} • Dashboard Terima: ${iotReport.mqttTopics.dashboardReceivedCount} • Widget: ${iotReport.dashboardWidgets.join(', ')}`,
+      document.createElement('br'),
+      createEl('em', { text: iotReport.simulationBoundaryNotice }),
+    ]);
+    frag.appendChild(iotBox);
+  }
 
   if (hardwareReport) {
     const hwBox = createEl('div', { className: 'complete-box', attrs: { style: 'margin-bottom:10px' } }, [
@@ -510,10 +561,16 @@ function render() {
   appEl.dataset.attemptId = String(s.missions.M1.attemptId);
   appEl.dataset.autoScoreM1 = String(s.assessment.autoScoreM1);
   appEl.dataset.autoScoreM2 = String(s.assessment.autoScoreM2);
+  appEl.dataset.autoScoreM3 = String(s.assessment.autoScoreM3);
   appEl.dataset.wiringValid = String(s.wiring.valid);
   appEl.dataset.calibrationValid = String(s.calibration.valid);
   appEl.dataset.m2Status = String(s.missions.M2.status);
   appEl.dataset.m3Status = String(s.missions.M3.status);
+  appEl.dataset.m4Status = String(s.missions.M4.status);
+  appEl.dataset.brokerConnected = String(s.broker.connected);
+  appEl.dataset.publishedCount = String(s.telemetry.publishedCount);
+  appEl.dataset.dashReceivedCount = String(s.dashboard.receivedCount);
+  appEl.dataset.dashWidgetsCount = String(s.dashboard.widgets.length);
   appEl.dataset.bedBMoisture = String(Math.round(s.bedB.moistureIndex));
   const liveSensorRead = s.bedA.sensor.installed ? store.getVirtualSensorReading() : null;
   appEl.dataset.sensorAdc = liveSensorRead && liveSensorRead.rawAdc !== null ? String(liveSensorRead.rawAdc) : 'null';
@@ -527,7 +584,9 @@ function render() {
     s.sceneId === SCENES.S08 ||
     s.sceneId === SCENES.S09 ||
     s.sceneId === SCENES.S10;
-  const inWorkspace = s.sceneId === SCENES.S03 || s.sceneId === SCENES.S04 || s.sceneId === SCENES.S05 || isM2Scene;
+  const isM3Scene = s.sceneId === SCENES.S11 || s.sceneId === SCENES.S12 || s.sceneId === SCENES.S13;
+  const inWorkspace =
+    s.sceneId === SCENES.S03 || s.sceneId === SCENES.S04 || s.sceneId === SCENES.S05 || isM2Scene || isM3Scene;
   screenWorkspace.hidden = !inWorkspace;
 
   if (s.sceneId === SCENES.S00) {
@@ -555,12 +614,17 @@ function render() {
     S08: 'S08 • Installation (Pasang Perangkat — State 1)',
     S09: 'S09 • Wiring Station (Rangkai Kabel ESP32 + MOSFET)',
     S10: 'S10 • Hardware Testing (Kalibrasi & Uji Pompa)',
+    S11: 'S11 • Network Configuration (Perangkat & Broker Virtual)',
+    S12: 'S12 • MQTT Communication (Publish, Subscribe & Salah Topik)',
+    S13: 'S13 • Dashboard Builder (Monitoring Berbasis Broker MQTT)',
   };
   topSceneTitle.textContent = titles[s.sceneId] || 'Smart Greenhouse IoT';
   metaStudent.textContent = `Siswa: ${s.journal.studentIdentity || '-'}`;
-  metaMission.textContent = isM2Scene
-    ? `Misi 2 • Skor Otomatis: ${s.assessment.autoScoreM2}/${s.assessment.autoMaxM2}`
-    : `Misi 1 • Skor Otomatis: ${s.assessment.autoScoreM1}/${s.assessment.autoMaxM1}`;
+  metaMission.textContent = isM3Scene
+    ? `Misi 3 • Skor Otomatis: ${s.assessment.autoScoreM3}/${s.assessment.autoMaxM3}`
+    : isM2Scene
+      ? `Misi 2 • Skor Otomatis: ${s.assessment.autoScoreM2}/${s.assessment.autoMaxM2}`
+      : `Misi 1 • Skor Otomatis: ${s.assessment.autoScoreM1}/${s.assessment.autoMaxM1}`;
   metaClock.hidden = s.sceneId === SCENES.S03;
   metaClock.textContent = s.clock.label;
 
@@ -577,6 +641,7 @@ function render() {
   entryHud.hidden = !(s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.ENTERING);
   s03HotspotOverlay.hidden = !(s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.EXPLORE);
   s09WiringStageOverlay.hidden = s.sceneId !== SCENES.S09;
+  s12S13IoTStageOverlay.hidden = !(s.sceneId === SCENES.S12 || s.sceneId === SCENES.S13);
   webglMount.hidden = s.renderMode !== '3d';
   fallback2DLayer.hidden = s.renderMode !== '2d';
 
@@ -630,7 +695,8 @@ function render() {
     (s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.EXPLORE) ||
     s.sceneId === SCENES.S04 ||
     s.sceneId === SCENES.S05 ||
-    isM2Scene;
+    isM2Scene ||
+    isM3Scene;
   rightPanel.hidden = !showRight;
   workspaceBody.classList.toggle('has-right-panel', showRight);
   panelS03Explore.hidden = !(s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.EXPLORE);
@@ -641,6 +707,9 @@ function render() {
   panelS08Install.hidden = s.sceneId !== SCENES.S08;
   panelS09Wiring.hidden = s.sceneId !== SCENES.S09;
   panelS10Testing.hidden = s.sceneId !== SCENES.S10;
+  panelS11Network.hidden = s.sceneId !== SCENES.S11;
+  panelS12Mqtt.hidden = s.sceneId !== SCENES.S12;
+  panelS13Dashboard.hidden = s.sceneId !== SCENES.S13;
 
   // Render S03 Explore zone states
   if (s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.EXPLORE) {
@@ -702,6 +771,14 @@ function render() {
   if (s.sceneId === SCENES.S08) renderS08Panel(s);
   if (s.sceneId === SCENES.S09) renderS09Panel(s);
   if (s.sceneId === SCENES.S10) renderS10Panel(s);
+
+  // Render S11 - S13 (CP05 Misi 3 IoT & Virtual MQTT)
+  if (s.sceneId === SCENES.S11) renderS11Panel(s);
+  if (s.sceneId === SCENES.S12) renderS12Panel(s);
+  if (s.sceneId === SCENES.S13) renderS13Panel(s);
+  if (s.sceneId === SCENES.S12 || s.sceneId === SCENES.S13) {
+    renderIoTStageOverlay(s12S13IoTStageOverlay, s);
+  }
 
   // Sync 3D Scene strictly from Single Source of Truth
   if (scene3d) {
@@ -864,13 +941,21 @@ resumeSessionBtn.addEventListener('click', () => {
   studentNameInput.value = store.state.journal.studentIdentity || '';
   obsNotesInput.value = store.state.missions.M1.observationNotes || '';
   proposalInput.value = store.state.missions.M1.automationProposal || '';
+  s11DeviceIdInput.value = store.state.network.deviceId || '';
+  s11NetworkSelect.value = store.state.network.networkName || '';
+  s11BrokerUrlInput.value = store.state.network.brokerUrl || '';
+  s11IntervalSecInput.value = store.state.network.intervalSec ? String(store.state.network.intervalSec) : '';
+  s12PubTopicInput.value = store.state.telemetry.publishTopic || '';
+  s12SubTopicInput.value = store.state.telemetry.monitorSubTopic || '';
+  s13DashBrokerInput.value = store.state.dashboard.brokerUrl || '';
+  s13DashSubTopicInput.value = store.state.dashboard.subscribedTopic || '';
   buildWeaknessCheckboxes();
   const sel = new Set(store.state.missions.M1.selectedWeaknesses || []);
   weaknessContainer.querySelectorAll('input[type="checkbox"]').forEach((c) => {
     c.checked = sel.has(c.value);
   });
   render();
-  if (store.state.sceneId === SCENES.S03 || store.state.sceneId === SCENES.S04 || store.state.sceneId === SCENES.S05) {
+  if (store.state.sceneId !== SCENES.S00 && store.state.sceneId !== SCENES.S01 && store.state.sceneId !== SCENES.S02) {
     requestAnimationFrame(init3DRendererForWorkspace);
   }
 });
@@ -1554,6 +1639,244 @@ btnCompleteM2.addEventListener('click', () => {
 });
 
 openJournalFromS10.addEventListener('click', showJournalModal);
+
+// ============================================================================
+// CP05 — MISI 3 RENDERERS & EVENT HANDLERS (S11 - S13, safe DOM-only!)
+// ============================================================================
+
+function renderS11Panel(s) {
+  const netChk = el('chk-m3-net');
+  const ok = s.missions.M3.networkConfigValid && s.network.connected;
+  netChk.textContent = `${ok ? '✓' : '☐'} Perangkat bed-a terhubung ke mqtt://lab-broker (interval 2s)`;
+  netChk.classList.toggle('is-done', ok);
+  gotoS12Btn.disabled = !ok;
+}
+
+function renderS12Panel(s) {
+  btnS12ToggleBroker.textContent = s.broker.connected ? 'Putus Broker' : 'Sambung Kembali Broker';
+  const setChk = (id, ok, text) => {
+    const node = el(id);
+    node.textContent = `${ok ? '✓' : '☐'} ${text}`;
+    node.classList.toggle('is-done', ok);
+  };
+  setChk('chk-m3-pub', s.missions.M3.publishVerified, 'Publish telemetry interval 2 detik (≥2 paket) pada topik benar');
+  const wrongText = s.missions.M3.wrongTopicRecovered
+    ? 'Skenario salah topik diamati (0 pesan) & diperbaiki hingga data masuk kembali'
+    : s.missions.M3.wrongTopicObservedZeroDelivery
+      ? '0 pesan saat salah topik teramati! Sekarang samakan topik subscribe ke greenhouse/bed-a/telemetry lalu +4 Detik'
+      : 'Amati 0 pesan saat salah topik lalu perbaiki hingga data masuk lagi';
+  setChk('chk-m3-wrong', s.missions.M3.wrongTopicRecovered, wrongText);
+  gotoS13Btn.disabled = !(s.missions.M3.publishVerified && s.missions.M3.wrongTopicRecovered);
+}
+
+function renderS13Panel(s) {
+  s13WidgetPalette.replaceChildren();
+  const activeSet = new Set(s.dashboard.widgets);
+  DASHBOARD_WIDGET_CATALOG.forEach((w) => {
+    const isAdded = activeSet.has(w.id);
+    const btn = createEl(
+      'button',
+      {
+        className: `tray-item-btn${isAdded ? ' is-placed' : ''}`,
+        attrs: {
+          type: 'button',
+          'aria-pressed': String(isAdded),
+          'data-dash-widget': w.id,
+        },
+      },
+      [
+        createEl('strong', { text: `${isAdded ? '✓ ' : '+ '}${w.label}` }),
+        createEl('small', { text: w.description }),
+      ]
+    );
+    btn.addEventListener('click', () => {
+      store.toggleDashboardWidget(w.id);
+      s13Feedback.hidden = true;
+      render();
+    });
+    s13WidgetPalette.appendChild(btn);
+  });
+
+  btnS13TogglePump.textContent = s.bedA.pump.on ? 'Pompa Driver: ON (Matikan)' : 'Pompa Driver: OFF (Nyalakan)';
+
+  const setChk = (id, ok, text) => {
+    const node = el(id);
+    node.textContent = `${ok ? '✓' : '☐'} ${text}`;
+    node.classList.toggle('is-done', ok);
+  };
+  const all4Widgets = s.dashboard.widgets.length === 4;
+  const subOk =
+    s.dashboard.connected &&
+    s.dashboard.subscribedTopic === CANONICAL_TELEMETRY_TOPIC &&
+    s.dashboard.receivedCount >= 2 &&
+    Boolean(s.dashboard.lastMessage);
+  setChk('chk-m3-widgets', all4Widgets, '4 widget monitoring terpasang pada dashboard');
+  setChk('chk-m3-sub', subOk, 'Dashboard menerima ≥2 paket langsung dari broker virtual');
+  btnCompleteM3.disabled = !(all4Widgets && subOk);
+
+  s13CompleteBox.hidden = !s.missions.M3.reportGenerated;
+  if (s.missions.M3.reportGenerated && s.journal.iotReport) {
+    s13ScoreSummary.textContent = `Skor Otomatis Misi 3: ${s.journal.iotReport.autoScoreM3} • Total Otomatis M1–M3: ${
+      s.assessment.autoScoreM1 + s.assessment.autoScoreM2 + s.assessment.autoScoreM3
+    }/39 (+6 poin M1 REVIEW_REQUIRED) • Misi 4 (CP06): AVAILABLE.`;
+  }
+}
+
+gotoS11Btn.addEventListener('click', () => {
+  if (store.proceedToS11()) {
+    s11Feedback.hidden = true;
+    render();
+    el('s11-heading').focus();
+  }
+});
+
+btnS11Connect.addEventListener('click', () => {
+  const res = store.configureAndConnectDeviceNetwork({
+    deviceId: s11DeviceIdInput.value,
+    network: s11NetworkSelect.value,
+    brokerUrl: s11BrokerUrlInput.value,
+    intervalSec: Number(s11IntervalSecInput.value),
+  });
+  if (!res.ok) {
+    s11Feedback.textContent = res.issues[0];
+    s11Feedback.hidden = false;
+  } else {
+    s11Feedback.hidden = true;
+  }
+  render();
+});
+
+gotoS12Btn.addEventListener('click', () => {
+  const res = store.proceedToS12();
+  if (!res.ok) {
+    s11Feedback.textContent = res.reason;
+    s11Feedback.hidden = false;
+    return;
+  }
+  s12Feedback.hidden = true;
+  render();
+  el('s12-heading').focus();
+});
+
+btnS12SetPub.addEventListener('click', () => {
+  const res = store.setDevicePublishTopic(s12PubTopicInput.value);
+  if (!res.ok) {
+    s12Feedback.textContent = res.reason;
+    s12Feedback.hidden = false;
+  } else {
+    s12Feedback.hidden = true;
+  }
+  render();
+});
+
+btnS12SetSub.addEventListener('click', () => {
+  const res = store.setMonitorSubscribeTopic(s12SubTopicInput.value);
+  if (!res.ok) {
+    s12Feedback.textContent = res.reason;
+    s12Feedback.hidden = false;
+  } else if (res.mismatch) {
+    s12Feedback.textContent = 'Topik subscribe tidak sama dengan publish topic — broker terhubung, tekan +4 Detik untuk mengamati 0 pesan masuk.';
+    s12Feedback.hidden = false;
+  } else {
+    s12Feedback.hidden = true;
+  }
+  render();
+});
+
+btnS12WrongTopic.addEventListener('click', () => {
+  const res = store.startWrongTopicGuidedTest();
+  if (!res.ok) {
+    s12Feedback.textContent = res.reason;
+    s12Feedback.hidden = false;
+  } else {
+    s12SubTopicInput.value = res.topic;
+    s12Feedback.textContent = `Uji Salah Topik aktif (${res.topic}): tekan "+4 Detik Simulasi" untuk melihat broker mengirim pesan tetapi subscriber menerima 0 pesan, lalu ubah kembali ke ${CANONICAL_TELEMETRY_TOPIC}.`;
+    s12Feedback.hidden = false;
+  }
+  render();
+});
+
+btnS12Adv4s.addEventListener('click', () => {
+  store.advanceVirtualSeconds(4);
+  render();
+});
+
+btnS12ToggleBroker.addEventListener('click', () => {
+  if (store.state.broker.connected) {
+    store.disconnectDeviceBroker();
+    s12Feedback.textContent = 'Broker diputus — perangkat berhenti mempublish pesan sampai disambungkan kembali.';
+    s12Feedback.hidden = false;
+  } else {
+    const res = store.reconnectDeviceBroker();
+    if (!res.ok) {
+      s12Feedback.textContent = res.message;
+      s12Feedback.hidden = false;
+    } else {
+      s12Feedback.hidden = true;
+    }
+  }
+  render();
+});
+
+gotoS13Btn.addEventListener('click', () => {
+  const res = store.proceedToS13();
+  if (!res.ok) {
+    s12Feedback.textContent = res.reason;
+    s12Feedback.hidden = false;
+    return;
+  }
+  s13DashBrokerInput.value = '';
+  s13DashSubTopicInput.value = '';
+  s13Feedback.hidden = true;
+  render();
+  el('s13-heading').focus();
+});
+
+btnS13ConnectDash.addEventListener('click', () => {
+  const res = store.connectDashboardToBroker({
+    brokerUrl: s13DashBrokerInput.value,
+    subscribeTopic: s13DashSubTopicInput.value,
+  });
+  if (!res.ok) {
+    s13Feedback.textContent = res.reason;
+    s13Feedback.hidden = false;
+  } else if (res.mismatch) {
+    s13Feedback.textContent = 'Dashboard terhubung ke broker, namun topik subscribe tidak cocok dengan publish topic — 0 pesan akan masuk!';
+    s13Feedback.hidden = false;
+  } else {
+    s13Feedback.hidden = true;
+  }
+  render();
+});
+
+btnS13TogglePump.addEventListener('click', () => {
+  const res = store.setVirtualDriverPump(!store.state.bedA.pump.on);
+  if (!res.ok) {
+    s13Feedback.textContent = res.message;
+    s13Feedback.hidden = false;
+  } else {
+    s13Feedback.hidden = true;
+  }
+  render();
+});
+
+btnS13Adv4s.addEventListener('click', () => {
+  store.advanceVirtualSeconds(4);
+  render();
+});
+
+btnCompleteM3.addEventListener('click', () => {
+  const res = store.completeMission3IoTReport();
+  if (!res.ok) {
+    s13Feedback.textContent = res.reason;
+    s13Feedback.hidden = false;
+  } else {
+    s13Feedback.hidden = true;
+  }
+  render();
+});
+
+openJournalFromS13.addEventListener('click', showJournalModal);
 
 toggleLeftInstBtn.addEventListener('click', () => {
   leftInstCollapsed = !leftInstCollapsed;

@@ -32,25 +32,58 @@ import {
   readVirtualSoilSensor,
   validateCalibration,
 } from '../hardware/sensorModel.js';
+import {
+  CANONICAL_DEVICE_ID,
+  CANONICAL_TELEMETRY_TOPIC,
+  REQUIRED_TELEMETRY_INTERVAL_SEC,
+  VALID_BROKER_URL,
+  VALID_VIRTUAL_NETWORK,
+  VIRTUAL_NETWORK_OPTIONS,
+  WRONG_TOPIC_EXAMPLE,
+  createVirtualMqttBroker,
+  isValidMqttTopicName,
+  mqttTopicMatches,
+  validateDeviceNetworkConfig,
+} from '../iot/virtualMqttBroker.js';
+import {
+  DASHBOARD_WIDGET_CATALOG,
+  REQUIRED_WIDGET_IDS,
+  applyBrokerEnvelopeToDashboard,
+  createInitialDashboardState,
+  validateDashboardCompleteness,
+} from '../iot/dashboardModel.js';
 import { SNAPSHOT_SCHEMA_VERSION } from '../storage/localSession.js';
 import { computeEntryFrame } from '../../state/pilotState.js';
 
 export {
+  CANONICAL_DEVICE_ID,
+  CANONICAL_TELEMETRY_TOPIC,
   CANONICAL_WIRING_PAIRS,
+  DASHBOARD_WIDGET_CATALOG,
   EXPECTED_PLACEMENTS,
   INSTALLATION_ZONES,
   IPO_CARDS,
   IPO_SLOTS,
   MIN_CALIBRATION_SPAN,
   REQUIRED_COMPONENT_IDS,
+  REQUIRED_TELEMETRY_INTERVAL_SEC,
+  REQUIRED_WIDGET_IDS,
   TERMINAL_MAP,
+  VALID_BROKER_URL,
+  VALID_VIRTUAL_NETWORK,
+  VIRTUAL_NETWORK_OPTIONS,
   WIRING_TERMINALS,
   WORKSHOP_INVENTORY,
+  WRONG_TOPIC_EXAMPLE,
   computeEntryFrame,
+  createVirtualMqttBroker,
   deriveWaterFlowState,
   evaluateWiringGraph,
+  mqttTopicMatches,
   readVirtualSoilSensor,
   validateCalibration,
+  validateDashboardCompleteness,
+  validateDeviceNetworkConfig,
   validateHardwareInstallation,
   validateInventorySelection,
   validateIpoArchitecture,
@@ -68,6 +101,9 @@ export const SCENES = Object.freeze({
   S08: 'S08', // Misi 2: Installation (Drag/Drop + Snap Zones -> World State 1)
   S09: 'S09', // Misi 2: Wiring Station (Virtual Terminal Wiring Graph)
   S10: 'S10', // Misi 2: Hardware Testing (Sensor Calibration & Driver Actuator Test)
+  S11: 'S11', // Misi 3: Network Configuration (Device ID, Virtual Network, Broker, 2s Interval)
+  S12: 'S12', // Misi 3: MQTT Communication (2s Publish/Subscribe, Log, Wrong-Topic Recovery)
+  S13: 'S13', // Misi 3: Dashboard Builder (4 Widgets, Broker Subscribe Provenance, IoT Report)
 });
 
 export const S03_PHASES = Object.freeze({
@@ -112,12 +148,42 @@ export const MANUAL_WEAKNESS_OPTIONS = Object.freeze([
 
 const VALID_SCENES = new Set(Object.values(SCENES));
 const STATE0_ONLY_SCENES = new Set([SCENES.S00, SCENES.S01, SCENES.S02, SCENES.S03, SCENES.S04, SCENES.S05, SCENES.S06, SCENES.S07]);
+const PRE_DASHBOARD_SCENES = new Set([
+  SCENES.S00,
+  SCENES.S01,
+  SCENES.S02,
+  SCENES.S03,
+  SCENES.S04,
+  SCENES.S05,
+  SCENES.S06,
+  SCENES.S07,
+  SCENES.S08,
+  SCENES.S09,
+  SCENES.S10,
+  SCENES.S11,
+  SCENES.S12,
+]);
+const PRE_IOT_SCENES = new Set([
+  SCENES.S00,
+  SCENES.S01,
+  SCENES.S02,
+  SCENES.S03,
+  SCENES.S04,
+  SCENES.S05,
+  SCENES.S06,
+  SCENES.S07,
+  SCENES.S08,
+  SCENES.S09,
+  SCENES.S10,
+]);
 const VALID_PHASES = new Set(Object.values(S03_PHASES));
 const VALID_ACTORS = new Set(Object.values(ACTORS));
 const VALID_WEAKNESS_IDS = new Set(MANUAL_WEAKNESS_OPTIONS.map((o) => o.id));
 const VALID_M1_STATUSES = new Set(['AVAILABLE', 'IN_PROGRESS', 'REVIEW_REQUIRED']);
 const VALID_M2_STATUSES = new Set(['LOCKED', 'AVAILABLE', 'IN_PROGRESS', 'PASSED']);
-const VALID_M3_STATUSES = new Set(['LOCKED', 'AVAILABLE']);
+const VALID_M3_STATUSES = new Set(['LOCKED', 'AVAILABLE', 'IN_PROGRESS', 'PASSED']);
+const VALID_M4_STATUSES = new Set(['LOCKED', 'AVAILABLE']);
+const VALID_WIDGET_SET = new Set(REQUIRED_WIDGET_IDS);
 const VALID_IPO_CARD_IDS = new Set(IPO_CARDS.map((c) => c.id));
 const VALID_INVENTORY_SET = new Set(VALID_INVENTORY_IDS);
 const VALID_ZONE_SET = new Set(VALID_ZONE_IDS);
@@ -176,10 +242,27 @@ function computeM2AutoScoreFromRecord(m2) {
 }
 
 /**
- * Pure strict validator for serialized localStorage snapshots (CP03-R1 GHS-SUP-003 + CP04 v4).
+ * Blueprint v1.0 Bab VII Misi 3 Rubric = 15 points total:
+ * - Konfigurasi jaringan (S11): 4
+ * - MQTT publish (S12: 3) & subscribe (S13: 2) = 5
+ * - Perbaikan konfigurasi salah topik (S12/S13): 3
+ * - Dashboard Builder (S13): 3
+ */
+function computeM3AutoScoreFromRecord(m3) {
+  let score = 0;
+  if (m3.networkConfigValid) score += 4;
+  if (m3.publishVerified) score += 3;
+  if (m3.subscribeVerified) score += 2;
+  if (m3.wrongTopicRecovered) score += 3;
+  if (m3.dashboardBuiltValid) score += 3;
+  return score;
+}
+
+/**
+ * Pure strict validator for serialized localStorage snapshots (CP03-R1 GHS-SUP-003 + CP04 v4 + CP05 v5).
  * - Rejects non-strict types (never coerces "false" -> true!).
- * - Enforces State 0 / State 1 invariants, range bounds, evidence sequencing, progression gates,
- *   and M1 + M2 score/report consistency.
+ * - Enforces State 0 / State 1 / State 2 invariants, range bounds, evidence sequencing, progression gates,
+ *   dashboard provenance, and M1 + M2 + M3 score/report consistency.
  */
 export function validateSnapshotSchema(snap) {
   if (!snap || typeof snap !== 'object' || Array.isArray(snap)) {
@@ -191,11 +274,14 @@ export function validateSnapshotSchema(snap) {
   if (!VALID_SCENES.has(snap.sceneId)) {
     return { ok: false, reason: 'sceneId tidak valid.' };
   }
-  if (snap.worldState !== 0 && snap.worldState !== 1) {
-    return { ok: false, reason: 'worldState tidak valid untuk ruang lingkup CP04 (harus 0 atau 1).' };
+  if (snap.worldState !== 0 && snap.worldState !== 1 && snap.worldState !== 2) {
+    return { ok: false, reason: 'worldState tidak valid untuk ruang lingkup CP05 (harus 0, 1, atau 2).' };
   }
   if (STATE0_ONLY_SCENES.has(snap.sceneId) && snap.worldState !== 0) {
     return { ok: false, reason: 'Invarian State 0 dilanggar (worldState != 0 pada scene S00–S07).' };
+  }
+  if (PRE_IOT_SCENES.has(snap.sceneId) && snap.worldState > 1) {
+    return { ok: false, reason: 'Invarian CP05 dilanggar (worldState > 1 sebelum Misi 3).' };
   }
   if (!VALID_PHASES.has(snap.s03Phase)) {
     return { ok: false, reason: 's03Phase tidak valid.' };
@@ -257,19 +343,80 @@ export function validateSnapshotSchema(snap) {
     return { ok: false, reason: 'bedB.moistureIndex tidak valid.' };
   }
 
-  // CP04 scope invariant: MQTT/network/broker/dashboard MUST remain inactive!
+  // CP05 scope invariants:
+  // - On S00..S10: network, broker, dashboard MUST remain inactive!
+  // - On S00..S12: dashboard MUST remain inactive (only built by student in S13)!
+  // - Controller OOP mode MUST remain 'NONE' until CP06!
   if (
-    snap.dashboard?.active !== false ||
-    snap.network?.connected !== false ||
-    snap.broker?.connected !== false
+    PRE_IOT_SCENES.has(snap.sceneId) &&
+    (snap.dashboard?.active !== false || snap.network?.connected !== false || snap.broker?.connected !== false)
   ) {
-    return { ok: false, reason: 'Invarian CP04 dilanggar: dashboard/network/broker harus nonaktif sebelum CP05.' };
+    return { ok: false, reason: 'Invarian pra-IoT dilanggar: network/broker/dashboard harus nonaktif pada S00–S10.' };
+  }
+  if (PRE_DASHBOARD_SCENES.has(snap.sceneId) && snap.dashboard?.active !== false) {
+    return { ok: false, reason: 'Invarian QA04 dilanggar: dashboard tidak boleh aktif sebelum siswa membangunnya di S13.' };
+  }
+  if (snap.controller?.mode !== 'NONE' || snap.controller?.installed !== false) {
+    return { ok: false, reason: 'Invarian CP05 dilanggar: OOP controller belum boleh aktif sebelum CP06.' };
   }
   if (
     STATE0_ONLY_SCENES.has(snap.sceneId) &&
     (snap.bedA.sensor.installed !== false || snap.hardware?.installed !== false || snap.wiring?.valid !== false)
   ) {
     return { ok: false, reason: 'Invarian perangkat IoT State 0 dilanggar pada S00–S07.' };
+  }
+
+  // CP05 Network, Broker, Telemetry, Dashboard strict schema checks
+  const net = snap.network;
+  const brk = snap.broker;
+  const tel = snap.telemetry;
+  const dash = snap.dashboard;
+  if (
+    !net ||
+    typeof net !== 'object' ||
+    !isStrictBool(net.configured) ||
+    !isStrictBool(net.connected) ||
+    !isStrictStr(net.deviceId) ||
+    !isStrictStr(net.networkName) ||
+    !isStrictStr(net.brokerUrl) ||
+    !isStrictInt(net.intervalSec) ||
+    net.intervalSec < 0 ||
+    net.intervalSec > 3600
+  ) {
+    return { ok: false, reason: 'Struktur network tidak valid.' };
+  }
+  if (!brk || typeof brk !== 'object' || !isStrictBool(brk.connected) || !Array.isArray(brk.messages) || brk.messages.length > 100) {
+    return { ok: false, reason: 'Struktur broker tidak valid.' };
+  }
+  if (
+    !tel ||
+    typeof tel !== 'object' ||
+    !isStrictBool(tel.active) ||
+    !isStrictStr(tel.publishTopic) ||
+    !isStrictStr(tel.monitorSubTopic) ||
+    !isStrictInt(tel.sequence) ||
+    tel.sequence < 0 ||
+    !isStrictInt(tel.publishedCount) ||
+    tel.publishedCount < 0
+  ) {
+    return { ok: false, reason: 'Struktur telemetry tidak valid.' };
+  }
+  if (
+    !dash ||
+    typeof dash !== 'object' ||
+    !isStrictBool(dash.active) ||
+    !isStrictBool(dash.connected) ||
+    !isStrictStr(dash.brokerUrl) ||
+    !isStrictStr(dash.subscribedTopic) ||
+    !Array.isArray(dash.widgets) ||
+    !dash.widgets.every((id) => isStrictStr(id) && VALID_WIDGET_SET.has(id)) ||
+    !isStrictInt(dash.receivedCount) ||
+    dash.receivedCount < 0
+  ) {
+    return { ok: false, reason: 'Struktur dashboard tidak valid.' };
+  }
+  if (dash.active && (!dash.connected || dash.widgets.length === 0)) {
+    return { ok: false, reason: 'Status dashboard.active palsu tanpa widget & koneksi broker.' };
   }
 
   // CP04 Design, Hardware, Wiring, Calibration strict schema checks
@@ -329,14 +476,20 @@ export function validateSnapshotSchema(snap) {
     return { ok: false, reason: 'Status calibration.valid palsu: referensi ADC tidak memenuhi syarat kalibrasi.' };
   }
 
-  // Missions M1 / M2 / M3
+  // Missions M1 / M2 / M3 / M4
   const m1 = snap.missions?.M1;
   const m2 = snap.missions?.M2;
   const m3 = snap.missions?.M3;
-  if (!m1 || typeof m1 !== 'object' || !m1.inspectedZones || typeof m1.inspectedZones !== 'object' || !m2 || !m3) {
+  const m4 = snap.missions?.M4;
+  if (!m1 || typeof m1 !== 'object' || !m1.inspectedZones || typeof m1.inspectedZones !== 'object' || !m2 || !m3 || !m4) {
     return { ok: false, reason: 'Struktur missions tidak lengkap.' };
   }
-  if (!VALID_M1_STATUSES.has(m1.status) || !VALID_M2_STATUSES.has(m2.status) || !VALID_M3_STATUSES.has(m3.status)) {
+  if (
+    !VALID_M1_STATUSES.has(m1.status) ||
+    !VALID_M2_STATUSES.has(m2.status) ||
+    !VALID_M3_STATUSES.has(m3.status) ||
+    !VALID_M4_STATUSES.has(m4.status)
+  ) {
     return { ok: false, reason: 'Status misi tidak valid.' };
   }
   if (!isStrictInt(m1.attemptId) || m1.attemptId < 1 || m1.attemptId > 10000) {
@@ -368,6 +521,19 @@ export function validateSnapshotSchema(snap) {
   ];
   if (!m2BoolFields.every(isStrictBool)) {
     return { ok: false, reason: 'Seluruh field evidence M2 harus bertipe boolean murni.' };
+  }
+  const m3BoolFields = [
+    m3.networkConfigValid,
+    m3.publishVerified,
+    m3.subscribeVerified,
+    m3.wrongTopicActive,
+    m3.wrongTopicObservedZeroDelivery,
+    m3.wrongTopicRecovered,
+    m3.dashboardBuiltValid,
+    m3.reportGenerated,
+  ];
+  if (!m3BoolFields.every(isStrictBool)) {
+    return { ok: false, reason: 'Seluruh field evidence M3 harus bertipe boolean murni.' };
   }
   if (!isStrictNum(m2.driverWateringDelta) || m2.driverWateringDelta < 0 || !isStrictNum(m2.bedBBaselineMoisture) || m2.bedBBaselineMoisture < 0 || m2.bedBBaselineMoisture > 100) {
     return { ok: false, reason: 'Metrik pengujian aktuator M2 tidak valid.' };
@@ -414,6 +580,47 @@ export function validateSnapshotSchema(snap) {
     return { ok: false, reason: 'Evidence M2 palsu: actuatorTestPassed=true tanpa uji penyiraman driver valid.' };
   }
 
+  // Re-verify M3 structural claims directly against network/telemetry/dashboard state
+  const netCheck = validateDeviceNetworkConfig({
+    deviceId: net.deviceId,
+    network: net.networkName,
+    brokerUrl: net.brokerUrl,
+    intervalSec: net.intervalSec,
+  });
+  if (m3.networkConfigValid && !netCheck.valid) {
+    return { ok: false, reason: 'Evidence M3 palsu: networkConfigValid=true namun konfigurasi jaringan tidak valid.' };
+  }
+  if (m3.publishVerified && (tel.publishTopic !== CANONICAL_TELEMETRY_TOPIC || tel.publishedCount < 2)) {
+    return { ok: false, reason: 'Evidence M3 palsu: publishVerified=true tanpa >=2 paket pada topik kanonis.' };
+  }
+  if (m3.wrongTopicRecovered && !m3.wrongTopicObservedZeroDelivery) {
+    return { ok: false, reason: 'Evidence M3 palsu: wrongTopicRecovered=true tanpa bukti 0 delivery pada topik salah.' };
+  }
+  if (m3.dashboardBuiltValid) {
+    const dashCheck = validateDashboardCompleteness(dash);
+    if (!dashCheck.valid || dash.subscribedTopic !== CANONICAL_TELEMETRY_TOPIC) {
+      return { ok: false, reason: 'Evidence M3 palsu: dashboardBuiltValid=true namun 4 widget/subscribe broker tidak lengkap.' };
+    }
+  }
+  if (m3.subscribeVerified && (dash.receivedCount < 2 || dash.subscribedTopic !== CANONICAL_TELEMETRY_TOPIC || !dash.lastMessage || dash.lastMessage.provenance !== 'VIRTUAL_MQTT_BROKER')) {
+    return { ok: false, reason: 'Evidence M3 palsu: subscribeVerified=true tanpa penerimaan broker pada topik kanonis.' };
+  }
+  if (dash.lastMessage !== null) {
+    const lm = dash.lastMessage;
+    if (
+      typeof lm !== 'object' ||
+      lm.provenance !== 'VIRTUAL_MQTT_BROKER' ||
+      !isStrictStr(lm.device_id) ||
+      !(lm.moisture_index === null || isStrictNum(lm.moisture_index)) ||
+      (lm.pump !== 'ON' && lm.pump !== 'OFF') ||
+      !isStrictBool(lm.sensor_valid) ||
+      !isStrictInt(lm.sequence) ||
+      lm.sequence < 1
+    ) {
+      return { ok: false, reason: 'Payload dashboard.lastMessage tidak memenuhi schema provenance broker.' };
+    }
+  }
+
   // Journal & Identity
   if (!snap.journal || typeof snap.journal !== 'object' || !isStrictStr(snap.journal.studentIdentity) || !Array.isArray(snap.journal.entries)) {
     return { ok: false, reason: 'Struktur journal tidak valid.' };
@@ -447,6 +654,7 @@ export function validateSnapshotSchema(snap) {
   const val = computeM1ValidationFromRecord(m1);
   const expectedScoreM1 = computeM1AutoScoreFromValidation(val);
   const expectedScoreM2 = computeM2AutoScoreFromRecord(m2);
+  const expectedScoreM3 = computeM3AutoScoreFromRecord(m3);
 
   if (snap.sceneId !== SCENES.S00 && snap.sceneId !== SCENES.S01 && identityClean.length < 2) {
     return { ok: false, reason: 'Progres scene ilegal: identitas siswa belum valid.' };
@@ -504,23 +712,43 @@ export function validateSnapshotSchema(snap) {
   if (m2.status === 'PASSED' && !m2.reportGenerated) {
     return { ok: false, reason: 'Status M2 PASSED palsu tanpa Hardware Installation Report.' };
   }
-  if (m3.status === 'AVAILABLE' && m2.status !== 'PASSED') {
-    return { ok: false, reason: 'Status M3 AVAILABLE palsu sebelum M2 PASSED.' };
+  if (m3.status !== 'LOCKED' && m2.status !== 'PASSED') {
+    return { ok: false, reason: 'Status M3 terbuka palsu sebelum M2 PASSED.' };
+  }
+  if ((snap.sceneId === SCENES.S11 || snap.sceneId === SCENES.S12 || snap.sceneId === SCENES.S13) && m2.status !== 'PASSED') {
+    return { ok: false, reason: 'Progres scene ilegal: masuk Misi 3 sebelum Misi 2 PASSED.' };
+  }
+  if ((snap.sceneId === SCENES.S12 || snap.sceneId === SCENES.S13) && !m3.networkConfigValid) {
+    return { ok: false, reason: 'Progres scene ilegal: melompati konfigurasi jaringan S11.' };
+  }
+  if (snap.sceneId === SCENES.S13 && (!m3.publishVerified || !m3.wrongTopicRecovered)) {
+    return { ok: false, reason: 'Progres scene ilegal: masuk S13 sebelum publish 2s dan perbaikan salah topik S12 tuntas.' };
+  }
+  if (m3.reportGenerated && expectedScoreM3 !== 15) {
+    return { ok: false, reason: 'Laporan M3 palsu: syarat 15/15 Misi 3 belum lengkap.' };
+  }
+  if (m3.status === 'PASSED' && !m3.reportGenerated) {
+    return { ok: false, reason: 'Status M3 PASSED palsu tanpa IoT Configuration Report.' };
+  }
+  if (m4.status === 'AVAILABLE' && m3.status !== 'PASSED') {
+    return { ok: false, reason: 'Status M4 AVAILABLE palsu sebelum M3 PASSED.' };
   }
   if (
     !snap.assessment ||
     !isStrictInt(snap.assessment.autoScoreM1) ||
     snap.assessment.autoScoreM1 !== expectedScoreM1 ||
     !isStrictInt(snap.assessment.autoScoreM2) ||
-    snap.assessment.autoScoreM2 !== expectedScoreM2
+    snap.assessment.autoScoreM2 !== expectedScoreM2 ||
+    !isStrictInt(snap.assessment.autoScoreM3) ||
+    snap.assessment.autoScoreM3 !== expectedScoreM3
   ) {
-    return { ok: false, reason: 'Skor otomatis M1/M2 tidak konsisten dengan evidence aktif.' };
+    return { ok: false, reason: 'Skor otomatis M1/M2/M3 tidak konsisten dengan evidence aktif.' };
   }
   if (snap.assessment.reviewStatus === 'REVIEW_REQUIRED' && !m1.reportSubmitted) {
     return { ok: false, reason: 'Status assessment REVIEW_REQUIRED palsu.' };
   }
 
-  return { ok: true, validation: val, expectedScore: expectedScoreM1, expectedScoreM2 };
+  return { ok: true, validation: val, expectedScore: expectedScoreM1, expectedScoreM2, expectedScoreM3 };
 }
 
 /**
@@ -538,6 +766,7 @@ export function createGreenhouseStore({
   params = DEFAULT_MOISTURE_PARAMS,
 } = {}) {
   const clock = createVirtualClock(0);
+  const broker = createVirtualMqttBroker({ maxLogEntries: 80 });
   let activeManualStartMoisture = params.initialMoistureBedA;
   let activeManualStartBand = classifySoilVisual(params.initialMoistureBedA, params).band;
 
@@ -622,10 +851,32 @@ export function createGreenhouseStore({
         wetAdc: null,
         valid: false,
       },
-      network: { configured: false, connected: false },
-      broker: { connected: false, messages: [] },
-      telemetry: { active: false, lastPayload: null },
-      dashboard: { active: false, widgets: [] },
+      network: {
+        configured: false,
+        connected: false,
+        deviceId: '',
+        networkName: '',
+        brokerUrl: '',
+        intervalSec: 0,
+      },
+      broker: {
+        connected: false,
+        brokerUrl: VALID_BROKER_URL,
+        messages: [],
+      },
+      telemetry: {
+        active: false,
+        publishTopic: '',
+        monitorSubTopic: '',
+        monitorReceivedCount: 0,
+        monitorLastMessage: null,
+        sequence: 0,
+        publishedCount: 0,
+        lastPublishTimeSec: null,
+        lastSampleTimeSec: null,
+        lastPayload: null,
+      },
+      dashboard: createInitialDashboardState(),
       controller: { installed: false, mode: 'NONE' },
       missions: {
         M1: {
@@ -658,7 +909,18 @@ export function createGreenhouseStore({
           bedBBaselineMoisture: bedBMoist,
           reportGenerated: false,
         },
-        M3: { status: 'LOCKED' },
+        M3: {
+          status: 'LOCKED',
+          networkConfigValid: false,
+          publishVerified: false,
+          subscribeVerified: false,
+          wrongTopicActive: false,
+          wrongTopicStartPubCount: 0,
+          wrongTopicObservedZeroDelivery: false,
+          wrongTopicRecovered: false,
+          dashboardBuiltValid: false,
+          reportGenerated: false,
+        },
         M4: { status: 'LOCKED' },
         M5: { status: 'LOCKED' },
         M6: { status: 'LOCKED' },
@@ -670,6 +932,8 @@ export function createGreenhouseStore({
         reviewRequiredMaxM1: 6,
         autoScoreM2: 0,
         autoMaxM2: 20,
+        autoScoreM3: 0,
+        autoMaxM3: 15,
         reviewStatus: 'NOT_SUBMITTED',
       },
       journal: {
@@ -677,6 +941,7 @@ export function createGreenhouseStore({
         entries: [],
         problemReport: null,
         hardwareReport: null,
+        iotReport: null,
       },
     };
   }
@@ -744,6 +1009,109 @@ export function createGreenhouseStore({
 
   function recomputeM2AutoScore() {
     state.assessment.autoScoreM2 = computeM2AutoScoreFromRecord(state.missions.M2);
+  }
+
+  function recomputeM3AutoScore() {
+    state.assessment.autoScoreM3 = computeM3AutoScoreFromRecord(state.missions.M3);
+  }
+
+  function onMonitorBrokerMessage(envelope) {
+    state.telemetry.monitorReceivedCount += 1;
+    state.telemetry.monitorLastMessage = envelope;
+    if (
+      state.missions.M3.wrongTopicObservedZeroDelivery &&
+      state.telemetry.publishTopic === CANONICAL_TELEMETRY_TOPIC &&
+      state.telemetry.monitorSubTopic === CANONICAL_TELEMETRY_TOPIC
+    ) {
+      state.missions.M3.wrongTopicActive = false;
+      state.missions.M3.wrongTopicRecovered = true;
+      recomputeM3AutoScore();
+    }
+  }
+
+  function onDashboardBrokerMessage(envelope) {
+    // STRICT QA19 PROVENANCE: Dashboard state updates EXCLUSIVELY from broker-delivered envelopes while connected!
+    if (!state.dashboard.connected) return;
+    if (applyBrokerEnvelopeToDashboard(state.dashboard, envelope)) {
+      const dashCheck = validateDashboardCompleteness(state.dashboard);
+      if (dashCheck.valid && state.dashboard.subscribedTopic === CANONICAL_TELEMETRY_TOPIC) {
+        state.missions.M3.dashboardBuiltValid = true;
+        state.missions.M3.subscribeVerified = true;
+      }
+      if (
+        state.missions.M3.wrongTopicObservedZeroDelivery &&
+        state.telemetry.publishTopic === CANONICAL_TELEMETRY_TOPIC &&
+        state.dashboard.subscribedTopic === CANONICAL_TELEMETRY_TOPIC
+      ) {
+        state.missions.M3.wrongTopicActive = false;
+        state.missions.M3.wrongTopicRecovered = true;
+      }
+      recomputeM3AutoScore();
+    }
+  }
+
+  function publishTelemetryIfDue(nowSec) {
+    if (
+      !state.network.connected ||
+      !state.broker.connected ||
+      !state.telemetry.active ||
+      !state.telemetry.publishTopic ||
+      state.network.intervalSec < 1
+    ) {
+      return null;
+    }
+
+    const reading = getVirtualSensorReading();
+    state.telemetry.lastSampleTimeSec = nowSec;
+
+    const lastPub = state.telemetry.lastPublishTimeSec;
+    if (lastPub !== null && nowSec - lastPub < state.network.intervalSec) {
+      return null;
+    }
+
+    const sensorValid = Boolean(reading.powered && reading.signalValid && reading.inRootZone && state.calibration.valid);
+    const moistureVal = sensorValid && reading.calibratedPct !== null ? reading.calibratedPct : null;
+    const sampleTime = nowSec > 0 ? Math.max(0, nowSec - 1) : 0;
+
+    state.telemetry.sequence += 1;
+    const payload = {
+      device_id: state.network.deviceId,
+      moisture_index: moistureVal,
+      pump: state.bedA.pump.on ? 'ON' : 'OFF',
+      sensor_valid: sensorValid,
+      sample_time_s: sampleTime,
+      publish_time_s: nowSec,
+      sequence: state.telemetry.sequence,
+    };
+
+    const res = broker.publish('esp32-bed-a', state.telemetry.publishTopic, payload, nowSec);
+    if (!res.ok) return null;
+
+    state.telemetry.lastPublishTimeSec = nowSec;
+    state.telemetry.lastPayload = res.envelope.payload;
+    state.telemetry.publishedCount += 1;
+    state.broker.messages = broker.getMessageLog();
+
+    const canonicalPubCount = state.broker.messages.filter((m) => m.topic === CANONICAL_TELEMETRY_TOPIC).length;
+    if (
+      state.telemetry.publishTopic === CANONICAL_TELEMETRY_TOPIC &&
+      state.network.intervalSec === REQUIRED_TELEMETRY_INTERVAL_SEC &&
+      canonicalPubCount >= 2
+    ) {
+      state.missions.M3.publishVerified = true;
+    }
+
+    // Track wrong-topic observation: broker IS connected & publishing, yet subscriber received 0 delivery on mismatched topic!
+    if (
+      state.missions.M3.wrongTopicActive &&
+      res.deliveredCount === 0 &&
+      state.telemetry.publishedCount > state.missions.M3.wrongTopicStartPubCount
+    ) {
+      state.missions.M3.wrongTopicObservedZeroDelivery = true;
+    }
+
+    recomputeM3AutoScore();
+    return res;
   }
 
   function syncHardwareAndWiringDerived() {
@@ -1023,6 +1391,9 @@ export function createGreenhouseStore({
         state.missions.M2.actuatorTestPassed = true;
       }
     }
+
+    // CP05: Execute virtual ESP32 2s MQTT telemetry publish over internal broker (QA15, QA18, QA19)
+    publishTelemetryIfDue(clock.getNowSec());
   }
 
   function advanceVirtualSeconds(seconds, tickActor = ACTORS.STUDENT) {
@@ -1037,6 +1408,7 @@ export function createGreenhouseStore({
     syncDerivedFlowState();
     recomputeM1AutoScore();
     recomputeM2AutoScore();
+    recomputeM3AutoScore();
     return ticks;
   }
 
@@ -1660,10 +2032,340 @@ export function createGreenhouseStore({
     return { ok: true, report: state.journal.hardwareReport };
   }
 
+  // ===========================================================================
+  // CP05 — MISI 3: IoT, VIRTUAL MQTT BROKER & DASHBOARD BUILDER (S11 - S13, 15 Poin)
+  // ===========================================================================
+
+  function proceedToS11() {
+    if (state.missions.M2.status !== 'PASSED') return false;
+    state.bedA.pump.on = false;
+    state.bedA.pump.source = ACTORS.SYSTEM;
+    state.sceneId = SCENES.S11;
+    state.worldState = 1;
+    if (state.missions.M3.status === 'AVAILABLE') {
+      state.missions.M3.status = 'IN_PROGRESS';
+    }
+    syncDerivedFlowState();
+    addJournal('ENTER_S11_NETWORK', 'Masuk Misi 3 (S11): Konfigurasi perangkat ESP32, jaringan virtual, dan broker MQTT.', ACTORS.STUDENT);
+    return true;
+  }
+
+  function configureAndConnectDeviceNetwork({ deviceId, network, brokerUrl, intervalSec }) {
+    const check = validateDeviceNetworkConfig({ deviceId, network, brokerUrl, intervalSec });
+    state.network.deviceId = check.normalized.deviceId;
+    state.network.networkName = check.normalized.network;
+    state.network.brokerUrl = check.normalized.brokerUrl;
+    state.network.intervalSec = check.normalized.intervalSec;
+
+    if (!check.valid) {
+      broker.disconnect('esp32-bed-a');
+      state.network.configured = false;
+      state.network.connected = false;
+      state.broker.connected = false;
+      state.missions.M3.networkConfigValid = false;
+      recomputeM3AutoScore();
+      addJournal('NETWORK_CONFIG_FAILED', `Koneksi gagal: ${check.issues[0]}`, ACTORS.STUDENT);
+      return { ok: false, issues: check.issues, faultCodes: check.faultCodes };
+    }
+
+    const conn = broker.connect('esp32-bed-a', {
+      network: check.normalized.network,
+      brokerUrl: check.normalized.brokerUrl,
+    });
+    if (!conn.ok) {
+      state.network.configured = false;
+      state.network.connected = false;
+      state.broker.connected = false;
+      state.missions.M3.networkConfigValid = false;
+      recomputeM3AutoScore();
+      return { ok: false, issues: [conn.message], faultCodes: [conn.reason] };
+    }
+
+    state.network.configured = true;
+    state.network.connected = true;
+    state.broker.connected = true;
+    state.broker.brokerUrl = check.normalized.brokerUrl;
+    state.missions.M3.networkConfigValid = true;
+    recomputeM3AutoScore();
+    addJournal(
+      'DEVICE_BROKER_CONNECTED',
+      `Perangkat "${state.network.deviceId}" terhubung ke jaringan ${state.network.networkName} dan broker virtual ${state.network.brokerUrl} (interval ${state.network.intervalSec}s).`,
+      ACTORS.STUDENT
+    );
+    return { ok: true, config: { ...state.network } };
+  }
+
+  function disconnectDeviceBroker() {
+    broker.disconnect('esp32-bed-a');
+    state.network.connected = false;
+    state.broker.connected = false;
+    addJournal('DEVICE_BROKER_DISCONNECTED', 'Koneksi perangkat ESP32 ke broker virtual diputus.', ACTORS.STUDENT);
+    return true;
+  }
+
+  function reconnectDeviceBroker() {
+    const res = broker.reconnect('esp32-bed-a');
+    if (!res.ok) return { ok: false, message: res.message };
+    state.network.connected = true;
+    state.broker.connected = true;
+    addJournal('DEVICE_BROKER_RECONNECTED', 'Perangkat ESP32 terhubung kembali ke broker virtual.', ACTORS.STUDENT);
+    return { ok: true };
+  }
+
+  function proceedToS12() {
+    if (!state.missions.M3.networkConfigValid || !state.network.connected) {
+      return { ok: false, reason: 'Hubungkan perangkat ke broker virtual dengan konfigurasi S11 yang valid terlebih dahulu.' };
+    }
+    state.sceneId = SCENES.S12;
+    state.worldState = 2; // State 2 — Connected (MQTT virtual aktif, pompa belum otomatis)
+    // Connect internal S12 monitor subscriber to virtual broker (initially unsubscribed until topic configured)
+    broker.connect('s12-monitor', { network: state.network.networkName, brokerUrl: state.network.brokerUrl });
+    addJournal('ENTER_S12_MQTT', 'Masuk S12 MQTT Communication (World State 2): Atur publish/subscribe topic & uji skenario salah topik.', ACTORS.STUDENT);
+    return { ok: true };
+  }
+
+  function setDevicePublishTopic(topic) {
+    const clean = String(topic || '').trim();
+    if (!isValidMqttTopicName(clean)) {
+      return { ok: false, reason: 'Topik publish tidak valid (gunakan format seperti greenhouse/bed-a/telemetry tanpa spasi/#/+).' };
+    }
+    state.telemetry.publishTopic = clean;
+    state.telemetry.active = true;
+    // Align initial 2s telemetry cadence cleanly to current virtual clock second (first publish at T+2s, T+4s, T+6s...)
+    if (state.telemetry.lastPublishTimeSec === null) {
+      state.telemetry.lastPublishTimeSec = clock.getNowSec();
+    }
+    addJournal('MQTT_PUBLISH_TOPIC_SET', `Siswa mengatur publish topic perangkat: ${clean}`, ACTORS.STUDENT);
+    // Sync wrong-topic tracking if monitor sub topic currently mismatches publish topic
+    if (state.telemetry.monitorSubTopic && !mqttTopicMatches(clean, state.telemetry.monitorSubTopic)) {
+      state.missions.M3.wrongTopicActive = true;
+      state.missions.M3.wrongTopicStartPubCount = state.telemetry.publishedCount;
+    }
+    recomputeM3AutoScore();
+    return { ok: true, topic: clean };
+  }
+
+  function setMonitorSubscribeTopic(topic) {
+    const clean = String(topic || '').trim();
+    if (!clean || /\s/.test(clean)) {
+      return { ok: false, reason: 'Topik subscribe monitor tidak boleh kosong atau mengandung spasi.' };
+    }
+    broker.connect('s12-monitor', { network: state.network.networkName || VALID_VIRTUAL_NETWORK, brokerUrl: state.network.brokerUrl || VALID_BROKER_URL });
+    broker.unsubscribe('s12-monitor');
+    const sub = broker.subscribe('s12-monitor', clean, onMonitorBrokerMessage);
+    if (!sub.ok) return { ok: false, reason: sub.message };
+
+    state.telemetry.monitorSubTopic = clean;
+    const isMismatch = state.telemetry.publishTopic && !mqttTopicMatches(state.telemetry.publishTopic, clean);
+    if (isMismatch) {
+      state.missions.M3.wrongTopicActive = true;
+      state.missions.M3.wrongTopicStartPubCount = state.telemetry.publishedCount;
+      addJournal(
+        'MQTT_WRONG_TOPIC_SUBSCRIBED',
+        `Subscriber monitor berlangganan topik salah (${clean} ≠ ${state.telemetry.publishTopic}) — broker terhubung namun pesan tidak akan diterima.`,
+        ACTORS.STUDENT
+      );
+    } else {
+      addJournal('MQTT_MONITOR_SUBSCRIBED', `Subscriber monitor berlangganan topik: ${clean}`, ACTORS.STUDENT);
+    }
+    return { ok: true, topic: clean, mismatch: Boolean(isMismatch) };
+  }
+
+  function startWrongTopicGuidedTest() {
+    if (!state.telemetry.publishTopic) {
+      return { ok: false, reason: 'Atur publish topic terlebih dahulu sebelum menjalankan uji salah topik.' };
+    }
+    const wrongSub =
+      state.telemetry.publishTopic === WRONG_TOPIC_EXAMPLE
+        ? CANONICAL_TELEMETRY_TOPIC
+        : WRONG_TOPIC_EXAMPLE;
+    return setMonitorSubscribeTopic(wrongSub);
+  }
+
+  function proceedToS13() {
+    if (!state.missions.M3.publishVerified || !state.missions.M3.wrongTopicRecovered) {
+      const reasons = [];
+      if (!state.missions.M3.publishVerified) {
+        reasons.push('Aktifkan publish topic greenhouse/bed-a/telemetry dan amati minimal 2 paket interval 2 detik.');
+      }
+      if (!state.missions.M3.wrongTopicRecovered) {
+        reasons.push('Jalankan skenario salah topik (amati 0 pesan masuk meski broker terhubung), lalu perbaiki topiknya hingga data masuk kembali.');
+      }
+      return { ok: false, reason: reasons[0], reasons };
+    }
+    // Unsubscribe S12 monitor so S13 Dashboard Builder starts strictly clean & empty!
+    broker.unsubscribe('s12-monitor');
+    state.sceneId = SCENES.S13;
+    state.worldState = 2;
+    addJournal('ENTER_S13_DASHBOARD', 'Masuk S13 Dashboard Builder: Susun 4 widget pada dashboard kosong & hubungkan melalui subscribe MQTT.', ACTORS.STUDENT);
+    return { ok: true };
+  }
+
+  function toggleDashboardWidget(widgetId) {
+    if (!VALID_WIDGET_SET.has(widgetId)) return { ok: false, reason: 'Widget tidak dikenal.' };
+    const idx = state.dashboard.widgets.indexOf(widgetId);
+    if (idx >= 0) {
+      state.dashboard.widgets.splice(idx, 1);
+    } else {
+      state.dashboard.widgets.push(widgetId);
+    }
+    state.dashboard.active = state.dashboard.connected && state.dashboard.widgets.length > 0;
+    const dashCheck = validateDashboardCompleteness(state.dashboard);
+    state.missions.M3.dashboardBuiltValid = dashCheck.valid && state.dashboard.subscribedTopic === CANONICAL_TELEMETRY_TOPIC;
+    recomputeM3AutoScore();
+    addJournal(
+      idx >= 0 ? 'DASHBOARD_WIDGET_REMOVED' : 'DASHBOARD_WIDGET_ADDED',
+      `Widget dashboard ${widgetId} ${idx >= 0 ? 'dihapus' : 'ditambahkan'} (total ${state.dashboard.widgets.length}/4).`,
+      ACTORS.STUDENT
+    );
+    return { ok: true, widgets: [...state.dashboard.widgets] };
+  }
+
+  function connectDashboardToBroker({ brokerUrl, subscribeTopic }) {
+    const cleanBroker = String(brokerUrl || '').trim();
+    const cleanTopic = String(subscribeTopic || '').trim();
+    if (!cleanTopic || /\s/.test(cleanTopic)) {
+      return { ok: false, reason: 'Subscribe topic dashboard tidak boleh kosong atau mengandung spasi.' };
+    }
+
+    const conn = broker.connect('dashboard-monitor', {
+      network: state.network.networkName || VALID_VIRTUAL_NETWORK,
+      brokerUrl: cleanBroker,
+    });
+    if (!conn.ok) {
+      broker.disconnect('dashboard-monitor');
+      state.dashboard.connected = false;
+      state.dashboard.active = false;
+      state.dashboard.brokerUrl = cleanBroker;
+      state.dashboard.receivedCount = 0;
+      state.dashboard.lastMessage = null;
+      state.dashboard.lastEnvelopeId = null;
+      state.dashboard.lastReceivedTopic = null;
+      state.dashboard.lastReceivedAtSec = null;
+      state.missions.M3.dashboardBuiltValid = false;
+      state.missions.M3.subscribeVerified = false;
+      recomputeM3AutoScore();
+      return { ok: false, reason: conn.message };
+    }
+
+    broker.unsubscribe('dashboard-monitor');
+    const sub = broker.subscribe('dashboard-monitor', cleanTopic, onDashboardBrokerMessage);
+    if (!sub.ok) {
+      return { ok: false, reason: sub.message };
+    }
+
+    state.dashboard.connected = true;
+    state.dashboard.brokerUrl = cleanBroker;
+    state.dashboard.subscribedTopic = cleanTopic;
+    state.dashboard.active = state.dashboard.widgets.length > 0;
+    // Reset received count when changing topic so student genuinely observes messages on the new topic!
+    state.dashboard.receivedCount = 0;
+    state.dashboard.lastMessage = null;
+    state.dashboard.lastEnvelopeId = null;
+    state.dashboard.lastReceivedTopic = null;
+    state.dashboard.lastReceivedAtSec = null;
+    state.dashboard.observedPumpStates = [];
+    state.dashboard.observedMoistureValues = [];
+
+    const mismatch = state.telemetry.publishTopic && !mqttTopicMatches(state.telemetry.publishTopic, cleanTopic);
+    if (mismatch) {
+      state.missions.M3.wrongTopicActive = true;
+      state.missions.M3.wrongTopicStartPubCount = state.telemetry.publishedCount;
+      state.missions.M3.subscribeVerified = false;
+      state.missions.M3.dashboardBuiltValid = false;
+    }
+    recomputeM3AutoScore();
+    addJournal(
+      'DASHBOARD_SUBSCRIBED',
+      `Dashboard terhubung ke ${cleanBroker} dan subscribe ke topik: ${cleanTopic}${mismatch ? ' (topik tidak cocok dengan publish topic!)' : ''}.`,
+      ACTORS.STUDENT
+    );
+    return { ok: true, mismatch: Boolean(mismatch), topic: cleanTopic };
+  }
+
+  function disconnectDashboardFromBroker() {
+    broker.disconnect('dashboard-monitor');
+    state.dashboard.connected = false;
+    state.dashboard.active = false;
+    addJournal('DASHBOARD_DISCONNECTED', 'Koneksi dashboard ke broker virtual diputus.', ACTORS.STUDENT);
+    return true;
+  }
+
+  function completeMission3IoTReport() {
+    const dashCheck = validateDashboardCompleteness(state.dashboard);
+    const m3 = state.missions.M3;
+    const hasBrokerData = Boolean(
+      state.dashboard.lastMessage && state.dashboard.lastMessage.provenance === 'VIRTUAL_MQTT_BROKER'
+    );
+    const ready =
+      m3.networkConfigValid &&
+      state.network.connected &&
+      state.broker.connected &&
+      m3.publishVerified &&
+      m3.wrongTopicRecovered &&
+      dashCheck.valid &&
+      hasBrokerData &&
+      state.dashboard.subscribedTopic === CANONICAL_TELEMETRY_TOPIC &&
+      state.telemetry.publishTopic === CANONICAL_TELEMETRY_TOPIC;
+
+    if (!ready) {
+      const reasons = [
+        ...(!m3.networkConfigValid || !state.network.connected || !state.broker.connected
+          ? ['Perangkat ESP32 harus tetap terhubung ke broker virtual dengan konfigurasi S11 yang valid.']
+          : []),
+        ...(!m3.publishVerified ? ['Publish telemetry interval 2 detik belum terverifikasi.'] : []),
+        ...(!m3.wrongTopicRecovered ? ['Perbaikan skenario salah topik belum tuntas.'] : []),
+        ...dashCheck.issues,
+        ...(state.dashboard.subscribedTopic !== CANONICAL_TELEMETRY_TOPIC
+          ? [`Topik subscribe dashboard harus ${CANONICAL_TELEMETRY_TOPIC}.`]
+          : []),
+      ];
+      return { ok: false, reason: reasons[0] || 'Syarat kelulusan Misi 3 belum lengkap.', reasons };
+    }
+
+    m3.subscribeVerified = true;
+    m3.dashboardBuiltValid = true;
+    m3.reportGenerated = true;
+    m3.status = 'PASSED';
+    state.missions.M4.status = 'AVAILABLE';
+    recomputeM3AutoScore();
+
+    state.journal.iotReport = {
+      studentIdentity: state.journal.studentIdentity,
+      completedAtSec: clock.getNowSec(),
+      autoScoreM3: `${state.assessment.autoScoreM3}/${state.assessment.autoMaxM3}`,
+      networkProfile: {
+        deviceId: state.network.deviceId,
+        virtualNetwork: state.network.networkName,
+        brokerUrl: state.network.brokerUrl,
+        intervalSec: state.network.intervalSec,
+      },
+      mqttTopics: {
+        publishTopic: state.telemetry.publishTopic,
+        subscribeTopic: state.dashboard.subscribedTopic,
+        publishedCount: state.telemetry.publishedCount,
+        dashboardReceivedCount: state.dashboard.receivedCount,
+        wrongTopicRecovered: true,
+      },
+      dashboardWidgets: [...state.dashboard.widgets],
+      lastBrokerMessage: state.dashboard.lastMessage ? { ...state.dashboard.lastMessage } : null,
+      mqttLogSample: state.broker.messages.slice(-8),
+      simulationBoundaryNotice:
+        'Catatan: Broker mqtt://lab-broker adalah simulasi pola komunikasi MQTT offline internal, bukan broker produksi atau server eksternal.',
+    };
+
+    addJournal(
+      'IOT_REPORT_GENERATED',
+      `IoT Configuration Report & MQTT Communication Log Misi 3 selesai (${state.assessment.autoScoreM3}/${state.assessment.autoMaxM3}). Misi 4 (CP06) siap dibuka setelah persetujuan gate.`,
+      ACTORS.STUDENT
+    );
+    return { ok: true, report: state.journal.iotReport };
+  }
+
   /**
    * Student-facing media status:
    * - State 0 (S00-S07): strictly hides numeric moistureIndex (`moistureNumber === null`).
-   * - State 1 (S08-S10): exposes raw ADC only when wired & powered, and `moistureNumber` ONLY after valid calibration!
+   * - State 1+ (S08-S13): exposes raw ADC only when wired & powered, and `moistureNumber` ONLY after valid calibration!
    */
   function getStudentVisibleBedAStatus() {
     const sensorReading = state.bedA.sensor.installed ? getVirtualSensorReading() : null;
@@ -1687,7 +2389,7 @@ export function createGreenhouseStore({
   }
 
   /**
-   * Strict allowlisted snapshot restoration (CP03-R1 GHS-SUP-003 + CP04 v4).
+   * Strict allowlisted snapshot restoration (CP03-R1 GHS-SUP-003 + CP04 v4 + CP05 v5).
    * Rejects invalid types, inconsistent evidence, forged progression/scores, or old schema versions
    * WITHOUT mutating live store state.
    */
@@ -1745,6 +2447,48 @@ export function createGreenhouseStore({
     fresh.calibration.wetAdc = snap.calibration.wetAdc;
     fresh.calibration.valid = snap.calibration.valid;
 
+    // CP05 Network, Broker, Telemetry, Dashboard
+    fresh.network = {
+      configured: snap.network.configured,
+      connected: snap.network.connected,
+      deviceId: snap.network.deviceId,
+      networkName: snap.network.networkName,
+      brokerUrl: snap.network.brokerUrl,
+      intervalSec: snap.network.intervalSec,
+    };
+    fresh.broker = {
+      connected: snap.broker.connected,
+      brokerUrl: snap.broker.brokerUrl || VALID_BROKER_URL,
+      messages: JSON.parse(JSON.stringify(snap.broker.messages || [])),
+    };
+    fresh.telemetry = {
+      active: snap.telemetry.active,
+      publishTopic: snap.telemetry.publishTopic,
+      monitorSubTopic: snap.telemetry.monitorSubTopic,
+      monitorReceivedCount: isStrictInt(snap.telemetry.monitorReceivedCount) ? snap.telemetry.monitorReceivedCount : 0,
+      monitorLastMessage: snap.telemetry.monitorLastMessage ? JSON.parse(JSON.stringify(snap.telemetry.monitorLastMessage)) : null,
+      sequence: snap.telemetry.sequence,
+      publishedCount: snap.telemetry.publishedCount,
+      lastPublishTimeSec: isStrictInt(snap.telemetry.lastPublishTimeSec) ? snap.telemetry.lastPublishTimeSec : null,
+      lastSampleTimeSec: isStrictInt(snap.telemetry.lastSampleTimeSec) ? snap.telemetry.lastSampleTimeSec : null,
+      lastPayload: snap.telemetry.lastPayload ? JSON.parse(JSON.stringify(snap.telemetry.lastPayload)) : null,
+    };
+    fresh.dashboard = {
+      ...createInitialDashboardState(),
+      active: snap.dashboard.active,
+      connected: snap.dashboard.connected,
+      brokerUrl: snap.dashboard.brokerUrl,
+      subscribedTopic: snap.dashboard.subscribedTopic,
+      widgets: Array.from(new Set(snap.dashboard.widgets)),
+      receivedCount: snap.dashboard.receivedCount,
+      lastEnvelopeId: isStrictInt(snap.dashboard.lastEnvelopeId) ? snap.dashboard.lastEnvelopeId : null,
+      lastReceivedTopic: isStrictStr(snap.dashboard.lastReceivedTopic) ? snap.dashboard.lastReceivedTopic : null,
+      lastReceivedAtSec: isStrictInt(snap.dashboard.lastReceivedAtSec) ? snap.dashboard.lastReceivedAtSec : null,
+      lastMessage: snap.dashboard.lastMessage ? JSON.parse(JSON.stringify(snap.dashboard.lastMessage)) : null,
+      observedPumpStates: Array.isArray(snap.dashboard.observedPumpStates) ? [...snap.dashboard.observedPumpStates] : [],
+      observedMoistureValues: Array.isArray(snap.dashboard.observedMoistureValues) ? [...snap.dashboard.observedMoistureValues] : [],
+    };
+
     const rawM1 = snap.missions.M1;
     const m1 = fresh.missions.M1;
     m1.status = rawM1.status;
@@ -1778,7 +2522,20 @@ export function createGreenhouseStore({
     m2.bedBBaselineMoisture = rawM2.bedBBaselineMoisture;
     m2.reportGenerated = rawM2.reportGenerated;
 
-    fresh.missions.M3.status = snap.missions.M3.status;
+    const rawM3 = snap.missions.M3;
+    const m3 = fresh.missions.M3;
+    m3.status = rawM3.status;
+    m3.networkConfigValid = rawM3.networkConfigValid;
+    m3.publishVerified = rawM3.publishVerified;
+    m3.subscribeVerified = rawM3.subscribeVerified;
+    m3.wrongTopicActive = rawM3.wrongTopicActive;
+    m3.wrongTopicStartPubCount = isStrictInt(rawM3.wrongTopicStartPubCount) ? rawM3.wrongTopicStartPubCount : 0;
+    m3.wrongTopicObservedZeroDelivery = rawM3.wrongTopicObservedZeroDelivery;
+    m3.wrongTopicRecovered = rawM3.wrongTopicRecovered;
+    m3.dashboardBuiltValid = rawM3.dashboardBuiltValid;
+    m3.reportGenerated = rawM3.reportGenerated;
+
+    fresh.missions.M4.status = snap.missions.M4.status;
 
     fresh.journal.studentIdentity = snap.journal.studentIdentity.trim();
     fresh.journal.entries = snap.journal.entries.map((e) => ({
@@ -1796,12 +2553,28 @@ export function createGreenhouseStore({
     Object.keys(state).forEach((k) => delete state[k]);
     Object.assign(state, fresh);
 
+    // Re-hydrate live internal MQTT broker clients & subscriptions cleanly
+    broker.reset();
+    broker.hydrateLog(state.broker.messages);
+    if (state.network.connected && state.broker.connected) {
+      broker.connect('esp32-bed-a', { network: state.network.networkName, brokerUrl: state.network.brokerUrl });
+    }
+    if (state.sceneId === SCENES.S12 && state.telemetry.monitorSubTopic) {
+      broker.connect('s12-monitor', { network: state.network.networkName || VALID_VIRTUAL_NETWORK, brokerUrl: state.network.brokerUrl || VALID_BROKER_URL });
+      broker.subscribe('s12-monitor', state.telemetry.monitorSubTopic, onMonitorBrokerMessage);
+    }
+    if (state.dashboard.connected && state.dashboard.subscribedTopic) {
+      broker.connect('dashboard-monitor', { network: state.network.networkName || VALID_VIRTUAL_NETWORK, brokerUrl: state.dashboard.brokerUrl || VALID_BROKER_URL });
+      broker.subscribe('dashboard-monitor', state.dashboard.subscribedTopic, onDashboardBrokerMessage);
+    }
+
     clock.reset(snap.clock.nowSec);
     clock.setPaused(snap.clock.paused);
     syncClockSnapshot();
     syncHardwareAndWiringDerived();
     recomputeM1AutoScore();
     recomputeM2AutoScore();
+    recomputeM3AutoScore();
 
     if (state.missions.M1.reportSubmitted) {
       state.missions.M1.status = 'REVIEW_REQUIRED';
@@ -1852,11 +2625,40 @@ export function createGreenhouseStore({
       };
     }
 
+    if (state.missions.M3.reportGenerated) {
+      state.journal.iotReport = {
+        studentIdentity: state.journal.studentIdentity,
+        completedAtSec: isStrictInt(snap.journal.iotReport?.completedAtSec)
+          ? snap.journal.iotReport.completedAtSec
+          : snap.clock.nowSec,
+        autoScoreM3: `${state.assessment.autoScoreM3}/${state.assessment.autoMaxM3}`,
+        networkProfile: {
+          deviceId: state.network.deviceId,
+          virtualNetwork: state.network.networkName,
+          brokerUrl: state.network.brokerUrl,
+          intervalSec: state.network.intervalSec,
+        },
+        mqttTopics: {
+          publishTopic: state.telemetry.publishTopic,
+          subscribeTopic: state.dashboard.subscribedTopic,
+          publishedCount: state.telemetry.publishedCount,
+          dashboardReceivedCount: state.dashboard.receivedCount,
+          wrongTopicRecovered: true,
+        },
+        dashboardWidgets: [...state.dashboard.widgets],
+        lastBrokerMessage: state.dashboard.lastMessage ? { ...state.dashboard.lastMessage } : null,
+        mqttLogSample: state.broker.messages.slice(-8),
+        simulationBoundaryNotice:
+          'Catatan: Broker mqtt://lab-broker adalah simulasi pola komunikasi MQTT offline internal, bukan broker produksi atau server eksternal.',
+      };
+    }
+
     return true;
   }
 
   function resetFullSession() {
     clock.reset(0);
+    broker.reset();
     activeManualStartMoisture = params.initialMoistureBedA;
     activeManualStartBand = classifySoilVisual(params.initialMoistureBedA, params).band;
     const fresh = buildInitialState();
@@ -1868,6 +2670,7 @@ export function createGreenhouseStore({
   return {
     state,
     clock,
+    broker,
     startFromCover,
     submitIdentity,
     acceptBriefing,
@@ -1915,6 +2718,20 @@ export function createGreenhouseStore({
     applySensorCalibration,
     setVirtualDriverPump,
     completeMission2HardwareReport,
+    // CP05 Misi 3 IoT & MQTT API (S11 - S13)
+    proceedToS11,
+    configureAndConnectDeviceNetwork,
+    disconnectDeviceBroker,
+    reconnectDeviceBroker,
+    proceedToS12,
+    setDevicePublishTopic,
+    setMonitorSubscribeTopic,
+    startWrongTopicGuidedTest,
+    proceedToS13,
+    toggleDashboardWidget,
+    connectDashboardToBroker,
+    disconnectDashboardFromBroker,
+    completeMission3IoTReport,
     // Shared status & persistence
     getStudentVisibleBedAStatus,
     exportSnapshot,
