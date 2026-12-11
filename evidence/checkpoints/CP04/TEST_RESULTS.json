@@ -87,9 +87,20 @@
       ]
     },
     "independentCodexTest": {
-      "executor": "Codex",
+      "executor": "Codex (codex-cli 0.162.1, gpt-5.6-sol, sandbox workspace-write)",
+      "executedAtWIB": "2026-12-11T10:41:11+07:00",
       "priorAuditOn2454257": "REJECT (AUD-CP04-01 S2 5V/3.3V cross-rail conflict — closed in 683a190; report: evidence/checkpoints/CP04/CODEX_CP04_AUDIT_2454257.md)",
-      "status": "PENDING_REAUDIT_ON_683a190"
+      "overallVerdict": "APPROVE_WITH_NOTES",
+      "report": "evidence/checkpoints/CP04/CODEX_CP04_REAUDIT_683a190.md",
+      "commands": [
+        { "command": "git diff 683a190..HEAD -- app/", "exitCode": 0, "status": "PASS", "summary": "0 code changes after 683a190" },
+        { "command": "cd app && npm run test:unit", "exitCode": 0, "status": "PASS", "summary": "21/21 unit tests PASS" },
+        { "command": "cd app && npm run build", "exitCode": 0, "status": "PASS", "summary": "21 modules built; 0 __GHS_CP03__ in dist/; 0 innerHTML in src/" },
+        { "command": "Independent adversarial probe on evaluateWiringGraph()", "exitCode": 0, "status": "PASS", "summary": "8/8 topologies PASS (6 cross-rail/cross-net faults rejected + valid canonical & daisy-chain GND accepted)" },
+        { "command": "python3 Greenhouse_IoT_Starter_v0.1/qa/validate_fixture.py", "exitCode": 0, "status": "PASS", "summary": "14 independent cases PASS" },
+        { "command": "TEST_PORT=4174 npm run test:e2e:cp04", "exitCode": 1, "status": "NOT_RUN", "summary": "BLOCKED_SANDBOX_EPERM: listen EPERM 127.0.0.1:4174" }
+      ],
+      "closedFindings": ["AUD-CP04-01", "AUD-CP04-04"]
     },
     "ownerAcceptance": {
       "approver": "Owner (Adi)",

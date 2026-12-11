@@ -57,16 +57,17 @@
     {
       "id": "CP04",
       "name": "Virtual Hardware (Misi 2: S06-S10)",
-      "status": "PENDING_CODEX_REAUDIT_AND_OWNER_GATE",
+      "status": "CODEX_APPROVE_WITH_NOTES_PENDING_OWNER_APPROVAL",
       "dependsOn": ["CP03-R1"],
       "testedCodeRevision": "683a1905188d2f5b8ca8db2197bd1f9ec1736f15",
       "testedCodeRevisionShort": "683a190",
       "appVersion": "0.4.0",
       "verificationLayers": {
         "builderSelfTestAGY": "PASS_MACOS_ARM64",
-        "independentCodexTest": "PENDING_REAUDIT_ON_683a190",
+        "independentCodexTest": "APPROVE_WITH_NOTES_UNIT_BUILD_ADVERSARIAL_FIXTURE_PASS_E2E_BLOCKED_SANDBOX_EPERM",
         "ownerAcceptance": "PENDING_APPROVAL"
       },
+      "codexAuditReport": "evidence/checkpoints/CP04/CODEX_CP04_REAUDIT_683a190.md",
       "evidence": "evidence/checkpoints/CP04/REPORT.md",
       "testResults": "evidence/checkpoints/CP04/TEST_RESULTS.json"
     },

@@ -5,7 +5,7 @@
 - **Branch:** `pilot/ghs-001`
 - **Baseline Pra-CP04:** `d22783b` (`CP03-R1 APPROVED_CLOSED` oleh Owner `2026-12-11 09:58 WIB`)
 - **Revisi Kode Teruji (Immutable Code Commit):** **`683a190`** (`683a1905188d2f5b8ca8db2197bd1f9ec1736f15`) — `app v0.4.0` *(pasca perbaikan temuan Codex `AUD-CP04-01` pada `2454257`)*
-- **Status Gate Saat Ini:** **AGY Builder Self-Test PASS (`2454257`)** → **Handoff ke Codex untuk audit independen di gate CP04** → **STOP sebelum CP05 (MQTT) & deploy menunggu tinjauan Codex dan persetujuan Owner**
+- **Status Gate Saat Ini:** **AGY Builder Self-Test PASS (`683a190`)** + **Codex Delta Re-Audit `APPROVE_WITH_NOTES`** (`0` S0/S1/S2 terbuka; `AUD-CP04-01` & `AUD-CP04-04` `CLOSED`; E2E independen Codex `NOT_RUN / BLOCKED_SANDBOX_EPERM`) → **STOP di gate CP04 menunggu persetujuan Owner sebelum CP05 (MQTT) dibuka**
 - **Biaya Tambahan:** **Rp0**
 
 ---
@@ -52,5 +52,5 @@
 ## 4. Pemisahan Verifikasi & Stop Gate CP04
 
 - **Builder Self-Test (AGY):** `PASS (macOS arm64)` pada `683a190`. Linux runner & perangkat fisik Core i3 / Firefox / iPhone = `NOT_RUN`.
-- **Independent Codex Audit:** Audit awal `2454257` (`CODEX_CP04_AUDIT_2454257.md`) menemukan `AUD-CP04-01` (S2) yang telah ditutup di `683a190`; audit ulang Codex pada `683a190` = `PENDING_REAUDIT`.
+- **Independent Codex Audit:** Audit awal `2454257` (`CODEX_CP04_AUDIT_2454257.md`) menemukan `AUD-CP04-01` (S2) → ditutup di `683a190`. **Delta Re-Audit Codex pada `683a190` (`CODEX_CP04_REAUDIT_683a190.md`):** **`APPROVE_WITH_NOTES`** (`21/21` unit PASS, 8/8 uji adversarial wiring mandiri PASS, build PASS `0` `__GHS_CP03__` / `0` `innerHTML`, fixture `14/14` PASS, `0` S0–S2 terbuka; E2E independen Codex **`NOT_RUN / BLOCKED_SANDBOX_EPERM`**).
 - **Owner Gate CP04 → CP05:** `PENDING_APPROVAL`. **STOP di gate CP04** — tidak memulai CP05 (MQTT/Network/Dashboard) atau deploy sebelum tinjauan Codex dan persetujuan Owner.
