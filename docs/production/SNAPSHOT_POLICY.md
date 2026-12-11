@@ -1,22 +1,24 @@
 # Kebijakan Snapshot & Batas Kepercayaan Offline (`GHS-SUP-003`)
 
 - **Proyek:** Lab Maya Smart Greenhouse IoT (`GHS-001`)
-- **Berlaku sejak:** CP03-R1 (`v3`) → diperluas CP04 (`app v0.4.0`, revisi kode `2454257`, `v4`)
-- **Schema Aktif:** `schemaVersion = 4` (`STORAGE_KEY = "ghs_smart_greenhouse_session_v1"`)
+- **Berlaku sejak:** CP03-R1 (`v3`) → CP04 (`app v0.4.0`, `683a190`, `v4`) → diperluas CP05 (`app v0.5.0`, revisi kode `34dc5ed`, `v5`)
+- **Schema Aktif:** `schemaVersion = 5` (`STORAGE_KEY = "ghs_smart_greenhouse_session_v1"`)
 
 ## 1. Kebijakan Schema & Validasi Ketat (`validateSnapshotSchema`)
 
 Setiap snapshot yang dibaca dari `localStorage` wajib lulus seluruh validasi ketat di `app/src/core/simulation/greenhouseStore.js` sebelum dapat dipulihkan melalui tombol `Lanjutkan Sesi Terakhir`:
 
-1. **Versi Schema Exact:** Hanya `schemaVersion === 4` (integer ketat) yang diterima (snapshot lama v1/v2/v3 ditolak deterministik tanpa migrasi lossy).
+1. **Versi Schema Exact:** Hanya `schemaVersion === 5` (integer ketat) yang diterima (snapshot lama v1/v2/v3/v4 ditolak deterministik tanpa migrasi lossy).
 2. **Validasi Tipe Ketat (Tanpa Coercion Longgar):**
    - Seluruh field boolean (`clock.paused`, `bedA.pump.on`, `bedA.soilInspected`, `bedA.irrigation.hoseConnected`, `bedA.irrigation.isFlowing`, `world.hardwareInstalled`, `world.dashboardActive`, `world.sensorInstalled`, seluruh evidence M1, `journal.entries[].archived`, dll.) wajib bertipe JavaScript `typeof v === 'boolean'`.
    - String seperti `"false"`, `"true"`, angka `1`/`0`, atau `null` pada field boolean **ditolak keras** dan tidak pernah dikonversi menjadi `true`.
    - Seluruh angka wajib finite (`Number.isFinite`) dan berada pada rentang fisik legal (`[0, 100]` untuk `moistureIndex` dan `tank.levelPct`, integer non-negatif untuk `clock.elapsedSec`, integer `>= 1` untuk `attemptId`).
-3. **Konsistensi State 0 & State 1 (CP04):**
+3. **Konsistensi State 0, State 1 (CP04), & State 2 (CP05):**
    - Pada `S00`–`S07`, wajib `worldState === 0`, `hardware.installed === false`, `bedA.sensor.installed === false`, dan `wiring.valid === false`.
-   - Pada seluruh cakupan CP04 (`S00`–`S10`), wajib berlaku `dashboard.active === false`, `network.connected === false`, dan `broker.connected === false`.
+   - Pada `S00`–`S12`, wajib berlaku `dashboard.active === false` (dashboard baru boleh aktif di `S13` setelah siswa menambahkan widget dan menghubungkan broker).
+   - Pada seluruh cakupan CP05 (`S00`–`S13`), wajib berlaku `controller.mode === 'NONE'` (runtime OOP CP06 tetap dikunci).
    - Seluruh klaim Misi 2 (`architectureValid`, `inventoryValid`, `installationValid`, `wiringValid`, `calibrationValid`, `actuatorTestPassed`, `autoScoreM2`, `M2.status = PASSED`, `M3.status = AVAILABLE`) diverifikasi ulang langsung terhadap data `design.ipoSlots`, `hardware.selectedComponents`, `hardware.placements`, `wiring.connections`, dan `calibration.{dryAdc, wetAdc}`!
+   - Seluruh klaim Misi 3 (`networkConfigValid`, `publishVerified`, `wrongTopicObservedZeroDelivery`, `wrongTopicRecovered`, `dashboardBuiltValid`, `subscribeVerified`, `autoScoreM3`, `M3.status = PASSED`, `M4.status = AVAILABLE`) diverifikasi ulang langsung terhadap konfigurasi jaringan, `telemetry.publishTopic === 'greenhouse/bed-a/telemetry'`, kelengkapan 4 widget dashboard, `dashboard.subscribedTopic`, dan provenance `dashboard.lastMessage.provenance === 'VIRTUAL_MQTT_BROKER'`!
 4. **Konsistensi Urutan Evidence Praktik:**
    - `studentManualPumpOffAfterOnDone === true` ditolak jika `studentManualPumpOnDone !== true`.
    - `studentManualWateringChangedMedia === true` ditolak jika `studentManualPumpOnDone !== true`.
@@ -30,7 +32,7 @@ Setiap snapshot yang dibaca dari `localStorage` wajib lulus seluruh validasi ket
 
 ## 2. Kebijakan Migrasi / Penolakan Snapshot Lama
 
-- **Kebijakan:** **Penolakan deterministik tanpa migrasi lossy** untuk snapshot dengan `schemaVersion < 3` (mis. `schemaVersion = 1` atau `2` dari CP03 awal sebelum pemisahan provenance `actor` & `attemptId`) maupun JSON rusak/dimodifikasi secara inkonsisten.
+- **Kebijakan:** **Penolakan deterministik tanpa migrasi lossy** untuk snapshot dengan `schemaVersion < 5` (v1/v2/v3/v4) maupun JSON rusak/dimodifikasi secara inkonsisten.
 - **Alasan:** Snapshot v1/v2 tidak menyimpan field provenance terpisah (`studentMediaInspectedS04`, `studentManualPumpOnDone`, `studentManualPumpOffAfterOnDone`, `studentManualWateringChangedMedia`, `actor`, `attemptId`, `archived`), sehingga migrasi otomatis berisiko memberi kredit praktik palsu dari skenario otomatis lama.
 - **Perilaku UI:** Saat snapshot lama/rusak terdeteksi di `S00`, tombol `Lanjutkan Sesi Terakhir` disembunyikan dan panel pemulihan `#corrupt-session-notice` ditampilkan dengan pesan alasan penolakan serta tombol `Hapus Sesi Rusak & Mulai Baru`.
 

@@ -4,10 +4,20 @@
 
 - **Tanggal Pembaruan:** `2026-12-11` (WIB)
 - **Branch Aktif:** `pilot/ghs-001`
-- **Revisi Kode Terkini (CP04 Virtual Hardware):** `683a190` (`683a1905188d2f5b8ca8db2197bd1f9ec1736f15`) — `app v0.4.0`
+- **Revisi Kode Terkini (CP05 IoT & MQTT):** `34dc5ed` (`34dc5ed862b86ee3f0e26d66ca706896fae69f04`) — `app v0.5.0`
 - **Master Blueprint Acuan:** `docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md` (SHA256 `c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef`)
-- **Status Gate Aktif:** **`CP04 APPROVED_CLOSED BY OWNER (2026-12-11 11:06 WIB) — CP05 IoT & MQTT (MISI 3: S11–S13) SEDANG DIEKSEKUSI`**
+- **Status Gate Aktif:** **`CP05 AGY SELF-TEST PASS (34dc5ed) — READY FOR CODEX INDEPENDENT AUDIT & OWNER GATE CP05`**
 - **Status CP06–CP15:** **`LOCKED`** — Dilarang memulai CP06 (Algorithm & OOP Runtime), CP07 (Faults), atau deploy sebelum gate CP05 diverifikasi Codex dan disetujui Owner.
+
+---
+
+## 0. Ringkasan Verifikasi CP05 (Revisi Kode `34dc5ed`, `app v0.5.0`)
+
+| Lapisan Verifikasi | Pelaksana | Revisi Diuji | Status Aktual | Catatan & Batasan Jujur |
+|---|---|---|---|---|
+| **1. Builder Self-Test** | **AGY** | `34dc5ed` (`app v0.5.0`) | **PASS (macOS arm64)** | Unit `26/26` PASS (`15` CP03-R1 + `6` CP04 + `5` CP05), Build QA + E2E GPU Disposal (`478/20 -> 0/0`), Build Produksi (`24` modul, `3.4M`, `0` `__GHS_CP03__`, `0` `innerHTML`), CP05 E2E (`S11`–`S13`, `QA14`–`QA19`, desktop `1366×768` + mobile `360×800`, `0` error, `0` external req), CP04 E2E regression PASS, CP03-R1 E2E regression PASS, Fixture `14/14` PASS, `HACCP_DIRTY=0`, `ARCHIVE_DIRTY=0`. Linux runner / Intel Core i3 / Firefox / iPhone Safari: `NOT_RUN`. |
+| **2. Independent Codex Test** | **Codex** | `34dc5ed` | **PENDING** | Dijadwalkan segera pada revisi kode `34dc5ed`. |
+| **3. Owner Acceptance** | **Owner (Adi)** | `34dc5ed` | **PENDING** | STOP pada Gate CP05 hingga hasil audit Codex & persetujuan eksplisit Owner sebelum CP06. |
 
 ---
 
@@ -49,5 +59,5 @@
 - `CP03` (Core Simulation Misi 1 — baseline `1cc8703`): **HISTORICAL — SUPERSEDED BY CP03-R1 GATE**
 - `CP03-R1` (Learning Integrity & Reproducibility Hardening — `155177b` / `4483f05` / `d22783b`): **APPROVED_CLOSED (`2026-12-11 09:58 WIB`; AGY PASS + Codex `APPROVE_WITH_NOTES` + Owner Non-Sandbox E2E PASS)**
 - `CP04` (Virtual Hardware — Misi 2 `S06`–`S10`, kode `683a190` / `61ca87e`, `app v0.4.0`): **APPROVED_CLOSED (`2026-12-11 11:06 WIB`; AGY PASS + Codex Delta Re-Audit `APPROVE_WITH_NOTES`, 0 S0–S2 + Owner Approve)**
-- `CP05` (IoT & MQTT — Misi 3 `S11`–`S13`): **IN_PROGRESS**
+- `CP05` (IoT & MQTT — Misi 3 `S11`–`S13`, kode `34dc5ed`, `app v0.5.0`): **READY_FOR_CODEX_AUDIT** *(AGY 8/8 logs PASS; menunggu Codex audit + Owner Gate CP05)*
 - `CP06`–`CP15`: **LOCKED**

@@ -1,0 +1,11 @@
+timestamp_iso=2026-12-11T04:22:09Z
+timestamp_wib=2026-12-11 11:22:09 WIB
+git_branch=pilot/ghs-001
+code_sha_short=34dc5ed
+code_sha_full=34dc5ed862b86ee3f0e26d66ca706896fae69f04
+os=Darwin 25.6.0 arm64
+node=v26.13.0
+npm=11.20.0
+python3=Python 3.12.10
+playwright=1.65.2
+port_tested=4174

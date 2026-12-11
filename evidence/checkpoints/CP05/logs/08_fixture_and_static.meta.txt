@@ -1,0 +1,6 @@
+step=08_fixture_and_static
+code_sha=34dc5ed
+exit_code=0
+started_utc=2026-12-11T04:26:23Z
+finished_utc=2026-12-11T04:26:23Z
+command=validate_fixture.py + static hygiene + archive/HACCP dirty check

@@ -6,7 +6,7 @@
 - **Persetujuan Owner Terkunci:**
   - **CP02:** **`APPROVED_LOCKED`** (`2026-12-08 14:28 WIB`) pada **Opsi D (*Bright School Practical Greenhouse*)**.
   - **CP01:** **`APPROVED_LOCKED`** (`2026-12-08 15:17 WIB`) untuk Storyboard `S00`–`S27`, Rubrik 100 poin, & Master Asset Register.
-- **Gate Aktif:** **CP04 `APPROVED_CLOSED` (`2026-12-11 11:06 WIB`)** — AGY PASS + Codex Delta Re-Audit `APPROVE_WITH_NOTES` (`683a190`) + Owner Approve. **CP05 — IoT & MQTT (Misi 3 `S11`–`S13`) berstatus `IN_PROGRESS`.**
+- **Gate Aktif:** **CP05 — IoT & MQTT (`34dc5ed`, `app v0.5.0`) berstatus `READY_FOR_CODEX_AUDIT`** — AGY 8/8 log PASS (`26/26` unit, CP05/CP04/CP03-R1 E2E PASS); menunggu audit independen Codex & persetujuan Owner sebelum CP06.
 
 | ID | Nama Checkpoint (Blueprint v1.0) | Status | Bukti / Artefak | Gate / Persetujuan |
 |---|---|---|---|---|
@@ -16,7 +16,7 @@
 | **CP03** | Core Simulation (Misi 1 Manual Irrigation — Baseline `1cc8703`) | **HISTORICAL (HOLD -> CP03-R1)** | `evidence/checkpoints/CP03/REPORT.md`, `CODEX_AUDIT_REPORT_26392a9.md`, `CODEX_DELTA_AUDIT_1cc8703.md`, `CODEX_FINAL_GATE_AUDIT_b1d8b25.md` | Arsip historis; temuan Supervisor (`GHS-SUP-001`..`004`) & `GHS-DELTA-001` diselesaikan di `CP03-R1` |
 | **CP03-R1** | Learning Integrity & Reproducibility Hardening (`155177b`) | **APPROVED_CLOSED (`2026-12-11 09:58 WIB`)** | `docs/production/CURRENT_STATUS.md`, `docs/production/SNAPSHOT_POLICY.md`, `evidence/checkpoints/CP03-R1/REPORT.md`, `CODEX_CP03_R1_AUDIT.md`, `TEST_RESULTS.json`, `REGRESSION_MATRIX.md`, `logs/09_owner_independent_e2e.log`, `screenshots/cp03_r1_walkthrough.mp4` | **Disetujui Owner (`2026-12-11 09:58 WIB`)** setelah AGY PASS, Codex `APPROVE_WITH_NOTES`, & Owner Non-Sandbox E2E PASS (`4483f05`) |
 | **CP04** | Virtual Hardware (Misi 2 `S06`–`S10` ESP32/MOSFET/Wiring/Kalibrasi) | **APPROVED_CLOSED (`2026-12-11 11:06 WIB`)** | `app/src/core/hardware/*`, `app/src/ui/wiringBoard.js`, `evidence/checkpoints/CP04/REPORT.md`, `CODEX_CP04_REAUDIT_683a190.md`, `TEST_RESULTS.json`, `logs/*`, `screenshots/*.png` | **Disetujui Owner (`2026-12-11 11:06 WIB`)** setelah AGY PASS & Codex Delta Re-Audit `APPROVE_WITH_NOTES` (`683a190`) |
-| **CP05** | IoT and MQTT (Misi 3 `S11`–`S13` Virtual Broker 2s & Dashboard Builder) | **IN_PROGRESS** | *(Sedang dikerjakan)* | Dibuka setelah Owner Approve CP04 (`2026-12-11 11:06 WIB`) |
+| **CP05** | IoT and MQTT (Misi 3 `S11`–`S13` Virtual Broker 2s & Dashboard Builder) | **READY_FOR_CODEX_AUDIT (`34dc5ed`)** | `app/src/core/iot/*`, `app/src/ui/iotMonitorStage.js`, `evidence/checkpoints/CP05/REPORT.md`, `TEST_RESULTS.json`, `logs/*`, `screenshots/*.png` | AGY 8/8 PASS; menunggu audit independen Codex & Owner Approve sebelum CP06 |
 | **CP06** | Algorithm and OOP Runtime (Misi 4 JS Sandbox & T01–T10) | **LOCKED** | — | Menunggu CP05 + Approval Owner |
 | **CP07** | Fault and Debugging (Misi 5 Stale 6s, Timeout 10s, Fault Latch) | **LOCKED** | — | Menunggu CP06 |
 | **CP08** | Vertical Slice Acceptance (Bed A End-to-End) | **LOCKED** | — | Menunggu CP07 + Approval Owner |

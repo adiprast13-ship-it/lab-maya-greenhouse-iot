@@ -1,0 +1,6 @@
+step=04_build_prod
+code_sha=34dc5ed
+exit_code=0
+started_utc=2026-12-11T04:22:25Z
+finished_utc=2026-12-11T04:22:26Z
+command=cd '/Volumes/ADI/Lab Maya Greenhouse/app' && npm run build

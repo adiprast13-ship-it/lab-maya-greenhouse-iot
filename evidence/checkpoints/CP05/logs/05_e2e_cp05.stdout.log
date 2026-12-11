@@ -1,0 +1,26 @@
+
+> greenhouse-iot-sekolah@0.5.0 test:e2e:cp05
+> node tests/e2e/cp05.test.mjs
+
+{
+  "status": "PASS",
+  "checkpoint": "CP05",
+  "envInfo": {
+    "os": "darwin 25.6.0 (arm64)",
+    "node": "v26.13.0",
+    "browserVersion": "159.0.8154.58",
+    "browserSource": "playwright-channel:chrome",
+    "gitSha": "34dc5ed",
+    "port": "4174",
+    "timestampISO": "2026-12-11T04:22:27.432Z"
+  },
+  "metrics": {
+    "publishedCountFinal": 14,
+    "dashReceivedFinal": 6,
+    "qa19BrokerOnlyVerified": true,
+    "v5ResumeLiveDeliveryVerified": true
+  },
+  "errorsCount": 0,
+  "externalRequestsCount": 0,
+  "screenshotsDir": "/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP05/screenshots"
+}
