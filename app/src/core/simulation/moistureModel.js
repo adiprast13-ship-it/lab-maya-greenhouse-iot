@@ -1,5 +1,7 @@
+import { deriveWaterFlowState } from './flowModel.js';
+
 /**
- * Pure deterministic soil moisture & water model (Blueprint v1.0 Bab VI §6.3).
+ * Pure deterministic soil moisture & water model (Blueprint v1.0 Bab VI §6.3 + CP03-R1 GHS-SUP-004).
  * Moisture index is strictly clamped to [0, 100].
  * Visual states separate qualitative inspection (State 0) from digital numbers (State 1+).
  */
@@ -54,27 +56,68 @@ export function stepMoisture(
     tankLevelPct,
     pumpOn,
     hoseConnected = true,
+    paused = false,
     sunlightFactor = 1.0,
+    controlMode = 'MANUAL',
+    wiringValid = true,
+    driverAvailable = true,
+    hardwareFault = false,
   },
   dtSec = 1,
   params = DEFAULT_MOISTURE_PARAMS
 ) {
   const dt = Math.max(0, dtSec);
-  const canWater = Boolean(pumpOn && hoseConnected && tankLevelPct > 0);
-  const irrigationEffect = canWater ? params.irrigationPerSec * dt : 0;
+  const preFlow = deriveWaterFlowState({
+    paused,
+    pumpOn,
+    hoseConnected,
+    tankLevelPct,
+    controlMode,
+    wiringValid,
+    driverAvailable,
+    hardwareFault,
+  });
+
+  if (paused || dt === 0) {
+    const safeM = clamp(moistureIndex, 0, 100);
+    const safeT = clamp(tankLevelPct, 0, 100);
+    return {
+      moistureIndex: safeM,
+      tankLevelPct: safeT,
+      isFlowing: preFlow.isFlowing,
+      flowReason: preFlow.reason,
+      waterDepleted: preFlow.waterDepleted,
+      waterUsedLiters: 0,
+      visual: classifySoilVisual(safeM, params),
+    };
+  }
+
+  const irrigationEffect = preFlow.canPumpWater ? params.irrigationPerSec * dt : 0;
   const dryingEffect = params.dryingPerSec * sunlightFactor * dt;
 
   const nextMoisture = clamp(moistureIndex + irrigationEffect - dryingEffect, 0, 100);
-  const nextTank = canWater
+  const nextTank = preFlow.canPumpWater
     ? clamp(tankLevelPct - params.tankDrainPerSec * dt, 0, 100)
     : clamp(tankLevelPct, 0, 100);
-  const waterUsedLiters = canWater ? params.litersPerSec * dt : 0;
+  const waterUsedLiters = preFlow.canPumpWater ? params.litersPerSec * dt : 0;
+
+  const postFlow = deriveWaterFlowState({
+    paused,
+    pumpOn,
+    hoseConnected,
+    tankLevelPct: nextTank,
+    controlMode,
+    wiringValid,
+    driverAvailable,
+    hardwareFault,
+  });
 
   return {
     moistureIndex: nextMoisture,
     tankLevelPct: nextTank,
-    isFlowing: canWater && nextTank > 0,
-    waterDepleted: Boolean(pumpOn && hoseConnected && nextTank <= 0),
+    isFlowing: postFlow.isFlowing,
+    flowReason: postFlow.reason,
+    waterDepleted: postFlow.waterDepleted,
     waterUsedLiters,
     visual: classifySoilVisual(nextMoisture, params),
   };

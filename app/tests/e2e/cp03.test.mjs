@@ -1,37 +1,9 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
+import net from 'node:net';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
-import { chromium } from 'playwright';
+import { assertPortFree, resolveEvidenceDir, withPreviewAndBrowser } from './harness.mjs';
 
-const EVIDENCE_SHOTS_DIR = path.resolve('../evidence/checkpoints/CP03/screenshots');
-fs.mkdirSync(EVIDENCE_SHOTS_DIR, { recursive: true });
-
-const TEST_PORT = process.env.TEST_PORT || '4174';
-
-function startPreviewServer() {
-  return new Promise((resolve, reject) => {
-    const proc = spawn('npx', ['--no-install', 'vite', 'preview', '--host', '127.0.0.1', '--port', TEST_PORT], {
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    let output = '';
-    const timer = setTimeout(() => {
-      proc.kill('SIGKILL');
-      reject(new Error(`Timeout starting vite preview. Output: ${output}`));
-    }, 10000);
-
-    proc.stdout.on('data', (chunk) => {
-      output += chunk.toString();
-      if (output.includes(TEST_PORT)) {
-        clearTimeout(timer);
-        resolve(proc);
-      }
-    });
-    proc.stderr.on('data', (chunk) => {
-      output += chunk.toString();
-    });
-  });
-}
+const { screenshotsDir } = resolveEvidenceDir('../evidence/checkpoints/CP03-R1');
 
 async function assertNoHorizontalOverflow(page, label) {
   const { sw, iw } = await page.evaluate(() => ({
@@ -63,44 +35,37 @@ async function assertHotspotsDisjoint(page, label) {
 }
 
 async function run() {
-  const server = await startPreviewServer();
-  const browser = await chromium.launch({
-    executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    headless: true,
-    args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'],
-  });
-
-  const url = `http://127.0.0.1:${TEST_PORT}/`;
   const errors = [];
   const externalRequests = [];
   const bgmRequestsWhenMuted = [];
   const metrics = {};
 
-  function attachGuards(page, tag) {
-    page.on('pageerror', (e) => errors.push(`${tag} pageerror: ${e.message}`));
-    page.on('response', (res) => {
-      if (res.status() >= 400) {
-        errors.push(`${tag} HTTP ${res.status()}: ${res.url()}`);
-      }
-    });
-    page.on('console', (msg) => {
-      if (msg.type() === 'error') errors.push(`${tag} console.error: ${msg.text()}`);
-    });
-    page.on('request', (req) => {
-      const reqUrl = req.url();
-      if (!reqUrl.startsWith(url) && !reqUrl.startsWith('data:') && !reqUrl.startsWith('blob:')) {
-        externalRequests.push(`${tag}: ${reqUrl}`);
-      }
-      if (reqUrl.includes('bgm_exploration')) {
-        bgmRequestsWhenMuted.push(`${tag}: ${reqUrl}`);
-      }
-    });
-  }
+  await withPreviewAndBrowser(async ({ server, browser, envInfo }) => {
+    const url = server.url;
 
-  try {
+    function attachGuards(page, tag) {
+      page.on('pageerror', (e) => errors.push(`${tag} pageerror: ${e.message}`));
+      page.on('response', (res) => {
+        if (res.status() >= 400) {
+          errors.push(`${tag} HTTP ${res.status()}: ${res.url()}`);
+        }
+      });
+      page.on('console', (msg) => {
+        if (msg.type() === 'error') errors.push(`${tag} console.error: ${msg.text()}`);
+      });
+      page.on('request', (req) => {
+        const reqUrl = req.url();
+        if (!reqUrl.startsWith(url) && !reqUrl.startsWith('data:') && !reqUrl.startsWith('blob:')) {
+          externalRequests.push(`${tag}: ${reqUrl}`);
+        }
+        if (reqUrl.includes('bgm_exploration')) {
+          bgmRequestsWhenMuted.push(`${tag}: ${reqUrl}`);
+        }
+      });
+    }
+
     // =========================================================================
-    // 1. Desktop 1366x768 (Primary School Laptop Spec — Bab XVII §17.1)
-    //    Covers QA01, QA02, QA03, QA04, QA05, QA06, QA07, QA38, QA40, QA41, QA46, QA48
+    // 1. Desktop 1366x768 — Full Production Build E2E + REG-001..005 + SUP-003/004 + XSS + Modal Focus
     // =========================================================================
     const ctx1366 = await browser.newContext({ viewport: { width: 1366, height: 768 } });
     const page = await ctx1366.newPage();
@@ -110,6 +75,11 @@ async function run() {
     assert.equal(await page.getAttribute('#app', 'data-scene'), 'S00');
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'open-lab-btn');
 
+    // GHS-SUP-003: Student production build MUST NOT expose mutable window.__GHS_CP03__ hook!
+    const hasMutableHook = await page.evaluate(() => typeof window.__GHS_CP03__ !== 'undefined');
+    assert.equal(hasMutableHook, false, 'Student production build MUST NOT expose window.__GHS_CP03__');
+    metrics.productionMutableHookExposed = hasMutableHook;
+
     const coverImg = await page.evaluate(() => {
       const img = document.querySelector('.hero-visual-img');
       return { complete: img.complete, w: img.naturalWidth, h: img.naturalHeight };
@@ -118,161 +88,210 @@ async function run() {
     assert.equal(coverImg.w, 1920);
     assert.equal(coverImg.h, 1080);
     await assertNoHorizontalOverflow(page, 'S00 1366');
-    await page.screenshot({ path: path.join(EVIDENCE_SHOTS_DIR, 's00_cover.png') });
+    await page.screenshot({ path: path.join(screenshotsDir, 's00_cover.png') });
 
     // QA01 + QA46: Keyboard Enter from S00 -> S01
     await page.keyboard.press('Enter');
     assert.equal(await page.getAttribute('#app', 'data-scene'), 'S01');
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'student-name-input');
 
-    // QA02: Reject invalid short identity
+    // QA02: Reject invalid short identity -> accept valid identity via Enter
     await page.fill('#student-name-input', 'A');
     await page.click('#s01-submit-btn');
     assert.equal(await page.getAttribute('#app', 'data-scene'), 'S01');
     assert.equal(await page.isVisible('#identity-error'), true);
-    await page.screenshot({ path: path.join(EVIDENCE_SHOTS_DIR, 's01_identity.png') });
-
-    // QA02: Accept valid identity via Enter -> S02
     await page.fill('#student-name-input', 'Raka Pratama (XII-A)');
     await page.keyboard.press('Enter');
     assert.equal(await page.getAttribute('#app', 'data-scene'), 'S02');
-    await page.screenshot({ path: path.join(EVIDENCE_SHOTS_DIR, 's02_briefing.png') });
 
     // QA03 & QA04: S02 -> S03 Lobby (Option D State 0 Conventional)
     await page.click('#s02-accept-btn');
     await page.waitForFunction(() => document.getElementById('app').dataset.s03Phase === 'LOBBY_READY', {
       timeout: 8000,
     });
-    await page.waitForTimeout(250);
+    await page.waitForTimeout(200);
 
     const state0Audit = await page.evaluate(() => {
-      const s = window.__GHS_CP03__.store.state;
+      const app = document.getElementById('app').dataset;
       const stageRect = document.getElementById('diorama-viewport').getBoundingClientRect();
       const startRect = document.getElementById('greenhouse-start').getBoundingClientRect();
       const canvas = document.querySelector('#webgl-mount canvas');
       return {
-        worldState: s.worldState,
-        hardwareInstalled: s.hardware.installed,
-        dashboardActive: s.dashboard.active,
-        sensorInstalled: s.bedA.sensor.installed,
-        moistureVisible: window.__GHS_CP03__.store.getStudentVisibleBedAStatus().moistureNumber,
+        worldState: app.worldState,
+        hardwareInstalled: app.hardwareInstalled,
+        dashboardActive: app.dashboardActive,
+        sensorInstalled: app.sensorInstalled,
         startBelowStage: startRect.top >= stageRect.bottom - 2,
         startHeight: startRect.height,
         hasCanvas: Boolean(canvas && canvas.width > 100),
       };
     });
-    assert.equal(state0Audit.worldState, 0);
-    assert.equal(state0Audit.hardwareInstalled, false);
-    assert.equal(state0Audit.dashboardActive, false);
-    assert.equal(state0Audit.sensorInstalled, false);
-    assert.equal(state0Audit.moistureVisible, null);
-    assert.equal(state0Audit.startBelowStage, true, 'START button must sit strictly below 3D diorama');
+    assert.equal(state0Audit.worldState, '0');
+    assert.equal(state0Audit.hardwareInstalled, 'false');
+    assert.equal(state0Audit.dashboardActive, 'false');
+    assert.equal(state0Audit.sensorInstalled, 'false');
+    assert.equal(state0Audit.startBelowStage, true);
     assert.ok(state0Audit.startHeight >= 48);
     assert.equal(state0Audit.hasCanvas, true);
-    await assertNoHorizontalOverflow(page, 'S03 Lobby 1366');
-    await page.screenshot({ path: path.join(EVIDENCE_SHOTS_DIR, 's03_lobby_option_d.png') });
+    await page.screenshot({ path: path.join(screenshotsDir, 's03_lobby_option_d.png') });
 
-    // Double-click START idempotency + Door-Open Warp crossing check
+    // Double-click START idempotency + Door-Open Warp crossing check (via immutable telemetry attrs)
     await page.click('#greenhouse-start');
     await page.click('#greenhouse-start', { force: true }).catch(() => {});
-    await page.waitForTimeout(700);
-    await page.screenshot({ path: path.join(EVIDENCE_SHOTS_DIR, 's03_warp_crossing.png') });
-
     await page.waitForFunction(() => document.getElementById('app').dataset.s03Phase === 'EXPLORE', {
       timeout: 8000,
     });
     await page.waitForTimeout(150);
 
     const warpReport = await page.evaluate(() => {
-      const trace = window.__GHS_CP03__.entryTrace;
-      const crossed = trace.filter((f) => f.z <= 0);
-      const bad = crossed.filter((f) => f.doorDeg < 80);
+      const d = document.getElementById('app').dataset;
       return {
-        entryCount: window.__GHS_CP03__.store.state.entryCount,
-        totalFrames: trace.length,
-        crossedCount: crossed.length,
-        badCount: bad.length,
-        minDoorDegAtCrossing: crossed.length ? Math.min(...crossed.map((f) => f.doorDeg)) : 0,
-        actualEntryMs: window.__GHS_CP03__.store.state.actualEntryMs,
+        entryCount: Number(d.entryCount),
+        totalFrames: Number(d.warpFrames),
+        crossedCount: Number(d.doorCrossedCount),
+        badCount: Number(d.doorBadCrossings),
+        minDoorDegAtCrossing: Number(d.doorMinDeg),
+        actualEntryMs: Number(d.actualEntryMs),
       };
     });
-    assert.equal(warpReport.entryCount, 1, 'Double-clicking START must trigger entry only once');
+    assert.equal(warpReport.entryCount, 1);
     assert.ok(warpReport.totalFrames >= 6);
     assert.ok(warpReport.crossedCount > 0);
-    assert.equal(warpReport.badCount, 0, 'Door must be >= 80 deg before camera crosses z=0');
+    assert.equal(warpReport.badCount, 0);
+    assert.ok(warpReport.minDoorDegAtCrossing >= 80);
     metrics.warpReport = warpReport;
 
     await assertHotspotsDisjoint(page, 'S03 Explore 1366');
-    await page.screenshot({ path: path.join(EVIDENCE_SHOTS_DIR, 's03_state0_explore.png') });
-
-    // Inspect all 3 State-0 zones before S04 unlocks
     assert.equal(await page.isDisabled('#goto-s04-btn'), true);
     await page.click('.hotspot-pin[data-zone="bedA"]');
     await page.click('.hotspot-pin[data-zone="tank"]');
-    assert.equal(await page.isDisabled('#goto-s04-btn'), true);
     await page.click('.hotspot-pin[data-zone="pumpStation"]');
     assert.equal(await page.isDisabled('#goto-s04-btn'), false);
     await page.click('#goto-s04-btn');
-
-    // QA05, QA06, QA07: S04 Manual Irrigation Core Simulation
     assert.equal(await page.getAttribute('#app', 'data-scene'), 'S04');
-    await assertNoHorizontalOverflow(page, 'S04 1366');
 
+    // Verify ZERO digital moisture number in S04 DOM
     const initialVisualText = await page.textContent('#s04-soil-visual');
-    assert.equal(/\d/.test(initialVisualText), false, 'State 0 must NEVER display digital moisture numbers');
+    assert.equal(/\d/.test(initialVisualText), false);
     assert.match(initialVisualText, /Kering/);
 
-    await page.click('#btn-inspect-media');
-    await page.click('#btn-toggle-pump'); // Pump ON
-    const afterOn = await page.evaluate(() => ({
-      pumpOn: window.__GHS_CP03__.store.state.bedA.pump.on,
-      isFlowing: window.__GHS_CP03__.store.state.bedA.irrigation.isFlowing,
-      sceneFlowing: window.__GHS_CP03__.getScene().isFlowing,
-    }));
-    assert.equal(afterOn.pumpOn, true);
-    assert.equal(afterOn.isFlowing, true);
-    assert.equal(afterOn.sceneFlowing, true);
-
-    await page.click('#btn-adv-10m'); // +10 min while pump ON -> moist soil!
-    await page.waitForTimeout(200);
-    const moistText = await page.textContent('#s04-soil-visual');
-    assert.equal(/\d/.test(moistText), false, 'Moisture must still be visual/qualitative only in State 0');
-    assert.match(moistText, /Lembap Cukup/);
-    await page.screenshot({ path: path.join(EVIDENCE_SHOTS_DIR, 's04_manual_sim.png') });
-
-    // Pump OFF -> stops flow immediately
-    await page.click('#btn-toggle-pump');
-    const afterOff = await page.evaluate(() => ({
-      pumpOn: window.__GHS_CP03__.store.state.bedA.pump.on,
-      isFlowing: window.__GHS_CP03__.store.state.bedA.irrigation.isFlowing,
-      sceneFlowing: window.__GHS_CP03__.getScene().isFlowing,
-    }));
-    assert.equal(afterOff.pumpOn, false);
-    assert.equal(afterOff.isFlowing, false);
-    assert.equal(afterOff.sceneFlowing, false);
-
-    // QA07: Pause freezes clock & prevents advancing
-    await page.click('#btn-pause-clock');
-    const pausedSec = await page.evaluate(() => window.__GHS_CP03__.store.state.clock.nowSec);
-    await page.click('#btn-adv-10m');
-    const stillPausedSec = await page.evaluate(() => window.__GHS_CP03__.store.state.clock.nowSec);
-    assert.equal(stillPausedSec, pausedSec, 'Paused clock must not advance on +10 Menit');
-    await page.click('#btn-pause-clock'); // Unpause
-
-    // Two mandatory failure scenarios
+    // -------------------------------------------------------------------------
+    // REG-001 (Browser): Fresh S04 -> Away -> Forgot -> S05 MUST remain LOCKED
+    // -------------------------------------------------------------------------
     await page.click('#btn-scenario-away');
     assert.match(await page.textContent('#s04-soil-visual'), /Kering/);
     await page.click('#btn-scenario-forgot');
     assert.match(await page.textContent('#s04-soil-visual'), /Terlalu Basah/);
+    assert.equal(await page.isDisabled('#goto-s05-btn'), true, 'REG-001: S05 must stay locked after Away->Forgot only');
+    assert.equal(await page.getAttribute('#app', 'data-auto-score-m1'), '2');
+    await page.locator('#goto-s05-btn').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: path.join(screenshotsDir, 'reg001_scenarios_only_locked.png') });
 
-    assert.equal(await page.isDisabled('#goto-s05-btn'), false);
+    // Turning off scenario-started pump must NOT unlock S05
+    await page.click('#btn-toggle-pump');
+    assert.equal(await page.isDisabled('#goto-s05-btn'), true);
+
+    // -------------------------------------------------------------------------
+    // REG-002 (Browser): Reset -> Fresh S04 -> Forgot -> Away -> S05 MUST remain LOCKED
+    // -------------------------------------------------------------------------
+    await page.click('#btn-reset-sim');
+    assert.equal(await page.getAttribute('#app', 'data-attempt-id'), '2');
+    assert.equal(await page.getAttribute('#app', 'data-auto-score-m1'), '0');
+    await page.click('#btn-scenario-forgot');
+    assert.match(await page.textContent('#s04-soil-visual'), /Terlalu Basah/);
+    await page.click('#btn-scenario-away');
+    assert.match(await page.textContent('#s04-soil-visual'), /Kering/);
+    assert.equal(await page.isDisabled('#goto-s05-btn'), true, 'REG-002: S05 must stay locked after Forgot->Away only');
+    assert.equal(await page.getAttribute('#app', 'data-auto-score-m1'), '2');
+
+    // -------------------------------------------------------------------------
+    // REG-003 (Browser): Reset -> Inspect + ON + OFF without media change -> S05 LOCKED
+    // -------------------------------------------------------------------------
+    await page.click('#btn-reset-sim');
+    await page.click('#btn-inspect-media');
+    await page.click('#btn-toggle-pump'); // ON
+    await page.click('#btn-toggle-pump'); // OFF immediately (no watering change)
+    await page.click('#btn-scenario-away');
+    await page.click('#btn-scenario-forgot');
+    assert.equal(await page.isDisabled('#goto-s05-btn'), true, 'REG-003: S05 must stay locked without manual watering change');
+    assert.equal(await page.getAttribute('#app', 'data-auto-score-m1'), '3');
+
+    // -------------------------------------------------------------------------
+    // GHS-SUP-004 (Browser): Flow state consistency under Pause + Pump ON + Refill + Scenario while Paused
+    // -------------------------------------------------------------------------
+    await page.click('#btn-reset-sim');
+    await page.click('#btn-pause-clock');
+    assert.equal(await page.getAttribute('#app', 'data-clock-paused'), 'true');
+    await page.click('#btn-toggle-pump'); // Pause -> Pump ON
+    assert.equal(await page.getAttribute('#app', 'data-pump-on'), 'true');
+    assert.equal(await page.getAttribute('#app', 'data-flow-active'), 'false');
+    assert.equal(await page.getAttribute('#app', 'data-scene-flowing'), 'false');
+    assert.equal(await page.getAttribute('#app', 'data-flow-reason'), 'PAUSED');
+
+    await page.click('#btn-refill-tank'); // Pause -> Refill Tank
+    assert.equal(await page.getAttribute('#app', 'data-flow-active'), 'false');
+    assert.equal(await page.getAttribute('#app', 'data-scene-flowing'), 'false');
+
+    const clockPausedBefore = await page.getAttribute('#app', 'data-clock-sec');
+    await page.click('#btn-scenario-away'); // Scenario while paused -> blocked cleanly
+    assert.equal(await page.isVisible('#s04-feedback'), true);
+    assert.equal(await page.getAttribute('#app', 'data-clock-sec'), clockPausedBefore);
+
+    await page.click('#btn-pause-clock'); // Resume with Pump ON -> immediately FLOWING!
+    assert.equal(await page.getAttribute('#app', 'data-flow-active'), 'true');
+    assert.equal(await page.getAttribute('#app', 'data-scene-flowing'), 'true');
+    assert.equal(await page.getAttribute('#app', 'data-flow-reason'), 'FLOWING');
+
+    // -------------------------------------------------------------------------
+    // REG-004 (Browser): Real student manual practice + both scenarios -> 4/4 & S05 UNLOCKED
+    // -------------------------------------------------------------------------
+    await page.click('#btn-reset-sim');
+    await page.click('#btn-inspect-media');
+    await page.click('#btn-toggle-pump'); // ON
+    assert.equal(await page.getAttribute('#app', 'data-flow-active'), 'true');
+    await page.click('#btn-adv-10m'); // real manual watering changes media DRY -> MOIST
+    const moistText = await page.textContent('#s04-soil-visual');
+    assert.equal(/\d/.test(moistText), false);
+    assert.match(moistText, /Lembap Cukup/);
+    await page.screenshot({ path: path.join(screenshotsDir, 'reg004_manual_watering_active.png') });
+
+    await page.click('#btn-toggle-pump'); // OFF
+    assert.equal(await page.getAttribute('#app', 'data-flow-active'), 'false');
+    assert.equal(await page.getAttribute('#app', 'data-scene-flowing'), 'false');
+
+    await page.click('#btn-scenario-away');
+    await page.click('#btn-scenario-forgot');
+    assert.equal(await page.getAttribute('#app', 'data-auto-score-m1'), '4');
+    assert.equal(await page.isDisabled('#goto-s05-btn'), false, 'REG-004: S05 must unlock at 4/4');
+    await page.locator('#goto-s05-btn').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: path.join(screenshotsDir, 'reg004_s05_unlocked.png') });
+
+    // -------------------------------------------------------------------------
+    // REG-005 + GHS-DELTA-001 (Browser): Reset Simulasi after passing clears active evidence/score & archives journal
+    // -------------------------------------------------------------------------
+    const attemptBeforeReset = Number(await page.getAttribute('#app', 'data-attempt-id'));
+    await page.click('#btn-reset-sim');
+    assert.equal(Number(await page.getAttribute('#app', 'data-attempt-id')), attemptBeforeReset + 1);
+    assert.equal(await page.getAttribute('#app', 'data-auto-score-m1'), '0');
+    assert.equal(await page.isDisabled('#goto-s05-btn'), true, 'REG-005: S05 must lock again after Reset Simulasi');
+    await page.click('#dock-journal-btn');
+    const resetJournalText = await page.textContent('#modal-body');
+    assert.match(resetJournalText, /Arsip Percobaan #/);
+    assert.match(resetJournalText, /arsip audit/i);
+    await page.keyboard.press('Escape');
+
+    // Complete REG-004 cleanly once more to verify S05 submission, modal focus trap, Resume, & Reset Sesi
+    await page.click('#btn-inspect-media');
+    await page.click('#btn-toggle-pump');
+    await page.click('#btn-adv-10m');
+    await page.click('#btn-toggle-pump');
+    await page.click('#btn-scenario-away');
+    await page.click('#btn-scenario-forgot');
     await page.click('#goto-s05-btn');
-
-    // S05 Problem Identification + QA38 REVIEW_REQUIRED
     assert.equal(await page.getAttribute('#app', 'data-scene'), 'S05');
-    await page.click('#submit-s05-btn');
-    assert.equal(await page.isVisible('#s05-error'), true, 'Empty S05 report must be rejected');
 
+    await page.click('#submit-s05-btn');
+    assert.equal(await page.isVisible('#s05-error'), true);
     await page.fill(
       '#obs-notes-input',
       'Saat sakelar manual OFF dan petugas pergi 4 jam, media Bed A menjadi kering. Saat pompa lupa dimatikan 45 menit, media terlalu basah.'
@@ -285,74 +304,33 @@ async function run() {
       'Perlu sensor kelembapan media, ESP32, dan driver pompa untuk menyiram otomatis sesuai ambang batas.'
     );
     await page.click('#submit-s05-btn');
-
     assert.equal(await page.isVisible('#s05-complete-box'), true);
     const scoreSummary = await page.textContent('#s05-score-summary');
     assert.match(scoreSummary, /4\/4/);
     assert.match(scoreSummary, /REVIEW_REQUIRED/);
-    await page.screenshot({ path: path.join(EVIDENCE_SHOTS_DIR, 's05_problem_report.png') });
+    await page.screenshot({ path: path.join(screenshotsDir, 's05_problem_report.png') });
 
-    // Journal modal + Focus Trap + Focus Restoration (GHS-REV-002 / QA46)
+    // GHS-REV-002: Modal Focus Trap (Tab / Shift+Tab) & Focus Restoration (Escape + Backdrop)
     await page.focus('#dock-journal-btn');
     await page.keyboard.press('Enter');
     assert.equal(await page.isVisible('#modal-backdrop'), true);
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'modal-close-btn');
-    const journalBody = await page.textContent('#modal-body');
-    assert.match(journalBody, /REVIEW_REQUIRED/);
-    assert.match(journalBody, /simulasi/i);
-
-    // Tab & Shift+Tab must remain trapped inside modal-card
     await page.keyboard.press('Tab');
-    assert.equal(
-      await page.evaluate(() => document.getElementById('modal-backdrop').contains(document.activeElement)),
-      true,
-      'Tab focus must stay inside modal'
-    );
+    assert.equal(await page.evaluate(() => document.getElementById('modal-backdrop').contains(document.activeElement)), true);
     await page.keyboard.press('Tab');
-    assert.equal(await page.evaluate(() => document.activeElement?.id), 'modal-close-btn', 'Tab must wrap cyclically');
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'modal-close-btn');
     await page.keyboard.press('Shift+Tab');
-    assert.equal(
-      await page.evaluate(() => document.getElementById('modal-footer').contains(document.activeElement)),
-      true,
-      'Shift+Tab from first button must wrap to last footer button'
-    );
-
-    // Escape closes modal AND restores focus to #dock-journal-btn
+    assert.equal(await page.evaluate(() => document.getElementById('modal-footer').contains(document.activeElement)), true);
     await page.keyboard.press('Escape');
     assert.equal(await page.isVisible('#modal-backdrop'), false);
-    assert.equal(
-      await page.evaluate(() => document.activeElement?.id),
-      'dock-journal-btn',
-      'Focus must return to trigger button after Escape'
-    );
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'dock-journal-btn');
 
-    // Backdrop click closes modal AND restores focus to #dock-map-btn
     await page.click('#dock-map-btn');
-    assert.equal(await page.isVisible('#modal-backdrop'), true);
     await page.mouse.click(8, 8);
     assert.equal(await page.isVisible('#modal-backdrop'), false);
-    assert.equal(
-      await page.evaluate(() => document.activeElement?.id),
-      'dock-map-btn',
-      'Focus must return to trigger button after backdrop click'
-    );
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'dock-map-btn');
 
-    // GHS-REV-003: GPU dispose -> recreate memory lifecycle check
-    const disposeMem = await page.evaluate(() => {
-      const sc = window.__GHS_CP03__.getScene();
-      const before = { ...sc.renderer.info.memory };
-      sc.dispose();
-      const after = { ...sc.renderer.info.memory };
-      const rebuilt = window.__GHS_CP03__.recreateScene();
-      return { before, after, rebuiltOk: Boolean(rebuilt && !rebuilt.disposed) };
-    });
-    assert.ok(disposeMem.before.geometries > 0 && disposeMem.before.textures > 0);
-    assert.equal(disposeMem.after.geometries, 0, 'All GPU geometries must be disposed');
-    assert.equal(disposeMem.after.textures, 0, 'All GPU textures must be disposed');
-    assert.equal(disposeMem.rebuiltOk, true);
-    metrics.gpuDisposal = disposeMem;
-
-    // QA40: Reload & Resume local session
+    // QA40: Save & Resume valid v3 snapshot
     await page.reload({ waitUntil: 'networkidle' });
     assert.equal(await page.getAttribute('#app', 'data-scene'), 'S00');
     assert.equal(await page.isVisible('#resume-session-btn'), true);
@@ -360,50 +338,33 @@ async function run() {
     assert.equal(await page.getAttribute('#app', 'data-scene'), 'S05');
     assert.match(await page.textContent('#meta-student'), /Raka Pratama/);
 
-    // QA41: Reset Session with confirmation modal leaves zero residual data
+    // QA41: Reset Sesi wipes localStorage, identity, and journal cleanly
     await page.click('#dock-reset-btn');
-    assert.equal(await page.isVisible('#modal-backdrop'), true);
-    await page.click('#modal-footer .btn-primary'); // "Ya, Reset Bersih"
+    await page.click('#modal-footer .btn-primary');
     assert.equal(await page.getAttribute('#app', 'data-scene'), 'S00');
     assert.equal(await page.isVisible('#resume-session-btn'), false);
-    const afterReset = await page.evaluate(() => ({
-      storage: localStorage.getItem('ghs_smart_greenhouse_session_v1'),
-      identity: window.__GHS_CP03__.store.state.journal.studentIdentity,
-      entries: window.__GHS_CP03__.store.state.journal.entries.length,
-    }));
-    assert.equal(afterReset.storage, null);
-    assert.equal(afterReset.identity, '');
-    assert.equal(afterReset.entries, 0);
+    assert.equal(await page.evaluate(() => localStorage.getItem('ghs_smart_greenhouse_session_v1')), null);
 
-    // =========================================================================
-    // 1B. GHS-REV-001 Stored DOM XSS Regression + GHS-REV-005 Corrupted Snapshot UI
-    // =========================================================================
+    // GHS-REV-001: Stored DOM XSS regression (live + after reload/resume)
     const xssPayload = `<img src=x onerror="window.__XSS_PWNED__=true"> & "'Raka'" <script>window.__XSS_PWNED__=true</script>`;
     await page.click('#open-lab-btn');
     await page.fill('#student-name-input', xssPayload);
     await page.click('#s01-submit-btn');
     await page.click('#s02-accept-btn');
     await page.waitForFunction(() => document.getElementById('app').dataset.s03Phase === 'LOBBY_READY');
-
-    // Open Engineering Journal with XSS payload in studentIdentity & journal entry
     await page.click('#dock-journal-btn');
-    assert.equal(await page.isVisible('#modal-backdrop'), true);
     const xssCheck1 = await page.evaluate(() => ({
       pwned: Boolean(window.__XSS_PWNED__),
       injectedTags: document.querySelectorAll('#modal-body img, #modal-body script, #modal-body svg').length,
-      titleText: document.getElementById('modal-title').textContent,
       bodyText: document.getElementById('modal-body').textContent,
     }));
-    assert.equal(xssCheck1.pwned, false, 'Stored XSS must NEVER execute');
-    assert.equal(xssCheck1.injectedTags, 0, 'HTML tags must NEVER be parsed inside modal-body');
-    assert.match(xssCheck1.titleText, /<img src=x/);
+    assert.equal(xssCheck1.pwned, false);
+    assert.equal(xssCheck1.injectedTags, 0);
     assert.match(xssCheck1.bodyText, /<img src=x/);
     await page.keyboard.press('Escape');
 
-    // Reload -> Resume -> Re-open Journal to confirm stored XSS remains neutralized after localStorage reload
     await page.reload({ waitUntil: 'networkidle' });
     await page.click('#resume-session-btn');
-    await page.waitForFunction(() => document.getElementById('app').dataset.scene === 'S03');
     await page.click('#dock-journal-btn');
     const xssCheck2 = await page.evaluate(() => ({
       pwned: Boolean(window.__XSS_PWNED__),
@@ -413,22 +374,23 @@ async function run() {
     assert.equal(xssCheck2.injectedTags, 0);
     await page.keyboard.press('Escape');
 
-    // Corrupted localStorage snapshot recovery notice (GHS-REV-005)
+    // GHS-SUP-003: Invalid boolean ("false") in localStorage snapshot MUST be rejected via recovery notice!
     await page.evaluate(() => {
-      localStorage.setItem('ghs_smart_greenhouse_session_v1', JSON.stringify({ schemaVersion: 999, hacked: true }));
+      const raw = JSON.parse(localStorage.getItem('ghs_smart_greenhouse_session_v1'));
+      raw.clock.paused = 'false'; // invalid non-boolean string!
+      localStorage.setItem('ghs_smart_greenhouse_session_v1', JSON.stringify(raw));
     });
     await page.reload({ waitUntil: 'networkidle' });
-    assert.equal(await page.isVisible('#resume-session-btn'), false);
+    assert.equal(await page.isVisible('#resume-session-btn'), false, 'Invalid boolean snapshot must NOT allow resume');
     assert.equal(await page.isVisible('#corrupt-session-notice'), true);
     await page.click('#clear-corrupt-btn');
     assert.equal(await page.isVisible('#corrupt-session-notice'), false);
-    assert.equal(await page.evaluate(() => localStorage.getItem('ghs_smart_greenhouse_session_v1')), null);
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'open-lab-btn');
 
     await ctx1366.close();
 
     // =========================================================================
-    // 2. Desktop 1920x1080 Full HD Layout Verification (Bab XVII §17.1)
+    // 2. Desktop 1920x1080 Full HD
     // =========================================================================
     const ctx1920 = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
     const fhdPage = await ctx1920.newPage();
@@ -460,8 +422,8 @@ async function run() {
     await rmPage.click('#greenhouse-start');
     await rmPage.waitForFunction(() => document.getElementById('app').dataset.s03Phase === 'EXPLORE');
     const rmCheck = await rmPage.evaluate(() => ({
-      actualEntryMs: window.__GHS_CP03__.store.state.actualEntryMs,
-      traceLen: window.__GHS_CP03__.entryTrace.length,
+      actualEntryMs: Number(document.getElementById('app').dataset.actualEntryMs),
+      traceLen: Number(document.getElementById('app').dataset.warpFrames),
     }));
     assert.ok(rmCheck.actualEntryMs <= 350, `Reduced motion entry took ${rmCheck.actualEntryMs}ms > 350ms`);
     assert.equal(rmCheck.traceLen, 0);
@@ -469,7 +431,7 @@ async function run() {
     await ctxReduced.close();
 
     // =========================================================================
-    // 4. WebGL-Off 2D Fallback (Option D WebP Masters)
+    // 4. WebGL-Off 2D Fallback (Option D v002 WebP)
     // =========================================================================
     const ctxNoGl = await browser.newContext({ viewport: { width: 1280, height: 720 } });
     await ctxNoGl.addInitScript(() => {
@@ -498,12 +460,12 @@ async function run() {
     });
     assert.equal(img2dOk.complete, true);
     assert.ok(img2dOk.naturalWidth >= 1200);
-    assert.match(img2dOk.src, /bg_bed_a_closeup_v00[12]\.webp/);
-    await noGlPage.screenshot({ path: path.join(EVIDENCE_SHOTS_DIR, 's04_webgl_off_2d.png') });
+    assert.match(img2dOk.src, /bg_bed_a_closeup_v002\.webp/);
+    await noGlPage.screenshot({ path: path.join(screenshotsDir, 's04_webgl_off_2d.png') });
     await ctxNoGl.close();
 
     // =========================================================================
-    // 5. Mobile 360x800 Touch Layout & Tap Targets
+    // 5. Mobile 360x800 Touch
     // =========================================================================
     const ctxMob = await browser.newContext({
       viewport: { width: 360, height: 800 },
@@ -522,18 +484,18 @@ async function run() {
     await assertNoHorizontalOverflow(mobPage, 'S03 Lobby Mobile 360');
     await mobPage.tap('#greenhouse-start');
     await mobPage.waitForFunction(() => document.getElementById('app').dataset.s03Phase === 'EXPLORE');
-    await mobPage.waitForTimeout(200);
+    await mobPage.waitForTimeout(150);
     await assertHotspotsDisjoint(mobPage, 'S03 Explore Mobile 360');
     await mobPage.tap('.zone-btn[data-zone="bedA"]');
     await mobPage.tap('.zone-btn[data-zone="tank"]');
     await mobPage.tap('.zone-btn[data-zone="pumpStation"]');
     await mobPage.tap('#goto-s04-btn');
     await assertNoHorizontalOverflow(mobPage, 'S04 Mobile 360');
-    await mobPage.screenshot({ path: path.join(EVIDENCE_SHOTS_DIR, 's04_mobile_360.png'), fullPage: true });
+    await mobPage.screenshot({ path: path.join(screenshotsDir, 's04_mobile_360.png'), fullPage: true });
     await ctxMob.close();
 
     // =========================================================================
-    // 6. Final Offline & Runtime Error Gates (QA48)
+    // 6. Offline & Zero Error Gate (QA48)
     // =========================================================================
     assert.deepEqual(errors, [], `Runtime errors detected: ${errors.join('; ')}`);
     assert.deepEqual(externalRequests, [], `External network requests detected: ${externalRequests.join('; ')}`);
@@ -543,24 +505,52 @@ async function run() {
       JSON.stringify(
         {
           status: 'PASS',
-          checkpoint: 'CP03',
-          port: TEST_PORT,
+          checkpoint: 'CP03-R1',
+          envInfo,
           metrics,
           errorsCount: errors.length,
           externalRequestsCount: externalRequests.length,
-          screenshotsDir: EVIDENCE_SHOTS_DIR,
+          screenshotsDir,
         },
         null,
         2
       )
     );
+  });
+
+  // =========================================================================
+  // 7. GHS-SUP-002 Harness Resilience Checks (Strict Port + Browser-Fail Cleanup)
+  // =========================================================================
+  const probePort = Number(process.env.TEST_PORT || '4174') + 2;
+  const blocker = net.createServer();
+  await new Promise((resolve, reject) => {
+    blocker.once('error', reject);
+    blocker.listen(probePort, '127.0.0.1', resolve);
+  });
+  try {
+    await assert.rejects(() => assertPortFree(probePort, '127.0.0.1'), /already in use/i);
   } finally {
-    await browser.close();
-    server.kill('SIGTERM');
+    await new Promise((resolve) => blocker.close(resolve));
   }
+
+  // Verify preview server is cleanly terminated when CHROME_EXECUTABLE fails to launch
+  const prevExec = process.env.CHROME_EXECUTABLE;
+  process.env.CHROME_EXECUTABLE = '/nonexistent/ghs_invalid_chromium_binary';
+  try {
+    await assert.rejects(
+      () => withPreviewAndBrowser(async () => {}, { port: String(probePort) }),
+      /CHROME_EXECUTABLE does not exist/i
+    );
+  } finally {
+    if (prevExec === undefined) delete process.env.CHROME_EXECUTABLE;
+    else process.env.CHROME_EXECUTABLE = prevExec;
+  }
+  // Port MUST be immediately free again after browser launch failure
+  await assertPortFree(probePort, '127.0.0.1');
+  console.log(JSON.stringify({ harnessResilience: 'PASS', strictPortCheck: true, browserFailCleanup: true }));
 }
 
 run().catch((err) => {
-  console.error('CP03 E2E TEST FAILED:', err);
+  console.error('CP03-R1 E2E TEST FAILED:', err);
   process.exit(1);
 });

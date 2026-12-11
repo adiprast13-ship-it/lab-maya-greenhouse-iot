@@ -833,6 +833,11 @@ h3:focus-visible {
   gap: 6px;
 }
 
+.journal-archived {
+  opacity: 0.68;
+  font-style: italic;
+}
+
 @media (max-width: 520px) {
   .screen-workspace {
     padding: 8px 10px;

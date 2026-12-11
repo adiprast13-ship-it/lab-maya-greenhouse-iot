@@ -1,10 +1,12 @@
 import './styles.css';
 import {
+  ACTORS,
   MANUAL_WEAKNESS_OPTIONS,
   S03_PHASES,
   SCENES,
   computeEntryFrame,
   createGreenhouseStore,
+  validateSnapshotSchema,
 } from './core/simulation/greenhouseStore.js';
 import {
   clearLocalSession,
@@ -76,6 +78,7 @@ const btnRefillTank = el('btn-refill-tank');
 const btnResetSim = el('btn-reset-sim');
 const btnScenarioAway = el('btn-scenario-away');
 const btnScenarioForgot = el('btn-scenario-forgot');
+const s04Feedback = el('s04-feedback');
 const gotoS05Btn = el('goto-s05-btn');
 const problemForm = el('problem-form');
 const obsNotesInput = el('obs-notes-input');
@@ -279,10 +282,15 @@ function showMapModal() {
 function showJournalModal() {
   const { studentIdentity, entries, problemReport } = store.state.journal;
   const frag = document.createDocumentFragment();
+  const actorLabels = {
+    [ACTORS.STUDENT]: 'Siswa',
+    [ACTORS.SIMULATOR_SCENARIO]: 'Skenario',
+    [ACTORS.SYSTEM]: 'Sistem',
+  };
 
   if (problemReport) {
     const box = createEl('div', { className: 'complete-box', attrs: { style: 'margin-bottom:10px' } }, [
-      createEl('strong', { text: 'Problem Identification Report' }),
+      createEl('strong', { text: `Problem Identification Report (Percobaan #${problemReport.attemptId || 1})` }),
       document.createElement('br'),
       `Skor Praktik Otomatis: ${problemReport.autoPracticeScore} • Jawaban Terbuka (${problemReport.openAnswerPointsPendingTeacherReview} poin): `,
       createEl('strong', { text: 'REVIEW_REQUIRED' }),
@@ -298,9 +306,13 @@ function showJournalModal() {
     list.appendChild(createEl('li', { text: 'Belum ada catatan aktivitas.' }));
   } else {
     recent.forEach((e) => {
+      const actorTag = actorLabels[e.actor] || 'Sistem';
+      const prefix = e.archived
+        ? `[Arsip Percobaan #${e.attemptId} • ${e.sceneId} • ${actorTag}] `
+        : `[Percobaan #${e.attemptId} • ${e.sceneId} • ${actorTag} • ${e.clockLabel}] `;
       list.appendChild(
-        createEl('li', {}, [
-          createEl('strong', { text: `[${e.sceneId} • ${e.clockLabel}] ` }),
+        createEl('li', { className: e.archived ? 'journal-archived' : '' }, [
+          createEl('strong', { text: prefix }),
           document.createTextNode(String(e.detail || '')),
         ])
       );
@@ -403,10 +415,30 @@ function ensureLiveSimulationTicker() {
 
 function render() {
   const s = store.state;
+  const crossedFrames = entryTrace.filter((f) => f.z <= 0);
+  const badCrossings = crossedFrames.filter((f) => f.doorDeg < 80);
+  const minDoorAtCross = crossedFrames.length ? Math.min(...crossedFrames.map((f) => f.doorDeg)) : 0;
+
   appEl.dataset.scene = s.sceneId;
   appEl.dataset.s03Phase = s.s03Phase;
   appEl.dataset.renderMode = s.renderMode;
   appEl.dataset.worldState = String(s.worldState);
+  appEl.dataset.dashboardActive = String(s.dashboard.active);
+  appEl.dataset.hardwareInstalled = String(s.hardware.installed);
+  appEl.dataset.sensorInstalled = String(s.bedA.sensor.installed);
+  appEl.dataset.entryCount = String(s.entryCount);
+  appEl.dataset.actualEntryMs = String(s.actualEntryMs);
+  appEl.dataset.warpFrames = String(entryTrace.length);
+  appEl.dataset.doorCrossedCount = String(crossedFrames.length);
+  appEl.dataset.doorBadCrossings = String(badCrossings.length);
+  appEl.dataset.doorMinDeg = String(minDoorAtCross);
+  appEl.dataset.clockSec = String(s.clock.nowSec);
+  appEl.dataset.clockPaused = String(s.clock.paused);
+  appEl.dataset.pumpOn = String(s.bedA.pump.on);
+  appEl.dataset.flowActive = String(s.bedA.irrigation.isFlowing);
+  appEl.dataset.flowReason = String(s.bedA.irrigation.flowReason);
+  appEl.dataset.attemptId = String(s.missions.M1.attemptId);
+  appEl.dataset.autoScoreM1 = String(s.assessment.autoScoreM1);
 
   screenS00.hidden = s.sceneId !== SCENES.S00;
   screenS01.hidden = s.sceneId !== SCENES.S01;
@@ -416,8 +448,9 @@ function render() {
 
   if (s.sceneId === SCENES.S00) {
     const inspected = inspectLocalSession();
-    resumeSessionBtn.hidden = inspected.status !== 'VALID';
-    corruptSessionNotice.hidden = inspected.status !== 'CORRUPTED';
+    const schemaOk = inspected.status === 'VALID' && validateSnapshotSchema(inspected.snapshot).ok;
+    resumeSessionBtn.hidden = !schemaOk;
+    corruptSessionNotice.hidden = !(inspected.status === 'CORRUPTED' || (inspected.status === 'VALID' && !schemaOk));
   }
 
   if (!inWorkspace) {
@@ -524,7 +557,11 @@ function render() {
     const vis = store.getStudentVisibleBedAStatus();
     s04SoilVisual.textContent = `${vis.visual.icon} ${vis.visual.label}`;
     s04SoilDesc.textContent = vis.visual.description;
-    s04PumpStatus.textContent = vis.pumpOn ? '▶ ON (Manual)' : '⏹ OFF';
+    s04PumpStatus.textContent = vis.pumpOn
+      ? s.bedA.pump.source === ACTORS.SIMULATOR_SCENARIO
+        ? '▶ ON (Skenario)'
+        : '▶ ON (Manual)'
+      : '⏹ OFF';
     s04TankStatus.textContent = `${vis.tankLevelPct}% • ${vis.isFlowing ? 'Air Mengalir' : 'Aliran Berhenti'}`;
 
     btnTogglePump.setAttribute('aria-pressed', String(vis.pumpOn));
@@ -539,10 +576,11 @@ function render() {
       node.textContent = `${ok ? '✓' : '☐'} ${text}`;
       node.classList.toggle('is-done', ok);
     };
-    setChk('chk-cycle', v.pumpCycleOk, 'Siklus Pompa ON → OFF');
-    setChk('chk-changed', v.mediaChangedOk, 'Media berubah akibat penyiraman');
-    setChk('chk-away', v.noAttendantOk, 'Skenario petugas pergi (media kering)');
-    setChk('chk-forgot', v.forgotPumpOffOk, 'Skenario pompa lupa mati (media terlalu basah)');
+    setChk('chk-inspect', v.mediaInspectedOk, 'Inspeksi visual media Bed A di S04');
+    setChk('chk-cycle', v.pumpCycleOk, 'Siklus sakelar manual siswa (ON → OFF)');
+    setChk('chk-changed', v.mediaChangedOk, 'Media berubah akibat penyiraman manual siswa');
+    setChk('chk-away', v.noAttendantOk, 'Skenario petugas pergi 4 jam (media kering)');
+    setChk('chk-forgot', v.forgotPumpOffOk, 'Skenario pompa lupa mati 45 menit (media terlalu basah)');
     gotoS05Btn.disabled = !v.readyForS05;
   }
 
@@ -575,7 +613,10 @@ function render() {
       tankLevelPct: s.tank.levelPct,
       weatherPhase: s.weather.phase,
     });
+    appEl.dataset.sceneFlowing = String(scene3d.isFlowing);
     syncS03HotspotPins();
+  } else {
+    appEl.dataset.sceneFlowing = String(s.bedA.irrigation.isFlowing);
   }
 
   ensureLiveSimulationTicker();
@@ -781,54 +822,85 @@ gotoS04Btn.addEventListener('click', () => {
 });
 
 btnInspectMedia.addEventListener('click', () => {
+  s04Feedback.hidden = true;
   store.inspectBedAMedia();
   audio.playClick();
   render();
 });
 
 btnTogglePump.addEventListener('click', () => {
+  s04Feedback.hidden = true;
   store.setManualPump(!store.state.bedA.pump.on);
   audio.playClick();
   render();
 });
 
 btnPauseClock.addEventListener('click', () => {
+  s04Feedback.hidden = true;
   store.setPaused(!store.state.clock.paused);
   render();
 });
 
 btnAdv10m.addEventListener('click', () => {
-  store.advanceVirtualSeconds(600);
+  if (store.state.clock.paused) {
+    s04Feedback.textContent = 'Simulasi sedang dijeda. Tekan Lanjut terlebih dahulu untuk memajukan waktu.';
+    s04Feedback.hidden = false;
+    return;
+  }
+  s04Feedback.hidden = true;
+  store.advanceVirtualSeconds(600, ACTORS.STUDENT);
   audio.playClick();
   render();
 });
 
 btnAdv1h.addEventListener('click', () => {
-  store.advanceVirtualSeconds(3600);
+  if (store.state.clock.paused) {
+    s04Feedback.textContent = 'Simulasi sedang dijeda. Tekan Lanjut terlebih dahulu untuk memajukan waktu.';
+    s04Feedback.hidden = false;
+    return;
+  }
+  s04Feedback.hidden = true;
+  store.advanceVirtualSeconds(3600, ACTORS.STUDENT);
   audio.playClick();
   render();
 });
 
 btnRefillTank.addEventListener('click', () => {
+  s04Feedback.hidden = true;
   store.refillTank();
   audio.playClick();
   render();
 });
 
 btnResetSim.addEventListener('click', () => {
+  s04Feedback.hidden = true;
   store.resetManualSimulation();
   audio.playClick();
   render();
 });
 
 btnScenarioAway.addEventListener('click', () => {
-  store.runScenarioNoAttendant();
+  const res = store.runScenarioNoAttendant();
+  if (!res.ok) {
+    s04Feedback.textContent = res.message;
+    s04Feedback.hidden = false;
+    render();
+    return;
+  }
+  s04Feedback.hidden = true;
   audio.playClick();
   render();
 });
 
 btnScenarioForgot.addEventListener('click', () => {
-  store.runScenarioForgotPumpOff();
+  const res = store.runScenarioForgotPumpOff();
+  if (!res.ok) {
+    s04Feedback.textContent = res.message;
+    s04Feedback.hidden = false;
+    render();
+    return;
+  }
+  s04Feedback.hidden = true;
   audio.playClick();
   render();
 });
@@ -949,20 +1021,23 @@ function teardownApp() {
 
 window.addEventListener('pagehide', teardownApp);
 
-// Deterministic inspection hook for automated testing
-window.__GHS_CP03__ = {
-  store,
-  entryTrace,
-  getScene: () => scene3d,
-  recreateScene: () => {
-    if (scene3d) {
-      scene3d.dispose();
-      scene3d = null;
-    }
-    init3DRendererForWorkspace();
-    return scene3d;
-  },
-};
+// Mutable QA inspection hook exposed ONLY in explicit QA builds (VITE_ENABLE_QA_HOOK=true).
+// Student production builds (`npm run build`) NEVER expose mutable store hooks on window (GHS-SUP-003).
+if (import.meta.env.VITE_ENABLE_QA_HOOK === 'true') {
+  window.__GHS_CP03__ = {
+    store,
+    entryTrace,
+    getScene: () => scene3d,
+    recreateScene: () => {
+      if (scene3d) {
+        scene3d.dispose();
+        scene3d = null;
+      }
+      init3DRendererForWorkspace();
+      return scene3d;
+    },
+  };
+}
 
 render();
 openLabBtn.focus();
