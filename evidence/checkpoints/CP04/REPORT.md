@@ -4,7 +4,7 @@
 - **Acuan:** `docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md` (Bab IV Misi 2, Bab VII Rubrik 20 poin, Bab XIV CP04, `QA08`–`QA13` & `QA36`)
 - **Branch:** `pilot/ghs-001`
 - **Baseline Pra-CP04:** `d22783b` (`CP03-R1 APPROVED_CLOSED` oleh Owner `2026-12-11 09:58 WIB`)
-- **Revisi Kode Teruji (Immutable Code Commit):** **`2454257`** (`24542570b8aa482284a2ebd74a76c5c2b68b99c8`) — `app v0.4.0`
+- **Revisi Kode Teruji (Immutable Code Commit):** **`683a190`** (`683a1905188d2f5b8ca8db2197bd1f9ec1736f15`) — `app v0.4.0` *(pasca perbaikan temuan Codex `AUD-CP04-01` pada `2454257`)*
 - **Status Gate Saat Ini:** **AGY Builder Self-Test PASS (`2454257`)** → **Handoff ke Codex untuk audit independen di gate CP04** → **STOP sebelum CP05 (MQTT) & deploy menunggu tinjauan Codex dan persetujuan Owner**
 - **Biaya Tambahan:** **Rp0**
 
@@ -17,16 +17,16 @@
 | **S06 — Design Solution** | Arsitektur Input–Process–Output (IPO) | **4** | Drag & drop + klik/keyboard untuk slot `Input` (`Sensor Kelembapan Kapasitif`), `Process` (`ESP32`), dan `Output` (`Driver MOSFET + Pompa Air DC`). Distraktor `Pompa DC Langsung ke Pin GPIO` ditolak dengan penjelasan risiko overcurrent GPIO. |
 | **S07 — Engineering Workshop** | Inventory Komponen (`QA08`) | **2** *(bagian dari 5)* | 6 komponen wajib (`sensor`, `esp32`, `mosfet`, `psu`, `pump`, `hose`) + 2 distraktor (`rgb-lamp`, `decor-buzzer`). Menolak keras jika Driver MOSFET tidak dipilih atau distraktor ikut terpilih. |
 | **S08 — Installation** | Drag/Drop + Snap Zones → World State 1 (`QA08`, `QA09`) | **3** *(bagian dari 5)* | 6 zona snap sah + 2 zona perangkap nyata: `walkway-dry-tile` (sensor di luar zona akar → ADC mentok kering `3380`, tidak merespons air!) dan `hose-target-bed-b` (selang salah zona → pompa mengairi Bed B, bukan Bed A!). Model 3D State 1 (probe sensor kapasitif, kotak IP65 berisi ESP32+MOSFET+PSU, dan indikator selang salah) muncul dinamis di `GreenhouseScene.js`, sementara `dashboard.active` tetap `false`. |
-| **S09 — Wiring Station** | Graf Wiring BFS + Validator Topologi (`QA10`, `QA11`) | **5** | Papan SVG interaktif 0 `innerHTML` (`UI-005`) dengan ESP32 klasik konsisten (`GPIO34` ADC, `GPIO26` OUT, `3V3`, `VIN`, `GND`), Sensor, Driver MOSFET (proteksi flyback), PSU 12V/5V, dan Pompa DC + disclaimer edukasi wajib. Pompa langsung ke GPIO memicu `DIRECT_GPIO_OVERCURRENT` (pompa diblokir!); hubung singkat `POWER_SHORT`, tegangan lebih `ESP32_OVERVOLTAGE`, pin sensor salah `SENSOR_WRONG_PIN`, dan kehilangan common ground `MISSING_COMMON_GROUND` semuanya menimbulkan konsekuensi fungsional nyata. |
+| **S09 — Wiring Station** | Graf Wiring BFS + Validator Topologi (`QA10`, `QA11`) | **5** | Papan SVG interaktif 0 `innerHTML` (`UI-005`) dengan ESP32 klasik konsisten (`GPIO34` ADC, `GPIO26` OUT, `3V3`, `VIN`, `GND`), Sensor, Driver MOSFET (proteksi flyback), PSU 12V/5V, dan Pompa DC + disclaimer edukasi wajib. Pompa langsung ke GPIO memicu `DIRECT_GPIO_OVERCURRENT`; hubung singkat `POWER_SHORT`, konflik rel 12V (`ESP32_OVERVOLTAGE`), konflik rel 5V↔3.3V (`RAIL_CONFLICT_5V_3V3`), pin sensor salah (`SENSOR_WRONG_PIN`), kehilangan common ground (`MISSING_COMMON_GROUND`), dan konflik lintas-net apa pun (`CROSS_NET_WIRING_CONFLICT`) terdeteksi tuntas (diverifikasi 150+ pasangan kabel adversarial, menutup `AUD-CP04-01`). |
 | **S10 — Hardware Testing** | Sensor Virtual, Kalibrasi (`QA12`), Uji Driver (`QA13`, `QA36`) | **6** *(3 + 3)* | Sensor kapasitif membaca ADC 12-bit (`0–4095`). Kalibrasi menolak bila `dryAdc <= wetAdc` atau rentang `< 400`. Pompa virtual dikendalikan lewat `GPIO26 → Driver MOSFET` menggunakan fungsi tunggal `deriveWaterFlowState()` (`controlMode: 'VIRTUAL_DRIVER'`). Air masuk **hanya ke Bed A** (ADC turun nyata `2785 → 1776`, rentang `1009`), **Bed B tetap 100% terisolasi (`48`)**, menghasilkan **Hardware Installation Report & Wiring Diagram (`20/20`)** di Engineering Journal, membuka status `M3 = AVAILABLE` tanpa mengaktifkan MQTT/dashboard. |
 
 ---
 
-## 2. Hasil Eksekusi Verifikasi Aktual AGY (`2454257`)
+## 2. Hasil Eksekusi Verifikasi Aktual AGY (`683a190`)
 
 | # | Perintah | Exit Code | Status | Hasil Aktual & Log |
 |---|---|---:|---|---|
-| 1 | `cd app && npm run test:unit` | `0` | **PASS** | `20/20` unit tests PASS (`15` CP03-R1 + `5` CP04: S06–S10, `QA08`–`QA13`, `QA36`, snapshot v4) (`logs/01_unit_test.stdout.log`) |
+| 1 | `cd app && npm run test:unit` | `0` | **PASS** | `21/21` unit tests PASS (`15` CP03-R1 + `6` CP04 termasuk uji adversarial 150+ kabel lintas-net `AUD-CP04-01`) (`logs/01_unit_test.stdout.log`) |
 | 2 | `cd app && npm run build:qa` | `0` | **PASS** | QA build (`VITE_ENABLE_QA_HOOK=true`) berhasil (`logs/02_build_qa.stdout.log`) |
 | 3 | `cd app && TEST_PORT=4174 npm run test:e2e:qa` | `0` | **PASS** | GPU disposal dengan aset 3D baru CP04: `478 geometries / 20 textures -> 0 / 0`, `rebuiltOk: true` (`logs/03_e2e_qa_hooks.stdout.log`) |
 | 4 | `cd app && npm run build` | `0` | **PASS** | Clean student production build (`dist/` `3.4M`, `21` modules, `0` `__GHS_CP03__`) (`logs/04_build_prod.stdout.log`) |
@@ -51,6 +51,6 @@
 
 ## 4. Pemisahan Verifikasi & Stop Gate CP04
 
-- **Builder Self-Test (AGY):** `PASS (macOS arm64)` pada `2454257`. Linux runner & perangkat fisik Core i3 / Firefox / iPhone = `NOT_RUN`.
-- **Independent Codex Audit:** `PENDING_HANDOFF` (dieksekusi segera pada `2454257`).
+- **Builder Self-Test (AGY):** `PASS (macOS arm64)` pada `683a190`. Linux runner & perangkat fisik Core i3 / Firefox / iPhone = `NOT_RUN`.
+- **Independent Codex Audit:** Audit awal `2454257` (`CODEX_CP04_AUDIT_2454257.md`) menemukan `AUD-CP04-01` (S2) yang telah ditutup di `683a190`; audit ulang Codex pada `683a190` = `PENDING_REAUDIT`.
 - **Owner Gate CP04 → CP05:** `PENDING_APPROVAL`. **STOP di gate CP04** — tidak memulai CP05 (MQTT/Network/Dashboard) atau deploy sebelum tinjauan Codex dan persetujuan Owner.

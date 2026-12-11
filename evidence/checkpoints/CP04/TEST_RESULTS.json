@@ -4,15 +4,15 @@
   "title": "Virtual Hardware & Misi 2 (S06-S10)",
   "branch": "pilot/ghs-001",
   "baselineRevision": "d22783b",
-  "testedCodeRevisionFull": "24542570b8aa482284a2ebd74a76c5c2b68b99c8",
-  "testedCodeRevisionShort": "2454257",
+  "testedCodeRevisionFull": "683a1905188d2f5b8ca8db2197bd1f9ec1736f15",
+  "testedCodeRevisionShort": "683a190",
   "appVersion": "0.4.0",
   "snapshotSchemaVersion": 4,
   "costRupiah": 0,
   "verificationLayers": {
     "builderSelfTestAGY": {
       "executor": "AGY",
-      "executedAtWIB": "2026-12-11T10:26:12+07:00",
+      "executedAtWIB": "2026-12-11T10:36:18+07:00",
       "overallStatus": "PASS_MACOS_ARM64",
       "commands": [
         {
@@ -20,7 +20,7 @@
           "command": "cd app && npm run test:unit",
           "exitCode": 0,
           "status": "PASS",
-          "summary": "20/20 unit tests PASS (15 CP03-R1 + 5 CP04 S06-S10/QA08-QA13/QA36/v4 snapshot)",
+          "summary": "21/21 unit tests PASS (15 CP03-R1 + 6 CP04 including 150+ exhaustive cross-net wiring conflict tests closing AUD-CP04-01)",
           "log": "evidence/checkpoints/CP04/logs/01_unit_test.stdout.log"
         },
         {
@@ -88,7 +88,8 @@
     },
     "independentCodexTest": {
       "executor": "Codex",
-      "status": "PENDING_HANDOFF"
+      "priorAuditOn2454257": "REJECT (AUD-CP04-01 S2 5V/3.3V cross-rail conflict — closed in 683a190; report: evidence/checkpoints/CP04/CODEX_CP04_AUDIT_2454257.md)",
+      "status": "PENDING_REAUDIT_ON_683a190"
     },
     "ownerAcceptance": {
       "approver": "Owner (Adi)",

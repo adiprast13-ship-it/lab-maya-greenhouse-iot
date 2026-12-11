@@ -10,9 +10,9 @@
     "node": "v26.13.0",
     "browserVersion": "159.0.8154.58",
     "browserSource": "playwright-channel:chrome",
-    "gitSha": "2454257",
+    "gitSha": "683a190",
     "port": "4174",
-    "timestampISO": "2026-12-11T03:24:25.022Z"
+    "timestampISO": "2026-12-11T03:36:18.911Z"
   },
   "metrics": {
     "productionMutableHookExposed": false,
@@ -22,9 +22,9 @@
       "crossedCount": 8,
       "badCount": 0,
       "minDoorDegAtCrossing": 95,
-      "actualEntryMs": 1597
+      "actualEntryMs": 1615
     },
-    "reducedMotionEntryMs": 162
+    "reducedMotionEntryMs": 161
   },
   "errorsCount": 0,
   "externalRequestsCount": 0,
