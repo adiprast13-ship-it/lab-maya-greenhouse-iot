@@ -1,4 +1,4 @@
-# Known Issues & Scope Boundaries — CP05 (`f6354c4`)
+# Known Issues & Scope Boundaries — CP05 (`c0b2600`)
 
 ## 1. Temuan S0 / S1 / S2 Terbuka
 

@@ -1,6 +1,6 @@
-# Daftar Perubahan File — CP05 (`34dc5ed` → `f6354c4`)
+# Daftar Perubahan File — CP05 (`34dc5ed` → `f6354c4` → `c0b2600`)
 
-## 1. Kode Aplikasi & Pengujian (`app/` — Commits `34dc5ed` & `f6354c4`)
+## 1. Kode Aplikasi & Pengujian (`app/` — Commits `34dc5ed`, `f6354c4`, `9069837`, & `c0b2600`)
 
 | File | Jenis | Ringkasan Perubahan |
 |---|---|---|
@@ -15,6 +15,7 @@
 | `app/package.json` & `app/package-lock.json` | Ubah | Bump versi ke `0.5.0` dan penambahan script `test:e2e:cp05`. |
 | `app/tests/unit/cp05_iot_mqtt.test.js` | Baru | 5 suite unit test CP05 (`§6.6`, `QA14`–`QA19`, exact 2s cadence, wrong-topic 0-delivery & recovery, zero direct simulation read, wrong-broker disconnect cleanup, v5 snapshot provenance & resume). |
 | `app/tests/e2e/cp05.test.mjs` | Baru | Uji browser Playwright lengkap M1–M3 (`S11`–`S13`, desktop `1366×768` + mobile `360×800`, `QA14`–`QA19`, Journal IoT Report, v5 save/resume live delivery, `0` errors, `0` external requests). |
+| `app/src/scene/GreenhouseScene.js`, `app/src/config/denah3d.json`, `app/src/main.js`, `app/tests/e2e/cp03.test.mjs` | Ubah (`9069837` / `c0b2600`) | Perbaikan masukan Owner: `stageMode = 'ENTERING'` menghentikan idle orbit lobi saat `START`, interpolasi halus FOV (`36° → 53°`), penjangkaran timer pada RAF pertama (`13,4 m` mulus melewati pintu terbuka `95°` ke `z = -2,4 m`), serta asersi E2E gerak kamera Three.js aktual. |
 
 ## 2. Dokumentasi & Bukti Produksi
 

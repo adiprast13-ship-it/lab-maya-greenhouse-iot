@@ -1,6 +1,6 @@
 step=06_e2e_cp04_regression
-code_sha=f6354c4
+code_sha=c0b2600
 exit_code=0
-started_utc=2026-12-11T04:39:29Z
-finished_utc=2026-12-11T04:40:33Z
+started_utc=2026-12-11T22:17:06Z
+finished_utc=2026-12-11T22:18:11Z
 command=cd '/Volumes/ADI/Lab Maya Greenhouse/app' && TEST_PORT=4174 EVIDENCE_DIR='../evidence/checkpoints/CP05/logs/reg_cp04' npm run test:e2e:cp04

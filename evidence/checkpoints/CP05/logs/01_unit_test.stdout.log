@@ -2,32 +2,32 @@
 > greenhouse-iot-sekolah@0.5.0 test:unit
 > node --test tests/unit/*.test.js
 
-✔ State 0 starts strictly conventional: zero IoT hardware, inactive dashboard, zero digital moisture exposed (QA03, QA04) (1.210042ms)
-✔ Pump ON raises Bed A moisture & drains tank while Bed B stays isolated; Pump OFF stops flow immediately (QA05, QA06, QA36) (3.36925ms)
-✔ Moisture index & tank level strictly stay within [0, 100] and empty tank stops watering (QA06) (3.118625ms)
-✔ Virtual clock is monotonic, executes every 1s logical tick identically on acceleration, and freezes on pause (QA07) (3.072416ms)
-✔ REG-001 (GHS-SUP-001): Fresh S04 -> Away Scenario -> Forgot Scenario keeps S05 strictly LOCKED (5.389667ms)
-✔ REG-002 (GHS-SUP-001): Fresh S04 -> Forgot Scenario -> Away Scenario keeps S05 strictly LOCKED (5.86325ms)
-✔ REG-003 (GHS-SUP-001): Clicking ON and OFF immediately without media change does NOT complete practice (4.876291ms)
-✔ REG-004 (GHS-SUP-001): Media inspection + student ON watering media change + OFF + both scenarios unlocks S05 (4/4 + 6 REVIEW_REQUIRED) (2.767125ms)
-✔ REG-005 (GHS-SUP-001 + GHS-DELTA-001): Reset Simulasi clears active evidence/score, increments attemptId, archives prior journal; Reset Sesi wipes all (3.046792ms)
-✔ GHS-SUP-004: Single flow derivation handles pause, pump ON/OFF, refill, resume, empty tank, hose disconnect, paused scenarios, & CP04 extension (0.619583ms)
-✔ GHS-SUP-003: Strict snapshot validation rejects invalid booleans, inconsistent evidence, forged progression/report/score, & accepts valid resume (6.505917ms)
-✔ CP04 S06-S07: IPO Architecture rejects distractors (direct GPIO pump) & Inventory enforces MOSFET driver (QA08) (11.50425ms)
-✔ CP04 S08 (QA08, QA09): Sensor outside root zone & hose to Bed B fail with real functional consequences (5.742875ms)
-✔ CP04 S09 (QA10, QA11): Direct pump->GPIO, power short, wrong ADC pin, missing GND fail functionally; valid topology unlocks S10 (8.8945ms)
-✔ CP04 S10 (QA12, QA13, QA36): Sensor calibration, virtual driver watering to Bed A only, Bed B isolation, & Hardware Report (20/20) (7.191875ms)
-✔ CP04 Snapshot v4 Integrity: rejects forged M2 progression/wiring/calibration/score/dashboard & restores valid S10 PASSED snapshot (5.295167ms)
-✔ CP04 AUD-CP04-01 Regression (QA10): Canonical wiring + ANY cross-rail/cross-net extra wire (including PSU 5V->3V3) MUST fault & fail (2.172333ms)
-✔ CP05 Virtual MQTT Broker Engine (§6.6): connect, wrong broker/network, publish/subscribe/unsubscribe, disconnect/reconnect, & topic matching (0.91825ms)
-✔ CP05 S11 (QA14): Device configuration rejects wrong device_id, network, broker, interval; valid config unlocks S12 (4/15) (11.65375ms)
-✔ CP05 S12 (QA15, QA17, QA18): 2s telemetry cadence with 7-field payload + guided wrong-topic zero-delivery & recovery (10/15) (6.5385ms)
-✔ CP05 S13 (QA16, QA19): Dashboard starts empty, NEVER reads simulation directly, updates ONLY via broker subscribe, completes M3 (15/15) (6.405291ms)
-✔ CP05 Snapshot v5 Integrity: rejects forged M3 progression/dashboard/score/OOP controller & restores valid S13 PASSED snapshot with live broker (11.519541ms)
-✔ pilotState: COVER -> LOBBY_LOADING -> LOBBY_READY dan START idempoten (0.448959ms)
-✔ computeEntryFrame: pintu terbuka >= 80 deg sebelum kamera melintasi z=0 (1.074166ms)
-✔ pilotState S04: eksplorasi 4 komponen dan kuis dua alur tidak mereset progres saat salah (0.140667ms)
-✔ preflight: package.json dan DENAH_3D.json tersedia dan valid (0.550708ms)
+✔ State 0 starts strictly conventional: zero IoT hardware, inactive dashboard, zero digital moisture exposed (QA03, QA04) (1.388917ms)
+✔ Pump ON raises Bed A moisture & drains tank while Bed B stays isolated; Pump OFF stops flow immediately (QA05, QA06, QA36) (5.4195ms)
+✔ Moisture index & tank level strictly stay within [0, 100] and empty tank stops watering (QA06) (5.415542ms)
+✔ Virtual clock is monotonic, executes every 1s logical tick identically on acceleration, and freezes on pause (QA07) (3.25325ms)
+✔ REG-001 (GHS-SUP-001): Fresh S04 -> Away Scenario -> Forgot Scenario keeps S05 strictly LOCKED (5.583625ms)
+✔ REG-002 (GHS-SUP-001): Fresh S04 -> Forgot Scenario -> Away Scenario keeps S05 strictly LOCKED (4.189667ms)
+✔ REG-003 (GHS-SUP-001): Clicking ON and OFF immediately without media change does NOT complete practice (6.142833ms)
+✔ REG-004 (GHS-SUP-001): Media inspection + student ON watering media change + OFF + both scenarios unlocks S05 (4/4 + 6 REVIEW_REQUIRED) (2.827167ms)
+✔ REG-005 (GHS-SUP-001 + GHS-DELTA-001): Reset Simulasi clears active evidence/score, increments attemptId, archives prior journal; Reset Sesi wipes all (3.084791ms)
+✔ GHS-SUP-004: Single flow derivation handles pause, pump ON/OFF, refill, resume, empty tank, hose disconnect, paused scenarios, & CP04 extension (1.1105ms)
+✔ GHS-SUP-003: Strict snapshot validation rejects invalid booleans, inconsistent evidence, forged progression/report/score, & accepts valid resume (5.999875ms)
+✔ CP04 S06-S07: IPO Architecture rejects distractors (direct GPIO pump) & Inventory enforces MOSFET driver (QA08) (14.961125ms)
+✔ CP04 S08 (QA08, QA09): Sensor outside root zone & hose to Bed B fail with real functional consequences (5.158125ms)
+✔ CP04 S09 (QA10, QA11): Direct pump->GPIO, power short, wrong ADC pin, missing GND fail functionally; valid topology unlocks S10 (9.252667ms)
+✔ CP04 S10 (QA12, QA13, QA36): Sensor calibration, virtual driver watering to Bed A only, Bed B isolation, & Hardware Report (20/20) (5.877583ms)
+✔ CP04 Snapshot v4 Integrity: rejects forged M2 progression/wiring/calibration/score/dashboard & restores valid S10 PASSED snapshot (7.455041ms)
+✔ CP04 AUD-CP04-01 Regression (QA10): Canonical wiring + ANY cross-rail/cross-net extra wire (including PSU 5V->3V3) MUST fault & fail (2.188708ms)
+✔ CP05 Virtual MQTT Broker Engine (§6.6): connect, wrong broker/network, publish/subscribe/unsubscribe, disconnect/reconnect, & topic matching (0.801291ms)
+✔ CP05 S11 (QA14): Device configuration rejects wrong device_id, network, broker, interval; valid config unlocks S12 (4/15) (16.935834ms)
+✔ CP05 S12 (QA15, QA17, QA18): 2s telemetry cadence with 7-field payload + guided wrong-topic zero-delivery & recovery (10/15) (7.70125ms)
+✔ CP05 S13 (QA16, QA19): Dashboard starts empty, NEVER reads simulation directly, updates ONLY via broker subscribe, completes M3 (15/15) (5.847375ms)
+✔ CP05 Snapshot v5 Integrity: rejects forged M3 progression/dashboard/score/OOP controller & restores valid S13 PASSED snapshot with live broker (10.430458ms)
+✔ pilotState: COVER -> LOBBY_LOADING -> LOBBY_READY dan START idempoten (0.551541ms)
+✔ computeEntryFrame: pintu terbuka >= 80 deg sebelum kamera melintasi z=0 (1.284167ms)
+✔ pilotState S04: eksplorasi 4 komponen dan kuis dua alur tidak mereset progres saat salah (0.144917ms)
+✔ preflight: package.json dan DENAH_3D.json tersedia dan valid (0.753458ms)
 ℹ tests 26
 ℹ suites 0
 ℹ pass 26
@@ -35,4 +35,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 100.248125
+ℹ duration_ms 103.156667

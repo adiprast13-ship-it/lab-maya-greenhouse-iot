@@ -3,10 +3,10 @@
 - **Proyek:** Lab Maya Smart Greenhouse IoT (`GHS-001`)
 - **Branch:** `pilot/ghs-001`
 - **Baseline CP04 Terkunci:** `c66637e` (kode CP04 `683a190`)
-- **Revisi Kode CP05 Diuji (Immutable):** `f6354c4` (`f6354c4f98bbee19e53e35c28a0d6713e3baf789`) — `app v0.5.0` *(menutup temuan Codex `AUD-CP05-01` S1 dari audit `34dc5ed`)*
-- **Tanggal Eksekusi:** `2026-12-11` (WIB)
+- **Revisi Kode CP05 Diuji (Immutable):** `c0b2600` (`c0b2600438fe2cea707f00c142d97653c9c626fe`) — `app v0.5.0` *(mencakup penutupan `AUD-CP05-01` di `f6354c4` + perbaikan transisi kamera START melewati pintu terbuka di `9069837` / `c0b2600` sesuai masukan Owner)*
+- **Tanggal Eksekusi:** `2026-12-12` (WIB)
 - **Acuan Otoritatif:** `docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md` (Bab III, IV, VI §6.6, VII, VIII, XI, XIV, XVI `QA14`–`QA19`, XIX)
-- **Status Gate:** `READY_FOR_OWNER_APPROVAL` *(AGY 8/8 logs PASS + Codex Delta Re-Audit **`APPROVE_WITH_NOTES`** pada `f6354c4`, `0` S0–S3, `AUD-CP05-01 CLOSED`; STOP menunggu persetujuan Owner sebelum membuka CP06)*
+- **Status Gate:** `READY_FOR_OWNER_APPROVAL` *(AGY 8/8 logs PASS pada `c0b2600`; Codex Delta Re-Audit `f6354c4` **`APPROVE_WITH_NOTES`** & verifikasi delta `c0b2600` menyusul)*
 - **Biaya:** **Rp0** (100% offline virtual broker internal; `0` request jaringan eksternal)
 
 ---
@@ -36,9 +36,13 @@ Seluruh mekanisme Misi 3 dibangun di atas arsitektur CP03-R1 + CP04 tanpa mengub
    - `publishVerified` wajib dibuktikan oleh minimal 2 paket kanonis sah di `broker.messages`; `wrongTopicObservedZeroDelivery` & `wrongTopicRecovered` wajib dibuktikan oleh entri jurnal salah-topik + paket `0-delivery` diikuti paket `deliveredCount >= 1` di `broker.messages`; `dashboard.lastMessage` & `subscribeVerified` wajib cocok 1:1 (seluruh 7 field + `envelopeId` + `deliveredTo` mengandung `'dashboard-monitor'`) dengan envelope aktual di `broker.messages`.
    - Menolak pemalsuan koheren multi-field (flag + counter + topik + skor) pada snapshot fresh maupun S12/S13 (`AUD-CP05-01` CLOSED).
 
+6. **Perbaikan Transisi Kamera `START` Melewati Pintu Terbuka (Masukan Owner — `9069837` / `c0b2600`):**
+   - Akar masalah sebelumnya: `main.js` melewati `scene3d.setStageMode('ENTERING')`, sehingga `_startLoop()` terus menimpa posisi kamera kembali ke posisi lobi luar `[8, 5, 11]` hingga akhir animasi lalu melompat ke dalam.
+   - Perbaikan: `GreenhouseScene.setStageMode('ENTERING')` & `applyEntryFrame()` menghentikan idle orbit lobi seketika, menginterpolasi FOV secara halus (`36° → 53°` desktop / `52° → 64°` mobile), menyelaraskan timer animasi pada frame `requestAnimationFrame` pertama (`c0b2600`), serta menguji gerak kamera Three.js aktual di `cp03.test.mjs` (`entryCameraSpanZ: 13.4 m`, `entryMinRenderedZ: -2.4 m`, `minDoorDegAtCrossing: 95°`, `entryStageModeOk: true`).
+
 ---
 
-## 2. Ringkasan Verifikasi Builder Self-Test (AGY — Revisi Kode `f6354c4`)
+## 2. Ringkasan Verifikasi Builder Self-Test (AGY — Revisi Kode `c0b2600`)
 
 | # | Pengujian | Perintah | Exit | Hasil Aktual | Bukti Log |
 |---|---|---|---|---|---|
@@ -61,6 +65,7 @@ Seluruh mekanisme Misi 3 dibangun di atas arsitektur CP03-R1 + CP04 tanpa mengub
 4. `s13_dashboard_wrong_topic_empty.png` — S13 Dashboard dengan 4 widget tetapi subscribe `greenhouse/wrong/topic`: pompa `ON` di simulator namun semua widget tetap `Menunggu MQTT…` (`0` pesan), membuktikan `QA19`.
 5. `s13_dashboard_live_passed.png` — S13 Dashboard live menerima paket broker (`100%`, `OFF`, `CONNECTED`, `VIRTUAL_MQTT_BROKER`), skor `15/15`, Misi 3 `PASSED`, Misi 4 `AVAILABLE`.
 6. `s13_mobile_360.png` — Tata letak responsif mobile `360×800` pada S13 tanpa horizontal overflow.
+7. `s03_door_entry_passing_open_door.png` — Bukti visual kamera `START` bergerak tepat melewati kedua daun pintu kaca terbuka `95°` masuk ke lorong tengah greenhouse.
 
 ---
 
