@@ -190,6 +190,17 @@ async function run() {
       await clickPin(page, a);
       await clickPin(page, b);
     }
+
+    // AUD-CP04-01 browser regression: adding extra cross-rail wire PSU 5V <-> ESP32 3V3 MUST fault & lock S10!
+    await clickPin(page, 'psu:5V');
+    await clickPin(page, 'esp32:3V3');
+    assert.equal(await page.getAttribute('#app', 'data-wiring-valid'), 'false');
+    assert.equal(await page.isDisabled('#goto-s10-btn'), true);
+    assert.equal(await page.isVisible('#s09-feedback'), true);
+    assert.match(await page.textContent('#s09-feedback'), /5V.*3\.3V|KONFLIK/i);
+    // Remove the faulty extra wire via its wire chip -> topology recovers cleanly!
+    await page.click('.wire-chip[data-wire-id="esp32:3V3__psu:5V"]');
+
     await page.click('#btn-validate-s09');
     assert.equal(await page.getAttribute('#app', 'data-wiring-valid'), 'true');
     assert.equal(await page.getAttribute('#app', 'data-auto-score-m2'), '14');

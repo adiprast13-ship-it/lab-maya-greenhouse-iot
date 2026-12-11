@@ -92,7 +92,8 @@ export function renderWiringBoardSvg(container, { wires = [], selectedTerminal =
     const d = `M ${a.x} ${a.y} Q ${midX} ${bendY} ${b.x} ${b.y}`;
     const isFaultWire =
       Boolean(diag?.directGpioPumpFault && (w.from.startsWith('pump:') || w.to.startsWith('pump:')) && (w.from.includes('GPIO') || w.to.includes('GPIO'))) ||
-      Boolean(diag?.powerShortFault);
+      Boolean(diag?.powerShortFault || diag?.overvoltageEsp32Fault || diag?.railConflict5v3v3) ||
+      Boolean(diag?.crossNetConflicts?.includes(`${w.from} ↔ ${w.to}`));
 
     const path = svgEl('path', {
       d,

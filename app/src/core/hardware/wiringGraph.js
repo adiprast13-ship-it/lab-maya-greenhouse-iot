@@ -128,10 +128,33 @@ function getConnectedComponent(adj, start) {
   return visited;
 }
 
-const POWER_RAILS = ['psu:12V', 'psu:5V', 'esp32:3V3', 'esp32:VIN'];
+const POWER_RAILS = ['psu:12V', 'psu:5V', 'esp32:3V3', 'esp32:VIN', 'mosfet:V+', 'sensor:VCC'];
 const GND_TERMINALS = ['psu:GND', 'esp32:GND', 'sensor:GND', 'mosfet:GND'];
 const ESP32_GPIO_PINS = ['esp32:GPIO26', 'esp32:GPIO25', 'esp32:GPIO34'];
 const PUMP_TERMINALS = ['pump:PUMP+', 'pump:PUMP-'];
+
+// Canonical mutually-exclusive electrical nets (enforces zero cross-rail / cross-signal shorts!)
+const TERMINAL_NET = Object.freeze({
+  'psu:GND': 'NET_GND',
+  'esp32:GND': 'NET_GND',
+  'sensor:GND': 'NET_GND',
+  'mosfet:GND': 'NET_GND',
+  'psu:5V': 'NET_5V',
+  'esp32:VIN': 'NET_5V',
+  'esp32:3V3': 'NET_3V3',
+  'sensor:VCC': 'NET_3V3',
+  'psu:12V': 'NET_12V',
+  'mosfet:V+': 'NET_12V',
+  'sensor:AOUT': 'NET_ADC',
+  'esp32:GPIO34': 'NET_ADC',
+  'esp32:GPIO26': 'NET_GATE',
+  'mosfet:IN': 'NET_GATE',
+  'mosfet:OUT+': 'NET_PUMP_POS',
+  'pump:PUMP+': 'NET_PUMP_POS',
+  'mosfet:OUT-': 'NET_PUMP_NEG',
+  'pump:PUMP-': 'NET_PUMP_NEG',
+  'esp32:GPIO25': 'NET_SPARE_GPIO25',
+});
 
 /**
  * Evaluates full electrical topology and derives concrete functional flags consumed directly
@@ -143,7 +166,7 @@ export function evaluateWiringGraph(wires = [], placements = {}) {
   const issues = [];
   const faultCodes = [];
 
-  // 1. Detect severe safety faults FIRST (functional consequences!)
+  // 1. Detect severe power & rail conflict faults FIRST (functional consequences!)
   let powerShortFault = false;
   for (const rail of POWER_RAILS) {
     const comp = getConnectedComponent(adj, rail);
@@ -152,21 +175,40 @@ export function evaluateWiringGraph(wires = [], placements = {}) {
       break;
     }
   }
-  // Also reject 12V shorted directly into ESP32 3V3 or 5V rails or GPIO!
+
+  // 12V conflict against 5V, 3.3V, GPIO, sensor, or driver logic gate
   const net12v = getConnectedComponent(adj, 'psu:12V');
-  const overvoltageEsp32Fault =
-    net12v.has('esp32:3V3') ||
+  const railConflict12v =
+    net12v.has('psu:5V') ||
     net12v.has('esp32:VIN') ||
-    ESP32_GPIO_PINS.some((p) => net12v.has(p)) ||
-    net12v.has('sensor:VCC');
+    net12v.has('esp32:3V3') ||
+    net12v.has('sensor:VCC') ||
+    net12v.has('sensor:AOUT') ||
+    net12v.has('mosfet:IN') ||
+    ESP32_GPIO_PINS.some((p) => net12v.has(p));
+
+  // 5V conflict against 3.3V regulator rail, 3.3V sensor/ADC, GPIO, or MOSFET logic gate (AUD-CP04-01)
+  const net5v = getConnectedComponent(adj, 'psu:5V');
+  const netVin = getConnectedComponent(adj, 'esp32:VIN');
+  const combined5v = new Set([...net5v, ...netVin]);
+  const railConflict5v3v3 =
+    combined5v.has('esp32:3V3') ||
+    combined5v.has('sensor:VCC') ||
+    combined5v.has('sensor:AOUT') ||
+    combined5v.has('mosfet:IN') ||
+    ESP32_GPIO_PINS.some((p) => combined5v.has(p));
 
   if (powerShortFault) {
     faultCodes.push('POWER_SHORT');
     issues.push('BAHAYA HUBUNG SINGKAT: Jalur daya (+12V/+5V/+3V3) tersambung langsung ke GND! Proteksi memutus daya.');
   }
-  if (overvoltageEsp32Fault) {
+  if (railConflict12v) {
     faultCodes.push('ESP32_OVERVOLTAGE');
-    issues.push('TEGANGAN BERLEBIH: Rel 12V tidak boleh terhubung langsung ke pin ESP32 atau sensor 3.3V!');
+    issues.push('KONFLIK REL 12V / TEGANGAN BERLEBIH: Rel 12V tidak boleh terhubung ke rel 5V, 3.3V, pin GPIO ESP32, atau sensor!');
+  }
+  if (railConflict5v3v3) {
+    faultCodes.push('RAIL_CONFLICT_5V_3V3');
+    issues.push('KONFLIK REL 5V ↔ 3.3V: Rel 5V (PSU 5V+ / VIN) tidak boleh dihubungkan ke pin 3V3, sensor 3.3V, atau pin GPIO/ADC ESP32!');
   }
 
   // 2. Detect direct Pump -> GPIO connection (QA11 mandatory fault!)
@@ -185,13 +227,24 @@ export function evaluateWiringGraph(wires = [], placements = {}) {
     );
   }
 
-  // 3. Common Ground Reference check (all 4 electronic GND terminals on same net)
+  // 3. Universal Net-Purity Check: reject ANY unauthorized cross-net short across all 19 terminals (QA10!)
+  const crossNetConflicts = [];
+  for (const w of safeWires) {
+    const netA = TERMINAL_NET[w.from];
+    const netB = TERMINAL_NET[w.to];
+    if (netA && netB && netA !== netB) {
+      crossNetConflicts.push(`${w.from} ↔ ${w.to}`);
+    }
+  }
+  const hasCrossNetConflict = crossNetConflicts.length > 0;
+
+  // 4. Common Ground Reference check (all 4 electronic GND terminals on same pure net)
   const gndNet = getConnectedComponent(adj, 'psu:GND');
   const esp32HasGnd = gndNet.has('esp32:GND');
   const sensorHasGnd = gndNet.has('sensor:GND');
   const mosfetHasGnd = gndNet.has('mosfet:GND');
-  const commonGroundValid = esp32HasGnd && sensorHasGnd && mosfetHasGnd;
-  if (!commonGroundValid) {
+  const commonGroundValid = esp32HasGnd && sensorHasGnd && mosfetHasGnd && !powerShortFault;
+  if (!commonGroundValid && !powerShortFault) {
     const missingGnd = [];
     if (!esp32HasGnd) missingGnd.push('ESP32 GND');
     if (!sensorHasGnd) missingGnd.push('Sensor GND');
@@ -200,18 +253,19 @@ export function evaluateWiringGraph(wires = [], placements = {}) {
     issues.push(`Ground referensi belum menyatu ke PSU GND: ${missingGnd.join(', ')}.`);
   }
 
-  // 4. ESP32 Power rail check (PSU 5V -> ESP32 VIN + GND)
+  // 5. ESP32 Power rail check (PSU 5V -> ESP32 VIN + GND, zero rail conflict)
   const esp32Powered =
     !powerShortFault &&
-    !overvoltageEsp32Fault &&
+    !railConflict12v &&
+    !railConflict5v3v3 &&
     areConnected(adj, 'psu:5V', 'esp32:VIN') &&
     esp32HasGnd;
-  if (!esp32Powered && !powerShortFault && !overvoltageEsp32Fault) {
+  if (!esp32Powered && !powerShortFault && !railConflict12v && !railConflict5v3v3) {
     faultCodes.push('ESP32_NO_POWER');
     issues.push('ESP32 belum mendapat daya: hubungkan PSU 5V+ → ESP32 VIN dan GND bersama.');
   }
 
-  // 5. Sensor Power & ADC Signal check (3V3 -> VCC, AOUT -> GPIO34)
+  // 6. Sensor Power & ADC Signal check (3V3 -> VCC, AOUT -> GPIO34)
   const sensorPowered =
     esp32Powered && areConnected(adj, 'esp32:3V3', 'sensor:VCC') && sensorHasGnd;
   const sensorToGpio34 = areConnected(adj, 'sensor:AOUT', 'esp32:GPIO34');
@@ -219,7 +273,7 @@ export function evaluateWiringGraph(wires = [], placements = {}) {
     areConnected(adj, 'sensor:AOUT', 'esp32:GPIO26') ||
     areConnected(adj, 'sensor:AOUT', 'esp32:GPIO25');
   const sensorSignalValid =
-    sensorPowered && sensorToGpio34 && !sensorWrongPinFault && commonGroundValid;
+    sensorPowered && sensorToGpio34 && !sensorWrongPinFault && commonGroundValid && !hasCrossNetConflict;
 
   if (sensorWrongPinFault) {
     faultCodes.push('SENSOR_WRONG_PIN');
@@ -233,7 +287,7 @@ export function evaluateWiringGraph(wires = [], placements = {}) {
     issues.push('Sensor kelembapan belum mendapat catu daya: hubungkan ESP32 3V3 → Sensor VCC & GND.');
   }
 
-  // 6. MOSFET Driver Control, Power, and Pump Output check (QA11)
+  // 7. MOSFET Driver Control, Power, and Pump Output check (QA11)
   const mosfetInstalled = !placements || Object.keys(placements).length === 0 || placements.mosfet === 'control-box-driver';
   const driverSignalValid =
     mosfetInstalled &&
@@ -245,7 +299,8 @@ export function evaluateWiringGraph(wires = [], placements = {}) {
   const driverPowerValid =
     mosfetInstalled &&
     !powerShortFault &&
-    !overvoltageEsp32Fault &&
+    !railConflict12v &&
+    !railConflict5v3v3 &&
     areConnected(adj, 'psu:12V', 'mosfet:V+') &&
     mosfetHasGnd;
 
@@ -255,15 +310,42 @@ export function evaluateWiringGraph(wires = [], placements = {}) {
     areConnected(adj, 'mosfet:OUT-', 'pump:PUMP-') &&
     !areConnected(adj, 'mosfet:OUT+', 'mosfet:OUT-');
 
+  const crossNetSignalFault =
+    hasCrossNetConflict &&
+    !powerShortFault &&
+    !railConflict12v &&
+    !railConflict5v3v3 &&
+    !directGpioPumpFault &&
+    !sensorWrongPinFault;
+
+  if (crossNetSignalFault) {
+    faultCodes.push('CROSS_NET_WIRING_CONFLICT');
+    issues.push(
+      `Konflik jalur kabel tidak sah (${crossNetConflicts[0]}): dua net listrik berbeda tidak boleh disatukan! Lepas kabel salah tersebut.`
+    );
+  }
+
+  const hardwareFault = powerShortFault
+    ? 'POWER_SHORT'
+    : railConflict12v
+      ? 'ESP32_OVERVOLTAGE'
+      : railConflict5v3v3
+        ? 'RAIL_CONFLICT_5V_3V3'
+        : directGpioPumpFault
+          ? 'DIRECT_GPIO_OVERCURRENT'
+          : crossNetSignalFault
+            ? 'CROSS_NET_WIRING_CONFLICT'
+            : sensorWrongPinFault
+              ? 'SENSOR_WRONG_PIN'
+              : null;
+
   const driverAvailable =
     driverSignalValid &&
     driverPowerValid &&
     pumpOutputValid &&
-    !directGpioPumpFault &&
-    !powerShortFault &&
-    !overvoltageEsp32Fault;
+    !hardwareFault;
 
-  if (!directGpioPumpFault) {
+  if (!directGpioPumpFault && !powerShortFault && !railConflict12v && !railConflict5v3v3) {
     if (!driverSignalValid) {
       faultCodes.push('DRIVER_SIGNAL_MISSING');
       issues.push('Sinyal kendali driver belum tersambung: hubungkan ESP32 GPIO26 → Driver MOSFET IN.');
@@ -278,19 +360,12 @@ export function evaluateWiringGraph(wires = [], placements = {}) {
     }
   }
 
-  const hardwareFault = powerShortFault
-    ? 'POWER_SHORT'
-    : overvoltageEsp32Fault
-      ? 'ESP32_OVERVOLTAGE'
-      : directGpioPumpFault
-        ? 'DIRECT_GPIO_OVERCURRENT'
-        : null;
-
   const wiringValid =
     esp32Powered &&
     commonGroundValid &&
     sensorSignalValid &&
     driverAvailable &&
+    !hasCrossNetConflict &&
     !hardwareFault;
 
   return {
@@ -306,7 +381,10 @@ export function evaluateWiringGraph(wires = [], placements = {}) {
     driverAvailable,
     directGpioPumpFault,
     powerShortFault,
-    overvoltageEsp32Fault,
+    overvoltageEsp32Fault: railConflict12v,
+    railConflict5v3v3,
+    hasCrossNetConflict,
+    crossNetConflicts,
     hardwareFault,
     wireCount: safeWires.length,
     faultCodes,

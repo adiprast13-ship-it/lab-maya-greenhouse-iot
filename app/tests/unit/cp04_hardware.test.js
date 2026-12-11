@@ -5,6 +5,7 @@ import {
   EXPECTED_PLACEMENTS,
   REQUIRED_COMPONENT_IDS,
   SCENES,
+  WIRING_TERMINALS,
   createGreenhouseStore,
   evaluateWiringGraph,
   readVirtualSoilSensor,
@@ -344,4 +345,55 @@ test('CP04 Snapshot v4 Integrity: rejects forged M2 progression/wiring/calibrati
   assert.equal(resumed.state.wiring.valid, true);
   assert.equal(resumed.state.calibration.valid, true);
   assert.equal(resumed.state.journal.hardwareReport.autoScoreM2, '20/20');
+});
+
+test('CP04 AUD-CP04-01 Regression (QA10): Canonical wiring + ANY cross-rail/cross-net extra wire (including PSU 5V->3V3) MUST fault & fail', () => {
+  const canonicalEdges = CANONICAL_WIRING_PAIRS.map(([from, to]) => ({ from, to }));
+  assert.equal(evaluateWiringGraph(canonicalEdges, EXPECTED_PLACEMENTS).wiringValid, true);
+
+  // Explicit named adversarial conflicts required by Codex AUD-CP04-01
+  const namedConflicts = [
+    ['psu:5V', 'esp32:3V3', 'RAIL_CONFLICT_5V_3V3'],
+    ['psu:5V', 'sensor:VCC', 'RAIL_CONFLICT_5V_3V3'],
+    ['psu:5V', 'esp32:GPIO34', 'RAIL_CONFLICT_5V_3V3'],
+    ['psu:12V', 'psu:5V', 'ESP32_OVERVOLTAGE'],
+    ['psu:12V', 'esp32:3V3', 'ESP32_OVERVOLTAGE'],
+    ['psu:12V', 'esp32:GPIO26', 'ESP32_OVERVOLTAGE'],
+    ['psu:5V', 'psu:GND', 'POWER_SHORT'],
+    ['esp32:3V3', 'esp32:GND', 'POWER_SHORT'],
+    ['esp32:GPIO26', 'pump:PUMP+', 'DIRECT_GPIO_OVERCURRENT'],
+    ['esp32:3V3', 'esp32:GPIO34', 'CROSS_NET_WIRING_CONFLICT'],
+    ['esp32:GPIO34', 'esp32:GPIO26', 'SENSOR_WRONG_PIN'],
+    ['mosfet:OUT+', 'mosfet:OUT-', 'CROSS_NET_WIRING_CONFLICT'],
+    ['mosfet:OUT+', 'psu:12V', 'CROSS_NET_WIRING_CONFLICT'],
+    ['esp32:GPIO25', 'esp32:GPIO26', 'CROSS_NET_WIRING_CONFLICT'],
+  ];
+  for (const [a, b, expectedFault] of namedConflicts) {
+    const diag = evaluateWiringGraph([...canonicalEdges, { from: a, to: b }], EXPECTED_PLACEMENTS);
+    assert.equal(diag.wiringValid, false, `Expected wiringValid=false for extra wire ${a}<->${b}`);
+    assert.equal(diag.driverAvailable, false, `Expected driverAvailable=false for extra wire ${a}<->${b}`);
+    assert.equal(diag.hardwareFault, expectedFault, `Unexpected fault for ${a}<->${b}: ${diag.hardwareFault}`);
+    assert.ok(diag.issues.length > 0);
+  }
+
+  // Exhaustive brute-force test across ALL 171 unordered terminal pairs:
+  // ONLY pairs within the same valid net (like redundant GND-to-GND) may stay valid;
+  // EVERY cross-net pair MUST fail with wiringValid=false & non-null fault!
+  const gndSet = new Set(['psu:GND', 'esp32:GND', 'sensor:GND', 'mosfet:GND']);
+  const ids = WIRING_TERMINALS.map((t) => t.id);
+  let crossNetTested = 0;
+  for (let i = 0; i < ids.length; i++) {
+    for (let j = i + 1; j < ids.length; j++) {
+      const a = ids[i];
+      const b = ids[j];
+      const isCanonical = CANONICAL_WIRING_PAIRS.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+      const isSameGndNet = gndSet.has(a) && gndSet.has(b);
+      if (isCanonical || isSameGndNet) continue;
+      crossNetTested += 1;
+      const diag = evaluateWiringGraph([...canonicalEdges, { from: a, to: b }], EXPECTED_PLACEMENTS);
+      assert.equal(diag.wiringValid, false, `Exhaustive QA10 failure: cross-net wire ${a}<->${b} passed!`);
+      assert.ok(diag.faultCodes.length > 0 && diag.issues.length > 0, `Missing diagnostic fault for ${a}<->${b}`);
+    }
+  }
+  assert.ok(crossNetTested >= 150, `Expected >=150 cross-net adversarial pairs tested, got ${crossNetTested}`);
 });
