@@ -1,2 +1,0 @@
-PASS: 14 independent cases + threshold comparison + bed independence + silence/recovery + telemetry snapshots.
-NOT_RUN: application, physical greenhouse, WebGL, browser/device, and classroom acceptance.
