@@ -6,8 +6,8 @@
 - **Branch Aktif:** `pilot/ghs-001`
 - **Revisi Kode Terkini (CP03-R1 Hardening):** `155177b` (`155177bdb28751a33e23fa836948ca477649ad0c`) — `app v0.3.0`
 - **Master Blueprint Acuan:** `docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md` (SHA256 `c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef`)
-- **Status Gate Aktif:** **`CP03-R1 CODEX APPROVE_WITH_NOTES (E2E INDEPENDEN BLOCKED_SANDBOX_EPERM) — MENUNGGU TINJAUAN SUPERVISOR & PERSETUJUAN OWNER`**
-- **Status CP04 (Virtual Hardware):** **`HOLD`** — Dilarang memulai implementasi CP04, MQTT, OOP runtime, Bed B, atau dashboard aktif sebelum Supervisor meninjau bukti CP03-R1 dan Owner menyetujui pembukaan gate.
+- **Status Gate Aktif:** **`CP03-R1 APPROVED BY OWNER (2026-12-11 09:58 WIB) — CP04 VIRTUAL HARDWARE (MISI 2) SEDANG DIEKSEKUSI`**
+- **Status CP04 (Virtual Hardware):** **`IN_PROGRESS`** — Disetujui Owner untuk dikerjakan (`S06`–`S10`). MQTT (`CP05`), OOP runtime (`CP06`), Bed B aktif (`CP12`), dan dashboard aktif tetap terkunci (`LOCKED`).
 
 ---
 
@@ -18,7 +18,7 @@
 | **1. Builder Self-Test** | **AGY** | `155177b` (`app v0.3.0`) | **PASS (macOS arm64)** | Unit `15/15`, Build QA + E2E GPU Disposal (`478/20 -> 0/0`), Build Produksi (`3.3M`, `0` `__GHS_CP03__`, `0` `innerHTML`), E2E Produksi default + `CHROME_EXECUTABLE` override (`0` error, `0` external req), Harness Resilience (`strictPort` + cleanup on browser fail), Demo Walkthrough MP4 (`1.8 MB`), Fixture Validator (`14/14`). Linux runner: `NOT_RUN` (tidak ada Docker/Linux runner lokal tanpa biaya). Perangkat fisik Intel Core i3 / Firefox / iPhone Safari: `NOT_RUN`. |
 | **2. Independent Codex Test** | **Codex** (`codex-cli 0.162.1`, `gpt-5.6-sol`, `-s workspace-write`) | `155177b` | **APPROVE_WITH_NOTES** *(Unit/Build/Fixture PASS; E2E `NOT_RUN / BLOCKED_SANDBOX_EPERM`)* | Unit `15/15` PASS, Build produksi `520ms` PASS (`0` `__GHS_CP03__`, `0` `innerHTML`), Fixture `14/14` PASS, JSON & `ffprobe` MP4 (`38,84s`) PASS, `git diff 155177b..HEAD -- app/` = `0`. E2E independen **`NOT_RUN`** (`listen EPERM: operation not permitted 127.0.0.1:4174` dari sandbox macOS Seatbelt). Laporan penuh: `evidence/checkpoints/CP03-R1/CODEX_CP03_R1_AUDIT.md`. |
 | **3. Supervisor Static Review** | **Supervisor** | `155177b` | **PENDING_REVIEW** | Menunggu tinjauan bundel bukti `evidence/checkpoints/CP03-R1/` dan hasil handoff Codex. |
-| **4. Owner Acceptance** | **Owner (Adi)** | `155177b` | **PENDING_APPROVAL** | Menunggu keputusan buka gate CP03-R1 sebelum CP04 boleh dimulai. |
+| **4. Owner Acceptance** | **Owner (Adi)** | `4483f05` (kode `155177b`) | **APPROVED + NON-SANDBOX E2E PASS (`2026-12-11 09:58 WIB`)** | Owner menjalankan independen `TEST_PORT=4174 npm run test:e2e` pada terminal macOS di luar sandbox (`PASS`, `productionMutableHookExposed: false`, `0` error, `0` external req, `harnessResilience: PASS`; log `09_owner_independent_e2e.log`) dan memberikan persetujuan eksplisit (`Owner Approve`) untuk membuka **CP04 Virtual Hardware (Misi 2)**. |
 
 ---
 
@@ -27,7 +27,7 @@
 | ID Temuan | Severity | Sumber | Status Terkini (`155177b`) | Bukti Utama |
 |---|---|---|---|---|
 | **GHS-SUP-001** | S1 | Supervisor Mandate | **CLOSED (AGY & Codex verified)** | Provenance `ACTORS` (`STUDENT` / `SIMULATOR_SCENARIO` / `SYSTEM`); `REG-001`..`REG-005` PASS di unit store (AGY & Codex `15/15`) & browser E2E AGY; video `cp03_r1_walkthrough.mp4`. |
-| **GHS-SUP-002** | S2 | Supervisor Mandate | **CLOSED (AGY) / PARTIAL (Codex runtime `BLOCKED_SANDBOX_EPERM`)** | Desain & kode `harness.mjs` diverifikasi lengkap oleh Codex (Playwright Chromium default, `CHROME_EXECUTABLE`, strict port, cleanup, `EVIDENCE_DIR`, metadata) & PASS 100% di AGY; namun runtime E2E di sandbox Codex terblokir `listen EPERM` (`AUD-CP03R1-01`). Memerlukan rerun E2E di lingkungan yang mengizinkan bind localhost sebelum CP04 dibuka. |
+| **GHS-SUP-002** | S2 | Supervisor Mandate | **CLOSED (AGY + Codex design + Owner Non-Sandbox E2E PASS)** | Desain & kode `harness.mjs` diverifikasi Codex; runtime E2E lulus 100% pada AGY (default + `CHROME_EXECUTABLE` + resilience) dan pada rerun independen non-sandbox Owner (`4483f05`, menutup `AUD-CP03R1-01`). |
 | **GHS-SUP-003** | S2 | Supervisor Mandate | **CLOSED (AGY & Codex verified — within offline client boundary)** | `schemaVersion = 3`, strict boolean/type/range/evidence/progression/report/score validator, `SNAPSHOT_POLICY.md`, produksi `0` `__GHS_CP03__` hook diverifikasi independen oleh Codex (`npm run build` + `grep`). |
 | **GHS-SUP-004** | S2 | Supervisor Mandate | **CLOSED (AGY & Codex verified)** | Single `deriveWaterFlowState()` di `app/src/core/simulation/flowModel.js` + interface ekstensi CP04; seluruh 7 skenario pause/refill/resume/tank-empty/hose/paused-scenario PASS independen di unit test Codex (`15/15`). |
 | **GHS-DELTA-001** | S3 | Codex Delta Audit | **CLOSED (AGY & Codex verified)** | `attemptId` + `archived: true` pada entri S04/S05 lama saat `Reset Simulasi` (tidak dihitung ulang); `Reset Sesi` menghapus 100% identitas & journal. |
@@ -47,5 +47,6 @@
 - `CP01` (Learning Design Lock): **APPROVED_LOCKED** (`2026-12-08 15:17 WIB`)
 - `CP02` (Master World Design Lock — Opsi D): **APPROVED_LOCKED** (`2026-12-08 14:28 WIB`)
 - `CP03` (Core Simulation Misi 1 — baseline `1cc8703`): **HISTORICAL — SUPERSEDED BY CP03-R1 GATE**
-- `CP03-R1` (Learning Integrity & Reproducibility Hardening — `155177b`): **AGY SELF-TEST PASS + CODEX INDEPENDENT AUDIT `APPROVE_WITH_NOTES` (Unit/Build/Fixture PASS; E2E `NOT_RUN / BLOCKED_SANDBOX_EPERM`) — PENDING SUPERVISOR REVIEW & OWNER APPROVAL**
-- `CP04`–`CP15`: **HOLD / LOCKED** (tidak dimulai sebelum persetujuan CP03-R1)
+- `CP03-R1` (Learning Integrity & Reproducibility Hardening — `155177b` / `4483f05`): **APPROVED BY OWNER (`2026-12-11 09:58 WIB`; AGY PASS + Codex `APPROVE_WITH_NOTES`)**
+- `CP04` (Virtual Hardware — Misi 2 `S06`–`S10`): **IN_PROGRESS**
+- `CP05`–`CP15`: **LOCKED**
