@@ -1,9 +1,9 @@
-# Known Issues & Scope Boundaries — CP05 (`34dc5ed`)
+# Known Issues & Scope Boundaries — CP05 (`f6354c4`)
 
 ## 1. Temuan S0 / S1 / S2 Terbuka
 
 - **S0 (Blocker):** `0`
-- **S1 (Critical):** `0`
+- **S1 (Critical):** `0` *(Temuan Codex `AUD-CP05-01` pada `34dc5ed` telah ditutup di `f6354c4` — validasi penuh `broker.messages` + jurnal salah-topik + 6 regresi pemalsuan koheren PASS)*
 - **S2 (Major):** `0`
 
 ## 2. Catatan & Cakupan Terbuka (S3 / `NOT_RUN`)

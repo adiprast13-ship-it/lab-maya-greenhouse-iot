@@ -1,6 +1,6 @@
-# Daftar Perubahan File — CP05 (`34dc5ed`)
+# Daftar Perubahan File — CP05 (`34dc5ed` → `f6354c4`)
 
-## 1. Kode Aplikasi & Pengujian (`app/` — Commit `34dc5ed`)
+## 1. Kode Aplikasi & Pengujian (`app/` — Commits `34dc5ed` & `f6354c4`)
 
 | File | Jenis | Ringkasan Perubahan |
 |---|---|---|
@@ -18,6 +18,6 @@
 
 ## 2. Dokumentasi & Bukti Produksi
 
-- `evidence/checkpoints/CP05/{REPORT.md,TEST_RESULTS.json,CHANGED_FILES.md,KNOWN_ISSUES.md,environment.txt,logs/*,screenshots/*}`
+- `evidence/checkpoints/CP05/{REPORT.md,TEST_RESULTS.json,CHANGED_FILES.md,KNOWN_ISSUES.md,CODEX_CP05_AUDIT_34dc5ed.md,environment.txt,logs/*,screenshots/*}`
 - `CHECKPOINT_REPORTS/CP05-IOT-MQTT-2026-12-11.md`
 - `docs/production/{CURRENT_STATUS.md,SNAPSHOT_POLICY.md,CHECKPOINT_REGISTRY.md,CHECKPOINT_REGISTRY.json}`

@@ -3,10 +3,10 @@
 - **Proyek:** Lab Maya Smart Greenhouse IoT (`GHS-001`)
 - **Branch:** `pilot/ghs-001`
 - **Baseline CP04 Terkunci:** `c66637e` (kode CP04 `683a190`)
-- **Revisi Kode CP05 Diuji (Immutable):** `34dc5ed` (`34dc5ed862b86ee3f0e26d66ca706896fae69f04`) — `app v0.5.0`
+- **Revisi Kode CP05 Diuji (Immutable):** `f6354c4` (`f6354c4f98bbee19e53e35c28a0d6713e3baf789`) — `app v0.5.0` *(menutup temuan Codex `AUD-CP05-01` S1 dari audit `34dc5ed`)*
 - **Tanggal Eksekusi:** `2026-12-11` (WIB)
 - **Acuan Otoritatif:** `docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md` (Bab III, IV, VI §6.6, VII, VIII, XI, XIV, XVI `QA14`–`QA19`, XIX)
-- **Status Gate:** `READY_FOR_CODEX_INDEPENDENT_AUDIT` *(Menunggu audit independen Codex + persetujuan Owner sebelum membuka CP06 Algorithm & OOP Runtime)*
+- **Status Gate:** `READY_FOR_CODEX_REAUDIT` *(Audit awal `34dc5ed` diarsipkan di `CODEX_CP05_AUDIT_34dc5ed.md`; menunggu Delta Re-Audit Codex pada `f6354c4` + persetujuan Owner sebelum membuka CP06)*
 - **Biaya:** **Rp0** (100% offline virtual broker internal; `0` request jaringan eksternal)
 
 ---
@@ -31,16 +31,18 @@ Seluruh mekanisme Misi 3 dibangun di atas arsitektur CP03-R1 + CP04 tanpa mengub
    - Siswa memilih keempat widget wajib (`moisture`, `pump`, `connection`, `timestamp`) lalu menghubungkan klien dashboard ke `mqtt://lab-broker` melalui `subscribe topic`.
    - **Strict Broker-Only Provenance (`QA19`):** Widget dashboard **tidak pernah** membaca langsung nilai `bedA.moistureIndex` atau `bedA.pump.on` dari simulation engine; seluruh nilai berasal eksklusif dari `applyBrokerEnvelopeToDashboard()` (`provenance: 'VIRTUAL_MQTT_BROKER'`). Terbukti di unit test & browser E2E: saat pompa dimatikan di simulator, widget tetap menampilkan `ON` sampai broker mengirimkan paket 2 detik berikutnya (`OFF`, `sequence + 1`), dan saat dashboard subscribe topik salah, seluruh widget menampilkan `Menunggu MQTT…` (`0` pesan).
    - Menghasilkan **IoT Configuration Report & MQTT Communication Log** pada Engineering Journal (`M3.status = 'PASSED'`, `M4.status = 'AVAILABLE'`, `controller.mode === 'NONE'`).
-5. **Snapshot Schema v5 (`app/src/core/storage/localSession.js`, `greenhouseStore.js`):**
-   - Schema dinaikkan ke `v5` (penolakan deterministik snapshot v1–v4) dengan validasi ketat struktur `network`, `broker`, `telemetry`, `dashboard`, provenance `dashboard.lastMessage`, progression gate `S11`–`S13`, skor `autoScoreM3`, serta pemulihan penuh langganan broker aktif saat resume sesi.
+5. **Snapshot Schema v5 & Penutupan `AUD-CP05-01` (`app/src/core/storage/localSession.js`, `greenhouseStore.js`):**
+   - Schema `v5` (penolakan deterministik v1–v4) menegakkan prasyarat berjenjang M2 → S11 → S12 → S13 dan memverifikasi ulang seluruh entri `broker.messages` (schema ketat, tepat 7 field kanonis, sequence monotonik `+1`, cadence `>= 2s`, `publishTimeSec <= clock.nowSec`).
+   - `publishVerified` wajib dibuktikan oleh minimal 2 paket kanonis sah di `broker.messages`; `wrongTopicObservedZeroDelivery` & `wrongTopicRecovered` wajib dibuktikan oleh entri jurnal salah-topik + paket `0-delivery` diikuti paket `deliveredCount >= 1` di `broker.messages`; `dashboard.lastMessage` & `subscribeVerified` wajib cocok 1:1 (seluruh 7 field + `envelopeId` + `deliveredTo` mengandung `'dashboard-monitor'`) dengan envelope aktual di `broker.messages`.
+   - Menolak pemalsuan koheren multi-field (flag + counter + topik + skor) pada snapshot fresh maupun S12/S13 (`AUD-CP05-01` CLOSED).
 
 ---
 
-## 2. Ringkasan Verifikasi Builder Self-Test (AGY — Revisi Kode `34dc5ed`)
+## 2. Ringkasan Verifikasi Builder Self-Test (AGY — Revisi Kode `f6354c4`)
 
 | # | Pengujian | Perintah | Exit | Hasil Aktual | Bukti Log |
 |---|---|---|---|---|---|
-| 1 | Unit & Store Integrity | `cd app && npm run test:unit` | `0` | **PASS (`26/26` tes, `96 ms`)** — 15 CP03-R1 + 6 CP04 + 5 CP05 (`§6.6`, `QA14`–`QA19`, wrong-broker cleanup, v5 snapshot provenance) | `logs/01_unit_test.stdout.log` |
+| 1 | Unit & Store Integrity | `cd app && npm run test:unit` | `0` | **PASS (`26/26` tes, `99 ms`)** — 15 CP03-R1 + 6 CP04 + 5 CP05 (termasuk 6 regresi pemalsuan koheren `AUD-CP05-01`) | `logs/01_unit_test.stdout.log` |
 | 2 | Build QA (`VITE_ENABLE_QA_HOOK=true`) | `cd app && npm run build:qa` | `0` | **PASS** | `logs/02_build_qa.stdout.log` |
 | 3 | E2E QA Lifecycle & GPU Disposal | `TEST_PORT=4174 npm run test:e2e:qa` | `0` | **PASS** — `478 geometries / 20 textures -> 0 / 0`, `rebuiltOk: true` | `logs/03_e2e_qa_hooks.stdout.log` |
 | 4 | Production Student Build | `cd app && npm run build` | `0` | **PASS** — `24` modules, `dist/ = 3.4M`, `0` `__GHS_CP03__` | `logs/04_build_prod.stdout.log` |

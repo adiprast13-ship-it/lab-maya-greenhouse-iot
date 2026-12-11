@@ -1,6 +1,6 @@
 step=07_e2e_cp03_regression
-code_sha=34dc5ed
+code_sha=f6354c4
 exit_code=0
-started_utc=2026-12-11T04:24:50Z
-finished_utc=2026-12-11T04:25:53Z
+started_utc=2026-12-11T04:40:35Z
+finished_utc=2026-12-11T04:41:37Z
 command=cd '/Volumes/ADI/Lab Maya Greenhouse/app' && TEST_PORT=4174 EVIDENCE_DIR='../evidence/checkpoints/CP05/logs/reg_cp03' npm run test:e2e

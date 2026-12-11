@@ -1,7 +1,7 @@
 # Kebijakan Snapshot & Batas Kepercayaan Offline (`GHS-SUP-003`)
 
 - **Proyek:** Lab Maya Smart Greenhouse IoT (`GHS-001`)
-- **Berlaku sejak:** CP03-R1 (`v3`) → CP04 (`app v0.4.0`, `683a190`, `v4`) → diperluas CP05 (`app v0.5.0`, revisi kode `34dc5ed`, `v5`)
+- **Berlaku sejak:** CP03-R1 (`v3`) → CP04 (`app v0.4.0`, `683a190`, `v4`) → diperluas CP05 (`app v0.5.0`, revisi kode `f6354c4`, `v5`, termasuk penutupan `AUD-CP05-01`)
 - **Schema Aktif:** `schemaVersion = 5` (`STORAGE_KEY = "ghs_smart_greenhouse_session_v1"`)
 
 ## 1. Kebijakan Schema & Validasi Ketat (`validateSnapshotSchema`)
@@ -18,7 +18,7 @@ Setiap snapshot yang dibaca dari `localStorage` wajib lulus seluruh validasi ket
    - Pada `S00`–`S12`, wajib berlaku `dashboard.active === false` (dashboard baru boleh aktif di `S13` setelah siswa menambahkan widget dan menghubungkan broker).
    - Pada seluruh cakupan CP05 (`S00`–`S13`), wajib berlaku `controller.mode === 'NONE'` (runtime OOP CP06 tetap dikunci).
    - Seluruh klaim Misi 2 (`architectureValid`, `inventoryValid`, `installationValid`, `wiringValid`, `calibrationValid`, `actuatorTestPassed`, `autoScoreM2`, `M2.status = PASSED`, `M3.status = AVAILABLE`) diverifikasi ulang langsung terhadap data `design.ipoSlots`, `hardware.selectedComponents`, `hardware.placements`, `wiring.connections`, dan `calibration.{dryAdc, wetAdc}`!
-   - Seluruh klaim Misi 3 (`networkConfigValid`, `publishVerified`, `wrongTopicObservedZeroDelivery`, `wrongTopicRecovered`, `dashboardBuiltValid`, `subscribeVerified`, `autoScoreM3`, `M3.status = PASSED`, `M4.status = AVAILABLE`) diverifikasi ulang langsung terhadap konfigurasi jaringan, `telemetry.publishTopic === 'greenhouse/bed-a/telemetry'`, kelengkapan 4 widget dashboard, `dashboard.subscribedTopic`, dan provenance `dashboard.lastMessage.provenance === 'VIRTUAL_MQTT_BROKER'`!
+   - Seluruh klaim Misi 3 (`networkConfigValid`, `publishVerified`, `wrongTopicObservedZeroDelivery`, `wrongTopicRecovered`, `dashboardBuiltValid`, `subscribeVerified`, `autoScoreM3`, `M3.status = PASSED`, `M4.status = AVAILABLE`) diverifikasi ulang langsung terhadap prasyarat M2 `PASSED`, konfigurasi jaringan, validasi penuh setiap entri `broker.messages` (7 field kanonis, sequence monotonik `+1`, cadence `>= 2s`, `publishTimeSec <= clock.nowSec`), bukti jurnal salah-topik + transisi `0-delivery -> deliveredCount >= 1`, serta pencocokan 1:1 seluruh 7 field `dashboard.lastMessage` terhadap envelope `dashboard-monitor` pada `broker.messages`!
 4. **Konsistensi Urutan Evidence Praktik:**
    - `studentManualPumpOffAfterOnDone === true` ditolak jika `studentManualPumpOnDone !== true`.
    - `studentManualWateringChangedMedia === true` ditolak jika `studentManualPumpOnDone !== true`.

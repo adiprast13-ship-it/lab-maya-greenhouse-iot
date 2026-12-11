@@ -4,15 +4,15 @@
   "title": "IoT, Virtual MQTT Broker & Dashboard Builder (Misi 3: S11-S13)",
   "branch": "pilot/ghs-001",
   "baselineRevision": "c66637e",
-  "testedCodeRevisionFull": "34dc5ed862b86ee3f0e26d66ca706896fae69f04",
-  "testedCodeRevisionShort": "34dc5ed",
+  "testedCodeRevisionFull": "f6354c4f98bbee19e53e35c28a0d6713e3baf789",
+  "testedCodeRevisionShort": "f6354c4",
   "appVersion": "0.5.0",
   "snapshotSchemaVersion": 5,
   "costRupiah": 0,
   "verificationLayers": {
     "builderSelfTestAGY": {
       "executor": "AGY",
-      "executedAtWIB": "2026-12-11T11:26:23+07:00",
+      "executedAtWIB": "2026-12-11T11:41:37+07:00",
       "overallStatus": "PASS_MACOS_ARM64",
       "commands": [
         {
@@ -20,7 +20,7 @@
           "command": "cd app && npm run test:unit",
           "exitCode": 0,
           "status": "PASS",
-          "summary": "26/26 unit tests PASS (15 CP03-R1 + 6 CP04 + 5 CP05 covering §6.6 broker, QA14-QA19, wrong-broker cleanup, & v5 snapshot integrity)",
+          "summary": "26/26 unit tests PASS (15 CP03-R1 + 6 CP04 + 5 CP05 including 6 coherent snapshot forgery regression checks closing AUD-CP05-01)",
           "log": "evidence/checkpoints/CP05/logs/01_unit_test.stdout.log"
         },
         {
@@ -81,7 +81,7 @@
           "command": "cd app && TEST_PORT=4174 npm run test:e2e",
           "exitCode": 0,
           "status": "PASS",
-          "summary": "Full CP03-R1 regression PASS (productionMutableHookExposed: false, warpReport 12 frames / 0 bad / 95deg, REG-001..005, XSS, modal focus, harnessResilience: PASS)",
+          "summary": "Full CP03-R1 regression PASS (productionMutableHookExposed: false, warpReport 12 frames / 8 crossed / 0 bad / 95deg, REG-001..005, XSS, modal focus, harnessResilience: PASS)",
           "log": "evidence/checkpoints/CP05/logs/07_e2e_cp03_regression.stdout.log"
         },
         {
@@ -103,8 +103,9 @@
     },
     "independentCodexTest": {
       "executor": "Codex",
-      "status": "PENDING",
-      "note": "To be executed immediately after CP05 documentation & evidence commit."
+      "priorAuditOn34dc5ed": "REJECT (AUD-CP05-01 S1 coherent snapshot forgery of M3 publishVerified/wrongTopicRecovered without broker.messages — fixed in f6354c4; archived at evidence/checkpoints/CP05/CODEX_CP05_AUDIT_34dc5ed.md)",
+      "status": "PENDING_REAUDIT_ON_f6354c4",
+      "note": "Delta Re-Audit on f6354c4 to be executed immediately after evidence commit."
     },
     "ownerAcceptance": {
       "approver": "Owner (Adi)",
