@@ -122,9 +122,23 @@
       ]
     },
     "independentCodexTest": {
-      "executor": "Codex",
-      "status": "PENDING_HANDOFF",
-      "note": "Not yet executed on 155177b. Must never inherit PASS from AGY self-test."
+      "executor": "Codex (codex-cli 0.162.1, gpt-5.6-sol, sandbox workspace-write)",
+      "executedAtWIB": "2026-12-11T09:24:27+07:00",
+      "overallVerdict": "APPROVE_WITH_NOTES",
+      "report": "evidence/checkpoints/CP03-R1/CODEX_CP03_R1_AUDIT.md",
+      "commands": [
+        { "command": "git diff 155177b..HEAD -- app/", "exitCode": 0, "status": "PASS", "summary": "0 code changes after 155177b" },
+        { "command": "cd app && npm run test:unit", "exitCode": 0, "status": "PASS", "summary": "15/15 unit & regression tests PASS" },
+        { "command": "cd app && npm run build", "exitCode": 0, "status": "PASS", "summary": "17 modules transformed in 520ms" },
+        { "command": "grep -rn '__GHS_CP03__' app/dist/", "exitCode": 1, "status": "PASS", "summary": "0 matches in production dist/" },
+        { "command": "grep -rn 'innerHTML' app/src/", "exitCode": 1, "status": "PASS", "summary": "0 matches in app/src/" },
+        { "command": "cd app && TEST_PORT=4174 EVIDENCE_DIR='../evidence/checkpoints/CP03-R1' npm run test:e2e", "exitCode": 1, "status": "NOT_RUN", "summary": "BLOCKED_SANDBOX_EPERM: Cannot bind 127.0.0.1:4174: listen EPERM: operation not permitted (macOS Seatbelt sandbox)" },
+        { "command": "python3 Greenhouse_IoT_Starter_v0.1/qa/validate_fixture.py", "exitCode": 0, "status": "PASS", "summary": "14 independent cases PASS" },
+        { "command": "ffprobe evidence/checkpoints/CP03-R1/screenshots/cp03_r1_walkthrough.mp4", "exitCode": 0, "status": "PASS", "summary": "H.264 1280x720 25fps 38.84s 1,847,363 bytes" }
+      ],
+      "residualNotes": [
+        "AUD-CP03R1-01 (S2 test execution environment): Independent E2E NOT_RUN / BLOCKED_SANDBOX_EPERM; rerun E2E in localhost-capable environment before Owner unlocks CP04"
+      ]
     },
     "supervisorStaticReview": {
       "reviewer": "Supervisor",
@@ -143,12 +157,13 @@
     "Classroom pilot acceptance"
   ],
   "findingsDisposition": {
-    "GHS-SUP-001": "CLOSED_BY_AGY_PENDING_REVIEW",
-    "GHS-SUP-002": "CLOSED_BY_AGY_PENDING_REVIEW",
-    "GHS-SUP-003": "CLOSED_WITHIN_OFFLINE_BOUNDARY_PENDING_REVIEW",
-    "GHS-SUP-004": "CLOSED_BY_AGY_PENDING_REVIEW",
-    "GHS-DELTA-001": "CLOSED_BY_AGY_PENDING_REVIEW",
-    "GHS-REV-004": "CLOSED_BY_AGY_PENDING_REVIEW",
-    "GHS-REV-007": "OPEN_NOT_RUN_HARDWARE_OS_SCOPE"
+    "GHS-SUP-001": "CLOSED_VERIFIED_AGY_AND_CODEX",
+    "GHS-SUP-002": "CLOSED_BY_AGY_PARTIAL_INDEPENDENT_CODEX_RUNTIME_EPERM",
+    "GHS-SUP-003": "CLOSED_VERIFIED_AGY_AND_CODEX_WITHIN_OFFLINE_BOUNDARY",
+    "GHS-SUP-004": "CLOSED_VERIFIED_AGY_AND_CODEX",
+    "GHS-DELTA-001": "CLOSED_VERIFIED_AGY_AND_CODEX",
+    "GHS-REV-004": "CLOSED_VERIFIED_AGY_AND_CODEX",
+    "GHS-REV-007": "OPEN_NOT_RUN_HARDWARE_OS_SCOPE",
+    "AUD-CP03R1-01": "OPEN_ENV_LIMIT_INDEPENDENT_E2E_SANDBOX_EPERM"
   }
 }

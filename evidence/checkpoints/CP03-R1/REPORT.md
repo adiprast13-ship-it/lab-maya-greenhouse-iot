@@ -6,7 +6,7 @@
 - **Baseline Kode Pra-Hardening:** `1cc8703` (dokumentasi sebelumnya `b1d8b25` / `3e83212`; `git diff 1cc8703..3e83212 -- app/` = `0` perubahan)
 - **Revisi Kode Teruji (Immutable Code Commit):** **`155177b`** (`155177bdb28751a33e23fa836948ca477649ad0c`) — `app v0.3.0`
 - **Executor:** AGY | **Independent Reviewer:** Codex | **Final Approval:** Owner
-- **Status Gate Saat Ini:** **AGY Builder Self-Test PASS (`155177b`)** → **Handoff ke Codex untuk verifikasi independen** → **STOP sebelum CP04 menunggu tinjauan Supervisor & persetujuan Owner**
+- **Status Gate Saat Ini:** **AGY Builder Self-Test PASS (`155177b`)** + **Codex Independent Audit `APPROVE_WITH_NOTES`** (Unit `15/15` PASS, Build `520ms` PASS, Fixture `14/14` PASS, `0` S0/S1; E2E independen **`NOT_RUN / BLOCKED_SANDBOX_EPERM`**) → **STOP sebelum CP04 menunggu tinjauan Supervisor & persetujuan Owner**
 - **Biaya Tambahan:** **Rp0**
 
 ---
@@ -28,7 +28,7 @@
 | Peran / Lapisan | Revisi Kode | Status | Keterangan |
 |---|---|---|---|
 | **Builder Self-Test (AGY)** | `155177b` | **PASS (macOS arm64)** | 8/8 perintah verifikasi lulus (`exit_code=0`, log tersimpan di `logs/`). Linux runner & perangkat fisik Core i3/Firefox/iPhone berstatus `NOT_RUN`. |
-| **Independent Codex Test** | `155177b` | **PENDING_HANDOFF** | Belum dijalankan; tidak pernah diklaim PASS dari eksekusi AGY. Akan diperbarui setelah Codex menyelesaikan verifikasi independen di workspace writable. |
+| **Independent Codex Test** | `155177b` | **APPROVE_WITH_NOTES** *(Unit/Build/Fixture PASS; E2E `NOT_RUN / BLOCKED_SANDBOX_EPERM`)* | Codex (`-s workspace-write`) memverifikasi independen `npm run test:unit` (`15/15` PASS), `npm run build` (`520ms` PASS, `0` `__GHS_CP03__`, `0` `innerHTML`), `validate_fixture.py` (`14/14` PASS), dan kode `GHS-SUP-001/003/004`, `GHS-DELTA-001`, `GHS-REV-004` (`CLOSED`). E2E independen terblokir sandbox (`listen EPERM`) → dicatat jujur `NOT_RUN` (`AUD-CP03R1-01`). Laporan penuh: `evidence/checkpoints/CP03-R1/CODEX_CP03_R1_AUDIT.md`. |
 | **Supervisor Static Review** | `155177b` | **PENDING_REVIEW** | Menunggu tinjauan bundel `evidence/checkpoints/CP03-R1/`. |
 | **Owner Acceptance** | `155177b` | **PENDING_APPROVAL** | Menunggu persetujuan sebelum CP04 boleh dibuka. |
 
@@ -77,4 +77,5 @@ Seluruh stdout, stderr, exit code, dan timestamp tersimpan di `evidence/checkpoi
 - Tidak ada fitur CP04 penuh (wiring/ESP32 runtime), MQTT, OOP runtime, Bed B aktif, atau dashboard aktif yang dimulai.
 - Preview Owner pada port `4173` tidak diganggu (seluruh uji menggunakan `TEST_PORT=4174` dan `4175`).
 - Folder arsip `evidence/checkpoints/CP03/` dan proyek `/Volumes/ADI/Lab_Maya_HACCP_K3` tidak dimodifikasi (`0` diff).
-- Langkah berikutnya: **Handoff ke Codex** untuk menjalankan verifikasi independen pada revisi `155177b`, lalu **STOP** menunggu tinjauan Supervisor dan persetujuan Owner.
+- Laporan audit independen Codex diarsipkan di `evidence/checkpoints/CP03-R1/CODEX_CP03_R1_AUDIT.md` dan `CHECKPOINT_REPORTS/CODEX-CP03-R1-AUDIT-2026-12-11.md`.
+- Langkah berikutnya: **STOP** menunggu tinjauan Supervisor, rerun E2E independen pada lingkungan yang mengizinkan bind localhost bila disyaratkan Owner/Supervisor, dan persetujuan formal Owner sebelum membuka CP04.
