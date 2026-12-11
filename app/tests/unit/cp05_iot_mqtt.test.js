@@ -370,6 +370,66 @@ test('CP05 Snapshot v5 Integrity: rejects forged M3 progression/dashboard/score/
   forgedProv.dashboard.lastMessage.provenance = 'DIRECT_SIMULATION_ENGINE';
   assert.equal(validateSnapshotSchema(forgedProv).ok, false);
 
+  // 5c. AUD-CP05-01 Regression: Coherent forgery of publishVerified (flag + topic + count + seq + score) on fresh snapshot without broker.messages MUST FAIL!
+  const freshStore = createGreenhouseStore();
+  const freshSnap = freshStore.exportSnapshot();
+  const forgedFreshPub = structuredClone(freshSnap);
+  forgedFreshPub.missions.M3.publishVerified = true;
+  forgedFreshPub.telemetry.publishTopic = CANONICAL_TELEMETRY_TOPIC;
+  forgedFreshPub.telemetry.publishedCount = 2;
+  forgedFreshPub.telemetry.sequence = 2;
+  forgedFreshPub.assessment.autoScoreM3 = 3;
+  assert.equal(validateSnapshotSchema(forgedFreshPub).ok, false, 'AUD-CP05-01: Coherent forged publishVerified on fresh snapshot MUST be rejected');
+
+  // 5d. AUD-CP05-01 Regression: Coherent forgery of wrongTopicRecovered (both booleans + score) on fresh snapshot without broker/journal evidence MUST FAIL!
+  const forgedFreshRec = structuredClone(freshSnap);
+  forgedFreshRec.missions.M3.wrongTopicObservedZeroDelivery = true;
+  forgedFreshRec.missions.M3.wrongTopicRecovered = true;
+  forgedFreshRec.assessment.autoScoreM3 = 3;
+  assert.equal(validateSnapshotSchema(forgedFreshRec).ok, false, 'AUD-CP05-01: Coherent forged wrongTopicRecovered on fresh snapshot MUST be rejected');
+
+  // 5e. AUD-CP05-01 Regression: Coherent forgery of publishVerified & wrongTopicRecovered on a legitimate S12 (network-valid) snapshot with empty broker.messages MUST FAIL!
+  const s12Base = createGreenhouseStore();
+  completeM1AndM2ToPassed(s12Base);
+  s12Base.proceedToS11();
+  s12Base.configureAndConnectDeviceNetwork({
+    deviceId: CANONICAL_DEVICE_ID,
+    network: VALID_VIRTUAL_NETWORK,
+    brokerUrl: VALID_BROKER_URL,
+    intervalSec: 2,
+  });
+  s12Base.proceedToS12();
+  const s12Snap = s12Base.exportSnapshot();
+
+  const forgedS12Pub = structuredClone(s12Snap);
+  forgedS12Pub.missions.M3.publishVerified = true;
+  forgedS12Pub.telemetry.publishTopic = CANONICAL_TELEMETRY_TOPIC;
+  forgedS12Pub.telemetry.publishedCount = 2;
+  forgedS12Pub.telemetry.sequence = 2;
+  forgedS12Pub.assessment.autoScoreM3 = 7; // 4 net + 3 pub
+  assert.equal(validateSnapshotSchema(forgedS12Pub).ok, false, 'AUD-CP05-01: Forged publishVerified on valid S12 snapshot with empty broker.messages MUST be rejected');
+
+  const forgedS12Rec = structuredClone(s12Snap);
+  forgedS12Rec.missions.M3.wrongTopicObservedZeroDelivery = true;
+  forgedS12Rec.missions.M3.wrongTopicRecovered = true;
+  forgedS12Rec.assessment.autoScoreM3 = 7; // 4 net + 3 recovery
+  assert.equal(validateSnapshotSchema(forgedS12Rec).ok, false, 'AUD-CP05-01: Forged wrongTopicRecovered on valid S12 snapshot without broker zero->recovered delivery MUST be rejected');
+
+  // 5f. AUD-CP05-01 Regression: Coherent forgery of dashboard subscribeVerified/dashboardBuiltValid without dashboard-monitor envelopes in broker.messages MUST FAIL!
+  const forgedDashDelivery = structuredClone(validSnap);
+  forgedDashDelivery.broker.messages = forgedDashDelivery.broker.messages.map((m) => ({
+    ...m,
+    deliveredTo: m.deliveredTo.filter((id) => id !== 'dashboard-monitor'),
+    deliveredCount: m.deliveredTo.filter((id) => id !== 'dashboard-monitor').length,
+  }));
+  assert.equal(validateSnapshotSchema(forgedDashDelivery).ok, false, 'AUD-CP05-01: Dashboard claims without matching dashboard-monitor broker envelopes MUST be rejected');
+
+  // 5g. AUD-CP05-01 Regression: Forged broker.messages with violated 2s cadence (same publish_time_s) MUST FAIL!
+  const forgedBadCadence = structuredClone(validSnap);
+  forgedBadCadence.broker.messages[1].publishTimeSec = forgedBadCadence.broker.messages[0].publishTimeSec;
+  forgedBadCadence.broker.messages[1].payload.publish_time_s = forgedBadCadence.broker.messages[0].publishTimeSec;
+  assert.equal(validateSnapshotSchema(forgedBadCadence).ok, false, 'AUD-CP05-01: Broker messages violating 2s cadence MUST be rejected');
+
   // 6. Valid S13 PASSED snapshot restores cleanly & resumes live MQTT delivery on next 2s tick!
   const resumed = createGreenhouseStore();
   assert.equal(resumed.restoreSnapshot(validSnap), true);

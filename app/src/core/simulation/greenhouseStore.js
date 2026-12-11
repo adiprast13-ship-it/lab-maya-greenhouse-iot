@@ -179,6 +179,16 @@ const PRE_IOT_SCENES = new Set([
 const VALID_PHASES = new Set(Object.values(S03_PHASES));
 const VALID_ACTORS = new Set(Object.values(ACTORS));
 const VALID_WEAKNESS_IDS = new Set(MANUAL_WEAKNESS_OPTIONS.map((o) => o.id));
+const BROKER_MAX_LOG_ENTRIES = 200;
+const CANONICAL_TELEMETRY_KEYS = Object.freeze([
+  'device_id',
+  'moisture_index',
+  'pump',
+  'sensor_valid',
+  'sample_time_s',
+  'publish_time_s',
+  'sequence',
+]);
 const VALID_M1_STATUSES = new Set(['AVAILABLE', 'IN_PROGRESS', 'REVIEW_REQUIRED']);
 const VALID_M2_STATUSES = new Set(['LOCKED', 'AVAILABLE', 'IN_PROGRESS', 'PASSED']);
 const VALID_M3_STATUSES = new Set(['LOCKED', 'AVAILABLE', 'IN_PROGRESS', 'PASSED']);
@@ -385,7 +395,7 @@ export function validateSnapshotSchema(snap) {
   ) {
     return { ok: false, reason: 'Struktur network tidak valid.' };
   }
-  if (!brk || typeof brk !== 'object' || !isStrictBool(brk.connected) || !Array.isArray(brk.messages) || brk.messages.length > 100) {
+  if (!brk || typeof brk !== 'object' || !isStrictBool(brk.connected) || !Array.isArray(brk.messages) || brk.messages.length > BROKER_MAX_LOG_ENTRIES) {
     return { ok: false, reason: 'Struktur broker tidak valid.' };
   }
   if (
@@ -580,7 +590,7 @@ export function validateSnapshotSchema(snap) {
     return { ok: false, reason: 'Evidence M2 palsu: actuatorTestPassed=true tanpa uji penyiraman driver valid.' };
   }
 
-  // Re-verify M3 structural claims directly against network/telemetry/dashboard state
+  // Re-verify M3 structural claims directly against network/telemetry/dashboard state (preliminary checks; broker-log proof follows journal validation)
   const netCheck = validateDeviceNetworkConfig({
     deviceId: net.deviceId,
     network: net.networkName,
@@ -590,26 +600,15 @@ export function validateSnapshotSchema(snap) {
   if (m3.networkConfigValid && !netCheck.valid) {
     return { ok: false, reason: 'Evidence M3 palsu: networkConfigValid=true namun konfigurasi jaringan tidak valid.' };
   }
-  if (m3.publishVerified && (tel.publishTopic !== CANONICAL_TELEMETRY_TOPIC || tel.publishedCount < 2)) {
-    return { ok: false, reason: 'Evidence M3 palsu: publishVerified=true tanpa >=2 paket pada topik kanonis.' };
-  }
-  if (m3.wrongTopicRecovered && !m3.wrongTopicObservedZeroDelivery) {
-    return { ok: false, reason: 'Evidence M3 palsu: wrongTopicRecovered=true tanpa bukti 0 delivery pada topik salah.' };
-  }
-  if (m3.dashboardBuiltValid) {
-    const dashCheck = validateDashboardCompleteness(dash);
-    if (!dashCheck.valid || dash.subscribedTopic !== CANONICAL_TELEMETRY_TOPIC) {
-      return { ok: false, reason: 'Evidence M3 palsu: dashboardBuiltValid=true namun 4 widget/subscribe broker tidak lengkap.' };
-    }
-  }
-  if (m3.subscribeVerified && (dash.receivedCount < 2 || dash.subscribedTopic !== CANONICAL_TELEMETRY_TOPIC || !dash.lastMessage || dash.lastMessage.provenance !== 'VIRTUAL_MQTT_BROKER')) {
-    return { ok: false, reason: 'Evidence M3 palsu: subscribeVerified=true tanpa penerimaan broker pada topik kanonis.' };
-  }
   if (dash.lastMessage !== null) {
     const lm = dash.lastMessage;
     if (
       typeof lm !== 'object' ||
       lm.provenance !== 'VIRTUAL_MQTT_BROKER' ||
+      !isStrictInt(lm.envelopeId) ||
+      lm.envelopeId < 1 ||
+      !isStrictStr(lm.topic) ||
+      !isValidMqttTopicName(lm.topic) ||
       !isStrictStr(lm.device_id) ||
       !(lm.moisture_index === null || isStrictNum(lm.moisture_index)) ||
       (lm.pump !== 'ON' && lm.pump !== 'OFF') ||
@@ -648,7 +647,202 @@ export function validateSnapshotSchema(snap) {
     }
   }
 
-  // Progression gates consistency (reject forged scene jumps across S00..S10!)
+  // AUD-CP05-01: Strict M3 prerequisite chain + full broker.messages schema/cadence/delivery/journal proof!
+  const hasAnyM3Activity =
+    m3.networkConfigValid ||
+    m3.publishVerified ||
+    m3.wrongTopicObservedZeroDelivery ||
+    m3.wrongTopicRecovered ||
+    m3.dashboardBuiltValid ||
+    m3.subscribeVerified ||
+    m3.reportGenerated ||
+    m3.status !== 'LOCKED' ||
+    net.configured ||
+    net.connected ||
+    brk.connected ||
+    brk.messages.length > 0 ||
+    tel.publishedCount > 0 ||
+    tel.sequence > 0 ||
+    dash.receivedCount > 0 ||
+    dash.active ||
+    dash.connected ||
+    dash.lastMessage !== null;
+  if (hasAnyM3Activity && m2.status !== 'PASSED') {
+    return { ok: false, reason: 'Evidence/aktivitas M3 ilegal sebelum Misi 2 PASSED.' };
+  }
+
+  const hasAnyMqttEvidence =
+    m3.publishVerified ||
+    m3.wrongTopicObservedZeroDelivery ||
+    m3.wrongTopicRecovered ||
+    m3.dashboardBuiltValid ||
+    m3.subscribeVerified ||
+    tel.publishedCount > 0 ||
+    tel.sequence > 0 ||
+    brk.messages.length > 0;
+  if (hasAnyMqttEvidence && (!m3.networkConfigValid || !netCheck.valid || snap.worldState < 2)) {
+    return { ok: false, reason: 'Evidence MQTT M3 palsu sebelum konfigurasi jaringan S11 sah & World State 2.' };
+  }
+
+  const hasAnyDashboardActivity =
+    m3.dashboardBuiltValid ||
+    m3.subscribeVerified ||
+    dash.active ||
+    dash.connected ||
+    dash.receivedCount > 0 ||
+    dash.lastMessage !== null;
+  if (hasAnyDashboardActivity && (!m3.publishVerified || !m3.wrongTopicRecovered)) {
+    return { ok: false, reason: 'Aktivitas dashboard S13 ilegal sebelum publish 2s & wrong-topic recovery S12 sah.' };
+  }
+
+  // Validate EVERY broker log envelope strictly (schema, 7 canonical payload fields, monotonic seq, >=2s cadence)
+  if (tel.sequence !== tel.publishedCount) {
+    return { ok: false, reason: 'Inkonsistensi telemetry: sequence tidak cocok dengan publishedCount.' };
+  }
+  const expectedLogLen = Math.min(tel.publishedCount, BROKER_MAX_LOG_ENTRIES);
+  if (brk.messages.length !== expectedLogLen) {
+    return { ok: false, reason: 'Evidence broker.messages tidak konsisten dengan telemetry.publishedCount.' };
+  }
+  let prevEnvId = 0;
+  let prevSeq = 0;
+  let prevPubTime = null;
+  for (const msg of brk.messages) {
+    if (
+      !msg ||
+      typeof msg !== 'object' ||
+      !isStrictInt(msg.envelopeId) ||
+      msg.envelopeId <= prevEnvId ||
+      msg.publisherId !== 'esp32-bed-a' ||
+      !isStrictStr(msg.topic) ||
+      !isValidMqttTopicName(msg.topic) ||
+      !isStrictInt(msg.publishTimeSec) ||
+      msg.publishTimeSec < 0 ||
+      msg.publishTimeSec > snap.clock.nowSec ||
+      !isStrictInt(msg.deliveredCount) ||
+      msg.deliveredCount < 0 ||
+      !Array.isArray(msg.deliveredTo) ||
+      msg.deliveredTo.length !== msg.deliveredCount ||
+      !msg.deliveredTo.every((id) => id === 's12-monitor' || id === 'dashboard-monitor') ||
+      !msg.payload ||
+      typeof msg.payload !== 'object'
+    ) {
+      return { ok: false, reason: 'Entri broker.messages tidak memenuhi schema ketat.' };
+    }
+    const p = msg.payload;
+    const pKeys = Object.keys(p);
+    if (pKeys.length !== CANONICAL_TELEMETRY_KEYS.length || !CANONICAL_TELEMETRY_KEYS.every((k) => Object.prototype.hasOwnProperty.call(p, k))) {
+      return { ok: false, reason: 'Payload broker.messages tidak memiliki tepat 7 field kanonis.' };
+    }
+    if (
+      p.device_id !== CANONICAL_DEVICE_ID ||
+      !(p.moisture_index === null || (isStrictNum(p.moisture_index) && p.moisture_index >= 0 && p.moisture_index <= 100)) ||
+      (p.pump !== 'ON' && p.pump !== 'OFF') ||
+      !isStrictBool(p.sensor_valid) ||
+      !isStrictInt(p.sample_time_s) ||
+      p.sample_time_s < 0 ||
+      !isStrictInt(p.publish_time_s) ||
+      p.publish_time_s !== msg.publishTimeSec ||
+      p.sample_time_s > p.publish_time_s ||
+      !isStrictInt(p.sequence) ||
+      p.sequence < 1
+    ) {
+      return { ok: false, reason: 'Nilai field payload broker.messages tidak valid.' };
+    }
+    if (prevSeq > 0 && p.sequence !== prevSeq + 1) {
+      return { ok: false, reason: 'Urutan sequence broker.messages tidak monotonik (+1).' };
+    }
+    if (prevPubTime !== null && msg.publishTimeSec - prevPubTime < REQUIRED_TELEMETRY_INTERVAL_SEC) {
+      return { ok: false, reason: 'Interval publish broker.messages melanggar cadence minimal 2 detik.' };
+    }
+    prevEnvId = msg.envelopeId;
+    prevSeq = p.sequence;
+    prevPubTime = msg.publishTimeSec;
+  }
+  if (brk.messages.length > 0 && brk.messages[brk.messages.length - 1].payload.sequence !== tel.sequence) {
+    return { ok: false, reason: 'Sequence terakhir broker.messages tidak cocok dengan telemetry.sequence.' };
+  }
+
+  // Re-verify publishVerified directly from validated canonical broker envelopes
+  const canonicalBrokerMsgs = brk.messages.filter(
+    (m) => m.topic === CANONICAL_TELEMETRY_TOPIC && m.payload.device_id === CANONICAL_DEVICE_ID && m.payload.sensor_valid === true
+  );
+  if (m3.publishVerified && (tel.publishTopic !== CANONICAL_TELEMETRY_TOPIC || tel.publishedCount < 2 || canonicalBrokerMsgs.length < 2)) {
+    return { ok: false, reason: 'Evidence M3 palsu: publishVerified=true tanpa >=2 paket kanonis sah di broker.messages.' };
+  }
+
+  // Re-verify wrongTopicObservedZeroDelivery & wrongTopicRecovered from journal + zero-delivery -> recovered broker envelopes
+  const wrongTopicJournal = snap.journal.entries.find(
+    (e) =>
+      e.actor === ACTORS.STUDENT &&
+      (e.eventType === 'MQTT_WRONG_TOPIC_SUBSCRIBED' ||
+        (e.eventType === 'DASHBOARD_SUBSCRIBED' && e.detail.includes('topik tidak cocok')))
+  );
+  const zeroDelivIdx = wrongTopicJournal
+    ? brk.messages.findIndex(
+        (m) => m.topic === CANONICAL_TELEMETRY_TOPIC && m.deliveredCount === 0 && m.publishTimeSec >= wrongTopicJournal.timeSec
+      )
+    : -1;
+  if (m3.wrongTopicObservedZeroDelivery && zeroDelivIdx < 0) {
+    return { ok: false, reason: 'Evidence M3 palsu: wrongTopicObservedZeroDelivery=true tanpa riwayat salah topik & paket 0-delivery di broker.messages.' };
+  }
+  const recoveredMsgIdx =
+    zeroDelivIdx >= 0
+      ? brk.messages.findIndex(
+          (m, idx) =>
+            idx > zeroDelivIdx &&
+            m.topic === CANONICAL_TELEMETRY_TOPIC &&
+            m.deliveredCount >= 1 &&
+            m.payload.sequence > brk.messages[zeroDelivIdx].payload.sequence &&
+            m.publishTimeSec >= brk.messages[zeroDelivIdx].publishTimeSec + REQUIRED_TELEMETRY_INTERVAL_SEC
+        )
+      : -1;
+  if (m3.wrongTopicRecovered && (!m3.wrongTopicObservedZeroDelivery || zeroDelivIdx < 0 || recoveredMsgIdx < 0)) {
+    return { ok: false, reason: 'Evidence M3 palsu: wrongTopicRecovered=true tanpa bukti 0-delivery lalu delivery pulih pada broker.messages.' };
+  }
+
+  // Re-verify dashboard delivery & lastMessage directly against broker.messages envelopes delivered to dashboard-monitor
+  const dashDeliveredMsgs = brk.messages.filter((m) => m.deliveredTo.includes('dashboard-monitor'));
+  const dashCanonicalMsgs = dashDeliveredMsgs.filter((m) => m.topic === CANONICAL_TELEMETRY_TOPIC);
+  if (dash.receivedCount > 0 && dashDeliveredMsgs.length < Math.min(dash.receivedCount, BROKER_MAX_LOG_ENTRIES)) {
+    return { ok: false, reason: 'Evidence dashboard palsu: receivedCount melebihi paket yang diterima dashboard-monitor di broker.messages.' };
+  }
+  if (dash.lastMessage !== null) {
+    const lm = dash.lastMessage;
+    const matchedEnv = brk.messages.find(
+      (m) =>
+        m.envelopeId === lm.envelopeId &&
+        m.topic === lm.topic &&
+        m.deliveredTo.includes('dashboard-monitor') &&
+        m.payload.device_id === lm.device_id &&
+        m.payload.sequence === lm.sequence &&
+        m.payload.pump === lm.pump &&
+        m.payload.moisture_index === lm.moisture_index &&
+        m.payload.sensor_valid === lm.sensor_valid &&
+        m.payload.sample_time_s === lm.sample_time_s &&
+        m.payload.publish_time_s === lm.publish_time_s
+    );
+    if (!matchedEnv) {
+      return { ok: false, reason: 'Evidence dashboard palsu: lastMessage tidak cocok dengan envelope dashboard-monitor di broker.messages.' };
+    }
+  }
+  if (m3.dashboardBuiltValid) {
+    const dashCheck = validateDashboardCompleteness(dash);
+    if (!dashCheck.valid || dash.subscribedTopic !== CANONICAL_TELEMETRY_TOPIC || dashCanonicalMsgs.length < 2) {
+      return { ok: false, reason: 'Evidence M3 palsu: dashboardBuiltValid=true tanpa 4 widget & >=2 paket kanonis di broker.messages.' };
+    }
+  }
+  if (
+    m3.subscribeVerified &&
+    (dash.receivedCount < 2 ||
+      dash.subscribedTopic !== CANONICAL_TELEMETRY_TOPIC ||
+      dashCanonicalMsgs.length < 2 ||
+      !dash.lastMessage ||
+      dash.lastMessage.provenance !== 'VIRTUAL_MQTT_BROKER')
+  ) {
+    return { ok: false, reason: 'Evidence M3 palsu: subscribeVerified=true tanpa penerimaan broker kanonis sah di broker.messages.' };
+  }
+
+  // Progression gates consistency (reject forged scene jumps across S00..S13!)
   const identityClean = snap.journal.studentIdentity.trim();
   const allZonesOk = m1.inspectedZones.bedA && m1.inspectedZones.tank && m1.inspectedZones.pumpStation;
   const val = computeM1ValidationFromRecord(m1);
@@ -766,7 +960,7 @@ export function createGreenhouseStore({
   params = DEFAULT_MOISTURE_PARAMS,
 } = {}) {
   const clock = createVirtualClock(0);
-  const broker = createVirtualMqttBroker({ maxLogEntries: 80 });
+  const broker = createVirtualMqttBroker({ maxLogEntries: BROKER_MAX_LOG_ENTRIES });
   let activeManualStartMoisture = params.initialMoistureBedA;
   let activeManualStartBand = classifySoilVisual(params.initialMoistureBedA, params).band;
 
@@ -1073,7 +1267,7 @@ export function createGreenhouseStore({
     const moistureVal = sensorValid && reading.calibratedPct !== null ? reading.calibratedPct : null;
     const sampleTime = nowSec > 0 ? Math.max(0, nowSec - 1) : 0;
 
-    state.telemetry.sequence += 1;
+    const nextSeq = state.telemetry.sequence + 1;
     const payload = {
       device_id: state.network.deviceId,
       moisture_index: moistureVal,
@@ -1081,12 +1275,13 @@ export function createGreenhouseStore({
       sensor_valid: sensorValid,
       sample_time_s: sampleTime,
       publish_time_s: nowSec,
-      sequence: state.telemetry.sequence,
+      sequence: nextSeq,
     };
 
     const res = broker.publish('esp32-bed-a', state.telemetry.publishTopic, payload, nowSec);
     if (!res.ok) return null;
 
+    state.telemetry.sequence = nextSeq;
     state.telemetry.lastPublishTimeSec = nowSec;
     state.telemetry.lastPayload = res.envelope.payload;
     state.telemetry.publishedCount += 1;
@@ -2140,6 +2335,11 @@ export function createGreenhouseStore({
     if (state.telemetry.monitorSubTopic && !mqttTopicMatches(clean, state.telemetry.monitorSubTopic)) {
       state.missions.M3.wrongTopicActive = true;
       state.missions.M3.wrongTopicStartPubCount = state.telemetry.publishedCount;
+      addJournal(
+        'MQTT_WRONG_TOPIC_SUBSCRIBED',
+        `Topik publish (${clean}) tidak cocok dengan subscriber monitor (${state.telemetry.monitorSubTopic}) — broker terhubung namun pesan tidak akan diterima.`,
+        ACTORS.STUDENT
+      );
     }
     recomputeM3AutoScore();
     return { ok: true, topic: clean };
