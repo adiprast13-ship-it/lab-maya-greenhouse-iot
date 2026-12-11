@@ -6,8 +6,8 @@
 - **Branch Aktif:** `pilot/ghs-001`
 - **Revisi Kode Terkini (CP04 Virtual Hardware):** `683a190` (`683a1905188d2f5b8ca8db2197bd1f9ec1736f15`) — `app v0.4.0`
 - **Master Blueprint Acuan:** `docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md` (SHA256 `c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef`)
-- **Status Gate Aktif:** **`CP04 VIRTUAL HARDWARE CODEX APPROVE_WITH_NOTES (683a190, 0 S0–S2 TERBUKA) — STOP DI GATE CP04 MENUNGGU PERSETUJUAN OWNER`**
-- **Status CP05–CP15:** **`LOCKED`** — Dilarang memulai CP05 (IoT & MQTT), dashboard aktif, OOP runtime, atau deploy sebelum gate CP04 ditinjau Codex dan disetujui Owner.
+- **Status Gate Aktif:** **`CP04 APPROVED_CLOSED BY OWNER (2026-12-11 11:06 WIB) — CP05 IoT & MQTT (MISI 3: S11–S13) SEDANG DIEKSEKUSI`**
+- **Status CP06–CP15:** **`LOCKED`** — Dilarang memulai CP06 (Algorithm & OOP Runtime), CP07 (Faults), atau deploy sebelum gate CP05 diverifikasi Codex dan disetujui Owner.
 
 ---
 
@@ -48,5 +48,6 @@
 - `CP02` (Master World Design Lock — Opsi D): **APPROVED_LOCKED** (`2026-12-08 14:28 WIB`)
 - `CP03` (Core Simulation Misi 1 — baseline `1cc8703`): **HISTORICAL — SUPERSEDED BY CP03-R1 GATE**
 - `CP03-R1` (Learning Integrity & Reproducibility Hardening — `155177b` / `4483f05` / `d22783b`): **APPROVED_CLOSED (`2026-12-11 09:58 WIB`; AGY PASS + Codex `APPROVE_WITH_NOTES` + Owner Non-Sandbox E2E PASS)**
-- `CP04` (Virtual Hardware — Misi 2 `S06`–`S10`, kode `683a190`, `app v0.4.0`): **AGY SELF-TEST PASS (`21/21` unit, GPU `0/0`, build `3.4M`, E2E CP04 + regresi CP03-R1 PASS) + CODEX RE-AUDIT `APPROVE_WITH_NOTES` (`0` S0–S2 terbuka; E2E Codex `NOT_RUN / BLOCKED_SANDBOX_EPERM`) — STOP DI GATE CP04 MENUNGGU PERSETUJUAN OWNER**
-- `CP05`–`CP15`: **LOCKED** (STOP di gate CP04!)
+- `CP04` (Virtual Hardware — Misi 2 `S06`–`S10`, kode `683a190` / `61ca87e`, `app v0.4.0`): **APPROVED_CLOSED (`2026-12-11 11:06 WIB`; AGY PASS + Codex Delta Re-Audit `APPROVE_WITH_NOTES`, 0 S0–S2 + Owner Approve)**
+- `CP05` (IoT & MQTT — Misi 3 `S11`–`S13`): **IN_PROGRESS**
+- `CP06`–`CP15`: **LOCKED**

@@ -104,7 +104,9 @@
     },
     "ownerAcceptance": {
       "approver": "Owner (Adi)",
-      "status": "PENDING_APPROVAL"
+      "status": "APPROVED",
+      "approvedAtWIB": "2026-12-11T11:06:45+07:00",
+      "note": "Owner granted explicit Gate CP04 approval ('1. Approve Owner, 2. Approve dan lanjutkan') opening CP05 IoT & MQTT."
     }
   },
   "notRunScope": [

@@ -57,7 +57,8 @@
     {
       "id": "CP04",
       "name": "Virtual Hardware (Misi 2: S06-S10)",
-      "status": "CODEX_APPROVE_WITH_NOTES_PENDING_OWNER_APPROVAL",
+      "status": "APPROVED_CLOSED",
+      "approvedAtWIB": "2026-12-11T11:06:45+07:00",
       "dependsOn": ["CP03-R1"],
       "testedCodeRevision": "683a1905188d2f5b8ca8db2197bd1f9ec1736f15",
       "testedCodeRevisionShort": "683a190",
@@ -65,13 +66,13 @@
       "verificationLayers": {
         "builderSelfTestAGY": "PASS_MACOS_ARM64",
         "independentCodexTest": "APPROVE_WITH_NOTES_UNIT_BUILD_ADVERSARIAL_FIXTURE_PASS_E2E_BLOCKED_SANDBOX_EPERM",
-        "ownerAcceptance": "PENDING_APPROVAL"
+        "ownerAcceptance": "APPROVED_2026-12-11T11:06:45+07:00"
       },
       "codexAuditReport": "evidence/checkpoints/CP04/CODEX_CP04_REAUDIT_683a190.md",
       "evidence": "evidence/checkpoints/CP04/REPORT.md",
       "testResults": "evidence/checkpoints/CP04/TEST_RESULTS.json"
     },
-    { "id": "CP05", "name": "IoT and MQTT (Misi 3)", "status": "LOCKED" },
+    { "id": "CP05", "name": "IoT and MQTT (Misi 3: S11-S13)", "status": "IN_PROGRESS", "dependsOn": ["CP04"] },
     { "id": "CP06", "name": "Algorithm and OOP Runtime (Misi 4)", "status": "LOCKED" },
     { "id": "CP07", "name": "Fault and Debugging (Misi 5)", "status": "LOCKED" },
     { "id": "CP08", "name": "Vertical Slice Acceptance (Bed A)", "status": "LOCKED" },
