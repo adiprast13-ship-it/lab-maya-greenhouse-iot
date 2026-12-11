@@ -151,6 +151,9 @@ async function run() {
         crossedCount: Number(d.doorCrossedCount),
         badCount: Number(d.doorBadCrossings),
         minDoorDegAtCrossing: Number(d.doorMinDeg),
+        entryCameraSpanZ: Number(d.entryCameraSpanZ),
+        entryMinRenderedZ: Number(d.entryMinRenderedZ),
+        entryStageModeOk: d.entryStageModeOk === 'true',
         actualEntryMs: Number(d.actualEntryMs),
       };
     });
@@ -159,6 +162,9 @@ async function run() {
     assert.ok(warpReport.crossedCount > 0);
     assert.equal(warpReport.badCount, 0);
     assert.ok(warpReport.minDoorDegAtCrossing >= 80);
+    assert.equal(warpReport.entryStageModeOk, true, '3D scene stageMode MUST switch to ENTERING during START transition');
+    assert.ok(warpReport.entryCameraSpanZ >= 8, `Actual Three.js camera must glide from exterior through door into interior (spanZ=${warpReport.entryCameraSpanZ})`);
+    assert.ok(warpReport.entryMinRenderedZ <= -1.8, `Actual Three.js camera must enter interior aisle (minZ=${warpReport.entryMinRenderedZ})`);
     metrics.warpReport = warpReport;
 
     await assertHotspotsDisjoint(page, 'S03 Explore 1366');

@@ -539,6 +539,10 @@ function render() {
   const crossedFrames = entryTrace.filter((f) => f.z <= 0);
   const badCrossings = crossedFrames.filter((f) => f.doorDeg < 80);
   const minDoorAtCross = crossedFrames.length ? Math.min(...crossedFrames.map((f) => f.doorDeg)) : 0;
+  const renderedZs = entryTrace.map((f) => f.renderedZ).filter((v) => typeof v === 'number');
+  const entryCameraSpanZ = renderedZs.length >= 2 ? Number((Math.max(...renderedZs) - Math.min(...renderedZs)).toFixed(2)) : 0;
+  const entryMinRenderedZ = renderedZs.length ? Number(Math.min(...renderedZs).toFixed(2)) : 0;
+  const entryStageModeOk = entryTrace.length > 0 && entryTrace.every((f) => f.stageMode === 'ENTERING');
 
   appEl.dataset.scene = s.sceneId;
   appEl.dataset.s03Phase = s.s03Phase;
@@ -553,6 +557,9 @@ function render() {
   appEl.dataset.doorCrossedCount = String(crossedFrames.length);
   appEl.dataset.doorBadCrossings = String(badCrossings.length);
   appEl.dataset.doorMinDeg = String(minDoorAtCross);
+  appEl.dataset.entryCameraSpanZ = String(entryCameraSpanZ);
+  appEl.dataset.entryMinRenderedZ = String(entryMinRenderedZ);
+  appEl.dataset.entryStageModeOk = String(entryStageModeOk);
   appEl.dataset.clockSec = String(s.clock.nowSec);
   appEl.dataset.clockPaused = String(s.clock.paused);
   appEl.dataset.pumpOn = String(s.bedA.pump.on);
@@ -791,7 +798,7 @@ function render() {
           : s.sceneId === SCENES.S08 || s.sceneId === SCENES.S10
             ? 'HARDWARE_VIEW'
             : 'EXPLORE';
-    if (desiredMode !== 'ENTERING' && scene3d.stageMode !== desiredMode) {
+    if (scene3d.stageMode !== desiredMode) {
       scene3d.setStageMode(desiredMode);
     }
     scene3d.syncSimulationVisuals({
@@ -897,23 +904,30 @@ function runDoorEntryAnimation() {
     return;
   }
 
+  if (scene3d) {
+    scene3d.setStageMode('ENTERING');
+    scene3d.resize();
+  }
   const startTime = entryStartWallMs;
   const step = (now) => {
     if (store.state.s03Phase !== S03_PHASES.ENTERING) return;
     const elapsed = now - startTime;
     const frame = computeEntryFrame(elapsed);
     store.state.entryElapsedMs = elapsed;
-    entryTrace.push({
-      t: Math.round(elapsed),
-      z: Number(frame.pos[2].toFixed(3)),
-      doorDeg: Number(frame.doorAngleDeg.toFixed(1)),
-      crossed: frame.crossedThreshold,
-    });
     if (elapsed >= 460 && !warpAudioPlayed) {
       warpAudioPlayed = true;
       audio.playWarpAccent();
     }
     if (scene3d) scene3d.applyEntryFrame(frame);
+    const renderedZ = scene3d ? Number(scene3d.getCameraWorldZ().toFixed(3)) : Number(frame.pos[2].toFixed(3));
+    entryTrace.push({
+      t: Math.round(elapsed),
+      z: Number(frame.pos[2].toFixed(3)),
+      renderedZ,
+      stageMode: scene3d ? scene3d.stageMode : 'ENTERING',
+      doorDeg: Number(frame.doorAngleDeg.toFixed(1)),
+      crossed: renderedZ <= 0,
+    });
     if (frame.done) {
       completeDoorEntry();
       return;

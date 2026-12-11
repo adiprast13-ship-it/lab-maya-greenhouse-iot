@@ -293,6 +293,10 @@ export class GreenhouseScene {
 
   setStageMode(mode) {
     this.stageMode = mode;
+    if (mode === 'ENTERING') {
+      // Stop lobby idle orbit immediately without snapping camera or FOV — applyEntryFrame() drives smooth glide through open doors
+      return;
+    }
     if (mode === 'LOBBY_READY' || mode === 'LOBBY_LOADING') {
       this.setDoorAngle(0);
       this.warpMat.opacity = 0;
@@ -318,12 +322,32 @@ export class GreenhouseScene {
   }
 
   applyEntryFrame(frame) {
+    this.stageMode = 'ENTERING';
     this.setDoorAngle(frame.doorAngleDeg);
     this.camera.position.set(...frame.pos);
     this.camera.lookAt(...frame.look);
-    this.warpMat.opacity = frame.warpIntensity;
-    this.warpStreaks.visible = frame.warpIntensity > 0.01;
+
+    // Smoothly interpolate FOV from exterior lobby framing to interior aisle framing (zero zoom pop!)
+    const width = Math.max(1, this.container.clientWidth);
+    const lobbyFov = width < 520 ? 52 : 36;
+    const interiorFov = width < 520 ? 64 : 53;
+    const fovT = Math.max(0, Math.min(1, frame.elapsedMs / denah.camera.interior_stop.t_ms));
+    const smoothFovT = fovT * fovT * (3 - 2 * fovT);
+    const targetFov = lobbyFov + (interiorFov - lobbyFov) * smoothFovT;
+    if (Math.abs(this.camera.fov - targetFov) > 0.05) {
+      this.camera.fov = targetFov;
+      this.camera.updateProjectionMatrix();
+    }
+
+    // Subtle peripheral motion streaks that never obscure the open doorway
+    const streakOpacity = frame.warpIntensity * 0.25;
+    this.warpMat.opacity = streakOpacity;
+    this.warpStreaks.visible = streakOpacity > 0.01;
     this.camera.rotation.z = 0;
+  }
+
+  getCameraWorldZ() {
+    return this.camera ? this.camera.position.z : 0;
   }
 
   /**
@@ -410,8 +434,10 @@ export class GreenhouseScene {
     const width = Math.max(1, this.container.clientWidth);
     const height = Math.max(1, this.container.clientHeight);
     this.camera.aspect = width / height;
-    const isLobby = this.stageMode === 'LOBBY_READY' || this.stageMode === 'LOBBY_LOADING';
-    this.camera.fov = width < 520 ? (isLobby ? 52 : 64) : (isLobby ? 36 : 53);
+    if (this.stageMode !== 'ENTERING') {
+      const isLobby = this.stageMode === 'LOBBY_READY' || this.stageMode === 'LOBBY_LOADING';
+      this.camera.fov = width < 520 ? (isLobby ? 52 : 64) : (isLobby ? 36 : 53);
+    }
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height, false);
   }
