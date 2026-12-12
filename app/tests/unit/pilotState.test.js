@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import denah from '../../src/config/denah3d.json' with { type: 'json' };
 import { STAGES, createPilotStore, computeEntryFrame } from '../../src/state/pilotState.js';
 
 test('pilotState: COVER -> LOBBY_LOADING -> LOBBY_READY dan START idempoten', () => {
@@ -24,17 +25,28 @@ test('pilotState: COVER -> LOBBY_LOADING -> LOBBY_READY dan START idempoten', ()
   assert.equal(store.state.stage, STAGES.EXPLORE);
 });
 
-test('computeEntryFrame: pintu terbuka >= 80 deg sebelum kamera melintasi z=0', () => {
-  for (let t = 0; t <= 1550; t += 25) {
+test('computeEntryFrame: pintu terbuka >= 80 deg sebelum kamera melintasi z=0 dan lintasan C2 mulus tanpa lonjakan', () => {
+  const duration = denah.camera.focus_ready_ms;
+  let prevPos = null;
+  let maxStepMeters = 0;
+  for (let t = 0; t <= duration; t += 25) {
     const f = computeEntryFrame(t);
     if (f.crossedThreshold) {
       assert.ok(
         f.doorAngleDeg >= 80,
         `Pada t=${t}ms kamera z=${f.pos[2]} tetapi sudut pintu baru ${f.doorAngleDeg} deg (<80)`
       );
+      assert.ok(Math.abs(f.pos[0]) < 0.01, `Saat melintasi pintu kamera harus tepat di tengah bukaan (x=${f.pos[0]})`);
     }
+    if (prevPos) {
+      const step = Math.hypot(f.pos[0] - prevPos[0], f.pos[1] - prevPos[1], f.pos[2] - prevPos[2]);
+      if (step > maxStepMeters) maxStepMeters = step;
+    }
+    prevPos = f.pos;
   }
-  const end = computeEntryFrame(1550);
+  // Smooth 2400ms C2 arc: peak speed ~13.6 m/s => max 25ms step <= 0.40 m (no sudden jump/kink!)
+  assert.ok(maxStepMeters <= 0.45, `Lonjakan antar frame terlalu besar (${maxStepMeters.toFixed(3)} m/25ms)`);
+  const end = computeEntryFrame(duration);
   assert.equal(end.done, true);
   assert.equal(end.warpIntensity, 0);
   assert.deepEqual(end.pos, [0, 1.54, -2.4]);

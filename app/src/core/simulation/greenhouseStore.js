@@ -1405,7 +1405,7 @@ export function createGreenhouseStore({
 
   function finishDoorEntry() {
     if (state.sceneId !== SCENES.S03 || state.s03Phase !== S03_PHASES.ENTERING) return false;
-    state.entryElapsedMs = 1550;
+    state.entryElapsedMs = 2400;
     state.s03Phase = S03_PHASES.EXPLORE;
     addJournal('ENTER_GREENHOUSE', 'Pintu greenhouse dibuka; siswa masuk ke State 0 Konvensional.', ACTORS.STUDENT);
     return true;

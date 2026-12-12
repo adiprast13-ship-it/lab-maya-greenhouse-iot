@@ -827,6 +827,7 @@ function render() {
 }
 
 function cancelTimers() {
+  if (scene3d) scene3d.cancelEntryTransition();
   if (entryRafId) {
     cancelAnimationFrame(entryRafId);
     entryRafId = null;
@@ -877,6 +878,7 @@ function init3DRendererForWorkspace() {
 }
 
 function completeDoorEntry() {
+  if (scene3d) scene3d.cancelEntryTransition();
   if (entryRafId) cancelAnimationFrame(entryRafId);
   if (entryCutTimerId) clearTimeout(entryCutTimerId);
   entryRafId = null;
@@ -898,44 +900,38 @@ function runDoorEntryAnimation() {
   warpAudioPlayed = false;
   entryStartWallMs = performance.now();
 
-  if (store.state.reducedMotion || store.state.renderMode === '2d') {
+  if (store.state.reducedMotion || store.state.renderMode === '2d' || !scene3d) {
     dioramaViewport.classList.add('is-crossfading');
     entryCutTimerId = setTimeout(completeDoorEntry, 160);
     return;
   }
 
-  if (scene3d) {
-    scene3d.setStageMode('ENTERING');
-    scene3d.resize();
-  }
-  let animStartMs = null;
-  const step = (now) => {
-    if (store.state.s03Phase !== S03_PHASES.ENTERING) return;
-    if (animStartMs === null) animStartMs = now;
-    const elapsed = Math.max(0, now - animStartMs);
-    const frame = computeEntryFrame(elapsed);
-    store.state.entryElapsedMs = elapsed;
-    if (elapsed >= 460 && !warpAudioPlayed) {
-      warpAudioPlayed = true;
-      audio.playWarpAccent();
-    }
-    if (scene3d) scene3d.applyEntryFrame(frame);
-    const renderedZ = scene3d ? Number(scene3d.getCameraWorldZ().toFixed(3)) : Number(frame.pos[2].toFixed(3));
-    entryTrace.push({
-      t: Math.round(elapsed),
-      z: Number(frame.pos[2].toFixed(3)),
-      renderedZ,
-      stageMode: scene3d ? scene3d.stageMode : 'ENTERING',
-      doorDeg: Number(frame.doorAngleDeg.toFixed(1)),
-      crossed: renderedZ <= 0,
-    });
-    if (frame.done) {
-      completeDoorEntry();
-      return;
-    }
-    entryRafId = requestAnimationFrame(step);
-  };
-  entryRafId = requestAnimationFrame(step);
+  scene3d.setStageMode('ENTERING');
+  scene3d.resize();
+  scene3d.startEntryTransition({
+    computeFrame: computeEntryFrame,
+    onFrame: (frame, elapsed) => {
+      store.state.entryElapsedMs = elapsed;
+      if (elapsed >= 220 && !warpAudioPlayed) {
+        warpAudioPlayed = true;
+        audio.playWarpAccent();
+      }
+      const renderedZ = Number(scene3d.getCameraWorldZ().toFixed(3));
+      entryTrace.push({
+        t: Math.round(elapsed),
+        z: Number(frame.pos[2].toFixed(3)),
+        renderedZ,
+        stageMode: scene3d.stageMode,
+        doorDeg: Number(frame.doorAngleDeg.toFixed(1)),
+        crossed: renderedZ <= 0,
+      });
+    },
+    onComplete: () => {
+      if (store.state.s03Phase === S03_PHASES.ENTERING) {
+        completeDoorEntry();
+      }
+    },
+  });
 }
 
 // Event bindings

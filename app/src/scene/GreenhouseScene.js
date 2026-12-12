@@ -41,6 +41,8 @@ export class GreenhouseScene {
     this.stageMode = 'LOBBY_LOADING';
     this.clock = new THREE.Clock();
     this.rafId = null;
+    this.entryAnim = null;
+    this.resizeObserver = null;
     this.hotspots = {};
     this.isFlowing = false;
     this.pumpOn = false;
@@ -62,6 +64,10 @@ export class GreenhouseScene {
       this._buildSceneContents();
       this._buildWarpStreaks();
       this.resize();
+      if (typeof ResizeObserver !== 'undefined') {
+        this.resizeObserver = new ResizeObserver(() => this.resize());
+        this.resizeObserver.observe(this.container);
+      }
       this._startLoop();
       if (this.onReady) this.onReady();
     } catch (err) {
@@ -293,8 +299,11 @@ export class GreenhouseScene {
 
   setStageMode(mode) {
     this.stageMode = mode;
+    if (mode !== 'ENTERING') {
+      this.entryAnim = null;
+    }
     if (mode === 'ENTERING') {
-      // Stop lobby idle orbit immediately without snapping camera or FOV — applyEntryFrame() drives smooth glide through open doors
+      // Stop lobby idle orbit immediately without snapping camera or FOV — single-RAF entryAnim drives smooth glide
       return;
     }
     if (mode === 'LOBBY_READY' || mode === 'LOBBY_LOADING') {
@@ -321,28 +330,56 @@ export class GreenhouseScene {
     this.resize();
   }
 
-  applyEntryFrame(frame) {
+  getCameraPosition() {
+    if (!this.camera) return [...denah.camera.lobby.pos];
+    return [this.camera.position.x, this.camera.position.y, this.camera.position.z];
+  }
+
+  /**
+   * Starts a single-RAF-synchronized entry transition driven inside `_startLoop()` right before `renderer.render()`,
+   * guaranteeing zero dual-RAF phase jitter and starting seamlessly from the exact current camera position.
+   */
+  startEntryTransition({ computeFrame, onFrame, onComplete }) {
+    const startPos = this.getCameraPosition();
+    const startFov = this.camera ? this.camera.fov : 36;
+    this.stageMode = 'ENTERING';
+    this.entryAnim = {
+      startPos,
+      startFov,
+      startNowMs: null,
+      computeFrame,
+      onFrame,
+      onComplete,
+    };
+  }
+
+  cancelEntryTransition() {
+    this.entryAnim = null;
+  }
+
+  applyEntryFrame(frame, startFovOverride = null) {
     this.stageMode = 'ENTERING';
     this.setDoorAngle(frame.doorAngleDeg);
     this.camera.position.set(...frame.pos);
     this.camera.lookAt(...frame.look);
 
-    // Smoothly interpolate FOV from exterior lobby framing to interior aisle framing (zero zoom pop!)
+    // Smoothly interpolate FOV from actual start FOV to interior aisle FOV using C2 smoothProgress (zero zoom pop!)
     const width = Math.max(1, this.container.clientWidth);
-    const lobbyFov = width < 520 ? 52 : 36;
+    const lobbyFov = startFovOverride ?? (width < 520 ? 52 : 36);
     const interiorFov = width < 520 ? 64 : 53;
-    const fovT = Math.max(0, Math.min(1, frame.elapsedMs / denah.camera.interior_stop.t_ms));
-    const smoothFovT = fovT * fovT * (3 - 2 * fovT);
-    const targetFov = lobbyFov + (interiorFov - lobbyFov) * smoothFovT;
-    if (Math.abs(this.camera.fov - targetFov) > 0.05) {
+    const smoothT =
+      typeof frame.smoothProgress === 'number'
+        ? frame.smoothProgress
+        : Math.max(0, Math.min(1, frame.elapsedMs / denah.camera.interior_stop.t_ms));
+    const targetFov = lobbyFov + (interiorFov - lobbyFov) * smoothT;
+    if (Math.abs(this.camera.fov - targetFov) > 0.02) {
       this.camera.fov = targetFov;
       this.camera.updateProjectionMatrix();
     }
 
-    // Subtle peripheral motion streaks that never obscure the open doorway
-    const streakOpacity = frame.warpIntensity * 0.25;
-    this.warpMat.opacity = streakOpacity;
-    this.warpStreaks.visible = streakOpacity > 0.01;
+    // Keep view crisp & photographic (no noisy line clutter over the glass doorway)
+    this.warpMat.opacity = 0;
+    this.warpStreaks.visible = false;
     this.camera.rotation.z = 0;
   }
 
@@ -443,9 +480,25 @@ export class GreenhouseScene {
   }
 
   _startLoop() {
-    const tick = () => {
+    const tick = (nowMs) => {
       if (this.disposed) return;
       const t = this.clock.getElapsedTime();
+
+      if (this.stageMode === 'ENTERING' && this.entryAnim) {
+        const anim = this.entryAnim;
+        if (anim.startNowMs === null) anim.startNowMs = nowMs;
+        const elapsed = Math.max(0, nowMs - anim.startNowMs);
+        const frame = anim.computeFrame(elapsed, { startPos: anim.startPos });
+        this.applyEntryFrame(frame, anim.startFov);
+        if (anim.onFrame) anim.onFrame(frame, elapsed);
+        this.renderer.render(this.scene, this.camera);
+        if (frame.done) {
+          this.entryAnim = null;
+          if (anim.onComplete) anim.onComplete();
+        }
+        this.rafId = requestAnimationFrame(tick);
+        return;
+      }
 
       if (this.stageMode === 'LOBBY_READY' && !this.reducedMotion) {
         const base = denah.camera.lobby;
@@ -491,6 +544,11 @@ export class GreenhouseScene {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    this.entryAnim = null;
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+      this.resizeObserver = null;
+    }
     if (this.rafId) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
