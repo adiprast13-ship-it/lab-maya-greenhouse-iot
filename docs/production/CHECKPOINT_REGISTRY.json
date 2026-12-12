@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.4.0",
-  "updatedAtWIB": "2026-12-12T05:20:00+07:00",
+  "updatedAtWIB": "2026-12-12T08:17:00+07:00",
   "currentStatusDoc": "docs/production/CURRENT_STATUS.md",
   "blueprintSha256": "c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef",
   "blockerBLK001": "CLOSED_VERIFIED",
@@ -77,8 +77,8 @@
       "name": "IoT and MQTT (Misi 3: S11-S13)",
       "status": "READY_FOR_OWNER_APPROVAL",
       "dependsOn": ["CP04"],
-      "testedCodeRevision": "c0b2600438fe2cea707f00c142d97653c9c626fe",
-      "testedCodeRevisionShort": "c0b2600",
+      "testedCodeRevision": "23836f59d2386fa0544a4745b291689ced9f13bd",
+      "testedCodeRevisionShort": "23836f5",
       "appVersion": "0.5.0",
       "verificationLayers": {
         "builderSelfTestAGY": "PASS_MACOS_ARM64",

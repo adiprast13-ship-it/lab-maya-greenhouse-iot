@@ -1,6 +1,6 @@
 step=08_fixture_and_static
-code_sha=c0b2600
+code_sha=23836f5
 exit_code=0
-started_utc=2026-12-11T22:15:29Z
-finished_utc=2026-12-11T22:15:30Z
-command=validate_fixture.py + static hygiene + archive/HACCP dirty check
+started_utc=2026-12-12T01:16:54Z
+finished_utc=2026-12-12T01:16:54Z
+command=python3 '/Volumes/ADI/Lab Maya Greenhouse/Greenhouse_IoT_Starter_v0.1/qa/validate_fixture.py' && echo DIST_QA_HOOK_MATCHES=$(grep -rn '__GHS_CP03__' '/Volumes/ADI/Lab Maya Greenhouse/app/dist/' | wc -l | tr -d ' ') && echo SRC_INNERHTML_MATCHES=$(grep -rn 'innerHTML' '/Volumes/ADI/Lab Maya Greenhouse/app/src/' | wc -l | tr -d ' ') && echo DIST_SIZE=$(du -sh '/Volumes/ADI/Lab Maya Greenhouse/app/dist' | awk '{print $1}') && echo HACCP_DIRTY=$(git -C '/Volumes/ADI/Lab_Maya_HACCP_K3' status --short 2>/dev/null | wc -l | tr -d ' ') && echo ARCHIVE_DIRTY=$(git -C '/Volumes/ADI/Lab Maya Greenhouse' status --short -- evidence/checkpoints/CP00 evidence/checkpoints/CP01 evidence/checkpoints/CP02 evidence/checkpoints/CP03 evidence/checkpoints/CP03-R1 evidence/checkpoints/CP04 | wc -l | tr -d ' ')

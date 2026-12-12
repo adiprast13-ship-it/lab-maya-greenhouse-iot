@@ -3,10 +3,10 @@
 - **Proyek:** Lab Maya Smart Greenhouse IoT (`GHS-001`)
 - **Branch:** `pilot/ghs-001`
 - **Baseline CP04 Terkunci:** `c66637e` (kode CP04 `683a190`)
-- **Revisi Kode CP05 Diuji (Immutable):** `c0b2600` (`c0b2600438fe2cea707f00c142d97653c9c626fe`) — `app v0.5.0` *(mencakup penutupan `AUD-CP05-01` di `f6354c4` + perbaikan transisi kamera START melewati pintu terbuka di `9069837` / `c0b2600` sesuai masukan Owner)*
+- **Revisi Kode CP05 Diuji (Immutable):** `23836f5` (`23836f59d2386fa0544a4745b291689ced9f13bd`) — `app v0.5.0` *(mencakup penutupan `AUD-CP05-01` di `f6354c4` + perbaikan & penghalusan $C^2$ transisi kamera `START` melewati pintu terbuka di `9069837`..`23836f5`)*
 - **Tanggal Eksekusi:** `2026-12-12` (WIB)
 - **Acuan Otoritatif:** `docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md` (Bab III, IV, VI §6.6, VII, VIII, XI, XIV, XVI `QA14`–`QA19`, XIX)
-- **Status Gate:** `READY_FOR_OWNER_APPROVAL` *(AGY 8/8 logs PASS pada `c0b2600`; Codex Delta Re-Audit `f6354c4` **`APPROVE_WITH_NOTES`** & verifikasi delta `c0b2600` menyusul)*
+- **Status Gate:** `READY_FOR_OWNER_APPROVAL` *(AGY 8/8 logs PASS pada `23836f5`; Codex Delta Re-Audit `f6354c4` **`APPROVE_WITH_NOTES`**, `0` S0–S3)*
 - **Biaya:** **Rp0** (100% offline virtual broker internal; `0` request jaringan eksternal)
 
 ---
@@ -36,13 +36,13 @@ Seluruh mekanisme Misi 3 dibangun di atas arsitektur CP03-R1 + CP04 tanpa mengub
    - `publishVerified` wajib dibuktikan oleh minimal 2 paket kanonis sah di `broker.messages`; `wrongTopicObservedZeroDelivery` & `wrongTopicRecovered` wajib dibuktikan oleh entri jurnal salah-topik + paket `0-delivery` diikuti paket `deliveredCount >= 1` di `broker.messages`; `dashboard.lastMessage` & `subscribeVerified` wajib cocok 1:1 (seluruh 7 field + `envelopeId` + `deliveredTo` mengandung `'dashboard-monitor'`) dengan envelope aktual di `broker.messages`.
    - Menolak pemalsuan koheren multi-field (flag + counter + topik + skor) pada snapshot fresh maupun S12/S13 (`AUD-CP05-01` CLOSED).
 
-6. **Perbaikan Transisi Kamera `START` Melewati Pintu Terbuka (Masukan Owner — `9069837` / `c0b2600`):**
-   - Akar masalah sebelumnya: `main.js` melewati `scene3d.setStageMode('ENTERING')`, sehingga `_startLoop()` terus menimpa posisi kamera kembali ke posisi lobi luar `[8, 5, 11]` hingga akhir animasi lalu melompat ke dalam.
-   - Perbaikan: `GreenhouseScene.setStageMode('ENTERING')` & `applyEntryFrame()` menghentikan idle orbit lobi seketika, menginterpolasi FOV secara halus (`36° → 53°` desktop / `52° → 64°` mobile), menyelaraskan timer animasi pada frame `requestAnimationFrame` pertama (`c0b2600`), serta menguji gerak kamera Three.js aktual di `cp03.test.mjs` (`entryCameraSpanZ: 13.4 m`, `entryMinRenderedZ: -2.4 m`, `minDoorDegAtCrossing: 95°`, `entryStageModeOk: true`).
+6. **Perbaikan & Penghalusan $C^2$ Transisi Kamera `START` Melewati Pintu Terbuka (Masukan Owner — `9069837` → `23836f5`):**
+   - Akar masalah sebelumnya: `main.js` melewati `scene3d.setStageMode('ENTERING')`, sehingga `_startLoop()` terus menimpa posisi kamera kembali ke lobi luar, dan kurva segmen terpisah menimbulkan jeda/patahan kecepatan.
+   - Perbaikan: Satu kurva Bezier-ke-lorong terparameterisasi panjang busur ($C^2$ `smootherstep`, `2,4 detik`, kecepatan `0 → 13,4 → 0 m/s` tanpa jeda/patahan), sinkronisasi satu loop RAF di `GreenhouseScene._startLoop()` (bebas jitter dua RAF), kontinuitas `startPos` aktual dari pose lobi, interpolasi halus FOV (`36° → 53°`), `ResizeObserver`, fade-in panel UI halus, serta asersi unit & E2E (`totalFrames: 21`, `entryCameraSpanZ: 13.4 m`, `entryMinRenderedZ: -2.4 m`, `minDoorDegAtCrossing: 95°`, `entryStageModeOk: true`).
 
 ---
 
-## 2. Ringkasan Verifikasi Builder Self-Test (AGY — Revisi Kode `c0b2600`)
+## 2. Ringkasan Verifikasi Builder Self-Test (AGY — Revisi Kode `23836f5`)
 
 | # | Pengujian | Perintah | Exit | Hasil Aktual | Bukti Log |
 |---|---|---|---|---|---|
