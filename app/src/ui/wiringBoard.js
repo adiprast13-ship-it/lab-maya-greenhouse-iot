@@ -95,14 +95,15 @@ export function renderWiringBoardSvg(container, { wires = [], selectedTerminal =
       Boolean(diag?.powerShortFault || diag?.overvoltageEsp32Fault || diag?.railConflict5v3v3) ||
       Boolean(diag?.crossNetConflicts?.includes(`${w.from} ↔ ${w.to}`));
 
+    const isEnergizedValid = Boolean(diag?.wiringValid && !isFaultWire);
     const path = svgEl('path', {
       d,
       fill: 'none',
       stroke: isFaultWire ? '#ff2d55' : w.color || '#38bdf8',
       'stroke-width': isFaultWire ? 4 : 3.2,
       'stroke-linecap': 'round',
-      'stroke-dasharray': isFaultWire ? '6 4' : 'none',
-      class: 'wb-wire-path',
+      'stroke-dasharray': isFaultWire ? '6 4' : isEnergizedValid ? '9 5' : 'none',
+      class: `wb-wire-path${isEnergizedValid ? ' is-energized' : ''}${isFaultWire ? ' is-fault' : ''}`,
       tabindex: '0',
       role: 'button',
       'aria-label': `Lepas kabel ${w.from} ke ${w.to}`,

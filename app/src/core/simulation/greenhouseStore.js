@@ -337,7 +337,10 @@ export function validateSnapshotSchema(snap) {
   }
   const allMateriVisited = visitedSet.size === MATERI_PAGE_COUNT;
   if (learn.materiCompleted && !allMateriVisited) {
-    return { ok: false, reason: 'Status learning.materiCompleted palsu sebelum seluruh 6 halaman Materi dikunjungi.' };
+    return {
+      ok: false,
+      reason: `Status learning.materiCompleted palsu sebelum seluruh ${MATERI_PAGE_COUNT} halaman Materi (MAT-01..MAT-18) dikunjungi.`,
+    };
   }
   if (
     snap.sceneId !== SCENES.S00 &&
@@ -345,7 +348,10 @@ export function validateSnapshotSchema(snap) {
     snap.sceneId !== SCENES.S02 &&
     !learn.materiCompleted
   ) {
-    return { ok: false, reason: 'Progres scene ilegal: masuk praktik S03+ sebelum Materi Pengantar S02-M1..S02-M6 selesai.' };
+    return {
+      ok: false,
+      reason: `Progres scene ilegal: masuk praktik S03+ sebelum Materi Pengantar MAT-01..MAT-18 (S02-M1..S02-M${MATERI_PAGE_COUNT}) selesai.`,
+    };
   }
 
   // Clock
@@ -1429,7 +1435,7 @@ export function createGreenhouseStore({
       state.learning.materiCompleted = true;
       addJournal(
         'MATERI_COMPLETED',
-        'Siswa menyelesaikan seluruh 6 modul Materi Pengantar Smart Greenhouse IoT (S02-M1..S02-M6).',
+        `Siswa menyelesaikan seluruh ${MATERI_PAGE_COUNT} modul Materi Pengantar Smart Greenhouse IoT (MAT-01..MAT-18).`,
         ACTORS.STUDENT
       );
     }

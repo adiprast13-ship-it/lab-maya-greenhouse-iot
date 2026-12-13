@@ -18,7 +18,7 @@ async function run() {
     await page.click('#open-lab-btn');
     await page.fill('#student-name-input', 'QA Hook Tester');
     await page.click('#s01-submit-btn');
-    for (let i = 0; i < 5; i += 1) await page.click('#s02-materi-next');
+    for (let i = 0; i < 17; i += 1) await page.click('#s02-materi-next');
     await page.click('#s02-accept-btn');
     await page.waitForFunction(() => document.getElementById('app').dataset.s03Phase === 'LOBBY_READY');
 

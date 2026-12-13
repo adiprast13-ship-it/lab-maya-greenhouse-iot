@@ -57,19 +57,40 @@ export function renderIoTStageOverlay(container, state) {
     Boolean(activeSubTopic) &&
     state.telemetry.publishTopic === activeSubTopic;
 
+  const pubFlowing = Boolean(state.broker.connected && state.telemetry.publishedCount > 0 && !state.clock.paused);
+  const subFlowing = Boolean(pubFlowing && subConnected && topicsMatch);
+  const pubPipeClass = !state.broker.connected
+    ? 'mqtt-arrow is-err'
+    : pubFlowing
+      ? 'mqtt-arrow is-flowing'
+      : 'mqtt-arrow';
+  const subPipeClass = !state.broker.connected
+    ? 'mqtt-arrow is-err'
+    : subFlowing
+      ? 'mqtt-arrow is-flowing'
+      : subConnected && !topicsMatch
+        ? 'mqtt-arrow is-blocked'
+        : 'mqtt-arrow';
+
+  const makeFlowPipe = (cls, label) =>
+    makeEl('div', { className: cls, attrs: { 'aria-label': label } }, [
+      makeEl('span', { className: 'mqtt-pipe-track' }, [makeEl('span', { className: 'mqtt-pipe-pulse' })]),
+      makeEl('span', { className: 'mqtt-pipe-tag', text: label }),
+    ]);
+
   const flowBar = makeEl('div', { className: 'mqtt-flow-bar' }, [
-    makeEl('div', { className: 'mqtt-node' }, [
+    makeEl('div', { className: `mqtt-node ${pubFlowing ? 'is-ok' : ''}` }, [
       makeEl('span', { className: 'slot-tag', text: 'PUBLISHER (ESP32)' }),
       makeEl('strong', { text: state.network.deviceId || 'bed-a' }),
       makeEl('small', { text: `Pub: ${state.telemetry.publishTopic || '(belum diatur)'} • ${state.network.intervalSec || 0}s` }),
     ]),
-    makeEl('div', { className: 'mqtt-arrow', text: '→' }),
+    makeFlowPipe(pubPipeClass, pubFlowing ? 'PUB ●→' : 'PUB →'),
     makeEl('div', { className: `mqtt-node ${state.broker.connected ? 'is-ok' : 'is-err'}` }, [
       makeEl('span', { className: 'slot-tag', text: 'VIRTUAL BROKER' }),
       makeEl('strong', { text: state.broker.brokerUrl || VALID_BROKER_URL }),
       makeEl('small', { text: `Terkirim: ${state.telemetry.publishedCount} paket • Seq #${state.telemetry.sequence}` }),
     ]),
-    makeEl('div', { className: 'mqtt-arrow', text: '→' }),
+    makeFlowPipe(subPipeClass, subFlowing ? 'SUB ●→' : subConnected && !topicsMatch ? 'BLOK ✕' : 'SUB →'),
     makeEl('div', { className: `mqtt-node ${subConnected && topicsMatch ? 'is-ok' : subConnected ? 'is-warn' : ''}` }, [
       makeEl('span', { className: 'slot-tag', text: isS12 ? 'SUBSCRIBER MONITOR' : 'DASHBOARD CLIENT' }),
       makeEl('strong', { text: activeSubTopic || '(belum subscribe)' }),

@@ -25,7 +25,13 @@ import { AudioManager } from './audio/audioManager.js';
 import { GreenhouseScene, detectWebGLSupport } from './scene/GreenhouseScene.js';
 import { renderWiringBoardSvg } from './ui/wiringBoard.js';
 import { renderIoTStageOverlay } from './ui/iotMonitorStage.js';
-import { MATERI_PAGES, MATERI_PAGE_COUNT, renderMateriDiagramSvg } from './core/learning/materiCatalog.js';
+import {
+  MATERI_CHAPTERS,
+  MATERI_PAGES,
+  MATERI_PAGE_COUNT,
+  renderMateriDiagramSvg,
+  renderMateriInteractiveExplorer,
+} from './core/learning/materiCatalog.js';
 import { getActiveVoiceOverCue } from './core/audio/voiceOverCatalog.js';
 import { createHardwareIconSvg } from './ui/componentIcons.js';
 
@@ -46,6 +52,9 @@ const screenWorkspace = el('screen-workspace');
 const openLabBtn = el('open-lab-btn');
 const resumeSessionBtn = el('resume-session-btn');
 const coverGuideBtn = el('cover-guide-btn');
+const coverBibBtn = el('cover-bib-btn');
+const coverAudioBtn = el('cover-audio-btn');
+const coverFullscreenBtn = el('cover-fullscreen-btn');
 const corruptSessionNotice = el('corrupt-session-notice');
 const clearCorruptBtn = el('clear-corrupt-btn');
 const identityForm = el('identity-form');
@@ -54,16 +63,25 @@ const identityError = el('identity-error');
 const s01BackBtn = el('s01-back-btn');
 const s02FlowProgress = el('s02-flow-progress');
 const s02VisitedPill = el('s02-visited-pill');
+const s02AudioBtn = el('s02-audio-btn');
+const s02FullscreenBtn = el('s02-fullscreen-btn');
+const s02ChapterTabs = el('s02-chapter-tabs');
+const s02ProgressPips = el('s02-progress-pips');
 const s02DiagramStage = el('s02-diagram-stage');
+const s02MiniSim = el('s02-mini-sim');
 const s02TopicTags = el('s02-topic-tags');
 const s02ModuleTag = el('s02-module-tag');
 const s02Heading = el('s02-heading');
 const s02BulletList = el('s02-bullet-list');
+const s02ExampleBox = el('s02-example-box');
 const s02TakeawayBox = el('s02-takeaway-box');
+const s02VoStrip = el('s02-vo-strip');
 const s02VoCueId = el('s02-vo-cue-id');
 const s02VoSubtitle = el('s02-vo-subtitle');
+const s02VoReplayBtn = el('s02-vo-replay-btn');
+const s02VoSkipBtn = el('s02-vo-skip-btn');
 const s02MateriPrev = el('s02-materi-prev');
-const s02PageDots = el('s02-page-dots');
+const s02SlideCounter = el('s02-slide-counter');
 const s02MateriNext = el('s02-materi-next');
 const s02UnlockHint = el('s02-unlock-hint');
 const s02AcceptBtn = el('s02-accept-btn');
@@ -93,9 +111,11 @@ const panelS05Report = el('panel-s05-report');
 const s03ZoneDetail = el('s03-zone-detail');
 const gotoS04Btn = el('goto-s04-btn');
 const s04SoilVisual = el('s04-soil-visual');
+const s04SoilBar = el('s04-soil-bar');
 const s04SoilDesc = el('s04-soil-desc');
 const s04PumpStatus = el('s04-pump-status');
 const s04TankStatus = el('s04-tank-status');
+const s04TankFill = el('s04-tank-fill');
 const btnInspectMedia = el('btn-inspect-media');
 const btnTogglePump = el('btn-toggle-pump');
 const btnPauseClock = el('btn-pause-clock');
@@ -120,14 +140,18 @@ const startBtn = el('greenhouse-start');
 const voSubtitleBar = el('vo-subtitle-bar');
 const voCueBadge = el('vo-cue-badge');
 const voSubtitleText = el('vo-subtitle-text');
+const voReplayBtn = el('vo-replay-btn');
+const voSkipBtn = el('vo-skip-btn');
 const dockMateriBtn = el('dock-materi-btn');
 const dockMapBtn = el('dock-map-btn');
 const dockJournalBtn = el('dock-journal-btn');
 const dockGuideBtn = el('dock-guide-btn');
+const dockBibBtn = el('dock-bib-btn');
 const dockVoBtn = el('dock-vo-btn');
 const toggleMotionBtn = el('toggle-motion-btn');
 const toggle2DBtn = el('toggle-2d-btn');
 const toggleAudioBtn = el('toggle-audio-btn');
+const dockFullscreenBtn = el('dock-fullscreen-btn');
 const dockResetBtn = el('dock-reset-btn');
 const modalBackdrop = el('modal-backdrop');
 const modalTitle = el('modal-title');
@@ -343,11 +367,11 @@ function showGuideModal() {
     ])
   );
   const items = [
-    ['S02 (Materi): ', 'Pelajari 6 modul visual pengantar (Greenhouse, IPO, ESP32/MOSFET, MQTT, Histeresis/OOP, Fail-Safe) sebelum memulai praktik.'],
+    ['S02 (Materi Visual): ', 'Pelajari 18 slide konsep terstruktur (MAT-01–MAT-18 dalam 5 bab) lengkap dengan diagram interaktif sebelum memulai praktik.'],
     ['Misi 1 (S03–S05): ', 'Masuk greenhouse State 0, amati Bed A/Tangki/Pompa, uji penyiraman manual + 2 skenario kelemahan, dan susun laporan masalah.'],
     ['Misi 2 (S06–S10): ', 'Rancang IPO, pilih 6 komponen wajib, pasang perangkat, rangkai wiring ESP32 + Driver MOSFET, kalibrasi sensor, dan uji aktuator.'],
     ['Misi 3 (S11–S13): ', 'Konfigurasi jaringan virtual & broker MQTT, uji salah topik, lalu susun 4 widget dashboard berbasis broker.'],
-    ['Aksesibilitas: ', 'Mendukung keyboard (Tab/Enter/Escape), subtitel narasi tiap scene, mode Gerak Rendah, dan tampilan 2D.'],
+    ['Aksesibilitas & Audio: ', 'Mendukung keyboard (Tab/Enter/Panah/Escape), kontrol Ulangi/Lewati narasi, Layar Penuh, mode Gerak Rendah, dan tampilan 2D.'],
   ];
   const ul = createEl(
     'ul',
@@ -358,6 +382,87 @@ function showGuideModal() {
   openModal('Panduan Lab Maya — Smart Greenhouse IoT', frag, [
     { label: 'Mengerti', className: 'btn-primary', onClick: () => closeModal() },
   ]);
+}
+
+function showBibliographyModal() {
+  const frag = document.createDocumentFragment();
+  frag.appendChild(
+    createEl('p', {}, [
+      'Sumber belajar, kurikulum, dan rujukan rekayasa berikut menjadi acuan akademik dalam perancangan ',
+      createEl('strong', { text: 'Lab Maya Smart Greenhouse IoT (GHS-001)' }),
+      ':',
+    ])
+  );
+  const refs = [
+    'Badan Standar, Kurikulum, dan Asesmen Pendidikan (BSKAP). (2025). Keputusan Kepala BSKAP tentang Capaian Pembelajaran Koding dan Kecerdasan Artifisial (KKA) Fase F.',
+    'Pusat Kurikulum dan Pembelajaran (Puskurjar), Kemendikdasmen. (2025). Panduan Mata Pelajaran Koding dan Kecerdasan Artifisial (Revisi 3, 12 September 2025).',
+    'Espressif Systems. (2024). ESP32 Technical Reference Manual — ADC1 Channels (GPIO34) & GPIO Electrical Characteristics.',
+    'OASIS Standard. (2019). MQTT Version 3.1.1 / 5.0 Publish–Subscribe Messaging Protocol Specification.',
+    'W3C Web Accessibility Initiative (WAI). (2023). Web Content Accessibility Guidelines (WCAG) 2.1 Level AA.',
+  ];
+  const ol = createEl(
+    'ol',
+    { className: 'journal-list' },
+    refs.map((r) => createEl('li', { text: r }))
+  );
+  frag.appendChild(ol);
+  frag.appendChild(
+    createEl('p', {
+      className: 'muted-copy',
+      text: 'Catatan Keselamatan: Simulasi ini dirancang untuk pembelajaran logika rekayasa offline; praktik instalasi listrik/perangkat fisik di bengkel wajib mengikuti datasheet dan pendampingan guru.',
+    })
+  );
+  openModal('Daftar Pustaka & Rujukan Akademik', frag, [
+    { label: 'Tutup', className: 'btn-primary', onClick: () => closeModal() },
+  ]);
+}
+
+function toggleGlobalMute() {
+  const nextMuted = !store.state.muted;
+  store.state.muted = nextMuted;
+  audio.setMuted(nextMuted);
+  audio.toggleBgm(!nextMuted);
+  if (!nextMuted) audio.playChime('click');
+  render();
+}
+
+function toggleFullscreenMode() {
+  try {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  } catch {
+    /* Fullscreen API may be restricted by browser sandbox; fail gracefully */
+  }
+}
+
+function syncAudioAndFullscreenButtons(s) {
+  const isFs = Boolean(document.fullscreenElement);
+  const audioLabel = `Suara: ${s.muted ? 'Mati' : 'Nyala'}`;
+  const fsLabel = isFs ? 'Keluar Penuh' : 'Layar Penuh';
+  [coverAudioBtn, s02AudioBtn, toggleAudioBtn].forEach((btn) => {
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', String(!s.muted));
+    btn.textContent = audioLabel;
+  });
+  [coverFullscreenBtn, s02FullscreenBtn, dockFullscreenBtn].forEach((btn) => {
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', String(isFs));
+    btn.textContent = fsLabel;
+  });
+}
+
+function triggerReplayVo(stripNode) {
+  const cue = getActiveVoiceOverCue(store.state);
+  audio.replayVO(cue.cueId);
+  if (stripNode) {
+    stripNode.classList.remove('is-replaying');
+    void stripNode.offsetWidth;
+    stripNode.classList.add('is-replaying');
+    setTimeout(() => stripNode.classList.remove('is-replaying'), 900);
+  }
 }
 
 function showMateriReviewModal(initialPage = 1) {
@@ -371,21 +476,23 @@ function showMateriReviewModal(initialPage = 1) {
   const diagStage = createEl('div', { className: 'materi-diagram-stage' });
   const titleEl = createEl('h4', { attrs: { style: 'margin:0;color:#f7fafa;font-size:1rem' } });
   const bulletsEl = createEl('ul', { className: 'materi-bullet-list' });
+  const exampleEl = createEl('div', { className: 'materi-example-box' });
   const takeawayEl = createEl('div', { className: 'materi-takeaway-box' });
   const navRow = createEl('div', { className: 'btn-row-2' });
-  const prevBtn = createEl('button', { className: 'btn-secondary', text: '← Modul Sebelumnya', attrs: { type: 'button', id: 'modal-materi-prev' } });
-  const nextBtn = createEl('button', { className: 'btn-secondary', text: 'Modul Berikutnya →', attrs: { type: 'button', id: 'modal-materi-next' } });
+  const prevBtn = createEl('button', { className: 'btn-secondary', text: '← Materi Sebelumnya', attrs: { type: 'button', id: 'modal-materi-prev' } });
+  const nextBtn = createEl('button', { className: 'btn-secondary', text: 'Materi Berikutnya →', attrs: { type: 'button', id: 'modal-materi-next' } });
   navRow.append(prevBtn, nextBtn);
 
-  wrap.append(topRow, diagStage, titleEl, bulletsEl, takeawayEl, navRow);
+  wrap.append(topRow, diagStage, titleEl, bulletsEl, exampleEl, takeawayEl, navRow);
 
   const paintReview = () => {
     const pageMeta = MATERI_PAGES[reviewPage - 1] || MATERI_PAGES[0];
     modLabel.textContent = pageMeta.missionTag;
-    pagePill.textContent = `Tinjau Materi ${reviewPage}/${MATERI_PAGE_COUNT}`;
+    pagePill.textContent = `${pageMeta.matId} (${reviewPage}/${MATERI_PAGE_COUNT})`;
     titleEl.textContent = pageMeta.title;
     renderMateriDiagramSvg(diagStage, reviewPage);
     bulletsEl.replaceChildren(...pageMeta.bullets.map((b) => createEl('li', { text: b })));
+    exampleEl.textContent = `Contoh di Greenhouse: ${pageMeta.example}`;
     takeawayEl.textContent = `Inti Konsep: ${pageMeta.takeaway}`;
     prevBtn.disabled = reviewPage <= 1;
     nextBtn.disabled = reviewPage >= MATERI_PAGE_COUNT;
@@ -405,7 +512,7 @@ function showMateriReviewModal(initialPage = 1) {
   });
 
   paintReview();
-  openModal('Tinjau Materi Pengantar — Smart Greenhouse IoT', wrap, [
+  openModal('Tinjau Materi Visual (MAT-01–MAT-18)', wrap, [
     { label: 'Kembali ke Praktik', className: 'btn-primary', onClick: () => closeModal() },
   ]);
 }
@@ -419,49 +526,62 @@ function renderS02MateriDeck(s) {
   s02FlowProgress.textContent = `Materi (${visitedSet.size}/${MATERI_PAGE_COUNT})`;
   s02VisitedPill.textContent = s.learning.materiCompleted
     ? `✓ Materi Tuntas (${MATERI_PAGE_COUNT}/${MATERI_PAGE_COUNT})`
-    : `Progres Materi: ${visitedSet.size}/${MATERI_PAGE_COUNT}`;
+    : `Progres: ${visitedSet.size}/${MATERI_PAGE_COUNT}`;
   s02ModuleTag.textContent = meta.missionTag;
   s02Heading.textContent = meta.title;
 
   renderMateriDiagramSvg(s02DiagramStage, pageNum);
+  renderMateriInteractiveExplorer(s02MiniSim, pageNum);
 
   s02TopicTags.replaceChildren(
     ...meta.topics.map((t) => createEl('span', { className: 'materi-topic-pill', text: t }))
   );
   s02BulletList.replaceChildren(...meta.bullets.map((b) => createEl('li', { text: b })));
+  s02ExampleBox.textContent = `Contoh di Greenhouse: ${meta.example}`;
   s02TakeawayBox.textContent = `Inti Konsep: ${meta.takeaway}`;
 
   s02VoCueId.textContent = cue.cueId;
   s02VoSubtitle.textContent = cue.subtitle;
+  s02SlideCounter.textContent = `${meta.matId} (${pageNum} / ${MATERI_PAGE_COUNT})`;
 
-  s02PageDots.replaceChildren();
-  MATERI_PAGES.forEach((p) => {
-    const isCur = p.page === pageNum;
-    const isVis = visitedSet.has(p.page);
-    const dot = createEl('button', {
-      className: `materi-dot-btn${isVis ? ' is-visited' : ''}${isCur ? ' is-current' : ''}`,
-      text: String(p.page),
+  // Render 5 Chapter Tabs (large 44px+ tap targets, zero wrapping overflow)
+  s02ChapterTabs.replaceChildren();
+  MATERI_CHAPTERS.forEach((chap) => {
+    const isActiveChap = chap.id === meta.chapterId;
+    const isChapDone = chap.pages.every((p) => visitedSet.has(p));
+    const btn = createEl('button', {
+      className: `materi-chapter-btn${isChapDone ? ' is-complete' : ''}${isActiveChap ? ' is-active' : ''}`,
+      text: `${isChapDone ? '✓ ' : ''}${chap.shortLabel}`,
       attrs: {
         type: 'button',
-        'data-materi-page-btn': String(p.page),
-        'aria-label': `Buka Materi Halaman ${p.page}: ${p.title}`,
-        ...(isCur ? { 'aria-current': 'step' } : {}),
+        role: 'tab',
+        'aria-selected': String(isActiveChap),
+        'data-materi-chapter': chap.id,
+        'aria-label': `${chap.fullLabel} (${chap.pages[0]} sampai ${chap.pages[chap.pages.length - 1]})`,
       },
     });
-    dot.addEventListener('click', () => {
-      store.setMateriPage(p.page);
+    btn.addEventListener('click', () => {
+      const targetPage = chap.pages.find((p) => !visitedSet.has(p)) || chap.pages[0];
+      store.setMateriPage(targetPage);
       audio.playClick();
       render();
     });
-    s02PageDots.appendChild(dot);
+    s02ChapterTabs.appendChild(btn);
   });
+
+  // Render 18 visual progress segments
+  s02ProgressPips.replaceChildren();
+  for (let i = 1; i <= MATERI_PAGE_COUNT; i += 1) {
+    const cls = `materi-pip${visitedSet.has(i) ? ' is-visited' : ''}${i === pageNum ? ' is-current' : ''}`;
+    s02ProgressPips.appendChild(createEl('span', { className: cls }));
+  }
 
   s02MateriPrev.disabled = pageNum <= 1;
   s02MateriNext.disabled = pageNum >= MATERI_PAGE_COUNT;
   s02AcceptBtn.disabled = !s.learning.materiCompleted;
   s02UnlockHint.textContent = s.learning.materiCompleted
-    ? '✓ Seluruh 6 modul tuntas — siap masuk greenhouse State 0!'
-    : `Buka semua modul (${visitedSet.size}/${MATERI_PAGE_COUNT}) untuk mengaktifkan tombol mulai praktik.`;
+    ? `✓ Seluruh ${MATERI_PAGE_COUNT} materi tuntas — siap masuk greenhouse State 0!`
+    : `Buka seluruh ${MATERI_PAGE_COUNT} slide (${visitedSet.size}/${MATERI_PAGE_COUNT}) untuk mengaktifkan tombol praktik.`;
 }
 
 function renderWorkspaceStepperAndVo(s, isM2Scene, isM3Scene) {
@@ -703,14 +823,19 @@ function render() {
   const entryMinRenderedZ = renderedZs.length ? Number(Math.min(...renderedZs).toFixed(2)) : 0;
   const entryStageModeOk = entryTrace.length > 0 && entryTrace.every((f) => f.stageMode === 'ENTERING');
 
+  const activeCue = getActiveVoiceOverCue(s);
+  audio.setSceneCue(activeCue.cueId);
+
   appEl.dataset.scene = s.sceneId;
   appEl.dataset.s03Phase = s.s03Phase;
   appEl.dataset.renderMode = s.renderMode;
+  appEl.dataset.reducedMotion = String(s.reducedMotion);
   appEl.dataset.worldState = String(s.worldState);
   appEl.dataset.materiPage = String(s.learning.materiPage);
   appEl.dataset.materiVisitedCount = String(s.learning.materiVisited.length);
   appEl.dataset.materiCompleted = String(s.learning.materiCompleted);
-  appEl.dataset.voCueId = getActiveVoiceOverCue(s).cueId;
+  appEl.dataset.voCueId = activeCue.cueId;
+  syncAudioAndFullscreenButtons(s);
   appEl.dataset.dashboardActive = String(s.dashboard.active);
   appEl.dataset.hardwareInstalled = String(s.hardware.installed);
   appEl.dataset.sensorInstalled = String(s.bedA.sensor.installed);
@@ -910,6 +1035,7 @@ function render() {
   if (s.sceneId === SCENES.S04) {
     const vis = store.getStudentVisibleBedAStatus();
     s04SoilVisual.textContent = `${vis.visual.icon} ${vis.visual.label}`;
+    if (s04SoilBar) s04SoilBar.dataset.band = vis.visual.band;
     s04SoilDesc.textContent = vis.visual.description;
     s04PumpStatus.textContent = vis.pumpOn
       ? s.bedA.pump.source === ACTORS.SIMULATOR_SCENARIO
@@ -917,11 +1043,12 @@ function render() {
         : '▶ ON (Manual)'
       : '⏹ OFF';
     s04TankStatus.textContent = `${vis.tankLevelPct}% • ${vis.isFlowing ? 'Air Mengalir' : 'Aliran Berhenti'}`;
+    if (s04TankFill) s04TankFill.style.width = `${Math.max(0, Math.min(100, vis.tankLevelPct))}%`;
 
     btnTogglePump.setAttribute('aria-pressed', String(vis.pumpOn));
     btnTogglePump.textContent = vis.pumpOn
-      ? 'Matikan Sakelar Pompa Manual (OFF)'
-      : 'Nyalakan Sakelar Pompa Manual (ON)';
+      ? 'Matikan Pompa (OFF)'
+      : 'Sakelar Pompa (ON)';
     btnPauseClock.textContent = s.clock.paused ? 'Lanjut' : 'Jeda';
 
     const v = store.getM1PracticeValidation();
@@ -932,9 +1059,9 @@ function render() {
     };
     setChk('chk-inspect', v.mediaInspectedOk, 'Inspeksi visual media Bed A di S04');
     setChk('chk-cycle', v.pumpCycleOk, 'Siklus sakelar manual siswa (ON → OFF)');
-    setChk('chk-changed', v.mediaChangedOk, 'Media berubah akibat penyiraman manual siswa');
-    setChk('chk-away', v.noAttendantOk, 'Skenario petugas pergi 4 jam (media kering)');
-    setChk('chk-forgot', v.forgotPumpOffOk, 'Skenario pompa lupa mati 45 menit (media terlalu basah)');
+    setChk('chk-changed', v.mediaChangedOk, 'Media berubah akibat penyiraman manual');
+    setChk('chk-away', v.noAttendantOk, 'Skenario petugas pergi 4 jam (kering)');
+    setChk('chk-forgot', v.forgotPumpOffOk, 'Skenario lupa mati 45 menit (jenuh)');
     gotoS05Btn.disabled = !v.readyForS05;
   }
 
@@ -1154,6 +1281,21 @@ clearCorruptBtn.addEventListener('click', () => {
 });
 
 coverGuideBtn.addEventListener('click', showGuideModal);
+coverBibBtn.addEventListener('click', showBibliographyModal);
+coverAudioBtn.addEventListener('click', toggleGlobalMute);
+coverFullscreenBtn.addEventListener('click', toggleFullscreenMode);
+s02AudioBtn.addEventListener('click', toggleGlobalMute);
+s02FullscreenBtn.addEventListener('click', toggleFullscreenMode);
+s02VoReplayBtn.addEventListener('click', () => triggerReplayVo(s02VoStrip));
+s02VoSkipBtn.addEventListener('click', () => audio.skipVO());
+voReplayBtn.addEventListener('click', () => triggerReplayVo(voSubtitleBar));
+voSkipBtn.addEventListener('click', () => {
+  audio.skipVO();
+  if (store.state.learning.subtitleVisible) {
+    store.toggleSubtitleVisible();
+    render();
+  }
+});
 
 s01BackBtn.addEventListener('click', () => {
   store.state.sceneId = SCENES.S00;
@@ -1210,7 +1352,12 @@ document.querySelectorAll('[data-zone]').forEach((btn) => {
     const zoneId = btn.dataset.zone;
     if (store.inspectZoneS03(zoneId)) {
       audio.playClick();
-      s03ZoneDetail.textContent = ZONE_DESCRIPTIONS[zoneId] || '';
+      s03ZoneDetail.replaceChildren(
+        createEl('div', { className: 'zone-detail-row' }, [
+          createHardwareIconSvg(zoneId, { size: 'lg' }),
+          createEl('p', { className: 'zone-detail-text', text: ZONE_DESCRIPTIONS[zoneId] || '' }),
+        ])
+      );
       render();
     }
   });
@@ -1358,7 +1505,15 @@ function renderS06Panel(s) {
         className: 'hw-card-btn',
         attrs: { type: 'button', draggable: 'true', 'data-ipo-card': card.id },
       },
-      [createEl('strong', { text: card.label }), createEl('small', { text: card.summary })]
+      [
+        createEl('div', { className: 'hw-item-head' }, [
+          createHardwareIconSvg(card.id),
+          createEl('div', { className: 'hw-item-text' }, [
+            createEl('strong', { text: card.label }),
+            createEl('small', { text: card.summary }),
+          ]),
+        ]),
+      ]
     );
     btn.addEventListener('dragstart', (ev) => {
       ev.dataTransfer?.setData('text/plain', card.id);
@@ -1806,8 +1961,10 @@ btnApplyCal.addEventListener('click', () => {
   if (!res.ok) {
     s10Feedback.textContent = res.reason;
     s10Feedback.hidden = false;
+    audio.playChime('error');
   } else {
     s10Feedback.hidden = true;
+    audio.playChime('success');
   }
   render();
 });
@@ -1839,8 +1996,10 @@ btnCompleteM2.addEventListener('click', () => {
   if (!res.ok) {
     s10Feedback.textContent = res.reason;
     s10Feedback.hidden = false;
+    audio.playChime('error');
   } else {
     s10Feedback.hidden = true;
+    audio.playChime('complete');
   }
   render();
 });
@@ -1947,8 +2106,10 @@ btnS11Connect.addEventListener('click', () => {
   if (!res.ok) {
     s11Feedback.textContent = res.issues[0];
     s11Feedback.hidden = false;
+    audio.playChime('error');
   } else {
     s11Feedback.hidden = true;
+    audio.playChime('success');
   }
   render();
 });
@@ -2077,8 +2238,10 @@ btnCompleteM3.addEventListener('click', () => {
   if (!res.ok) {
     s13Feedback.textContent = res.reason;
     s13Feedback.hidden = false;
+    audio.playChime('error');
   } else {
     s13Feedback.hidden = true;
+    audio.playChime('complete');
   }
   render();
 });
@@ -2094,6 +2257,9 @@ dockMateriBtn.addEventListener('click', () => showMateriReviewModal(1));
 dockMapBtn.addEventListener('click', showMapModal);
 dockJournalBtn.addEventListener('click', showJournalModal);
 dockGuideBtn.addEventListener('click', showGuideModal);
+dockBibBtn.addEventListener('click', showBibliographyModal);
+dockFullscreenBtn.addEventListener('click', toggleFullscreenMode);
+document.addEventListener('fullscreenchange', () => syncAudioAndFullscreenButtons(store.state));
 dockVoBtn.addEventListener('click', () => {
   store.toggleSubtitleVisible();
   audio.playClick();
@@ -2105,6 +2271,24 @@ modalBackdrop.addEventListener('click', (ev) => {
   if (ev.target === modalBackdrop) closeModal();
 });
 window.addEventListener('keydown', (ev) => {
+  // Keyboard left/right presentation slide navigation on S02 Materi when modal is closed
+  if (modalBackdrop.hidden && store.state.sceneId === SCENES.S02) {
+    const tag = document.activeElement?.tagName;
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+      if (ev.key === 'ArrowRight' && store.nextMateriPage()) {
+        ev.preventDefault();
+        audio.playClick();
+        render();
+        return;
+      }
+      if (ev.key === 'ArrowLeft' && store.prevMateriPage()) {
+        ev.preventDefault();
+        audio.playClick();
+        render();
+        return;
+      }
+    }
+  }
   if (modalBackdrop.hidden) return;
   if (ev.key === 'Escape') {
     ev.preventDefault();
@@ -2156,13 +2340,7 @@ toggle2DBtn.addEventListener('click', () => {
   syncS03HotspotPins();
 });
 
-toggleAudioBtn.addEventListener('click', () => {
-  const nextMuted = !store.state.muted;
-  store.state.muted = nextMuted;
-  audio.setMuted(nextMuted);
-  audio.toggleBgm(!nextMuted);
-  render();
-});
+toggleAudioBtn.addEventListener('click', toggleGlobalMute);
 
 window.addEventListener('resize', () => {
   if (scene3d) scene3d.resize();

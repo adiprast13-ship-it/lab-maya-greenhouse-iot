@@ -6,7 +6,7 @@ import { assertPortFree, resolveEvidenceDir, withPreviewAndBrowser } from './har
 const { screenshotsDir } = resolveEvidenceDir('../evidence/checkpoints/CP03-R1');
 
 async function completeS02Materi(page, { tap = false } = {}) {
-  for (let i = 0; i < 5; i += 1) {
+  for (let i = 0; i < 17; i += 1) {
     if (tap) await page.tap('#s02-materi-next');
     else await page.click('#s02-materi-next');
   }

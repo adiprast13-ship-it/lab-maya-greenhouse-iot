@@ -9,55 +9,70 @@ import {
   validateInventorySelection,
   validateSnapshotSchema,
 } from '../../src/core/simulation/greenhouseStore.js';
-import { MATERI_PAGES } from '../../src/core/learning/materiCatalog.js';
-import { VOICE_OVER_CUES, getActiveVoiceOverCue } from '../../src/core/audio/voiceOverCatalog.js';
+import { MATERI_CHAPTERS, MATERI_PAGES } from '../../src/core/learning/materiCatalog.js';
+import { AUDIO_CATEGORIES, VOICE_OVER_CUES, getActiveVoiceOverCue } from '../../src/core/audio/voiceOverCatalog.js';
+import { AudioManager } from '../../src/audio/audioManager.js';
 import { SNAPSHOT_SCHEMA_VERSION } from '../../src/core/storage/localSession.js';
 
-test('CP05-R1 Materi Catalog: 6 concise visual modules cover all 16 required topics & map to pending Owner VO cues', () => {
-  assert.equal(MATERI_PAGES.length, 6);
-  assert.equal(MATERI_PAGE_COUNT, 6);
-  const allTopics = MATERI_PAGES.flatMap((p) => p.topics);
-  assert.equal(allTopics.length, 16, 'All 16 mandated GHS-SUP-005 §7 topics must be covered across S02-M1..S02-M6');
+test('CP05-R1 / GHS-SUP-006 Materi Catalog: 18 concise single-concept slides (MAT-01..MAT-18) across 5 chapters map to pending Owner VO cues', () => {
+  assert.equal(MATERI_PAGES.length, 18);
+  assert.equal(MATERI_PAGE_COUNT, 18);
+  assert.equal(MATERI_CHAPTERS.length, 5);
 
-  for (const page of MATERI_PAGES) {
-    assert.ok(page.bullets.length >= 2 && page.bullets.length <= 3, `Slide ${page.subsceneId} must stay concise (2–3 bullets)`);
+  const chapterPages = MATERI_CHAPTERS.flatMap((c) => c.pages);
+  assert.deepEqual(
+    chapterPages,
+    Array.from({ length: 18 }, (_, i) => i + 1),
+    '5 chapters must partition all 18 Materi slides consecutively'
+  );
+
+  for (let i = 0; i < MATERI_PAGES.length; i += 1) {
+    const page = MATERI_PAGES[i];
+    const expectedMatId = `MAT-${String(i + 1).padStart(2, '0')}`;
+    assert.equal(page.matId, expectedMatId);
+    assert.equal(page.subsceneId, `S02-M${i + 1}`);
+    assert.ok(page.bullets.length >= 2 && page.bullets.length <= 3, `Slide ${page.matId} must stay concise (2–3 bullets)`);
+    assert.ok(page.example.length > 10, `Slide ${page.matId} must include a concrete greenhouse example`);
     assert.ok(page.takeaway.length > 10);
     const cue = VOICE_OVER_CUES[page.subsceneId];
     assert.ok(cue, `Missing VO cue for ${page.subsceneId}`);
     assert.equal(cue.cueId, page.cueId);
+    assert.equal(cue.category, AUDIO_CATEGORIES.MATERI);
     assert.equal(cue.audioStatus, 'PENDING_OWNER_RECORDING');
   }
 
+  assert.equal(Object.keys(VOICE_OVER_CUES).length, 32, 'Active runtime VO catalog must contain 32 cues (S00, S01, MAT-01..18, S03_LOBBY, S03_EXPLORE, S04..S13)');
   for (const cue of Object.values(VOICE_OVER_CUES)) {
     assert.equal(cue.audioStatus, 'PENDING_OWNER_RECORDING', 'No TTS or unauthorized voice clone allowed');
+    assert.ok(Object.values(AUDIO_CATEGORIES).includes(cue.category), `Cue ${cue.cueId} missing valid category`);
     assert.ok(cue.subtitle.length >= 20);
   }
 });
 
-test('CP05-R1 Materi Sebelum Praktik: acceptBriefing strictly blocked until all 6 modules S02-M1..S02-M6 visited', () => {
+test('CP05-R1 Materi Sebelum Praktik: acceptBriefing strictly blocked until all 18 slides MAT-01..MAT-18 visited', () => {
   const store = createGreenhouseStore();
   assert.equal(store.startFromCover(), true);
-  assert.equal(store.submitIdentity('Alya Rahma (XI-KKA)'), true);
+  assert.equal(store.submitIdentity('Alya Rahma (KKA Fase F)'), true);
   assert.equal(store.state.sceneId, SCENES.S02);
   assert.equal(store.state.learning.materiPage, 1);
   assert.deepEqual(store.state.learning.materiVisited, [1]);
   assert.equal(store.state.learning.materiCompleted, false);
 
-  // Attempting to skip to S03 after page 1..5 MUST fail
+  // Attempting to skip to S03 on slides 1..17 MUST fail
   assert.equal(store.acceptBriefing(), false);
-  for (let p = 2; p <= 5; p += 1) {
+  for (let p = 2; p <= 17; p += 1) {
     assert.equal(store.nextMateriPage(), true);
     assert.equal(store.state.learning.materiPage, p);
     assert.equal(store.state.learning.materiCompleted, false);
-    assert.equal(store.acceptBriefing(), false, `Must not unlock S03 on Materi page ${p}`);
+    assert.equal(store.acceptBriefing(), false, `Must not unlock S03 on Materi slide ${p}`);
   }
 
-  // Visiting page 6 unlocks materiCompleted and logs MATERI_COMPLETED with STUDENT actor
+  // Visiting slide 18 unlocks materiCompleted and logs MATERI_COMPLETED with STUDENT actor
   assert.equal(store.nextMateriPage(), true);
-  assert.equal(store.state.learning.materiPage, 6);
-  assert.deepEqual(store.state.learning.materiVisited, [1, 2, 3, 4, 5, 6]);
+  assert.equal(store.state.learning.materiPage, 18);
+  assert.equal(store.state.learning.materiVisited.length, 18);
   assert.equal(store.state.learning.materiCompleted, true);
-  assert.equal(store.nextMateriPage(), false, 'Cannot advance past page 6');
+  assert.equal(store.nextMateriPage(), false, 'Cannot advance past slide 18');
 
   const materiLog = store.state.journal.entries.find(
     (e) => e.eventType === 'MATERI_COMPLETED' && e.actor === ACTORS.STUDENT
@@ -66,7 +81,7 @@ test('CP05-R1 Materi Sebelum Praktik: acceptBriefing strictly blocked until all 
 
   // Prev navigation works without revoking completion
   assert.equal(store.prevMateriPage(), true);
-  assert.equal(store.state.learning.materiPage, 5);
+  assert.equal(store.state.learning.materiPage, 17);
   assert.equal(store.state.learning.materiCompleted, true);
 
   // Now acceptBriefing succeeds and transitions cleanly to S03 Lobby
@@ -92,21 +107,36 @@ test('CP05-R1 S07 Zero Answer Spoilers: neutral categories/specs while validatio
   assert.deepEqual(checkWithExtras.distractors, ['rgb-lamp']);
 });
 
-test('CP05-R1 Snapshot v6 Integrity: rejects v5 legacy, forged materiCompleted, & forged S03 jump without Materi', () => {
-  assert.equal(SNAPSHOT_SCHEMA_VERSION, 6);
+test('CP05-R1 AudioManager: honors mute-by-default, stops VO on scene change, and reports PENDING_OWNER_RECORDING cleanly', () => {
+  const mgr = new AudioManager();
+  assert.equal(mgr.muted, true);
+  mgr.setSceneCue('DUB-MAT-01');
+  assert.equal(mgr.activeSceneCueId, 'DUB-MAT-01');
+  const res = mgr.replayVO();
+  assert.equal(res.played, false);
+  assert.equal(res.status, 'PENDING_OWNER_RECORDING');
+  mgr.setSceneCue('DUB-MAT-02');
+  assert.equal(mgr.activeSceneCueId, 'DUB-MAT-02');
+  assert.equal(mgr.narrating, false);
+  mgr.skipVO();
+  mgr.dispose();
+});
+
+test('CP05-R1 Snapshot v7 Integrity: rejects v6 legacy, forged materiCompleted, & forged S03 jump without all 18 Materi slides', () => {
+  assert.equal(SNAPSHOT_SCHEMA_VERSION, 7);
 
   const store = createGreenhouseStore();
   store.startFromCover();
-  store.submitIdentity('Bima Sakti (XII-2)');
+  store.submitIdentity('Bima Sakti (KKA Fase F)');
   const snapS02Incomplete = store.exportSnapshot();
   assert.equal(validateSnapshotSchema(snapS02Incomplete).ok, true);
 
-  // 1. Legacy v5 snapshot must be deterministically rejected
-  const legacyV5 = JSON.parse(JSON.stringify(snapS02Incomplete));
-  legacyV5.schemaVersion = 5;
-  assert.equal(validateSnapshotSchema(legacyV5).ok, false);
+  // 1. Legacy v6 snapshot must be deterministically rejected
+  const legacyV6 = JSON.parse(JSON.stringify(snapS02Incomplete));
+  legacyV6.schemaVersion = 6;
+  assert.equal(validateSnapshotSchema(legacyV6).ok, false);
 
-  // 2. Forged materiCompleted=true while only page [1] visited must be rejected
+  // 2. Forged materiCompleted=true while only [1] visited must be rejected
   const forgedComplete = JSON.parse(JSON.stringify(snapS02Incomplete));
   forgedComplete.learning.materiCompleted = true;
   assert.equal(validateSnapshotSchema(forgedComplete).ok, false);
@@ -126,9 +156,9 @@ test('CP05-R1 Snapshot v6 Integrity: rejects v5 legacy, forged materiCompleted, 
   dupVisited.learning.materiVisited = [1, 1];
   assert.equal(validateSnapshotSchema(dupVisited).ok, false);
 
-  // 6. Valid completed v6 snapshot restores cleanly and resets cleanly
+  // 6. Valid completed v7 snapshot restores cleanly and resets cleanly
   while (store.nextMateriPage()) {
-    // visit all 6
+    // visit all 18
   }
   store.toggleSubtitleVisible();
   store.acceptBriefing();

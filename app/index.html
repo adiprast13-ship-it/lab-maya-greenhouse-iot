@@ -17,39 +17,56 @@
   </head>
   <body>
     <div id="app" class="app-shell" data-scene="S00" data-s03-phase="LOBBY_LOADING" data-render-mode="3d" data-world-state="0">
-      <!-- S00: Cover (Option D Master Visual) -->
-      <section id="screen-s00" class="screen screen-center" aria-labelledby="cover-title">
-        <div class="hero-card">
-          <div class="hero-visual-frame">
-            <img
-              src="./assets/bg_greenhouse_exterior_v002.webp"
-              alt="Tampak luar greenhouse kaca praktik sekolah Opsi D berisi dua bedeng melon dalam kondisi konvensional"
-              class="hero-visual-img"
-            />
+      <!-- S00: Cover — Full-Bleed 16:9 Immersive Master Visual Option D (HACCP / Coffeepreneur Standard, GHS-SUP-006 §6) -->
+      <section id="screen-s00" class="screen screen-cover-full" aria-labelledby="cover-title">
+        <div class="cover-stage-16x9">
+          <img
+            src="./assets/bg_greenhouse_exterior_v002.webp"
+            alt="Tampak luar greenhouse kaca praktik sekolah Opsi D berisi dua bedeng melon dalam kondisi konvensional"
+            class="hero-visual-img cover-stage-bg"
+          />
+          <div class="cover-scrim-top" aria-hidden="true"></div>
+          <div class="cover-scrim-bottom" aria-hidden="true"></div>
+
+          <div class="cover-top-controls" role="toolbar" aria-label="Kontrol Audio dan Layar Sampul">
+            <button type="button" id="cover-audio-btn" class="cover-hud-pill" aria-pressed="false">Suara: Mati</button>
+            <button type="button" id="cover-fullscreen-btn" class="cover-hud-pill" aria-pressed="false">Layar Penuh</button>
           </div>
-          <div class="hero-copy-row">
-            <div>
-              <p class="eyebrow">LAB MAYA • KKA FASE F • OFFLINE FIRST</p>
-              <h1 id="cover-title" class="hero-title">SMART GREENHOUSE IoT</h1>
-              <p class="hero-subtitle">From Manual Farming to Smart Farming — Bangun sistem irigasi otomatis dari nol.</p>
+
+          <header class="cover-title-emblem">
+            <span class="cover-kicker">LAB MAYA • OFFLINE INTERAKTIF</span>
+            <h1 id="cover-title" class="cover-main-title">SMART GREENHOUSE IoT</h1>
+            <p class="cover-tagline">From Manual Farming to Smart Farming</p>
+            <span class="cover-curriculum-badge">Koding dan Kecerdasan Artifisial — Fase F</span>
+          </header>
+
+          <div class="cover-bottom-bar">
+            <div class="hero-actions cover-actions">
+              <button type="button" id="open-lab-btn" class="btn-cover-start" autofocus>
+                <span aria-hidden="true">▶</span> Mulai Lab Maya
+              </button>
+              <button type="button" id="resume-session-btn" class="btn-cover-glass" hidden>Lanjutkan Sesi</button>
+              <button type="button" id="cover-guide-btn" class="btn-cover-glass">Panduan</button>
+              <button type="button" id="cover-bib-btn" class="btn-cover-glass">Pustaka</button>
             </div>
-            <div class="hero-actions">
-              <button type="button" id="open-lab-btn" class="btn-primary" autofocus>BUKA LAB</button>
-              <button type="button" id="resume-session-btn" class="btn-secondary" hidden>Lanjutkan Sesi</button>
-              <button type="button" id="cover-guide-btn" class="btn-secondary">Panduan</button>
+            <div id="corrupt-session-notice" class="error-banner cover-error" role="alert" hidden>
+              Data sesi lokal rusak atau versi tidak kompatibel. Klik
+              <button type="button" id="clear-corrupt-btn" class="mini-btn">Bersihkan Sesi Rusak</button>
+              untuk memulai ulang dengan aman.
             </div>
-          </div>
-          <div id="corrupt-session-notice" class="error-banner" role="alert" hidden>
-            Data sesi lokal rusak atau versi tidak kompatibel. Klik
-            <button type="button" id="clear-corrupt-btn" class="mini-btn">Bersihkan Sesi Rusak</button>
-            untuk memulai ulang dengan aman.
           </div>
         </div>
       </section>
 
       <!-- S01: Player Identity -->
-      <section id="screen-s01" class="screen screen-center" hidden aria-labelledby="s01-heading">
+      <section id="screen-s01" class="screen screen-center screen-backdrop-greenhouse" hidden aria-labelledby="s01-heading">
         <form id="identity-form" class="dialog-card" novalidate>
+          <ol class="flow-breadcrumb" aria-label="Alur Utama Lab Maya">
+            <li class="is-done">Cover</li>
+            <li class="is-active">Identitas</li>
+            <li>Materi (18)</li>
+            <li>Praktik M1–M3</li>
+          </ol>
           <p class="eyebrow">LANGKAH S01 • IDENTITAS SESI LOKAL</p>
           <h2 id="s01-heading" tabindex="-1">Masukkan Nama Peserta</h2>
           <p class="muted-copy">
@@ -62,7 +79,7 @@
             name="studentName"
             type="text"
             class="text-input"
-            placeholder="Contoh: Raka Pratama (XII-A)"
+            placeholder="Contoh: Raka Pratama (KKA Fase F)"
             autocomplete="off"
             required
             minlength="2"
@@ -70,52 +87,67 @@
           <p id="identity-error" class="error-banner" role="alert" hidden></p>
           <div class="form-actions">
             <button type="button" id="s01-back-btn" class="btn-secondary">Kembali</button>
-            <button type="submit" id="s01-submit-btn" class="btn-primary">Lanjut ke Materi &amp; Briefing</button>
+            <button type="submit" id="s01-submit-btn" class="btn-primary">Lanjut ke Materi Visual</button>
           </div>
         </form>
       </section>
 
-      <!-- S02: Visual Materi Pengantar & Project Briefing (S02-M1..S02-M6, GHS-SUP-005 §6-§7) -->
-      <section id="screen-s02" class="screen screen-center" hidden aria-labelledby="s02-heading">
+      <!-- S02: Full-Viewport 16:9 Visual Materi Deck (MAT-01..MAT-18, GHS-SUP-006 §7) -->
+      <section id="screen-s02" class="screen screen-materi-full" hidden aria-labelledby="s02-heading">
         <div class="materi-deck-card">
           <div class="materi-top-strip">
             <ol class="flow-breadcrumb" aria-label="Alur Utama Lab Maya">
               <li class="is-done">Cover</li>
               <li class="is-done">Identitas</li>
-              <li class="is-active" id="s02-flow-progress">Materi (1/6)</li>
+              <li class="is-active" id="s02-flow-progress">Materi (1/18)</li>
               <li>Praktik M1–M3</li>
-              <li class="is-locked">M4–M6 Terkunci</li>
+              <li class="is-locked">M4–M6 🔒</li>
             </ol>
-            <span id="s02-visited-pill" class="meta-chip meta-chip-accent">Progres Materi: 1/6</span>
+            <div class="materi-top-actions">
+              <span id="s02-visited-pill" class="meta-chip meta-chip-accent">Progres: 1/18</span>
+              <button type="button" id="s02-audio-btn" class="pill-btn" aria-pressed="false">Suara: Mati</button>
+              <button type="button" id="s02-fullscreen-btn" class="pill-btn" aria-pressed="false">Layar Penuh</button>
+            </div>
+          </div>
+
+          <div class="materi-chapter-strip">
+            <div id="s02-chapter-tabs" class="materi-chapter-tabs" role="tablist" aria-label="Bab Materi Pembelajaran"></div>
+            <div id="s02-progress-pips" class="materi-progress-pips" aria-label="Progres 18 halaman materi"></div>
           </div>
 
           <div class="materi-stage-grid">
             <div class="materi-visual-col">
               <div id="s02-diagram-stage" class="materi-diagram-stage"></div>
+              <div id="s02-mini-sim" class="materi-mini-sim-slot" hidden></div>
               <div id="s02-topic-tags" class="materi-topic-tags" aria-label="Topik modul aktif"></div>
             </div>
             <div class="materi-copy-col">
-              <p id="s02-module-tag" class="eyebrow">MODUL 1/6 • KONTEKS &amp; MASALAH</p>
-              <h2 id="s02-heading" tabindex="-1">Smart Greenhouse &amp; Masalah Pertanian Konvensional</h2>
+              <p id="s02-module-tag" class="eyebrow">MAT-01 • BAB 1: PENGENALAN SMART GREENHOUSE</p>
+              <h2 id="s02-heading" tabindex="-1">Pengenalan Smart Greenhouse IoT</h2>
               <ul id="s02-bullet-list" class="materi-bullet-list"></ul>
+              <div id="s02-example-box" class="materi-example-box"></div>
               <div id="s02-takeaway-box" class="materi-takeaway-box"></div>
             </div>
           </div>
 
           <div id="s02-vo-strip" class="vo-cue-strip" aria-live="polite">
-            <span id="s02-vo-cue-id" class="vo-cue-badge">DUB-S02-M1</span>
+            <span id="s02-vo-cue-id" class="vo-cue-badge">DUB-MAT-01</span>
             <p id="s02-vo-subtitle" class="vo-subtitle-text"></p>
-            <span class="vo-status-pill">Narasi Subtitel • Menunggu Rekaman Owner</span>
+            <div class="vo-inline-actions">
+              <button type="button" id="s02-vo-replay-btn" class="vo-mini-btn" aria-label="Ulangi narasi materi">↻ Ulangi</button>
+              <button type="button" id="s02-vo-skip-btn" class="vo-mini-btn" aria-label="Lewati narasi materi">⏭ Lewati</button>
+              <span class="vo-status-pill">Subtitel • Menunggu Rekaman Owner</span>
+            </div>
           </div>
 
           <div class="materi-nav-footer">
             <div class="materi-pager">
               <button type="button" id="s02-materi-prev" class="btn-secondary">← Sebelumnya</button>
-              <div id="s02-page-dots" class="materi-page-dots" role="group" aria-label="Navigasi halaman materi"></div>
+              <span id="s02-slide-counter" class="materi-slide-counter">MAT-01 (1 / 18)</span>
               <button type="button" id="s02-materi-next" class="btn-secondary">Berikutnya →</button>
             </div>
             <div class="materi-accept-wrap">
-              <span id="s02-unlock-hint" class="muted-copy">Pelajari 6/6 modul untuk membuka praktik</span>
+              <span id="s02-unlock-hint" class="muted-copy">Pelajari 18/18 materi untuk membuka praktik</span>
               <button type="button" id="s02-accept-btn" class="btn-primary" disabled>
                 Terima Tugas &amp; Menuju Greenhouse
               </button>
@@ -258,10 +290,17 @@
               <span class="eyebrow">MISI 1 • S04 PENYIRAMAN MANUAL</span>
               <h3 id="s04-heading" tabindex="-1">Operasikan Pompa &amp; Uji Waktu</h3>
 
-              <div class="status-grid" aria-live="polite">
+              <div class="status-grid s04-compact-grid" aria-live="polite">
                 <div class="stat-tile">
-                  <span class="stat-label">Kondisi Visual Bed A (Tanpa Sensor)</span>
-                  <strong id="s04-soil-visual" class="stat-val">☀ Kering</strong>
+                  <div class="stat-head-row">
+                    <span class="stat-label">Kondisi Visual Bed A (Tanpa Sensor)</span>
+                    <strong id="s04-soil-visual" class="stat-val">☀ Kering</strong>
+                  </div>
+                  <div class="qual-moisture-bar" id="s04-soil-bar" data-band="DRY" aria-hidden="true">
+                    <span class="q-seg q-dry">Kering</span>
+                    <span class="q-seg q-ideal">Ideal</span>
+                    <span class="q-seg q-wet">Jenuh</span>
+                  </div>
                   <span id="s04-soil-desc" class="stat-sub">Media tampak pucat dan kering.</span>
                 </div>
                 <div class="stat-row-2">
@@ -272,20 +311,23 @@
                   <div class="stat-tile">
                     <span class="stat-label">Tangki &amp; Aliran</span>
                     <strong id="s04-tank-status" class="stat-val">100% • Berhenti</strong>
+                    <div class="tank-mini-track" aria-hidden="true"><div id="s04-tank-fill" class="tank-mini-fill" style="width: 100%"></div></div>
                   </div>
                 </div>
               </div>
 
-              <div class="control-group">
-                <button type="button" id="btn-inspect-media" class="btn-secondary full-width">
-                  Inspeksi Visual Media Bed A
-                </button>
-                <button type="button" id="btn-toggle-pump" class="btn-pump-switch full-width" aria-pressed="false">
-                  Nyalakan Sakelar Pompa Manual (ON)
-                </button>
+              <div class="control-group s04-compact-controls">
+                <div class="btn-row-2">
+                  <button type="button" id="btn-inspect-media" class="btn-secondary">
+                    Inspeksi Media
+                  </button>
+                  <button type="button" id="btn-toggle-pump" class="btn-pump-switch" aria-pressed="false">
+                    Sakelar Pompa (ON)
+                  </button>
+                </div>
               </div>
 
-              <div class="control-group">
+              <div class="control-group s04-compact-controls">
                 <span class="group-title">Kontrol Waktu Simulasi</span>
                 <div class="btn-row-3">
                   <button type="button" id="btn-pause-clock" class="pill-btn">Jeda</button>
@@ -298,24 +340,26 @@
                 </div>
               </div>
 
-              <div class="control-group">
+              <div class="control-group s04-compact-controls">
                 <span class="group-title">Skenario Uji Kelemahan Manual (Wajib)</span>
-                <button type="button" id="btn-scenario-away" class="btn-scenario full-width">
-                  1. Petugas Pergi 4 Jam (Pompa OFF)
-                </button>
-                <button type="button" id="btn-scenario-forgot" class="btn-scenario full-width">
-                  2. Pompa Lupa Dimatikan 45 Menit (Pompa ON)
-                </button>
+                <div class="btn-row-2">
+                  <button type="button" id="btn-scenario-away" class="btn-scenario">
+                    1. Pergi 4 Jam (OFF)
+                  </button>
+                  <button type="button" id="btn-scenario-forgot" class="btn-scenario">
+                    2. Lupa Mati 45 Mnt (ON)
+                  </button>
+                </div>
               </div>
 
               <p id="s04-feedback" class="error-banner" role="status" aria-live="polite" hidden></p>
 
-              <div class="checklist-box" aria-label="Syarat lulus praktik Misi 1">
+              <div class="checklist-box s04-compact-checklist" aria-label="Syarat lulus praktik Misi 1">
                 <div class="check-item" id="chk-inspect">☐ Inspeksi visual media Bed A di S04</div>
                 <div class="check-item" id="chk-cycle">☐ Siklus sakelar manual siswa (ON → OFF)</div>
-                <div class="check-item" id="chk-changed">☐ Media berubah akibat penyiraman manual siswa</div>
-                <div class="check-item" id="chk-away">☐ Skenario petugas pergi 4 jam (media kering)</div>
-                <div class="check-item" id="chk-forgot">☐ Skenario pompa lupa mati 45 menit (media terlalu basah)</div>
+                <div class="check-item" id="chk-changed">☐ Media berubah akibat penyiraman manual</div>
+                <div class="check-item" id="chk-away">☐ Skenario petugas pergi 4 jam (kering)</div>
+                <div class="check-item" id="chk-forgot">☐ Skenario lupa mati 45 menit (jenuh)</div>
               </div>
 
               <div class="panel-sticky-footer">
@@ -711,26 +755,32 @@
           <button class="greenhouse-start" type="button" id="greenhouse-start">START</button>
         </footer>
 
-        <!-- Scene Voice-Over / Subtitle Cue Bar (Non-overlapping, GHS-SUP-005 §45-§49) -->
+        <!-- Scene Voice-Over / Subtitle Cue Bar (Non-overlapping, HACCP Replay/Skip Controls, GHS-SUP-006 §12) -->
         <div id="vo-subtitle-bar" class="vo-cue-strip vo-workspace-bar" aria-live="polite">
           <span id="vo-cue-badge" class="vo-cue-badge">DUB-S03</span>
           <p id="vo-subtitle-text" class="vo-subtitle-text"></p>
-          <span class="vo-status-pill">Subtitel • Menunggu Rekaman Owner</span>
+          <div class="vo-inline-actions">
+            <button type="button" id="vo-replay-btn" class="vo-mini-btn" aria-label="Putar ulang narasi scene aktif">↻ Ulangi</button>
+            <button type="button" id="vo-skip-btn" class="vo-mini-btn" aria-label="Lewati narasi scene aktif">⏭ Lewati</button>
+            <span class="vo-status-pill">Subtitel • Menunggu Rekaman Owner</span>
+          </div>
         </div>
 
-        <!-- Area Bawah: Dock Utilitas (Bab VIII §8.3) -->
+        <!-- Area Bawah: Dock Utilitas (Bab VIII §8.3 + HACCP/Coffeepreneur Fullscreen & Pustaka) -->
         <nav class="bottom-dock" aria-label="Utilitas Lab Maya">
           <div class="dock-group">
             <button type="button" id="dock-materi-btn" class="pill-btn">Materi</button>
             <button type="button" id="dock-map-btn" class="pill-btn">Peta 11 Lokasi</button>
             <button type="button" id="dock-journal-btn" class="pill-btn">Jurnal</button>
             <button type="button" id="dock-guide-btn" class="pill-btn">Panduan</button>
+            <button type="button" id="dock-bib-btn" class="pill-btn">Pustaka</button>
           </div>
           <div class="dock-group">
             <button type="button" id="dock-vo-btn" class="pill-btn" aria-pressed="true">Narasi: Aktif</button>
             <button type="button" id="toggle-motion-btn" class="pill-btn" aria-pressed="false">Gerak Rendah: Mati</button>
             <button type="button" id="toggle-2d-btn" class="pill-btn" aria-pressed="false">Tampilan 2D</button>
             <button type="button" id="toggle-audio-btn" class="pill-btn" aria-pressed="false">Suara: Mati</button>
+            <button type="button" id="dock-fullscreen-btn" class="pill-btn" aria-pressed="false">Layar Penuh</button>
             <button type="button" id="dock-reset-btn" class="pill-btn pill-danger">Reset Sesi</button>
           </div>
         </nav>

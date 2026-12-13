@@ -1,0 +1,187 @@
+/**
+ * Offline User Distribution Packager (GHS-SUP-006 §14–§15, §18):
+ * Generates and verifies two clean user-ready offline deliverables from `app/dist/index.html`:
+ *   1. /Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html
+ *   2. /Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip
+ *      (containing ONLY clean runtime files: standalone HTML, BACA_DULU_OFFLINE.txt,
+ *       optional zero-dependency local launchers for macOS/Linux/Windows, & SHA256SUMS.txt).
+ *
+ * Strictly enforces zero QA hooks, zero `type="module"`, zero `crossorigin`, zero `'unsafe-inline'` scripts,
+ * exact SHA-256 script CSP match, zero `node_modules`, and zero `.git`.
+ */
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const appDir = path.resolve(__dirname, '..');
+const repoRoot = path.resolve(appDir, '..');
+const distHtmlPath = path.join(appDir, 'dist', 'index.html');
+
+if (!fs.existsSync(distHtmlPath)) {
+  console.error(`ERROR: ${distHtmlPath} tidak ditemukan. Jalankan "npm run build" terlebih dahulu.`);
+  process.exit(1);
+}
+
+const html = fs.readFileSync(distHtmlPath, 'utf8');
+
+// 1. Hard Integrity & Security Gate on Production Single-File HTML
+const failures = [];
+if (html.includes('__GHS_CP03__')) failures.push('Ditemukan QA hook __GHS_CP03__ pada build produksi!');
+if (/type=["']module["']/i.test(html)) failures.push('Ditemukan <script type="module"> yang diblokir CORS file://!');
+if (/\bcrossorigin\b/i.test(html)) failures.push('Ditemukan atribut crossorigin pada dist/index.html!');
+if (/script-src[^;]*'unsafe-inline'/i.test(html)) failures.push("Ditemukan 'unsafe-inline' pada script-src CSP!");
+
+const cspMatch = html.match(/script-src\s+'self'\s+'sha256-([^']+)'/i);
+const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
+if (!cspMatch || inlineScripts.length !== 1) {
+  failures.push(`CSP SHA-256 atau jumlah inline <script> tidak valid (found=${inlineScripts.length}).`);
+} else {
+  const actualHash = crypto.createHash('sha256').update(inlineScripts[0][1], 'utf8').digest('base64');
+  if (actualHash !== cspMatch[1]) {
+    failures.push(`Hash SHA-256 inline script tidak cocok: CSP=${cspMatch[1]} vs aktual=${actualHash}`);
+  }
+}
+
+if (failures.length > 0) {
+  console.error('OFFLINE PACKAGE INTEGRITY FAILED:\n - ' + failures.join('\n - '));
+  process.exit(1);
+}
+
+const sha256File = (filePath) =>
+  crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+
+const standaloneHtmlOut = path.join(repoRoot, 'Smart_Greenhouse_IoT_Premium_Offline.html');
+const zipOut = path.join(repoRoot, 'Smart_Greenhouse_IoT_Premium_Offline.zip');
+const stageDir = path.join(repoRoot, 'releases', 'CP05-R1', 'Smart_Greenhouse_IoT_Premium_Offline');
+
+fs.rmSync(stageDir, { recursive: true, force: true });
+fs.mkdirSync(stageDir, { recursive: true });
+
+// Copy standalone HTML to repo root AND staging dir
+fs.copyFileSync(distHtmlPath, standaloneHtmlOut);
+const stagedHtml = path.join(stageDir, 'Smart_Greenhouse_IoT_Premium_Offline.html');
+fs.copyFileSync(distHtmlPath, stagedHtml);
+
+// Short user-facing offline guide
+const guideTxt = `====================================================================
+LAB MAYA SMART GREENHOUSE IoT — PREVIEW BUILD OFFLINE (CP05-R1)
+From Manual Farming to Smart Farming • KKA Fase F • 100% Offline
+====================================================================
+
+CARA MEMBUKA LANGSUNG (TANPA INTERNET / TANPA SERVER):
+1. Klik ganda file:
+   Smart_Greenhouse_IoT_Premium_Offline.html
+2. Buka dengan Safari (macOS), Google Chrome, Microsoft Edge, atau Firefox.
+3. Seluruh tampilan, gambar Opsi D, efek suara klik/warp, 18 slide materi visual
+   (MAT-01..MAT-18), greenhouse 3D, wiring station, dan broker MQTT virtual
+   sudah tertanam di dalam satu file HTML mandiri ini.
+
+ALTERNATIF SERVER LOKAL (OPSIONAL — JIKA BROWSER SEKOLAH MEMBATASI localStorage file://):
+- macOS / Linux: klik ganda atau jalankan ./buka_lokal_mac_linux.sh
+- Windows:       klik ganda buka_lokal_windows.bat
+  (Hanya memakai Python bawaan atau membuka file HTML langsung, nol unduhan internet.)
+
+CAKUPAN PREVIEW BUILD INI (CP05-R1):
+- S00 Sampul -> S01 Identitas -> S02 Materi Visual (MAT-01..MAT-18)
+- Misi 1 (S03-S05): Greenhouse State 0 Konvensional & Penyiraman Manual
+- Misi 2 (S06-S10): Virtual Hardware, Instalasi, Wiring ESP32 + MOSFET, Kalibrasi
+- Misi 3 (S11-S13): Jaringan Virtual, Broker MQTT, & Dashboard Builder
+- Misi 4-6 (CP06-CP15): Tetap TERKUNCI menunggu persetujuan Owner pada Gate CP05-R1.
+
+CATATAN KEAMANAN & AUDIO:
+- Tidak membutuhkan akun, internet, CDN, atau layanan berbayar (Rp0).
+- Voice-over menggunakan subtitel sinkron sambil menunggu rekaman suara asli Owner (CP10).
+`;
+
+const macLauncher = `#!/usr/bin/env bash
+set -euo pipefail
+DIR="$(cd "$(dirname "$0")" && pwd)"
+PORT=4188
+if command -v python3 >/dev/null 2>&1; then
+  echo "Menjalankan Lab Maya Smart Greenhouse IoT lokal di http://127.0.0.1:$PORT/Smart_Greenhouse_IoT_Premium_Offline.html"
+  echo "Tekan Ctrl+C untuk berhenti."
+  (sleep 1 && (open "http://127.0.0.1:$PORT/Smart_Greenhouse_IoT_Premium_Offline.html" 2>/dev/null || xdg-open "http://127.0.0.1:$PORT/Smart_Greenhouse_IoT_Premium_Offline.html" 2>/dev/null || true)) &
+  cd "$DIR"
+  python3 -m http.server "$PORT" --bind 127.0.0.1
+else
+  open "$DIR/Smart_Greenhouse_IoT_Premium_Offline.html" 2>/dev/null || xdg-open "$DIR/Smart_Greenhouse_IoT_Premium_Offline.html"
+fi
+`;
+
+const winLauncher = `@echo off
+setlocal
+cd /d "%~dp0"
+where python >nul 2>&1
+if %ERRORLEVEL%==0 (
+  echo Menjalankan Lab Maya Smart Greenhouse IoT di http://127.0.0.1:4188/Smart_Greenhouse_IoT_Premium_Offline.html
+  start "" "http://127.0.0.1:4188/Smart_Greenhouse_IoT_Premium_Offline.html"
+  python -m http.server 4188 --bind 127.0.0.1
+) else (
+  start "" "%~dp0Smart_Greenhouse_IoT_Premium_Offline.html"
+)
+`;
+
+const guidePath = path.join(stageDir, 'BACA_DULU_OFFLINE.txt');
+const macPath = path.join(stageDir, 'buka_lokal_mac_linux.sh');
+const winPath = path.join(stageDir, 'buka_lokal_windows.bat');
+fs.writeFileSync(guidePath, guideTxt, 'utf8');
+fs.writeFileSync(macPath, macLauncher, 'utf8');
+fs.chmodSync(macPath, 0o755);
+fs.writeFileSync(winPath, winLauncher.replace(/\n/g, '\r\n'), 'utf8');
+
+const shaLines = [
+  `${sha256File(stagedHtml)}  Smart_Greenhouse_IoT_Premium_Offline.html`,
+  `${sha256File(guidePath)}  BACA_DULU_OFFLINE.txt`,
+  `${sha256File(macPath)}  buka_lokal_mac_linux.sh`,
+  `${sha256File(winPath)}  buka_lokal_windows.bat`,
+].join('\n') + '\n';
+fs.writeFileSync(path.join(stageDir, 'SHA256SUMS.txt'), shaLines, 'utf8');
+
+// Build clean ZIP archive (zero .DS_Store, zero node_modules, zero .git)
+fs.rmSync(zipOut, { force: true });
+execFileSync('zip', ['-r', '-q', zipOut, 'Smart_Greenhouse_IoT_Premium_Offline'], {
+  cwd: path.dirname(stageDir),
+});
+
+// Verify ZIP contents strictly exclude dev leakage
+const zipList = execFileSync('unzip', ['-l', zipOut], { encoding: 'utf8' });
+if (/node_modules|\.git|\.DS_Store|__GHS_CP03__/i.test(zipList)) {
+  console.error('ERROR: Paket ZIP mengandung berkas terlarang!');
+  process.exit(1);
+}
+
+const htmlSize = fs.statSync(standaloneHtmlOut).size;
+const zipSize = fs.statSync(zipOut).size;
+
+console.log(
+  JSON.stringify(
+    {
+      status: 'PACKAGED_VERIFIED',
+      standaloneHtml: {
+        path: standaloneHtmlOut,
+        bytes: htmlSize,
+        humanSize: `${(htmlSize / (1024 * 1024)).toFixed(2)} MB`,
+        sha256: sha256File(standaloneHtmlOut),
+        cspScriptSha256: `sha256-${cspMatch[1]}`,
+      },
+      offlineZip: {
+        path: zipOut,
+        bytes: zipSize,
+        humanSize: `${(zipSize / (1024 * 1024)).toFixed(2)} MB`,
+        sha256: sha256File(zipOut),
+      },
+      containedFiles: [
+        'Smart_Greenhouse_IoT_Premium_Offline.html',
+        'BACA_DULU_OFFLINE.txt',
+        'buka_lokal_mac_linux.sh',
+        'buka_lokal_windows.bat',
+        'SHA256SUMS.txt',
+      ],
+    },
+    null,
+    2
+  )
+);

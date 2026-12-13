@@ -72,24 +72,42 @@ async function runFullStudentJourney(browser, url, viewport, { captureAfter = fa
   await page.fill('#student-name-input', 'Siswa CP05-R1 Pedagogi');
   await page.click('#s01-submit-btn');
 
-  // S02 Visual Materi Deck (S02-M1..S02-M6): enforce strict gating before praktik!
+  // S02 Visual Materi Deck (MAT-01..MAT-18): enforce strict gating before praktik + zero vertical scroll on every slide!
   assert.equal(await page.getAttribute('#app', 'data-scene'), 'S02');
-  for (let p = 1; p <= 6; p += 1) {
+  for (let p = 1; p <= 18; p += 1) {
+    const pad = String(p).padStart(2, '0');
     assert.equal(await page.getAttribute('#app', 'data-materi-page'), String(p));
-    assert.equal(await page.getAttribute('#app', 'data-vo-cue-id'), `DUB-S02-M${p}`);
-    const svgCount = await page.locator('#s02-diagram-stage svg').count();
-    assert.equal(svgCount, 1, `S02-M${p} must render SVG educational diagram`);
+    assert.equal(await page.getAttribute('#app', 'data-vo-cue-id'), `DUB-MAT-${pad}`);
+    const visualAudit = await page.evaluate(() => {
+      const svgs = document.querySelectorAll('#s02-diagram-stage svg').length;
+      const imgs = Array.from(document.querySelectorAll('#s02-diagram-stage img'));
+      return {
+        svgs,
+        imgCount: imgs.length,
+        allLoaded: imgs.every((im) => im.complete && im.naturalWidth >= 400),
+      };
+    });
+    assert.ok(visualAudit.svgs >= 1, `MAT-${pad} must render SVG connector/chart`);
+    assert.ok(visualAudit.imgCount >= 1 && visualAudit.allLoaded, `MAT-${pad} must render loaded 3D studio item assets`);
+    if (p === 8 || p === 13) {
+      assert.equal(await page.isVisible('#s02-mini-sim .mini-sim-slider'), true, `MAT-${pad} must show interactive variable explorer`);
+    }
     const acceptDisabled = await page.locator('#s02-accept-btn').isDisabled();
-    if (p < 6) {
-      assert.equal(acceptDisabled, true, `Accept button MUST stay disabled on Materi page ${p}`);
+    if (p < 18) {
+      assert.equal(acceptDisabled, true, `Accept button MUST stay disabled on Materi slide ${p}`);
     } else {
-      assert.equal(acceptDisabled, false, 'Accept button MUST unlock after completing all 6 Materi pages');
+      assert.equal(acceptDisabled, false, 'Accept button MUST unlock after completing all 18 Materi slides');
     }
-    fitMatrix.push({ step: `S02-M${p}`, ...(await measureViewportFit(page, `S02-M${p} ${tag}`)) });
-    if (captureAfter && (p === 1 || p === 3 || p === 5 || p === 6)) {
-      await page.screenshot({ path: path.join(afterDir, `s02_m${p}_${tag}.png`) });
+    fitMatrix.push({ step: `MAT-${pad}`, ...(await measureViewportFit(page, `MAT-${pad} ${tag}`)) });
+    if (captureAfter && (p === 1 || p === 6 || p === 10 || p === 13 || p === 18)) {
+      await page.evaluate(() => Promise.all(Array.from(document.querySelectorAll('#s02-diagram-stage img')).map((im) => im.decode().catch(() => {}))));
+      await page.screenshot({ path: path.join(afterDir, `s02_mat${pad}_${tag}.png`) });
     }
-    if (p < 6) await page.click('#s02-materi-next');
+    if (p === 1) {
+      // Test VO Replay button on Materi bar
+      await page.click('#s02-vo-replay-btn');
+    }
+    if (p < 18) await page.click('#s02-materi-next');
   }
   await page.click('#s02-accept-btn');
 
@@ -109,18 +127,25 @@ async function runFullStudentJourney(browser, url, viewport, { captureAfter = fa
   // Test Dock "Materi" Review Modal without resetting progress!
   await page.click('#dock-materi-btn');
   assert.equal(await page.isVisible('#modal-backdrop'), true);
-  assert.equal(await page.locator('#modal-body svg.materi-diagram-svg').count(), 1);
+  assert.ok((await page.locator('#modal-body .studio-showcase img.studio-asset-img').count()) >= 1);
+  assert.ok((await page.locator('#modal-body .studio-showcase svg').count()) >= 1);
   await page.click('#modal-materi-next');
   await page.keyboard.press('Escape');
   assert.equal(await page.isVisible('#modal-backdrop'), false);
   assert.equal(await page.getAttribute('#app', 'data-scene'), 'S03');
 
-  // Test Dock "Narasi" Subtitle Bar toggle
+  // Test Dock "Narasi" Subtitle Bar + Replay / Skip + Daftar Pustaka modal
   assert.equal(await page.isVisible('#vo-subtitle-bar'), true);
-  await page.click('#dock-vo-btn');
+  await page.click('#vo-replay-btn');
+  await page.click('#vo-skip-btn');
   assert.equal(await page.isVisible('#vo-subtitle-bar'), false);
   await page.click('#dock-vo-btn');
   assert.equal(await page.isVisible('#vo-subtitle-bar'), true);
+
+  await page.click('#dock-bib-btn');
+  assert.equal(await page.isVisible('#modal-backdrop'), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('#modal-backdrop'), false);
 
   fitMatrix.push({ step: 'S03_EXPLORE', ...(await measureViewportFit(page, `S03 Explore ${tag}`)) });
   if (captureAfter) await page.screenshot({ path: path.join(afterDir, `s03_explore_${tag}.png`) });
@@ -130,10 +155,21 @@ async function runFullStudentJourney(browser, url, viewport, { captureAfter = fa
   await page.click('.zone-btn[data-zone="pumpStation"]');
   await page.click('#goto-s04-btn');
 
-  // S04 Manual Irrigation
+  // S04 Manual Irrigation + Verify scenario buttons are NOT clipped behind sticky footer on 1366x768+
   seenCues.push(await page.getAttribute('#app', 'data-vo-cue-id'));
   assert.equal(seenCues.at(-1), 'DUB-S04');
   fitMatrix.push({ step: 'S04', ...(await measureViewportFit(page, `S04 ${tag}`)) });
+  if (viewport.height >= 768) {
+    const s04Geom = await page.evaluate(() => {
+      const away = document.getElementById('btn-scenario-away').getBoundingClientRect();
+      const footer = document.querySelector('#panel-s04-manual .panel-sticky-footer').getBoundingClientRect();
+      return { awayBottom: away.bottom, footerTop: footer.top };
+    });
+    assert.ok(
+      s04Geom.awayBottom <= s04Geom.footerTop + 2,
+      `S04 scenario buttons clipped behind sticky footer on ${tag} (${s04Geom.awayBottom} > ${s04Geom.footerTop})`
+    );
+  }
   if (captureAfter) await page.screenshot({ path: path.join(afterDir, `s04_${tag}.png`) });
 
   await page.click('#btn-inspect-media');
@@ -173,18 +209,22 @@ async function runFullStudentJourney(browser, url, viewport, { captureAfter = fa
   await page.click('#btn-validate-s06');
   await page.click('#goto-s07-btn');
 
-  // S07 Engineering Workshop: ZERO "distraktor" spoilers + 8 SVG hardware icons!
+  // S07 Engineering Workshop: ZERO "distraktor" spoilers + 8 loaded 3D studio hardware thumbnails!
   seenCues.push(await page.getAttribute('#app', 'data-vo-cue-id'));
   assert.equal(seenCues.at(-1), 'DUB-S07');
-  const s07Audit = await page.evaluate(() => {
+  const s07Audit = await page.evaluate(async () => {
     const panel = document.getElementById('panel-s07-workshop');
+    const imgs = Array.from(panel?.querySelectorAll('img.hw-comp-thumb') || []);
+    await Promise.all(imgs.map((im) => im.decode().catch(() => {})));
     return {
       textLower: (panel?.textContent || '').toLowerCase(),
-      iconCount: panel?.querySelectorAll('svg.hw-comp-icon').length || 0,
+      iconCount: imgs.length,
+      allLoaded: imgs.every((im) => im.complete && im.naturalWidth >= 400),
     };
   });
   assert.equal(s07Audit.textLower.includes('distraktor'), false, 'S07 UI MUST NOT leak spoiler word "distraktor"');
-  assert.equal(s07Audit.iconCount, 8, 'S07 MUST render 8 recognizable hardware SVG icons');
+  assert.equal(s07Audit.iconCount, 8, 'S07 MUST render 8 recognizable 3D studio hardware thumbnails');
+  assert.equal(s07Audit.allLoaded, true, 'All 8 S07 3D hardware thumbnails MUST load cleanly');
 
   // Verify selecting non-essential item still gets rejected functionally
   for (const id of ['sensor', 'esp32', 'mosfet', 'psu', 'pump', 'hose', 'rgb-lamp']) {
@@ -200,11 +240,16 @@ async function runFullStudentJourney(browser, url, viewport, { captureAfter = fa
   if (captureAfter) await page.screenshot({ path: path.join(afterDir, `s07_${tag}.png`) });
   await page.click('#goto-s08-btn');
 
-  // S08 Installation: 6 SVG hardware icons in component tray
+  // S08 Installation: 6 loaded 3D studio hardware thumbnails in component tray
   seenCues.push(await page.getAttribute('#app', 'data-vo-cue-id'));
   assert.equal(seenCues.at(-1), 'DUB-S08');
-  const s08IconCount = await page.locator('#s08-component-tray svg.hw-comp-icon').count();
-  assert.equal(s08IconCount, 6, 'S08 component tray MUST render 6 hardware SVG icons');
+  const s08Audit = await page.evaluate(async () => {
+    const imgs = Array.from(document.querySelectorAll('#s08-component-tray img.hw-comp-thumb'));
+    await Promise.all(imgs.map((im) => im.decode().catch(() => {})));
+    return { count: imgs.length, allLoaded: imgs.every((im) => im.complete && im.naturalWidth >= 400) };
+  });
+  assert.equal(s08Audit.count, 6, 'S08 component tray MUST render 6 3D studio hardware thumbnails');
+  assert.equal(s08Audit.allLoaded, true, 'All 6 S08 3D hardware thumbnails MUST load cleanly');
   fitMatrix.push({ step: 'S08', ...(await measureViewportFit(page, `S08 ${tag}`)) });
   if (captureAfter) await page.screenshot({ path: path.join(afterDir, `s08_${tag}.png`) });
 
@@ -321,7 +366,7 @@ async function run() {
     await mobPage.tap('#s01-submit-btn');
     await measureViewportFit(mobPage, 'S02-M1 Mobile 360', { enforceZeroVertical: false });
     await mobPage.screenshot({ path: path.join(afterDir, 's02_m1_mobile_360x800.png'), fullPage: true });
-    for (let i = 0; i < 5; i += 1) await mobPage.tap('#s02-materi-next');
+    for (let i = 0; i < 17; i += 1) await mobPage.tap('#s02-materi-next');
     await mobPage.tap('#s02-accept-btn');
     await mobPage.waitForFunction(() => document.getElementById('app').dataset.s03Phase === 'LOBBY_READY', { timeout: 8000 });
     await measureViewportFit(mobPage, 'S03 Lobby Mobile 360', { enforceZeroVertical: false });

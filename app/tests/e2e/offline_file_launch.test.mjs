@@ -5,7 +5,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { launchPortableChromium, resolveEvidenceDir } from './harness.mjs';
 
-const distIndexPath = path.resolve(process.cwd(), 'dist/index.html');
+const premiumHtmlPath = path.resolve(process.cwd(), '../Smart_Greenhouse_IoT_Premium_Offline.html');
+const distIndexPath = fs.existsSync(premiumHtmlPath) ? premiumHtmlPath : path.resolve(process.cwd(), 'dist/index.html');
 const fileUrl = pathToFileURL(distIndexPath).href;
 const { screenshotsDir } = resolveEvidenceDir('../evidence/checkpoints/CP05-R1');
 
@@ -66,13 +67,19 @@ async function run() {
     assert.equal(boot.cssLoaded, true, 'Stylesheet MUST load over file://');
     assert.ok(boot.sh <= boot.ih + 1, `S00 vertical scroll over file:// (${boot.sh} > ${boot.ih})`);
 
-    // S00 -> S01 -> S02 (all 6 visual Materi slides) -> S03 3D WebGL Lobby
+    // S00 -> S01 -> S02 (all 18 visual Materi slides) -> S03 3D WebGL Lobby
+    await page.click('#cover-audio-btn'); // Enable audio over file:// to verify ZERO external audio 404 errors!
+    await page.click('#cover-audio-btn'); // Mute back
     await page.click('#open-lab-btn');
     await page.fill('#student-name-input', 'Siswa Offline File Direct');
     await page.click('#s01-submit-btn');
-    for (let p = 1; p <= 6; p += 1) {
-      assert.equal(await page.locator('#s02-diagram-stage svg').count(), 1);
-      if (p < 6) await page.click('#s02-materi-next');
+    for (let p = 1; p <= 18; p += 1) {
+      const ok = await page.evaluate(() => {
+        const imgs = Array.from(document.querySelectorAll('#s02-diagram-stage img'));
+        return imgs.length >= 1 && imgs.every((im) => im.complete && im.naturalWidth >= 400);
+      });
+      assert.equal(ok, true, `Slide ${p} 3D item image MUST load directly over file://`);
+      if (p < 18) await page.click('#s02-materi-next');
     }
     await page.click('#s02-accept-btn');
     await page.waitForFunction(() => document.getElementById('app').dataset.s03Phase === 'LOBBY_READY', {
@@ -114,7 +121,7 @@ async function run() {
       await page.click('#open-lab-btn');
       await page.fill('#student-name-input', 'Siswa Offline File Direct');
       await page.click('#s01-submit-btn');
-      for (let i = 0; i < 5; i += 1) await page.click('#s02-materi-next');
+      for (let i = 0; i < 17; i += 1) await page.click('#s02-materi-next');
       await page.click('#s02-accept-btn');
       await page.waitForFunction(() => document.getElementById('app').dataset.s03Phase === 'LOBBY_READY');
       await page.click('#greenhouse-start');

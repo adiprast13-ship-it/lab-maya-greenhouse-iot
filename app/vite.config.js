@@ -11,7 +11,7 @@ import { defineConfig } from 'vite';
  * - Computes exact SHA-256 CSP hash for the inline script (`script-src 'self' 'sha256-...'`, NO `'unsafe-inline'` scripts!).
  */
 function offlineSingleFilePlugin() {
-  const inlineAssets = [
+  const baseInlineAssets = [
     { ref: './assets/bg_greenhouse_exterior_v002.webp', mime: 'image/webp' },
     { ref: './assets/bg_greenhouse_master_v002.webp', mime: 'image/webp' },
     { ref: './assets/bg_bed_a_closeup_v002.webp', mime: 'image/webp' },
@@ -26,6 +26,17 @@ function offlineSingleFilePlugin() {
       const distDir = path.resolve(process.cwd(), 'dist');
       const indexPath = path.join(distDir, 'index.html');
       if (!fs.existsSync(indexPath)) return;
+
+      // Dynamically include all 3D studio item WebP assets (`dist/assets/items/*.webp`) so lone HTML has 0 broken images!
+      const inlineAssets = [...baseInlineAssets];
+      const itemsDir = path.join(distDir, 'assets', 'items');
+      if (fs.existsSync(itemsDir)) {
+        for (const fname of fs.readdirSync(itemsDir).sort()) {
+          if (fname.endsWith('.webp')) {
+            inlineAssets.push({ ref: `./assets/items/${fname}`, mime: 'image/webp' });
+          }
+        }
+      }
 
       let html = fs.readFileSync(indexPath, 'utf8');
 

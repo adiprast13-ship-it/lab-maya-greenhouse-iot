@@ -34,9 +34,9 @@ async function run() {
       await page.waitForTimeout(600);
       await page.click('#s01-submit-btn');
       await page.waitForTimeout(500);
-      for (let i = 0; i < 5; i += 1) {
+      for (let i = 0; i < 17; i += 1) {
         await page.click('#s02-materi-next');
-        await page.waitForTimeout(200);
+        await page.waitForTimeout(90);
       }
       await page.click('#s02-accept-btn');
       await page.waitForFunction(() => document.getElementById('app').dataset.s03Phase === 'LOBBY_READY');

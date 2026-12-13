@@ -1,151 +1,348 @@
 /**
- * CP05-R1 Scene Voice-Over Cue & Subtitle Catalog (GHS-SUP-005 §8 & §45–§49).
+ * CP05-R1 / GHS-SUP-006 Scene Voice-Over Cue & Subtitle Catalog.
  *
- * Audio Governance Policy:
- * - Final dubbing MUST use Owner's original recorded voice (CP10).
+ * Audio Governance Policy (§12):
+ * - Final voice-over MUST use Owner's original recorded voice (CP10).
  * - ZERO TTS synthesis or AI voice cloning is used.
- * - While Owner recordings are pending, cues render synchronized Bahasa Indonesia
- *   subtitles cleanly per scene without overlap and report status PENDING_OWNER_RECORDING.
+ * - Active runtime covers 32 scene/subscene cues:
+ *   S00 (1) + S01 (1) + MAT-01..MAT-18 (18) + S03_LOBBY (1) + S03_EXPLORE (1) + S04..S13 (10) = 32.
+ * - Full reconciled register (including S14..S27 locked for CP06–CP12) = 46 cues in docs/production/AUDIO_CUE_REGISTER.md.
+ * - Categorized strictly into: MATERI | INSTRUKSI_PRAKTIK | FEEDBACK | EVALUASI.
  */
+
+export const AUDIO_CATEGORIES = Object.freeze({
+  MATERI: 'MATERI',
+  INSTRUKSI_PRAKTIK: 'INSTRUKSI_PRAKTIK',
+  FEEDBACK: 'FEEDBACK',
+  EVALUASI: 'EVALUASI',
+});
 
 export const VOICE_OVER_CUES = Object.freeze({
   S00: {
     cueId: 'DUB-S00',
     sceneId: 'S00',
-    title: 'Sampul Lab Maya',
+    category: AUDIO_CATEGORIES.MATERI,
+    trigger: 'Masuk sampul atau klik Ulangi Narasi',
+    title: 'Sampul Lab Maya Smart Greenhouse IoT',
     subtitle:
-      'Selamat datang di Lab Maya Smart Greenhouse IoT. Kita akan membangun sistem irigasi otomatis dari greenhouse konvensional langkah demi langkah.',
+      'Selamat datang di Lab Maya Smart Greenhouse IoT. Dari pertanian manual menuju pertanian cerdas—mari bangun sistem irigasi otomatis langkah demi langkah.',
     audioStatus: 'PENDING_OWNER_RECORDING',
   },
   S01: {
     cueId: 'DUB-S01',
     sceneId: 'S01',
-    title: 'Identitas Peserta',
+    category: AUDIO_CATEGORIES.INSTRUKSI_PRAKTIK,
+    trigger: 'Masuk halaman identitas peserta',
+    title: 'Identitas Sesi Lokal',
     subtitle:
-      'Masukkan nama siswa atau kelompokmu. Data tersimpan lokal di perangkat ini untuk mencatat Engineering Journal praktikum.',
+      'Masukkan nama siswa atau kelompokmu. Data tersimpan lokal di perangkat ini untuk mencatat Engineering Journal praktikum tanpa login server luar.',
     audioStatus: 'PENDING_OWNER_RECORDING',
   },
+
+  // ===== MATERI VISUAL MAT-01 .. MAT-18 (S02-M1 .. S02-M18) =====
   'S02-M1': {
-    cueId: 'DUB-S02-M1',
+    cueId: 'DUB-MAT-01',
     sceneId: 'S02',
     subsceneId: 'S02-M1',
-    title: 'Materi 1/6 — Greenhouse Konvensional',
+    matId: 'MAT-01',
+    category: AUDIO_CATEGORIES.MATERI,
+    trigger: 'Buka MAT-01',
+    title: 'MAT-01 — Pengenalan Smart Greenhouse',
     subtitle:
-      'Greenhouse melon sekolah kita masih manual. Mari pahami mengapa penyiraman bergantung petugas sering membuat tanaman kekeringan atau boros air.',
+      'Di Lab Maya ini kamu memulai dari greenhouse melon konvensional State 0, lalu secara bertahap membangunnya menjadi sistem IoT otomatis yang andal.',
     audioStatus: 'PENDING_OWNER_RECORDING',
   },
   'S02-M2': {
-    cueId: 'DUB-S02-M2',
+    cueId: 'DUB-MAT-02',
     sceneId: 'S02',
     subsceneId: 'S02-M2',
-    title: 'Materi 2/6 — Kelembapan & IPO',
+    matId: 'MAT-02',
+    category: AUDIO_CATEGORIES.MATERI,
+    trigger: 'Buka MAT-02',
+    title: 'MAT-02 — Permasalahan Pengairan Konvensional',
     subtitle:
-      'Sistem kendali selalu mengikuti pola Input, Process, dan Output. Sensor membaca kondisi media tanam agar mikrokontroler bisa memutuskan kapan pompa bekerja.',
+      'Saat pengairan bergantung pada sakelar manual, petugas pergi terlalu lama membuat media kering, sedangkan lupa mematikan pompa membuat boros air.',
     audioStatus: 'PENDING_OWNER_RECORDING',
   },
   'S02-M3': {
-    cueId: 'DUB-S02-M3',
+    cueId: 'DUB-MAT-03',
     sceneId: 'S02',
     subsceneId: 'S02-M3',
-    title: 'Materi 3/6 — Sensor, ESP32 & MOSFET',
+    matId: 'MAT-03',
+    category: AUDIO_CATEGORIES.MATERI,
+    trigger: 'Buka MAT-03',
+    title: 'MAT-03 — Input, Process, Output & Feedback',
     subtitle:
-      'Kenali peran tiap perangkat: Sensor Kapasitif ke GPIO34, ESP32 sebagai pemroses, dan Driver MOSFET wajib sebagai perantara aman ke pompa DC 12 volt.',
+      'Sistem kendali bekerja dalam siklus Input membaca sensor, Process mengambil keputusan di ESP32, Output menggerakkan pompa, dan Feedback membaca hasil siram.',
     audioStatus: 'PENDING_OWNER_RECORDING',
   },
   'S02-M4': {
-    cueId: 'DUB-S02-M4',
+    cueId: 'DUB-MAT-04',
     sceneId: 'S02',
     subsceneId: 'S02-M4',
-    title: 'Materi 4/6 — Jaringan, MQTT & Dashboard',
+    matId: 'MAT-04',
+    category: AUDIO_CATEGORIES.MATERI,
+    trigger: 'Buka MAT-04',
+    title: 'MAT-04 — Sensor Kelembapan Media Tanam',
     subtitle:
-      'Pada tahap IoT, ESP32 mempublish data JSON setiap 2 detik ke broker MQTT. Dashboard hanya menerima data bila topik subscribe-nya persis sama.',
+      'Sensor kapasitif harus dipasang tepat di zona akar Bed A agar pembacaan Kering di bawah 35 persen, Ideal 35 sampai 65 persen, dan Basah di atas 65 persen akurat.',
     audioStatus: 'PENDING_OWNER_RECORDING',
   },
   'S02-M5': {
-    cueId: 'DUB-S02-M5',
+    cueId: 'DUB-MAT-05',
     sceneId: 'S02',
     subsceneId: 'S02-M5',
-    title: 'Materi 5/6 — Histeresis & OOP',
+    matId: 'MAT-05',
+    category: AUDIO_CATEGORIES.MATERI,
+    trigger: 'Buka MAT-05',
+    title: 'MAT-05 — Aktuator & Pompa Air DC 12V',
     subtitle:
-      'Histeresis menjaga pompa tidak hidup-mati terlalu cepat di satu batas, sedangkan OOP merapikan perangkat menjadi class SoilSensor, WaterPump, dan IrrigationController.',
+      'Pompa DC 12 volt mengalirkan air dari tangki ke selang Bed A hanya jika pompa aktif, tangki berisi air, dan jalur selang terpasang—sementara Bed B tetap terisolasi.',
     audioStatus: 'PENDING_OWNER_RECORDING',
   },
   'S02-M6': {
-    cueId: 'DUB-S02-M6',
+    cueId: 'DUB-MAT-06',
     sceneId: 'S02',
     subsceneId: 'S02-M6',
-    title: 'Materi 6/6 — Keandalan & Briefing Tugas',
+    matId: 'MAT-06',
+    category: AUDIO_CATEGORIES.MATERI,
+    trigger: 'Buka MAT-06',
+    title: 'MAT-06 — ESP32 & Driver MOSFET',
     subtitle:
-      'Sistem andal harus aman saat jaringan putus atau sensor gagal. Materi pengantar selesai—terima tugas dan mari masuk ke greenhouse State 0!',
+      'Pin GPIO ESP32 hanya memberi sinyal kecil 3,3 volt. Gunakan Driver MOSFET dan dioda flyback sebagai perantara aman—jangan sambungkan pompa 12 volt langsung ke GPIO.',
     audioStatus: 'PENDING_OWNER_RECORDING',
   },
+  'S02-M7': {
+    cueId: 'DUB-MAT-07',
+    sceneId: 'S02',
+    subsceneId: 'S02-M7',
+    matId: 'MAT-07',
+    category: AUDIO_CATEGORIES.MATERI,
+    trigger: 'Buka MAT-07',
+    title: 'MAT-07 — Instalasi & Wiring Aman',
+    subtitle:
+      'Rangkaian aman terdiri dari 10 kabel wajib: jalur daya 5V, 12V, dan 3V3, sinyal GPIO34 dan GPIO26, keluaran MOSFET ke pompa, serta Common Ground bersama.',
+    audioStatus: 'PENDING_OWNER_RECORDING',
+  },
+  'S02-M8': {
+    cueId: 'DUB-MAT-08',
+    sceneId: 'S02',
+    subsceneId: 'S02-M8',
+    matId: 'MAT-08',
+    category: AUDIO_CATEGORIES.MATERI,
+    trigger: 'Buka MAT-08',
+    title: 'MAT-08 — Kalibrasi Perangkat Sensor',
+    subtitle:
+      'ESP32 membaca sensor sebagai angka mentah ADC. Kalibrasi titik kering dan basah dengan rentang minimal 400 mengubah ADC mentah menjadi persen kelembapan.',
+    audioStatus: 'PENDING_OWNER_RECORDING',
+  },
+  'S02-M9': {
+    cueId: 'DUB-MAT-09',
+    sceneId: 'S02',
+    subsceneId: 'S02-M9',
+    matId: 'MAT-09',
+    category: AUDIO_CATEGORIES.MATERI,
+    trigger: 'Buka MAT-09',
+    title: 'MAT-09 — Jaringan Lokal & IoT',
+    subtitle:
+      'Setiap perangkat IoT membutuhkan identitas unik bed-a, segmen jaringan lokal Greenhouse-Lab, alamat broker internal, dan interval telemetri 2 detik.',
+    audioStatus: 'PENDING_OWNER_RECORDING',
+  },
+  'S02-M10': {
+    cueId: 'DUB-MAT-10',
+    sceneId: 'S02',
+    subsceneId: 'S02-M10',
+    matId: 'MAT-10',
+    category: AUDIO_CATEGORIES.MATERI,
+    trigger: 'Buka MAT-10',
+    title: 'MAT-10 — Publish, Subscribe & MQTT Broker',
+    subtitle:
+      'Pada protokol MQTT, perangkat mempublish paket JSON ke broker pada topik greenhouse/bed-a/telemetry. Subscriber hanya menerima pesan jika topiknya persis cocok.',
+    audioStatus: 'PENDING_OWNER_RECORDING',
+  },
+  'S02-M11': {
+    cueId: 'DUB-MAT-11',
+    sceneId: 'S02',
+    subsceneId: 'S02-M11',
+    matId: 'MAT-11',
+    category: AUDIO_CATEGORIES.MATERI,
+    trigger: 'Buka MAT-11',
+    title: 'MAT-11 — Dashboard Monitoring Berbasis Broker',
+    subtitle:
+      'Dashboard dimulai kosong. Kamu menyusun empat widget pemantauan lalu menghubungkannya melalui subscribe topic agar seluruh nilai berasal asli dari broker.',
+    audioStatus: 'PENDING_OWNER_RECORDING',
+  },
+  'S02-M12': {
+    cueId: 'DUB-MAT-12',
+    sceneId: 'S02',
+    subsceneId: 'S02-M12',
+    matId: 'MAT-12',
+    category: AUDIO_CATEGORIES.MATERI,
+    trigger: 'Buka MAT-12',
+    title: 'MAT-12 — Algoritma Otomatisasi',
+    subtitle:
+      'Algoritma mengubah aturan penyiraman menjadi langkah keputusan flowchart yang jelas—memeriksa kelembapan dan validitas sensor sebelum menyalakan atau mematikan pompa.',
+    audioStatus: 'PENDING_OWNER_RECORDING',
+  },
+  'S02-M13': {
+    cueId: 'DUB-MAT-13',
+    sceneId: 'S02',
+    subsceneId: 'S02-M13',
+    matId: 'MAT-13',
+    category: AUDIO_CATEGORIES.MATERI,
+    trigger: 'Buka MAT-13',
+    title: 'MAT-13 — Histeresis Pengendali Pompa',
+    subtitle:
+      'Histeresis memakai dua ambang, 35 dan 45 persen, agar pompa tidak hidup-mati cepat di satu angka. Coba geser simulator interaktif untuk melihat zona tahannya.',
+    audioStatus: 'PENDING_OWNER_RECORDING',
+  },
+  'S02-M14': {
+    cueId: 'DUB-MAT-14',
+    sceneId: 'S02',
+    subsceneId: 'S02-M14',
+    matId: 'MAT-14',
+    category: AUDIO_CATEGORIES.MATERI,
+    trigger: 'Buka MAT-14',
+    title: 'MAT-14 — Class & Object pada Greenhouse',
+    subtitle:
+      'Dalam pemrograman berorientasi objek, Class adalah cetak biru perangkat seperti SoilSensor dan WaterPump, sedangkan Object adalah perangkat nyata yang bekerja di Bed A.',
+    audioStatus: 'PENDING_OWNER_RECORDING',
+  },
+  'S02-M15': {
+    cueId: 'DUB-MAT-15',
+    sceneId: 'S02',
+    subsceneId: 'S02-M15',
+    matId: 'MAT-15',
+    category: AUDIO_CATEGORIES.MATERI,
+    trigger: 'Buka MAT-15',
+    title: 'MAT-15 — Property, Method & Constructor',
+    subtitle:
+      'Constructor menyiapkan konfigurasi awal objek, Property menyimpan data statusnya, dan Method menjalankan aksi seperti membaca kelembapan atau menyalakan pompa.',
+    audioStatus: 'PENDING_OWNER_RECORDING',
+  },
+  'S02-M16': {
+    cueId: 'DUB-MAT-16',
+    sceneId: 'S02',
+    subsceneId: 'S02-M16',
+    matId: 'MAT-16',
+    category: AUDIO_CATEGORIES.MATERI,
+    trigger: 'Buka MAT-16',
+    title: 'MAT-16 — Komposisi Program OOP',
+    subtitle:
+      'Class IrrigationController menyatukan sensor dan pompa untuk diuji pada Test Runner T01 hingga T10 di CP06—hanya kode lulus uji yang boleh mengendalikan mode AUTO.',
+    audioStatus: 'PENDING_OWNER_RECORDING',
+  },
+  'S02-M17': {
+    cueId: 'DUB-MAT-17',
+    sceneId: 'S02',
+    subsceneId: 'S02-M17',
+    matId: 'MAT-17',
+    category: AUDIO_CATEGORIES.MATERI,
+    trigger: 'Buka MAT-17',
+    title: 'MAT-17 — Fault, Debugging & Fail-Safe',
+    subtitle:
+      'Sistem andal menandai data jaringan putus lebih dari 6 detik sebagai stale dan mematikan pompa secara aman jika sensor gagal selama 10 detik.',
+    audioStatus: 'PENDING_OWNER_RECORDING',
+  },
+  'S02-M18': {
+    cueId: 'DUB-MAT-18',
+    sceneId: 'S02',
+    subsceneId: 'S02-M18',
+    matId: 'MAT-18',
+    category: AUDIO_CATEGORIES.MATERI,
+    trigger: 'Buka MAT-18',
+    title: 'MAT-18 — Evaluasi, Skalabilitas & Penugasan Misi 1',
+    subtitle:
+      'Materi pengantar tuntas! Arsitektur OOP kelak memudahkan ekspansi ke Bed B. Sekarang terima tugasmu dan mari melangkah masuk ke greenhouse State 0.',
+    audioStatus: 'PENDING_OWNER_RECORDING',
+  },
+
+  // ===== PRAKTIK MISI 1–3 (S03–S13) =====
   S03_LOBBY: {
     cueId: 'DUB-S03-LOBBY',
     sceneId: 'S03',
+    category: AUDIO_CATEGORIES.INSTRUKSI_PRAKTIK,
+    trigger: 'Masuk lobi tampak luar greenhouse State 0',
     title: 'Lobi Greenhouse State 0',
     subtitle:
-      'Perhatikan tampak luar greenhouse kaca dengan dua bedeng melon di dalamnya. Tekan tombol START merah untuk membuka pintu dan melangkah masuk.',
+      'Hari ini kamu menjaga greenhouse melon sekolah. Amati dua bedeng di balik kaca, lalu tekan tombol START merah untuk membuka pintu dan masuk.',
     audioStatus: 'PENDING_OWNER_RECORDING',
   },
   S03_EXPLORE: {
     cueId: 'DUB-S03',
     sceneId: 'S03',
+    category: AUDIO_CATEGORIES.INSTRUKSI_PRAKTIK,
+    trigger: 'Kamera berhenti di lorong interior State 0',
     title: 'Eksplorasi Greenhouse Konvensional',
     subtitle:
-      'Kita berada di State 0 Konvensional—belum ada sensor atau dashboard. Periksa ketiga zona: Bed A, Tangki Air, serta Pompa dan Sakelar Manual.',
+      'Kita sudah di dalam State 0 Konvensional—belum ada sensor digital maupun dashboard. Periksa ketiga zona: Bed A, Tangki Air, serta Pompa dan Sakelar Manual.',
     audioStatus: 'PENDING_OWNER_RECORDING',
   },
   S04: {
     cueId: 'DUB-S04',
     sceneId: 'S04',
+    category: AUDIO_CATEGORIES.INSTRUKSI_PRAKTIK,
+    trigger: 'Masuk scene S04 Penyiraman Manual',
     title: 'Praktik Penyiraman Manual',
     subtitle:
-      'Inspeksi media Bed A, nyalakan lalu matikan sakelar pompa manual setelah media berubah, kemudian uji skenario petugas pergi dan pompa lupa dimatikan.',
+      'Inspeksi media Bed A, nyalakan lalu matikan sakelar pompa manual setelah media berubah, kemudian uji skenario petugas pergi 4 jam dan pompa lupa dimatikan.',
     audioStatus: 'PENDING_OWNER_RECORDING',
   },
   S05: {
     cueId: 'DUB-S05',
     sceneId: 'S05',
+    category: AUDIO_CATEGORIES.EVALUASI,
+    trigger: 'Masuk scene S05 Identifikasi Masalah',
     title: 'Identifikasi Masalah Manual',
     subtitle:
-      'Catat hasil observasimu, pilih minimal dua kelemahan sistem manual, dan tulis usulan otomatisasi untuk menyusun Problem Identification Report.',
+      'Catat hasil observasimu, pilih minimal dua kelemahan pengairan manual, dan tulis usulan otomatisasi untuk melengkapi Problem Identification Report.',
     audioStatus: 'PENDING_OWNER_RECORDING',
   },
   S06: {
     cueId: 'DUB-S06',
     sceneId: 'S06',
+    category: AUDIO_CATEGORIES.INSTRUKSI_PRAKTIK,
+    trigger: 'Masuk scene S06 Design Solution',
     title: 'Misi 2 — Arsitektur IPO',
     subtitle:
-      'Susun rancangan solusi dengan menempatkan komponen yang tepat ke slot Input, Process, dan Output. Ingat batas aman pin GPIO terhadap beban pompa.',
+      'Susun rancangan solusi dengan menempatkan komponen tepat ke slot Input, Process, dan Output. Ingat batas aman arus pin GPIO terhadap beban pompa.',
     audioStatus: 'PENDING_OWNER_RECORDING',
   },
   S07: {
     cueId: 'DUB-S07',
     sceneId: 'S07',
+    category: AUDIO_CATEGORIES.INSTRUKSI_PRAKTIK,
+    trigger: 'Masuk scene S07 Engineering Workshop',
     title: 'Misi 2 — Engineering Workshop',
     subtitle:
-      'Bandingkan spesifikasi teknis setiap perangkat di meja kerja. Pilih tepat enam komponen wajib yang benar-benar dibutuhkan sistem irigasi Bed A.',
+      'Bandingkan spesifikasi teknis setiap perangkat di meja kerja. Pilih tepat enam komponen wajib yang benar-benar diperlukan sistem irigasi Bed A.',
     audioStatus: 'PENDING_OWNER_RECORDING',
   },
   S08: {
     cueId: 'DUB-S08',
     sceneId: 'S08',
+    category: AUDIO_CATEGORIES.INSTRUKSI_PRAKTIK,
+    trigger: 'Masuk scene S08 Instalasi Perangkat',
     title: 'Misi 2 — Instalasi Perangkat',
     subtitle:
-      'Pasang keenam perangkat ke zona yang tepat. Pastikan sensor berada di zona akar Bed A, modul kontrol di kotak panel, dan selang mengarah ke Bed A.',
+      'Pasang keenam perangkat ke zona snap yang tepat. Pastikan sensor berada di zona akar Bed A, modul kontrol di kotak panel, dan selang mengarah ke Bed A.',
     audioStatus: 'PENDING_OWNER_RECORDING',
   },
   S09: {
     cueId: 'DUB-S09',
     sceneId: 'S09',
+    category: AUDIO_CATEGORIES.INSTRUKSI_PRAKTIK,
+    trigger: 'Masuk scene S09 Wiring Station',
     title: 'Misi 2 — Wiring Station',
     subtitle:
-      'Rangkai kabel sinyal Sensor ke GPIO34, kendali GPIO26 ke Driver MOSFET lalu Pompa 12V, catu daya 5V/12V/3V3, serta Common Ground bersama.',
+      'Rangkai 10 kabel wajib: Sensor ke GPIO34, kendali GPIO26 ke Driver MOSFET lalu Pompa 12V, daya 5V/12V/3V3, serta Common Ground bersama.',
     audioStatus: 'PENDING_OWNER_RECORDING',
   },
   S10: {
     cueId: 'DUB-S10',
     sceneId: 'S10',
+    category: AUDIO_CATEGORIES.INSTRUKSI_PRAKTIK,
+    trigger: 'Masuk scene S10 Hardware Testing',
     title: 'Misi 2 — Kalibrasi & Uji Aktuator',
     subtitle:
       'Ambil referensi ADC kering dan basah untuk mengkalibrasi sensor, lalu uji pompa lewat Driver MOSFET dan pastikan hanya Bed A yang terairi.',
@@ -154,14 +351,18 @@ export const VOICE_OVER_CUES = Object.freeze({
   S11: {
     cueId: 'DUB-S11',
     sceneId: 'S11',
+    category: AUDIO_CATEGORIES.INSTRUKSI_PRAKTIK,
+    trigger: 'Masuk scene S11 Network Configuration',
     title: 'Misi 3 — Konfigurasi Jaringan',
     subtitle:
-      'Hubungkan perangkat bed-a ke jaringan virtual Greenhouse-Lab dan broker mqtt://lab-broker dengan interval pengiriman telemetri 2 detik.',
+      'Hubungkan perangkat bed-a ke jaringan lokal Greenhouse-Lab dan broker mqtt://lab-broker dengan interval pengiriman telemetri 2 detik.',
     audioStatus: 'PENDING_OWNER_RECORDING',
   },
   S12: {
     cueId: 'DUB-S12',
     sceneId: 'S12',
+    category: AUDIO_CATEGORIES.INSTRUKSI_PRAKTIK,
+    trigger: 'Masuk scene S12 MQTT Communication',
     title: 'Misi 3 — Komunikasi MQTT & Uji Salah Topik',
     subtitle:
       'Atur publish topic greenhouse/bed-a/telemetry, amati paket JSON tiap 2 detik, lalu uji skenario salah topik hingga kamu bisa memperbaikinya kembali.',
@@ -170,10 +371,36 @@ export const VOICE_OVER_CUES = Object.freeze({
   S13: {
     cueId: 'DUB-S13',
     sceneId: 'S13',
+    category: AUDIO_CATEGORIES.EVALUASI,
+    trigger: 'Masuk scene S13 Dashboard Builder',
     title: 'Misi 3 — Dashboard Builder',
     subtitle:
       'Tambahkan empat widget pada dashboard kosong, hubungkan ke broker melalui subscribe topic yang tepat, dan verifikasi data live masuk lewat MQTT.',
     audioStatus: 'PENDING_OWNER_RECORDING',
+  },
+});
+
+export const FEEDBACK_AUDIO_CUES = Object.freeze({
+  SUCCESS: {
+    cueId: 'FB-SUCCESS',
+    category: AUDIO_CATEGORIES.FEEDBACK,
+    chimeType: 'success',
+    subtitle: 'Langkah tepat! Bukti tindakanmu telah dicatat di Engineering Journal.',
+    audioStatus: 'WEBAUDIO_CHIME_READY',
+  },
+  ERROR: {
+    cueId: 'FB-ERROR',
+    category: AUDIO_CATEGORIES.FEEDBACK,
+    chimeType: 'error',
+    subtitle: 'Periksa kembali konfigurasi atau sambunganmu sesuai umpan balik sistem.',
+    audioStatus: 'WEBAUDIO_CHIME_READY',
+  },
+  MISSION_COMPLETE: {
+    cueId: 'FB-MISSION-COMPLETE',
+    category: AUDIO_CATEGORIES.FEEDBACK,
+    chimeType: 'complete',
+    subtitle: 'Misi tuntas! Laporan praktikum dan bukti telah tersimpan.',
+    audioStatus: 'WEBAUDIO_CHIME_READY',
   },
 });
 
