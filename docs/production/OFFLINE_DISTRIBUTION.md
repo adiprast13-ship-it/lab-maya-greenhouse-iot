@@ -33,7 +33,7 @@ Mengatasi pembatasan WebKit/Safari pada `file://` (di mana `default-src 'self'` 
 
 ## 3. Metode Distribusi Final `CP14` (Disesuaikan dengan Arahan Owner)
 
-| Mode Peluncuran | Mekanisme | Status Aktual (`85a2559`) |
+| Mode Peluncuran | Mekanisme | Status Aktual (`1ce941d`) |
 |---|---|---|
 | **Utama (Sesuai Permintaan Owner):** Buka Langsung `index.html` (`file://`) | Ekstrak ZIP siswa → klik ganda `index.html` langsung di browser tanpa server, tanpa terminal, tanpa internet (`Rp0`). | **TERBUKTI PASS di Chrome macOS** (`10_e2e_offline_file`); uji Windows/Safari/Firefox dijadwalkan di `CP13`–`CP14`. |
 | **Pendukung Opsional (LAN Intranet Sekolah):** Folder `dist/` yang sama ditaruh di server LAN sekolah | Folder statis yang sama juga 100% kompatibel dijalankan via `http://127.0.0.1` / LAN intranet sekolah. | **TERBUKTI PASS** (`05`–`08` E2E via `http://127.0.0.1:4174`). |

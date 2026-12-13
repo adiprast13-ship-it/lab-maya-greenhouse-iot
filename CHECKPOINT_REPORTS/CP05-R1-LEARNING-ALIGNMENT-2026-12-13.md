@@ -2,7 +2,7 @@
 
 - **Mandat:** `GHS-SUP-005` Rev 1.0 (`CP05-R1`)
 - **Branch:** `pilot/ghs-001` | **Revisi Kode Immutable:** `1ce941d` (`app v0.5.1`, file tunggal mandiri `app/dist/index.html` `2.0 MB` + SHA-256 CSP aman untuk Safari/Chrome/Edge/Firefox via `file://`)
-- **Status Gate:** **`PENDING_CODEX_DELTA_REAUDIT`** *(AGY 10/10 PASS termasuk uji 1-file mandiri `file://`; audit `4080e0b` & `85a2559` `APPROVE_WITH_NOTES`; `CP06`–`CP15` tetap `LOCKED`)*
+- **Status Gate:** **`READY_FOR_OWNER_APPROVAL`** *(AGY 10/10 PASS termasuk uji 1-file mandiri `file://` + Codex Delta Re-Audit **`APPROVE_WITH_NOTES`** pada `1ce941d`, `0` S0–S2, SHA-256 CSP byte-for-byte verified — **STOP Gate `CP05-R1` Owner**; `CP06`–`CP15` tetap `LOCKED`)*
 - **Biaya:** **Rp0**
 
 ## Ringkasan Eksekusi

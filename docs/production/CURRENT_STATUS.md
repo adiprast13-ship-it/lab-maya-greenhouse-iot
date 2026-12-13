@@ -6,7 +6,7 @@
 - **Branch Aktif:** `pilot/ghs-001`
 - **Revisi Kode Terkini (`CP05-R1` Learning Experience Alignment + Safari-Safe Single-File `file://`):** `1ce941d` (`1ce941d12fa99cd624d383dc613de0450f94280e`) — `app v0.5.1` *(memperluas `4080e0b` → `85a2559` menjadi file HTML tunggal mandiri `2.0 MB` dengan SHA-256 CSP)*
 - **Master Blueprint Acuan:** `docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md` (SHA256 `c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef`) + Mandat `GHS-SUP-005` Rev 1.0
-- **Status Gate Aktif:** **`CP05-R1 PENDING CODEX DELTA RE-AUDIT ON 1ce941d (AGY 10/10 PASS 1-FILE MANDIRI file:// + SHA-256 CSP; STOP GATE OWNER SEBELUM CP06)`**
+- **Status Gate Aktif:** **`CP05-R1 READY FOR OWNER APPROVAL (1ce941d — AGY 10/10 PASS 1-FILE MANDIRI file:// + SHA-256 CSP + CODEX DELTA RE-AUDIT APPROVE_WITH_NOTES, 0 S0–S2; STOP GATE OWNER SEBELUM CP06)`**
 - **Status CP06–CP15:** **`LOCKED`** — Dilarang memulai CP06 (Algorithm & OOP Runtime), CP07 (Faults), atau deploy sebelum audit independen Codex selesai dan Owner memberikan persetujuan eksplisit Gate `CP05` + `CP05-R1`.
 
 ---
@@ -16,7 +16,7 @@
 | Lapisan Verifikasi | Pelaksana | Revisi Diuji | Status Aktual | Catatan & Batasan Jujur |
 |---|---|---|---|---|
 | **1. Builder Self-Test** | **AGY** | `1ce941d` (`app v0.5.1`) | **PASS (macOS arm64, 10/10 `exit=0`)** | Unit `30/30` PASS (`112.51 ms`), Build QA + GPU Disposal (`478/20 → 0/0`), Build Produksi 1-File Mandiri (`26` modul, `639 ms`, `dist/index.html = 2.0M` / `dist/` total `4.7M`, JS IIFE `741.50 kB` / `200.98 kB` gzip, `0` warning Vite, `0` `__GHS_CP03__`, `0` `innerHTML`, `0` `distraktor`, `0` `type="module"`, `0` `crossorigin`, `0` `'unsafe-inline'` skrip, `1` `'sha256-...'` CSP), **Direct Single-File `file://` E2E PASS** (`loneStandaloneHtmlVerified: true`, 3D WebGL + `localStorage` resume + `S00`–`S13`, `0` error, `0` external req), `CP05-R1` Multi-Viewport E2E PASS + regresi `CP05`/`CP04`/`CP03-R1` (`reducedMotionEntryMs: 233`) + Fixture `14/14` + `ARCHIVE_DIRTY=0` + `HACCP_DIRTY=0`. Perangkat fisik Core i3 / Linux / Firefox / Safari otomatis / Android / iPhone & uji siswa nyata: `NOT_RUN`. |
-| **2. Independent Codex Audit** | **Codex** (`codex-cli 0.162.1`, `gpt-5.6-sol`, `-s workspace-write`) | `1ce941d` | **PENDING DELTA RE-AUDIT `1ce941d`** *(sebelumnya `APPROVE_WITH_NOTES` pada `4080e0b` & `85a2559`, `0` S0–S2)* | Segera memverifikasi delta 4 file `85a2559..1ce941d` (1-file HTML mandiri + hash SHA-256 CSP). |
+| **2. Independent Codex Audit** | **Codex** (`codex-cli 0.162.1`, `gpt-5.6-sol`, `-s workspace-write`) | `1ce941d` (`e1aeb7a`) | **APPROVE_WITH_NOTES** *(Unit `30/30` / Build 1-File `2.0M` / Verifikasi Kriptografis SHA-256 CSP Byte-for-Byte / 3 WebP Base64 SHA-256 / `12/12` JSON PASS; `0` S0–S2; E2E `NOT_RUN / BLOCKED_SANDBOX_EPERM`)* | `git diff 1ce941d..HEAD -- app/` = `0`; delta 4 file `85a2559..1ce941d` lulus (`0` S0–S2); `sha256-IeiODDfpZz1tyZREgiTWvUBLrgISj6ViAElc40kfp+A=` cocok 100% byte-for-byte dengan meta CSP; `0` `'unsafe-inline'` skrip, `0` `type="module"`, `0` `crossorigin`, `0` `__GHS_CP03__`, `0` `innerHTML`, `0` `distraktor`; 3 WebP Opsi D terverifikasi SHA-256 tertanam; E2E independen jujur `BLOCKED_SANDBOX_EPERM`. Laporan: `evidence/checkpoints/CP05-R1/CODEX_CP05_R1_REAUDIT_1ce941d.md` *(arsip sebelumnya: `CODEX_CP05_R1_REAUDIT_85a2559.md`, `CODEX_CP05_R1_REAUDIT_4080e0b.md`)*. |
 | **3. Owner Acceptance** | **Owner (Adi)** | `1ce941d` | **PENDING (GATE `CP05-R1` STOP)** | STOP di Gate `CP05-R1` menunggu pengujian langsung Owner pada `app/dist/index.html` & keputusan Gate `CP05` + `CP05-R1`. |
 
 ---
@@ -70,5 +70,5 @@
 - `CP03-R1` (Learning Integrity & Reproducibility Hardening — `155177b` / `4483f05` / `d22783b`): **APPROVED_CLOSED (`2026-12-11 09:58 WIB`; AGY PASS + Codex `APPROVE_WITH_NOTES` + Owner Non-Sandbox E2E PASS)**
 - `CP04` (Virtual Hardware — Misi 2 `S06`–`S10`, kode `683a190` / `61ca87e`, `app v0.4.0`): **APPROVED_CLOSED (`2026-12-11 11:06 WIB`; AGY PASS + Codex Delta Re-Audit `APPROVE_WITH_NOTES`, 0 S0–S2 + Owner Approve)**
 - `CP05` (IoT & MQTT — Misi 3 `S11`–`S13` + transisi $C^2$ kamera pintu `START`, kode `23836f5`, `app v0.5.0`): **READY_FOR_OWNER_APPROVAL** *(AGY 8/8 logs PASS + Codex Final Delta Audit **`APPROVE_WITH_NOTES`** pada `23836f5`, `0` S0–S3; dipertahankan utuh)*
-- `CP05-R1` (Learning Experience Alignment & Direct Offline `file://` — `GHS-SUP-005`, kode `85a2559`, `app v0.5.1`): **READY_FOR_OWNER_APPROVAL** *(AGY 10/10 logs PASS termasuk direct `file://` + Codex Delta Re-Audit **`APPROVE_WITH_NOTES`**, `0` S0–S2; STOP di Gate Owner sebelum `CP06`)*
+- `CP05-R1` (Learning Experience Alignment & 1-File Mandiri `file://` Safari-Safe — `GHS-SUP-005`, kode `1ce941d`, `app v0.5.1`): **READY_FOR_OWNER_APPROVAL** *(AGY 10/10 logs PASS + Codex Delta Re-Audit **`APPROVE_WITH_NOTES`**, `0` S0–S2, SHA-256 CSP byte-for-byte verified; STOP di Gate Owner sebelum `CP06`)*
 - `CP06`–`CP15`: **LOCKED**

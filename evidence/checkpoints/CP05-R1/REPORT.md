@@ -7,7 +7,7 @@
 - **Revisi Kode `CP05-R1` Diuji (Immutable):** `1ce941d` (`1ce941d12fa99cd624d383dc613de0450f94280e`) — `app v0.5.1` *(memperluas `4080e0b` → `85a2559` menjadi file tunggal mandiri `app/dist/index.html` `2.0 MB` dengan SHA-256 CSP yang aman untuk Safari/Chrome/Edge/Firefox via `file://`)*
 - **Tanggal Eksekusi:** `2026-12-13` (WIB)
 - **Biaya Aktual:** **Rp0** (`0` request jaringan eksternal, 100% offline termasuk 1-file mandiri `file://`)
-- **Status Gate:** **`PENDING_CODEX_DELTA_REAUDIT`** *(AGY 10/10 PASS pada `1ce941d`; menunggu delta re-audit singkat Codex → STOP sebelum `CP06` — `CP06`–`CP15` tetap `LOCKED`)*
+- **Status Gate:** **`READY_FOR_OWNER_APPROVAL`** *(AGY 10/10 PASS 1-file mandiri `file://` + Codex Delta Re-Audit **`APPROVE_WITH_NOTES`** pada `1ce941d`, `0` S0–S2, SHA-256 CSP byte-for-byte verified; STOP sebelum `CP06` — `CP06`–`CP15` tetap `LOCKED`)*
 
 ---
 
@@ -42,9 +42,9 @@
 
 4. **File Tunggal Mandiri Offline Safari-Safe (`1ce941d`, Temuan Screenshot Owner):** Mengatasi pemblokiran subresource `file://` di Safari WebKit akibat `default-src 'self'`, `vite.config.js` (`offlineSingleFilePlugin()`) kini menyematkan CSS, JS IIFE, 3 gambar WebP Opsi D, dan SFX klik/warp langsung ke dalam satu file `app/dist/index.html` (`2.0 MB`) dengan hash kriptografis **`script-src 'self' 'sha256-...'`** (`0` `'unsafe-inline'` skrip, `0` `type="module"`, `0` `crossorigin`), terbukti lulus penuh termasuk uji salin 1 file tunggal tanpa folder `assets/` (`loneStandaloneHtmlVerified: true`).
 
-### B. Audit Independen Codex
+### B. Audit Independen Codex (Selesai — **`APPROVE_WITH_NOTES`** pada `1ce941d`)
 - Audit & Delta Re-Audit sebelumnya pada `4080e0b` & `85a2559`: **`APPROVE_WITH_NOTES`** (`0` S0–S2).
-- Delta Re-Audit singkat terhadap pembaruan 1-file SHA-256 CSP `1ce941d` dijalankan segera setelah commit bukti ini.
+- Delta Re-Audit `1ce941d` (`CODEX_CP05_R1_REAUDIT_1ce941d.md` pada `e1aeb7a`, `git diff 1ce941d..HEAD -- app/ = 0`): **`APPROVE_WITH_NOTES`** (`0` S0, `0` S1, `0` S2; 1 catatan S3 label tabel `OFFLINE_DISTRIBUTION.md:36` telah langsung diselaraskan), `30/30` unit PASS, hash kriptografis `<script>` `sha256-IeiODDfpZz1tyZREgiTWvUBLrgISj6ViAElc40kfp+A=` cocok **100% byte-for-byte** dengan meta CSP (`0` `'unsafe-inline'` skrip, `0` `type="module"`, `0` `crossorigin`), seluruh 3 WebP Opsi D terverifikasi SHA-256 tertanam di `dist/index.html`, `12/12` JSON valid; E2E independen tercatat jujur `NOT_RUN / BLOCKED_SANDBOX_EPERM`.
 
 ### C. Belum Dimulai (Terkunci oleh Scope Lock)
 - `CP06` (Algorithm & OOP Runtime `S14`–`S17`), `CP07` (Fault & Debugging `S18`–`S22`), `CP08` (Vertical Slice Bed A), `CP09` (Final Asset Production), `CP10` (Rekaman & Integrasi Dubbing Asli Owner), `CP11` (Assessment/Kuis/Report Export), `CP12` (Bed B sesuai keputusan Owner), `CP13`–`CP15`.
