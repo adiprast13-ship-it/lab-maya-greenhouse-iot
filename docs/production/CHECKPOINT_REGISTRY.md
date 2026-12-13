@@ -22,7 +22,7 @@
 | **CP07** | Fault and Debugging (Misi 5 Stale 6s, Timeout 10s, Fault Latch) | **LOCKED** | — | Menunggu CP06 |
 | **CP08** | Vertical Slice Acceptance (Bed A End-to-End) | **LOCKED** | — | Menunggu CP07 + Approval Owner |
 | **CP09** | Final Asset Production (P0/P1 dari Master Terkunci Opsi D) | **LOCKED** | — | Menunggu CP08 |
-| **CP10** | Audio Integration (26 Dubbing Owner + 15 Audio + Subtitle) | **LOCKED** | — | Menunggu CP09 & Rekaman Owner |
+| **CP10** | Audio Integration (`46` cue Dubbing Owner terekonsiliasi [`26` baseline Blueprint + `20` ekspansi] + `15` Audio + Subtitle) | **LOCKED** | — | Menunggu CP09 & Rekaman Owner |
 | **CP11** | Assessment and Report (Misi 6 Rubrik 100 + Journal + Export) | **LOCKED** | — | Menunggu CP08–CP10 |
 | **CP12** | Optional Bed B Expansion (`S24`) | **LOCKED** | — | Hanya setelah Bed A lulus |
 | **CP13** | Final QA (`QA01`–`QA50`) | **LOCKED** | — | Nol S0/S1 terbuka |

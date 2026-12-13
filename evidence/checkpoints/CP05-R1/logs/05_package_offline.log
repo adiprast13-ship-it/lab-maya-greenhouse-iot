@@ -1,4 +1,4 @@
-=== STEP 05_package_offline (SHA fb08c40) ===
+=== STEP 05_package_offline (APP CODE SHA fb08c40 — REPRODUCIBLE ZIP FIX) ===
 
 > greenhouse-iot-sekolah@0.5.2 package:offline
 > node scripts/package_offline.mjs
@@ -14,9 +14,9 @@
   },
   "offlineZip": {
     "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip",
-    "bytes": 1472999,
+    "bytes": 1472559,
     "humanSize": "1.40 MB",
-    "sha256": "d5e93e22143c3f8090bfecf3310b2e59d25e9c21a74dc230a60cac40bdd294e3"
+    "sha256": "ed88e8361a67f2d084bb126f8c8fa7026352593a2fe69c2ac34a606fbe326449"
   },
   "containedFiles": [
     "Smart_Greenhouse_IoT_Premium_Offline.html",

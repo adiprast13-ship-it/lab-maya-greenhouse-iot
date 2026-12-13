@@ -68,7 +68,7 @@ Status klasifikasi sesuai `GHS-SUP-006 §3`: `ACTIVE` | `REFERENCE` | `LEGACY` |
 | Path | Kelas | Keterangan |
 |---|---|---|
 | `Smart_Greenhouse_IoT_Premium_Offline.html` | **GENERATED** | Deliverable utama HTML mandiri (**`2.39 MB`**, `2.505.843` byte) hasil `npm run package:offline`, siap klik ganda Safari/Chrome/Edge/Firefox dengan 16 aset studio 3D + 3 master Opsi D tertanam |
-| `Smart_Greenhouse_IoT_Premium_Offline.zip` | **GENERATED** | Deliverable alternatif ZIP bersih (**`1.40 MB`**, `1.472.999` byte) berisi HTML mandiri + panduan + launcher lokal + `SHA256SUMS.txt` |
+| `Smart_Greenhouse_IoT_Premium_Offline.zip` | **GENERATED** | Deliverable alternatif ZIP bersih deterministik (**`1.40 MB`**, `1.472.559` byte) berisi HTML mandiri + panduan + launcher lokal + `SHA256SUMS.txt` |
 | `releases/CP05-R1/` | **GENERATED** | Staging direktori pemaketan bersih (gitignored) |
 
 ### C. Dokumentasi Produksi & Arsip (`docs/`, `evidence/`, `CHECKPOINT_REPORTS/`)

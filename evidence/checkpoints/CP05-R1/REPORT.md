@@ -17,7 +17,7 @@
 | Deliverable | Lokasi Absolut (`/Volumes/ADI/Lab Maya Greenhouse/...`) | Ukuran | SHA-256 |
 |---|---|---:|---|
 | **1. Aplikasi Offline HTML Mandiri (Klik Ganda)** | `/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html` | **`2.39 MB`** (`2.505.843` B) | `0125ff9366402e10b05edb5e554655a55b90100a19dc70e1e758e36a41a4bf8a` |
-| **2. Paket Offline ZIP Alternatif (User-Only)** | `/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip` | **`1.40 MB`** (`1.472.999` B) | `d5e93e22143c3f8090bfecf3310b2e59d25e9c21a74dc230a60cac40bdd294e3` |
+| **2. Paket Offline ZIP Alternatif (User-Only, Reproducible)** | `/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip` | **`1.40 MB`** (`1.472.559` B) | `ed88e8361a67f2d084bb126f8c8fa7026352593a2fe69c2ac34a606fbe326449` |
 | **3. Lembar Bukti 16 Aset Item Studio 3D PBR** | `/Volumes/ADI/Lab Maya Greenhouse/docs/production/assets_items_v1/ALL_16_ITEMS_PROOF_SHEET.png` | `16` WebP (`283.0 KB` total) | Lihat `docs/production/ASSET_REGISTER.json` |
 | **4. Video Walkthrough End-to-End (`S00`–`S13`)** | `/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP05-R1/CP05-R1_walkthrough_S00_S13.mp4` | **`3.27 MB`** (`3.428.775` B) | Direkam langsung dari `file://.../Smart_Greenhouse_IoT_Premium_Offline.html` |
 
@@ -52,7 +52,7 @@
    - Menutup bug pemotongan tombol skenario `S04` pada `1366×768` (meter kualitatif Bed A tanpa `%` sebelum sensor terpasang, meter tangki, tombol skenario 2 kolom — lulus uji geometri zero-clip).
    - Menambahkan animasi paket `PUB ●→` / `SUB ●→` / `BLOK ✕` pada `S12`–`S13`, kabel berenergi pada `S09`, tombol `Layar Penuh`, serta modal `Daftar Pustaka`.
 6. **Audio Multi-Kanal Standar HACCP:** `AudioManager` dengan kontrol `↻ Ulangi`, `⏭ Lewati`, `Suara`, auto-stop antar scene/slide, ambience ducking, dan WebAudio chimes (`FB-SUCCESS`, `FB-ERROR`, `FB-MISSION-COMPLETE`), `0` galat 404 saat unmute di `file://`, serta 46 cue naskah terekonsiliasi (`0/46` rekaman Owner, nol TTS/clone).
-7. **Pemaketan Offline Mandiri (`app/scripts/package_offline.mjs`):** Menghasilkan `Smart_Greenhouse_IoT_Premium_Offline.html` (`2.39 MB`, hash kriptografis exact `script-src 'self' 'sha256-xAT9rHtiqrLfCN5E3KvHkcxOvv5ixKr4AaYN3PzJrBk='`) & `Smart_Greenhouse_IoT_Premium_Offline.zip` (`1.40 MB`, 5 file bersih + `SHA256SUMS.txt`).
+7. **Pemaketan Offline Mandiri (`app/scripts/package_offline.mjs`):** Menghasilkan `Smart_Greenhouse_IoT_Premium_Offline.html` (`2.39 MB`, hash kriptografis exact `script-src 'self' 'sha256-xAT9rHtiqrLfCN5E3KvHkcxOvv5ixKr4AaYN3PzJrBk='`) & `Smart_Greenhouse_IoT_Premium_Offline.zip` (`1.40 MB`, `1.472.559` B, 5 file bersih + `SHA256SUMS.txt`, **100% reproducible byte-identik** via `TZ=UTC` + normalized `mtime` + `zip -X`).
 
 ---
 
@@ -64,7 +64,7 @@
 | 2 | Build QA (`VITE_ENABLE_QA_HOOK=true`) | `cd app && npm run build:qa` | `0` | **PASS (`26` modul, `688 ms`)** | `logs/02_build_qa.log` |
 | 3 | E2E QA Lifecycle & GPU Disposal | `TEST_PORT=4174 npm run test:e2e:qa` | `0` | **PASS** (`478 geometries / 20 textures → 0 / 0`, `rebuiltOk: true`) | `logs/03_e2e_qa_hooks.log` |
 | 4 | Production Student Build (IIFE + Embedded Assets + SHA-256 CSP) | `cd app && npm run build` | `0` | **PASS** (`26` modul, `642 ms`, CSS `36.21 kB`, JS IIFE `774.74 kB` / `210.88 kB` gzip, `0` warning) | `logs/04_build_prod.log` |
-| 5 | Dual Standalone Offline Packager (HTML + ZIP) | `cd app && npm run package:offline` | `0` | **PASS (`PACKAGED_VERIFIED`)** — HTML `2.39 MB` (`2.505.843` B) + ZIP `1.40 MB` (`1.472.999` B, 5 file bersih) | `logs/05_package_offline.log` |
+| 5 | Dual Standalone Offline Packager (HTML + Reproducible ZIP) | `cd app && npm run package:offline` (2× run beruntun identik) | `0` | **PASS (`PACKAGED_VERIFIED`, `REPRODUCIBLE_ZIP_MATCH=EXACT_BYTE_IDENTICAL`)** — HTML `2.39 MB` (`2.505.843` B) + ZIP `1.40 MB` (`1.472.559` B, SHA-256 `ed88e836...`, 5 file bersih) | `logs/05_package_offline.log` |
 | 6 | **`CP05-R1` Full Multi-Viewport E2E (`S00`–`S13` + 18 Materi + 16 3D Assets + S04 Zero-Clip)** | `TEST_PORT=4175 EVIDENCE_DIR=../evidence/checkpoints/CP05-R1 npm run test:e2e:cp05r1` | `0` | **PASS** — `1366×768`, `1280×720`, `1920×1080` (`32/32` langkah masing-masing, **`0` vertical/horizontal overflow**, zero-clipping S04, 16 aset 3D termuat) + mobile `360×800` `0` horizontal overflow + 21 PNG `after/` | `logs/06_e2e_cp05_r1.log` |
 | 7 | Regresi E2E `CP05` (`S11`–`S13`) | `TEST_PORT=4176 ... npm run test:e2e:cp05` | `0` | **PASS** (`publishedCountFinal: 14`, `dashReceivedFinal: 6`, `qa19BrokerOnlyVerified: true`, `0` error) | `logs/07_e2e_cp05_regression.log` |
 | 8 | Regresi E2E `CP04` (`S06`–`S10`) | `TEST_PORT=4177 ... npm run test:e2e:cp04` | `0` | **PASS** (`dryAdc: 2785`, `wetAdc: 1776`, `span: 1009`, `bedBIsolated: true`, `0` error) | `logs/08_e2e_cp04_regression.log` |
@@ -77,10 +77,10 @@
 
 ---
 
-## 5. Audit Independen Codex (`fb08c40` / `b19a157`)
+## 5. Audit Independen Codex (`fb08c40` / `5da85d9` → Delta Re-Audit)
 
-- **Status Saat Ini:** `PENDING_INDEPENDENT_AUDIT` *(laporan akan disimpan di `evidence/checkpoints/CP05-R1/CODEX_CP05_R1_GHS_SUP_006_AUDIT.md` dan cerminnya di `CHECKPOINT_REPORTS/` segera setelah Codex selesai).*
-- **Arsip Audit Codex Iterasi Sebelumnya (`1ce941d`):** `APPROVE_WITH_NOTES` (`0` S0–S2) di `evidence/checkpoints/CP05-R1/CODEX_CP05_R1_REAUDIT_1ce941d.md`.
+- **Audit Awal `GHS-SUP-006` (`5da85d9`):** Codex memverifikasi lulus penuh kode aplikasi (`fb08c40`), unit `31/31`, build, CSP SHA-256 byte-for-byte, 16 item WebP, adversarial snapshot `v7`, audio governance, & `ffprobe` MP4 (`70,96 s`), namun memberi `HOLD_REWORK_REQUIRED` pada 2 S2 distribusi/register (ZIP timestamp tidak reproducible & SHA-256 `BG-002/004/005` belum di `ASSET_REGISTER.json`). Arsip verbatim: `evidence/checkpoints/CP05-R1/CODEX_CP05_R1_GHS_SUP_006_AUDIT_5da85d9.md`.
+- **Delta Perbaikan & Re-Audit:** Kedua temuan S2 (`AUD-SUP006-S2-01` & `AUD-SUP006-S2-02`) + 2 S3 dokumen (`OFFLINE_DISTRIBUTION.md:19`, `CHECKPOINT_REGISTRY.md:25`) telah ditutup tanpa mengubah `app/src/`. Status saat ini: **`PENDING_CODEX_DELTA_REAUDIT`** *(laporan delta re-audit akan disimpan di `evidence/checkpoints/CP05-R1/CODEX_CP05_R1_GHS_SUP_006_AUDIT.md`)*.
 
 ---
 

@@ -23,8 +23,9 @@
     "portsUsed": [4174, 4175, 4176, 4177, 4178]
   },
   "verificationLayers": {
-    "builderSelfTestAGY": "PASS_MACOS_ARM64_12_OF_12_STANDALONE_HTML_ZIP_16_3D_ITEMS_VIDEO",
-    "independentCodexAudit": "PENDING_INDEPENDENT_AUDIT_FB08C40",
+    "builderSelfTestAGY": "PASS_MACOS_ARM64_12_OF_12_STANDALONE_HTML_REPRODUCIBLE_ZIP_16_3D_ITEMS_VIDEO",
+    "priorIndependentCodexAudit5da85d9": "HOLD_REWORK_REQUIRED_S2_ZIP_CHECKSUM_AND_MASTER_SHA256_FIXED",
+    "independentCodexAudit": "PENDING_CODEX_DELTA_REAUDIT_REPRODUCIBLE_ZIP",
     "priorIndependentCodexAudit1ce941d": "APPROVE_WITH_NOTES",
     "ownerAcceptance": "PENDING"
   },
@@ -38,9 +39,10 @@
     },
     "offlineZip": {
       "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip",
-      "bytes": 1472999,
+      "bytes": 1472559,
       "humanSize": "1.40 MB",
-      "sha256": "d5e93e22143c3f8090bfecf3310b2e59d25e9c21a74dc230a60cac40bdd294e3"
+      "sha256": "ed88e8361a67f2d084bb126f8c8fa7026352593a2fe69c2ac34a606fbe326449",
+      "reproducibleByteIdentical": true
     },
     "studioItemAssets": {
       "count": 16,
@@ -90,12 +92,14 @@
     },
     {
       "id": "05_package_offline",
-      "command": "cd app && npm run package:offline",
+      "command": "cd app && npm run package:offline (verified identical across 2 consecutive runs)",
       "exitCode": 0,
       "status": "PASS",
       "metrics": {
         "htmlBytes": 2505843,
-        "zipBytes": 1472999,
+        "zipBytes": 1472559,
+        "zipSha256": "ed88e8361a67f2d084bb126f8c8fa7026352593a2fe69c2ac34a606fbe326449",
+        "reproducibleByteIdentical": true,
         "containedFiles": 5
       }
     },

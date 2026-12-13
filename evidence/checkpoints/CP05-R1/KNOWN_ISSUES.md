@@ -2,7 +2,7 @@
 
 - **Open S0 (Blocker):** **`0`**
 - **Open S1 (Critical):** **`0`**
-- **Open S2 dalam cakupan `CP05-R1` (`S00`–`S13`):** **`0`** *(seluruh `GAP-01`..`GAP-05`, pemotongan tombol S04, serta kekurangan aset item materi/workshop telah ditutup pada `43ea93f` & `fb08c40`)*
+- **Open S2 dalam cakupan `CP05-R1` (`S00`–`S13`):** **`0`** *(seluruh `GAP-01`..`GAP-05`, pemotongan tombol S04, aset item 3D, serta 2 temuan S2 Audit Codex `5da85d9` — `AUD-SUP006-S2-01` reproducible ZIP & `AUD-SUP006-S2-02` SHA-256 3 Master Opsi D di `ASSET_REGISTER.json` — telah ditutup, menunggu konfirmasi delta re-audit Codex)*
 
 | ID | Severity | Kategori | Status | Penjelasan Jujur & Mitigasi |
 |---|---|---|---|---|
@@ -12,4 +12,7 @@
 | **CP05R1-S3-01** | S3 | Ukuran 1-File Mandiri (`CP09`/`CP13`) | **OPEN (Non-Blocker)** | Agar `Smart_Greenhouse_IoT_Premium_Offline.html` berjalan langsung via `file://` di Safari/Chrome/Edge/Firefox tanpa server, seluruh CSS (`36.21 kB`), JS IIFE (`774.74 kB` / `210.88 kB` gzip), 3 Master Opsi D, **16 aset item studio 3D WebP** (terdeduplikasi via `ITEM_ASSET_MAP`), dan SFX klik/warp disematkan ke 1 file (**`2.39 MB`**; ZIP **`1.40 MB`**; build `642 ms`, `0` warning Vite). Evaluasi beban parse/memori pada laptop fisik Intel Core i3 RAM 8 GB dijadwalkan pada `CP13`. |
 | **CP05R1-LIM-03** | Info | Uji Coba Siswa/Guru Nyata | **NOT_RUN (`CP08`/`CP15`)** | Walkthrough pedagogis pada `CP05-R1` baru dilakukan oleh Builder/AI dan belum merupakan *user testing* dengan siswa/guru nyata. |
 | **CP05R1-LIM-04** | S3 | BGM `bgm_exploration_kauffman_cc0.m4a` pada Protokol `file://` | **DOCUMENTED_BY_DESIGN** | Demi menjaga ukuran standalone HTML tetap `2.39 MB` dan mencegah error 404 pada `file://`, file BGM opsional (`1.3 MB`) hanya dimuat saat unmuted over HTTP lokal, sedangkan SFX klik/warp & WebAudio chimes aktif 100% di `file://`. |
+| **AUD-SUP006-S2-01** | S2 | Reproducible ZIP Checksum | **CLOSED (Pending Codex Delta Re-Audit)** | Temuan Codex `5da85d9`: `zip -r` menyertakan timestamp filesystem sehingga checksum berubah tiap packaging. Diperbaiki di `app/scripts/package_offline.mjs` (`TZ=UTC`, normalized `mtime`, `chmod`, `zip -X`, urutan file deterministik); diverifikasi `REPRODUCIBLE_ZIP_MATCH=EXACT_BYTE_IDENTICAL` pada 2× run beruntun (`1.472.559` B, SHA-256 `ed88e836...`). |
+| **AUD-SUP006-S2-02** | S2 | Master Opsi D SHA-256 di Register | **CLOSED (Pending Codex Delta Re-Audit)** | Temuan Codex `5da85d9`: `BG-002`, `BG-004`, `BG-005` belum memiliki field `sha256` di `ASSET_REGISTER.json`. Kini dilengkapi field `sha256`, `bytes`, & `runtime_path` yang diverifikasi cocok 100% antara `docs/production/master_visual_D/` dan `app/public/assets/`. |
+| **CP05R1-S3-COMMENT-SPOILER** | S3 | Komentar Source (`hardwareCatalog.js:106`) | **OPEN (Non-Blocker — Zero Runtime Leakage)** | Satu komentar dokumentasi pada `app/src/core/hardware/hardwareCatalog.js:106` menyebut frasa `"spoilers"`. Label runtime UI/siswa sudah `0` kata `"distraktor"` maupun `"spoiler"`; file `app/src/` dibiarkan immutable (`fb08c40`) tanpa mengubah kode aplikasi yang sudah lulus 12/12 tes. |
 | **CNF-001 / CNF-002 / CNF-003** | Governance | Konflik Dokumen | **OPEN_OWNER_DECISION** | Memerlukan keputusan eksplisit Owner di Gate `CP05-R1` (Bed B wajib/opsional, JS sandbox + posisi Kuis Akhir CP11, dan pengesahan **46** cue dubbing). |

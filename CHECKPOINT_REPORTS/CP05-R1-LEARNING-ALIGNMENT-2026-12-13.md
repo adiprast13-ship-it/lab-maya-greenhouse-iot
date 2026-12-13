@@ -7,7 +7,7 @@
 
 ## Deliverable Utama Siap Uji Owner
 1. **HTML Offline Mandiri (Klik Ganda):** `/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html` (**`2.39 MB`**, SHA-256 `0125ff9366402e10b05edb5e554655a55b90100a19dc70e1e758e36a41a4bf8a`, CSP `sha256-xAT9rHtiqrLfCN5E3KvHkcxOvv5ixKr4AaYN3PzJrBk=`)
-2. **ZIP Offline Alternatif (User-Only):** `/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip` (**`1.40 MB`**, SHA-256 `d5e93e22143c3f8090bfecf3310b2e59d25e9c21a74dc230a60cac40bdd294e3`)
+2. **ZIP Offline Alternatif (User-Only, Reproducible):** `/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip` (**`1.40 MB`**, `1.472.559` B, SHA-256 deterministik `ed88e8361a67f2d084bb126f8c8fa7026352593a2fe69c2ac34a606fbe326449`)
 3. **16 Aset Item Studio 3D PBR (`ITM-001..016`):** `docs/production/assets_items_v1/ALL_16_ITEMS_PROOF_SHEET.png` (`283.0 KB` total, tertanam terdeduplikasi di HTML)
 4. **Video Walkthrough (`S00`–`S13` dari `file://`):** `evidence/checkpoints/CP05-R1/CP05-R1_walkthrough_S00_S13.mp4` (**`3.27 MB`**)
 

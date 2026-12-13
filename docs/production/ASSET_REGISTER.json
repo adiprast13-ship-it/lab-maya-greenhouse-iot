@@ -48,7 +48,10 @@
       "anchor_point": "center",
       "snap_points": [],
       "z_index": 0,
-      "approval_status": "UPGRADED_V002_REALISTIC_OPTION_D"
+      "approval_status": "UPGRADED_V002_REALISTIC_OPTION_D",
+      "runtime_path": "app/public/assets/bg_greenhouse_exterior_v002.webp",
+      "bytes": 119488,
+      "sha256": "8289ebf873a546c57ab31d662a7bfd5b2cb6d923d0fa343b83da5ec213140ace"
     },
     {
       "asset_id": "BG-003",
@@ -83,7 +86,10 @@
       "anchor_point": "center",
       "snap_points": [],
       "z_index": 0,
-      "approval_status": "UPGRADED_V002_REALISTIC_OPTION_D"
+      "approval_status": "UPGRADED_V002_REALISTIC_OPTION_D",
+      "runtime_path": "app/public/assets/bg_greenhouse_master_v002.webp",
+      "bytes": 194508,
+      "sha256": "2263796267ca1152c3a2d53653f2fe8900c0877407bc0a16b3c9f4fd6a376739"
     },
     {
       "asset_id": "BG-005",
@@ -101,7 +107,10 @@
       "anchor_point": "center",
       "snap_points": [],
       "z_index": 0,
-      "approval_status": "UPGRADED_V002_REALISTIC_OPTION_D"
+      "approval_status": "UPGRADED_V002_REALISTIC_OPTION_D",
+      "runtime_path": "app/public/assets/bg_bed_a_closeup_v002.webp",
+      "bytes": 204990,
+      "sha256": "7e89c16c26f0ca018d54cc74d1a73e654f408c581ae3fe13bd1fe260caa22ac6"
     },
     {
       "asset_id": "BG-006",
@@ -1111,7 +1120,7 @@
       "reason": "6x8 ft merged sliding door glass mesh; fails doorway opening invariant; retained in archive only."
     }
   ],
-  "updatedAtWIB": "2026-12-13T23:35:00+07:00",
+  "updatedAtWIB": "2026-12-13T23:48:00+07:00",
   "studioItemAssetsProofSheet": "docs/production/assets_items_v1/ALL_16_ITEMS_PROOF_SHEET.png",
   "studioItemAssets": [
     {

@@ -16,7 +16,7 @@ Hasil uji kelayakan `GHS-SUP-006 §14`: **FORMAT SINGLE HTML 100% LAYAK & TERBUK
 | JavaScript Bundle + Three.js (`0.174.0`) + Virtual MQTT + Engine | Classic IIFE (`format: 'iife'`, `inlineDynamicImports: true`) di-inline ke `<script>` tanpa `type="module"` atau `crossorigin` | **VERIFIED** |
 | Kebijakan Keamanan CSP | Hash kriptografis tepat `script-src 'self' 'sha256-xAT9rHtiqrLfCN5E3KvHkcxOvv5ixKr4AaYN3PzJrBk='` (**0 `'unsafe-inline'` skrip**) | **VERIFIED** |
 | CSS (`36.21 kB`) & Font Sistem | Di-inline ke `<style>`, 0 font CDN eksternal | **VERIFIED** |
-| 3 Master Visual Opsi D + **16 Aset Item Studio 3D PBR (`item_*.webp`)** | Di-inline 1× per aset (deduplikasi via `ITEM_ASSET_MAP`) sebagai `data:image/webp;base64,...` (Safari `file://` safe!) | **VERIFIED** |
+| 3 Master Visual Opsi D + **16 Aset Item Studio 3D PBR (`item_*.webp`)** | 16 item studio di-inline tepat **1× per aset** (deduplikasi via `ITEM_ASSET_MAP`) + 3 Master Opsi D tertanam penuh sebagai `data:image/webp;base64,...` (**`19` hash WebP unik** / `22` referensi tertanam: `BG-002` pada 4 slot sampul/overlay/lobi/fallback + `BG-004` + `BG-005`; Safari `file://` safe!) | **VERIFIED** |
 | Audio SFX & Chimes | `click_kenney_cc0.wav` & `warp_accent_artisticdude_cc0.wav` tertanam base64 + WebAudio chimes (0 galat 404 saat unmute di `file://`) | **VERIFIED** |
 | Penyimpanan Progres & Jurnal | `localStorage` lokal (`SNAPSHOT_SCHEMA_VERSION = 7`) + fallback bersih bila browser membatasi `file://` storage | **VERIFIED** |
 | Runtime Kode Siswa (`CP06` mendatang) | Tetap `LOCKED`; saat CP06 dibuka, isolasi sandbox tetap diprioritaskan (tidak dikorbankan demi single-HTML) | **LOCKED CP06** |
@@ -30,10 +30,10 @@ Hasil uji kelayakan `GHS-SUP-006 §14`: **FORMAT SINGLE HTML 100% LAYAK & TERBUK
    - Ukuran aktual: **`2.39 MB`** (`2.505.843` byte)
    - SHA-256: `0125ff9366402e10b05edb5e554655a55b90100a19dc70e1e758e36a41a4bf8a`
    - CSP Script SHA-256: `sha256-xAT9rHtiqrLfCN5E3KvHkcxOvv5ixKr4AaYN3PzJrBk=`
-2. **Paket ZIP Offline Alternatif (User-Only Clean Bundle):**
+2. **Paket ZIP Offline Alternatif (User-Only Clean Bundle — Reproducible Byte-Identical):**
    - Path absolut: `/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip`
-   - Ukuran aktual: **`1.40 MB`** (`1.472.999` byte)
-   - SHA-256: `d5e93e22143c3f8090bfecf3310b2e59d25e9c21a74dc230a60cac40bdd294e3`
+   - Ukuran aktual: **`1.40 MB`** (`1.472.559` byte)
+   - SHA-256 (deterministik via `TZ=UTC`, normalized `mtime`, `zip -X`): `ed88e8361a67f2d084bb126f8c8fa7026352593a2fe69c2ac34a606fbe326449`
    - Isi paket ZIP (diverifikasi **0 `node_modules`, 0 `.git`, 0 `.DS_Store`, 0 `__GHS_CP03__`, 0 kredensial, 0 aset legacy**):
      - `Smart_Greenhouse_IoT_Premium_Offline.html`
      - `BACA_DULU_OFFLINE.txt`

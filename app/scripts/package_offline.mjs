@@ -75,9 +75,9 @@ CARA MEMBUKA LANGSUNG (TANPA INTERNET / TANPA SERVER):
 1. Klik ganda file:
    Smart_Greenhouse_IoT_Premium_Offline.html
 2. Buka dengan Safari (macOS), Google Chrome, Microsoft Edge, atau Firefox.
-3. Seluruh tampilan, gambar Opsi D, efek suara klik/warp, 18 slide materi visual
-   (MAT-01..MAT-18), greenhouse 3D, wiring station, dan broker MQTT virtual
-   sudah tertanam di dalam satu file HTML mandiri ini.
+3. Seluruh tampilan, 3 Master Visual Opsi D, 16 aset item studio 3D PBR, efek suara
+   klik/warp, 18 slide materi visual (MAT-01..MAT-18), greenhouse 3D, wiring station,
+   dan broker MQTT virtual sudah tertanam di dalam satu file HTML mandiri ini.
 
 ALTERNATIF SERVER LOKAL (OPSIONAL — JIKA BROWSER SEKOLAH MEMBATASI localStorage file://):
 - macOS / Linux: klik ganda atau jalankan ./buka_lokal_mac_linux.sh
@@ -138,12 +138,32 @@ const shaLines = [
   `${sha256File(macPath)}  buka_lokal_mac_linux.sh`,
   `${sha256File(winPath)}  buka_lokal_windows.bat`,
 ].join('\n') + '\n';
-fs.writeFileSync(path.join(stageDir, 'SHA256SUMS.txt'), shaLines, 'utf8');
+const shaPath = path.join(stageDir, 'SHA256SUMS.txt');
+fs.writeFileSync(shaPath, shaLines, 'utf8');
 
-// Build clean ZIP archive (zero .DS_Store, zero node_modules, zero .git)
+// Normalize timestamps & permissions so the ZIP archive is 100% byte-for-byte reproducible (AUD-SUP006-S2-01)
+const FIXED_MTIME = new Date('2026-12-13T00:00:00Z');
+const stagedEntries = [
+  'BACA_DULU_OFFLINE.txt',
+  'SHA256SUMS.txt',
+  'Smart_Greenhouse_IoT_Premium_Offline.html',
+  'buka_lokal_mac_linux.sh',
+  'buka_lokal_windows.bat',
+];
+for (const name of stagedEntries) {
+  const full = path.join(stageDir, name);
+  fs.chmodSync(full, name.endsWith('.sh') ? 0o755 : 0o644);
+  fs.utimesSync(full, FIXED_MTIME, FIXED_MTIME);
+}
+fs.chmodSync(stageDir, 0o755);
+fs.utimesSync(stageDir, FIXED_MTIME, FIXED_MTIME);
+
+// Build reproducible clean ZIP archive (-X strips UID/GID/extended timestamps; TZ=UTC locks DOS mtime)
 fs.rmSync(zipOut, { force: true });
-execFileSync('zip', ['-r', '-q', zipOut, 'Smart_Greenhouse_IoT_Premium_Offline'], {
+const relEntries = stagedEntries.map((name) => `Smart_Greenhouse_IoT_Premium_Offline/${name}`);
+execFileSync('zip', ['-q', '-X', zipOut, ...relEntries], {
   cwd: path.dirname(stageDir),
+  env: { ...process.env, TZ: 'UTC' },
 });
 
 // Verify ZIP contents strictly exclude dev leakage
