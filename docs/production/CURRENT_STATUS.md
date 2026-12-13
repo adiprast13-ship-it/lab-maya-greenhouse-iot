@@ -4,14 +4,24 @@
 
 - **Tanggal Pembaruan:** `2026-12-13` (WIB)
 - **Branch Aktif:** `pilot/ghs-001`
-- **Revisi Kode Terkini (CP05 IoT & MQTT + Transisi Kamera Pintu START C2):** `23836f5` (`23836f59d2386fa0544a4745b291689ced9f13bd`) — `app v0.5.0`
-- **Master Blueprint Acuan:** `docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md` (SHA256 `c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef`)
-- **Status Gate Aktif:** **`CP05 READY FOR OWNER APPROVAL (23836f5 — AGY 8/8 PASS + TRANSISI C2 KAMERA PINTU START + CODEX APPROVE_WITH_NOTES)`**
-- **Status CP06–CP15:** **`LOCKED`** — Dilarang memulai CP06 (Algorithm & OOP Runtime), CP07 (Faults), atau deploy sebelum Owner memberikan persetujuan eksplisit Gate CP05.
+- **Revisi Kode Terkini (`CP05-R1` Learning Experience & Pedagogical Alignment):** `4080e0b` (`4080e0b26a11c86d3643c991fec5a0c5554d580d`) — `app v0.5.1` *(baseline teknis CP05 sebelumnya `23836f5` / `app v0.5.0` dipertahankan utuh)*
+- **Master Blueprint Acuan:** `docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md` (SHA256 `c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef`) + Mandat `GHS-SUP-005` Rev 1.0
+- **Status Gate Aktif:** **`CP05-R1 — PENDING INDEPENDENT CODEX AUDIT (4080e0b — AGY 9/9 PASS; HOLD CP06 MENUNGGU CODEX & OWNER APPROVAL)`**
+- **Status CP06–CP15:** **`LOCKED`** — Dilarang memulai CP06 (Algorithm & OOP Runtime), CP07 (Faults), atau deploy sebelum audit independen Codex selesai dan Owner memberikan persetujuan eksplisit Gate `CP05` + `CP05-R1`.
 
 ---
 
-## 0. Ringkasan Verifikasi CP05 (Revisi Kode `23836f5`, `app v0.5.0`)
+## 0A. Ringkasan Verifikasi `CP05-R1` (Revisi Kode `4080e0b`, `app v0.5.1`)
+
+| Lapisan Verifikasi | Pelaksana | Revisi Diuji | Status Aktual | Catatan & Batasan Jujur |
+|---|---|---|---|---|
+| **1. Builder Self-Test** | **AGY** | `4080e0b` (`app v0.5.1`) | **PASS (macOS arm64, 9/9 `exit=0`)** | Unit `30/30` PASS (`118.5 ms`), Build QA + GPU Disposal (`478/20 → 0/0`), Build Produksi (`27` modul, `3.5M`, `0` `__GHS_CP03__`, `0` `innerHTML`, `0` `distraktor`), **`CP05-R1` Multi-Viewport E2E PASS** (`1366×768`, `1280×720`, `1920×1080` — `20/20` langkah masing-masing, **`0` page vertical scroll**, **`0` horizontal overflow**, 6 modul Materi SVG + gating, 8+6 ikon perangkat SVG, 12+6 VO cues + mobile `360×800` `0` horizontal overflow), regresi penuh E2E `CP05` / `CP04` / `CP03-R1` PASS (`0` error, `0` external req), Fixture `14/14` PASS, `ARCHIVE_DIRTY=0`, `HACCP_DIRTY=0`. Perangkat fisik Core i3 / Linux / Firefox / Safari / Android / iPhone & uji siswa nyata: `NOT_RUN`. |
+| **2. Independent Codex Audit** | **Codex** | `4080e0b` | **PENDING** | Sedang disiapkan handoff audit independen Codex untuk `CP05-R1`. |
+| **3. Owner Acceptance** | **Owner (Adi)** | `4080e0b` | **PENDING (GATE `CP05-R1` STOP)** | STOP di Gate `CP05-R1` menunggu keputusan eksplisit Owner atas standar pembelajaran, konflik `CNF-001`..`003`, metode distribusi, & pembukaan `CP06`. |
+
+---
+
+## 0. Ringkasan Verifikasi CP05 (Revisi Kode `23836f5`, `app v0.5.0` — Dipertahankan)
 
 | Lapisan Verifikasi | Pelaksana | Revisi Diuji | Status Aktual | Catatan & Batasan Jujur |
 |---|---|---|---|---|
@@ -59,5 +69,6 @@
 - `CP03` (Core Simulation Misi 1 — baseline `1cc8703`): **HISTORICAL — SUPERSEDED BY CP03-R1 GATE**
 - `CP03-R1` (Learning Integrity & Reproducibility Hardening — `155177b` / `4483f05` / `d22783b`): **APPROVED_CLOSED (`2026-12-11 09:58 WIB`; AGY PASS + Codex `APPROVE_WITH_NOTES` + Owner Non-Sandbox E2E PASS)**
 - `CP04` (Virtual Hardware — Misi 2 `S06`–`S10`, kode `683a190` / `61ca87e`, `app v0.4.0`): **APPROVED_CLOSED (`2026-12-11 11:06 WIB`; AGY PASS + Codex Delta Re-Audit `APPROVE_WITH_NOTES`, 0 S0–S2 + Owner Approve)**
-- `CP05` (IoT & MQTT — Misi 3 `S11`–`S13` + transisi $C^2$ kamera pintu `START`, kode `23836f5`, `app v0.5.0`): **READY_FOR_OWNER_APPROVAL** *(AGY 8/8 logs PASS + Codex Final Delta Audit **`APPROVE_WITH_NOTES`** pada `23836f5`, `0` S0–S3; STOP menunggu Owner Gate CP05)*
+- `CP05` (IoT & MQTT — Misi 3 `S11`–`S13` + transisi $C^2$ kamera pintu `START`, kode `23836f5`, `app v0.5.0`): **READY_FOR_OWNER_APPROVAL** *(AGY 8/8 logs PASS + Codex Final Delta Audit **`APPROVE_WITH_NOTES`** pada `23836f5`, `0` S0–S3; dipertahankan utuh)*
+- `CP05-R1` (Learning Experience & Pedagogical Alignment — `GHS-SUP-005`, kode `4080e0b`, `app v0.5.1`): **PENDING_INDEPENDENT_CODEX_AUDIT** *(AGY 9/9 logs PASS; 13 dokumen standar & spesifikasi `CP06` lengkap; menunggu audit independen Codex lalu STOP di Gate Owner)*
 - `CP06`–`CP15`: **LOCKED**

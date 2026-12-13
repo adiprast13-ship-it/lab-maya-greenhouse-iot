@@ -1,0 +1,12 @@
+=== FIXTURE VALIDATOR ===
+PASS: 14 independent cases + threshold comparison + bed independence + silence/recovery + telemetry snapshots.
+NOT_RUN: application, physical greenhouse, WebGL, browser/device, and classroom acceptance.
+FIXTURE_EXIT=0
+=== STATIC SECURITY & ISOLATION ===
+DIST_QA_HOOK_MATCHES=0
+SRC_INNERHTML_MATCHES=0
+S07_DISTRAKTOR_MATCHES=0
+DIST_SIZE=3.5M
+ARCHIVE_DIRTY=0
+HACCP_DIRTY=0
+POURLATTE_MTIME=2026-12-12T16:48:24

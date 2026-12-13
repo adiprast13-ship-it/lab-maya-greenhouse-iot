@@ -1,0 +1,125 @@
+{
+  "checkpoint": "CP05-R1",
+  "mandateId": "GHS-SUP-005",
+  "branch": "pilot/ghs-001",
+  "priorBaselineCodeSha": "23836f59d2386fa0544a4745b291689ced9f13bd",
+  "testedCodeSha": "4080e0b26a11c86d3643c991fec5a0c5554d580d",
+  "testedCodeShaShort": "4080e0b",
+  "appVersion": "0.5.1",
+  "snapshotSchemaVersion": 6,
+  "executedAtUTC": "2026-12-13T12:32:14Z",
+  "environment": {
+    "os": "darwin 25.6.0 (arm64)",
+    "node": "v26.13.0",
+    "npm": "11.20.0",
+    "browser": "Chrome 159.0.8154.58 (playwright-channel:chrome)",
+    "port": 4174
+  },
+  "verificationLayers": {
+    "builderSelfTestAGY": "PASS_MACOS_ARM64",
+    "independentCodexAudit": "PENDING",
+    "ownerAcceptance": "PENDING"
+  },
+  "steps": [
+    {
+      "id": "01_unit_test",
+      "command": "cd app && npm run test:unit",
+      "exitCode": 0,
+      "status": "PASS",
+      "summary": "30/30 unit tests PASS (118.5 ms), including 4 new CP05-R1 learning/spoiler/v6 snapshot suites"
+    },
+    {
+      "id": "02_build_qa",
+      "command": "cd app && npm run build:qa",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "03_e2e_qa_hooks",
+      "command": "cd app && TEST_PORT=4174 npm run test:e2e:qa",
+      "exitCode": 0,
+      "status": "PASS",
+      "metrics": { "geometriesBefore": 478, "texturesBefore": 20, "geometriesAfter": 0, "texturesAfter": 0, "rebuiltOk": true }
+    },
+    {
+      "id": "04_build_prod",
+      "command": "cd app && npm run build",
+      "exitCode": 0,
+      "status": "PASS",
+      "metrics": { "modulesTransformed": 27, "distSize": "3.5M", "buildTimeMs": 603 }
+    },
+    {
+      "id": "05_e2e_cp05_r1",
+      "command": "cd app && TEST_PORT=4174 EVIDENCE_DIR=../evidence/checkpoints/CP05-R1 npm run test:e2e:cp05r1",
+      "exitCode": 0,
+      "status": "PASS",
+      "metrics": {
+        "viewportsDesktopZeroPageScroll": ["1366x768", "1280x720", "1920x1080"],
+        "stepsPerDesktopViewport": 20,
+        "mobile360ZeroHorizontalOverflow": true,
+        "s07DistraktorMatches": 0,
+        "s07SvgIconCount": 8,
+        "s08SvgIconCount": 6,
+        "workspaceVoCuesVerified": 12,
+        "materiVoCuesVerified": 6
+      }
+    },
+    {
+      "id": "06_e2e_cp05_regression",
+      "command": "cd app && TEST_PORT=4174 npm run test:e2e:cp05",
+      "exitCode": 0,
+      "status": "PASS",
+      "metrics": { "publishedCountFinal": 14, "dashReceivedFinal": 6, "qa19BrokerOnlyVerified": true, "errorsCount": 0, "externalRequestsCount": 0 }
+    },
+    {
+      "id": "07_e2e_cp04_regression",
+      "command": "cd app && TEST_PORT=4174 npm run test:e2e:cp04",
+      "exitCode": 0,
+      "status": "PASS",
+      "metrics": { "dryAdcBefore": 2785, "wetAdcAfter": 1776, "calibrationSpan": 1009, "bedBIsolated": true, "errorsCount": 0, "externalRequestsCount": 0 }
+    },
+    {
+      "id": "08_e2e_cp03_regression",
+      "command": "cd app && TEST_PORT=4174 npm run test:e2e",
+      "exitCode": 0,
+      "status": "PASS",
+      "metrics": {
+        "productionMutableHookExposed": false,
+        "warpFrames": 21,
+        "entryCameraSpanZ": 13.4,
+        "minDoorDegAtCrossing": 95,
+        "reducedMotionEntryMs": 307,
+        "harnessResilience": "PASS",
+        "errorsCount": 0,
+        "externalRequestsCount": 0
+      }
+    },
+    {
+      "id": "09_fixture_and_static",
+      "command": "validate_fixture.py + static security/spoiler/isolation audit",
+      "exitCode": 0,
+      "status": "PASS",
+      "metrics": {
+        "fixtureCasesPassed": 14,
+        "distQaHookMatches": 0,
+        "srcInnerHtmlMatches": 0,
+        "s07DistraktorMatches": 0,
+        "archiveDirty": 0,
+        "haccpDirty": 0
+      }
+    }
+  ],
+  "notRun": [
+    "Linux runner E2E",
+    "Physical Windows Intel Core i3 8 GB school laptop",
+    "Firefox and Safari physical browsers",
+    "Physical Android and iPhone devices",
+    "Real student/teacher classroom pilot",
+    "Locked CP06-CP15 checkpoints"
+  ],
+  "scopeLocks": {
+    "cp06ControllerMode": "NONE",
+    "cp06ToCp15Status": "LOCKED",
+    "costRp": 0
+  }
+}

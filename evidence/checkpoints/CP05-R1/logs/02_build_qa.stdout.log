@@ -1,0 +1,14 @@
+
+> greenhouse-iot-sekolah@0.5.1 build:qa
+> VITE_ENABLE_QA_HOOK=true vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 27 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  42.96 kB │ gzip:   9.91 kB
+dist/assets/index-Dyc0DKqL.css   22.95 kB │ gzip:   5.26 kB
+dist/assets/index-BpYnEnEP.js   233.10 kB │ gzip:  72.65 kB
+dist/assets/three-DpzeAvsW.js   508.26 kB │ gzip: 128.46 kB
+✓ built in 575ms

@@ -1,0 +1,14 @@
+# Known Issues & Open Limitations — `CP05-R1` (`4080e0b`)
+
+- **Open S0 (Blocker):** **`0`**
+- **Open S1 (Critical):** **`0`**
+- **Open S2 dalam cakupan `CP05-R1` (`S00`–`S13`):** **`0`** *(seluruh `GAP-01`..`GAP-05` telah ditutup dan diverifikasi pada `4080e0b`)*
+
+| ID | Severity | Kategori | Status | Penjelasan Jujur & Mitigasi |
+|---|---|---|---|---|
+| **GHS-REV-007** | S3 | Cross-Device / OS (`NOT_RUN`) | **OPEN (`NOT_RUN`)** | Pengujian baru dijalankan di macOS arm64 (Chrome 159) + emulasi mobile `360×800`. Perangkat fisik Windows Intel Core i3 8 GB, Linux runner, Firefox, Safari, Android, dan iPhone fisik dijadwalkan pada `CP13`. |
+| **CP05R1-LIM-01** | S3 | Benchmark Ruang Murid | **OPEN (Access Boundary)** | Aplikasi interaktif internal `rumah.pendidikan.go.id` berada di balik sesi web portal dan tidak dapat dibuka langsung secara headless. Hanya metadata & struktur resmi terverifikasi yang dicatat di `RUANG_MURID_BENCHMARK.md`. |
+| **CP05R1-LIM-02** | Info | Audio Dubbing Owner (`CP10`) | **PENDING (`CP10` LOCKED)** | 35 naskah & register cue selesai dan 19 subtitel aktif di UI, namun rekaman suara asli Owner belum tersedia (`PENDING_OWNER_RECORDING`; nol TTS/clone). |
+| **CP05R1-LIM-03** | Info | Uji Coba Siswa/Guru Nyata | **NOT_RUN (`CP08`/`CP15`)** | Walkthrough pedagogis pada `CP05-R1` baru dilakukan oleh Builder/AI dan belum merupakan *user testing* dengan siswa/guru nyata. |
+| **CP05R1-LIM-04** | S3 | Headless Reduced-Motion Timing Jitter | **OBSERVED / PASSED** | Pada sesi multi-suite berat beruntun di headless Chrome, timer `setTimeout(160)` reduced-motion sempat mencatat `364 ms` vs batas `350 ms`, dan pada rerun bersih lulus `307 ms`. Akan dipertimbangkan menurunkan durasi fade cut reduced-motion (mis. `120 ms`) pada iterasi CP06 jika perlu. |
+| **CNF-001 / CNF-002 / CNF-003** | Governance | Konflik Dokumen | **OPEN_OWNER_DECISION** | Memerlukan keputusan eksplisit Owner di Gate `CP05-R1` (Bed B wajib/opsional, JS sandbox + posisi Kuis Akhir CP11, dan pengesahan 35 cue dubbing). |

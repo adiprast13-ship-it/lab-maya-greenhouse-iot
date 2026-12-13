@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.4.0",
-  "updatedAtWIB": "2026-12-13T17:25:00+07:00",
+  "schemaVersion": "2.5.0",
+  "updatedAtWIB": "2026-12-13T19:45:00+07:00",
   "currentStatusDoc": "docs/production/CURRENT_STATUS.md",
   "blueprintSha256": "c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef",
   "blockerBLK001": "CLOSED_VERIFIED",
@@ -91,6 +91,27 @@
       "codexAuditReport": "evidence/checkpoints/CP05/CODEX_CP05_REAUDIT_23836f5.md",
       "evidence": "evidence/checkpoints/CP05/REPORT.md",
       "testResults": "evidence/checkpoints/CP05/TEST_RESULTS.json"
+    },
+    {
+      "id": "CP05-R1",
+      "name": "Learning Experience and Pedagogical Alignment (GHS-SUP-005)",
+      "status": "PENDING_INDEPENDENT_CODEX_AUDIT",
+      "dependsOn": ["CP05"],
+      "testedCodeRevision": "4080e0b26a11c86d3643c991fec5a0c5554d580d",
+      "testedCodeRevisionShort": "4080e0b",
+      "appVersion": "0.5.1",
+      "snapshotSchemaVersion": 6,
+      "verificationLayers": {
+        "builderSelfTestAGY": "PASS_MACOS_ARM64_9_OF_9",
+        "independentCodexTest": "PENDING",
+        "ownerAcceptance": "PENDING"
+      },
+      "closedGaps": ["GAP-01", "GAP-02a", "GAP-02b", "GAP-03", "GAP-04", "GAP-05"],
+      "openConflictsForOwner": ["CNF-001", "CNF-002", "CNF-003"],
+      "evidence": "evidence/checkpoints/CP05-R1/REPORT.md",
+      "testResults": "evidence/checkpoints/CP05-R1/TEST_RESULTS.json",
+      "cp06Specification": "docs/production/CP06_SPECIFICATION.md",
+      "runtimeThreatModel": "docs/production/RUNTIME_THREAT_MODEL.md"
     },
     { "id": "CP06", "name": "Algorithm and OOP Runtime (Misi 4)", "status": "LOCKED" },
     { "id": "CP07", "name": "Fault and Debugging (Misi 5)", "status": "LOCKED" },
