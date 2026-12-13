@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.6.0",
-  "updatedAtWIB": "2026-12-13T23:40:00+07:00",
+  "updatedAtWIB": "2026-12-13T23:54:00+07:00",
   "currentStatusDoc": "docs/production/CURRENT_STATUS.md",
   "blueprintSha256": "c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef",
   "blockerBLK001": "CLOSED_VERIFIED",
@@ -95,7 +95,7 @@
     {
       "id": "CP05-R1",
       "name": "Product Transformation, Learning Experience Alignment, 16 Studio 3D Item Assets & Standalone Offline Deliverables (GHS-SUP-005 + GHS-SUP-006)",
-      "status": "READY_FOR_INDEPENDENT_CODEX_AUDIT",
+      "status": "READY_FOR_OWNER_APPROVAL",
       "dependsOn": ["CP05"],
       "priorCp05R1CodeRevisions": [
         "4080e0b26a11c86d3643c991fec5a0c5554d580d",
@@ -106,6 +106,7 @@
       "testedCodeRevision": "fb08c4014dd90ff187c2577f2ea34edfdba2ccf6",
       "testedCodeRevisionShort": "fb08c40",
       "testHelperRevision": "b19a1572e3ae82b6bc3891daffc394b5177a062d",
+      "packagingAndAuditFixRevision": "56c52a995ed7e3adab8d9ce08606c3446ebb46f5",
       "appVersion": "0.5.2",
       "snapshotSchemaVersion": 7,
       "studioItemAssetsCount": 16,
@@ -126,7 +127,7 @@
       "verificationLayers": {
         "builderSelfTestAGY": "PASS_MACOS_ARM64_12_OF_12_STANDALONE_HTML_REPRODUCIBLE_ZIP_16_3D_ITEMS_VIDEO",
         "priorCodexAudit5da85d9": "HOLD_REWORK_REQUIRED_S2_ZIP_CHECKSUM_AND_MASTER_SHA256_FIXED",
-        "independentCodexTest": "PENDING_CODEX_DELTA_REAUDIT_REPRODUCIBLE_ZIP",
+        "independentCodexTest": "APPROVE_WITH_NOTES_56C52A9_UNIT_31_31_REPRODUCIBLE_ZIP_EXACT_19_OF_19_WEBP_CSP_EXACT_ZERO_S0_S1_S2_E2E_BLOCKED_SANDBOX_EPERM",
         "priorCodexAudit1ce941d": "APPROVE_WITH_NOTES_1CE941D_UNIT_30_30_SHA256_CSP_EXACT_3_WEBP_EMBEDDED_12_JSON_PASS_E2E_BLOCKED_SANDBOX_EPERM",
         "ownerAcceptance": "PENDING"
       },

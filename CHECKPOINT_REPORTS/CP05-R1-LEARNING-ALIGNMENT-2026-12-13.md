@@ -1,8 +1,8 @@
 # Ringkasan Laporan Gate `CP05-R1` — Product Transformation & Learning Experience Alignment (`GHS-SUP-005` + `GHS-SUP-006`, `2026-12-13`)
 
 - **Mandat:** `GHS-SUP-005` Rev 1.0 + `GHS-SUP-006` + Umpan Balik Langsung Owner (16 aset studio 3D item)
-- **Branch:** `pilot/ghs-001` | **Revisi Kode Aplikasi:** `fb08c40` (`app v0.5.2`, test helper `b19a157`, `0` perubahan `app/src/`)
-- **Status Gate:** **`READY_FOR_INDEPENDENT_CODEX_AUDIT → OWNER_APPROVAL`** *(AGY 12/12 PASS; menunggu Audit Independen Codex, lalu **STOP Gate `CP05-R1` Owner**; `CP06`–`CP15` tetap `LOCKED`)*
+- **Branch:** `pilot/ghs-001` | **Revisi Kode Aplikasi:** `fb08c40` (`app v0.5.2`, delta packaging/register `56c52a9`, `0` perubahan `app/src/`)
+- **Status Gate:** **`READY_FOR_OWNER_APPROVAL`** *(AGY 12/12 PASS + Codex Independent Delta Re-Audit **`APPROVE_WITH_NOTES`** pada `56c52a9`, **`0` S0–S2**, `19/19` aset WebP & reproducible ZIP terverifikasi — **STOP Gate `CP05-R1` Owner**; `CP06`–`CP15` tetap `LOCKED`)*
 - **Biaya:** **Rp0**
 
 ## Deliverable Utama Siap Uji Owner

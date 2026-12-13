@@ -8,7 +8,7 @@
 - **Revisi Kode `CP05-R1 / GHS-SUP-006` Diuji (Immutable App Code):** `fb08c40` (`fb08c4014dd90ff187c2577f2ea34edfdba2ccf6`) — `app v0.5.2` *(test-helper commit `b19a157`, `0` perubahan `app/src/`)*
 - **Tanggal Eksekusi:** `2026-12-13` (WIB)
 - **Biaya Aktual:** **Rp0** (`0` request jaringan eksternal, 100% offline mandiri)
-- **Status Gate:** **`READY_FOR_INDEPENDENT_CODEX_AUDIT → OWNER_APPROVAL`** *(AGY 12/12 PASS; menunggu Audit Independen Codex, lalu STOP sebelum `CP06` — `CP06`–`CP15` tetap `LOCKED`)*
+- **Status Gate:** **`READY_FOR_OWNER_APPROVAL`** *(AGY 12/12 PASS + Codex Independent Delta Re-Audit **`APPROVE_WITH_NOTES`** pada `56c52a9`, **`0` S0, `0` S1, `0` S2**; **STOP sebelum `CP06`** — `CP06`–`CP15` tetap `LOCKED`)*
 
 ---
 
@@ -77,10 +77,10 @@
 
 ---
 
-## 5. Audit Independen Codex (`fb08c40` / `5da85d9` → Delta Re-Audit)
+## 5. Audit Independen Codex (`5da85d9` → `56c52a9` — **`APPROVE_WITH_NOTES`**)
 
-- **Audit Awal `GHS-SUP-006` (`5da85d9`):** Codex memverifikasi lulus penuh kode aplikasi (`fb08c40`), unit `31/31`, build, CSP SHA-256 byte-for-byte, 16 item WebP, adversarial snapshot `v7`, audio governance, & `ffprobe` MP4 (`70,96 s`), namun memberi `HOLD_REWORK_REQUIRED` pada 2 S2 distribusi/register (ZIP timestamp tidak reproducible & SHA-256 `BG-002/004/005` belum di `ASSET_REGISTER.json`). Arsip verbatim: `evidence/checkpoints/CP05-R1/CODEX_CP05_R1_GHS_SUP_006_AUDIT_5da85d9.md`.
-- **Delta Perbaikan & Re-Audit:** Kedua temuan S2 (`AUD-SUP006-S2-01` & `AUD-SUP006-S2-02`) + 2 S3 dokumen (`OFFLINE_DISTRIBUTION.md:19`, `CHECKPOINT_REGISTRY.md:25`) telah ditutup tanpa mengubah `app/src/`. Status saat ini: **`PENDING_CODEX_DELTA_REAUDIT`** *(laporan delta re-audit akan disimpan di `evidence/checkpoints/CP05-R1/CODEX_CP05_R1_GHS_SUP_006_AUDIT.md`)*.
+- **Audit Awal `GHS-SUP-006` (`5da85d9`):** Codex memverifikasi lulus penuh kode aplikasi (`fb08c40`), unit `31/31`, build, CSP SHA-256 byte-for-byte, 16 item WebP, adversarial snapshot `v7`, audio governance, & `ffprobe` MP4 (`70,96 s`), dan memberi `HOLD_REWORK_REQUIRED` semata-mata pada 2 S2 distribusi/register (ZIP non-reproducible & SHA-256 `BG-002/004/005` belum di `ASSET_REGISTER.json`). Arsip verbatim: `evidence/checkpoints/CP05-R1/CODEX_CP05_R1_GHS_SUP_006_AUDIT_5da85d9.md`.
+- **Delta Re-Audit Final (`56c52a9`):** **`APPROVE_WITH_NOTES`** (**`0` S0, `0` S1, `0` S2**). Codex secara independen memverifikasi: `git diff fb08c40..56c52a9 -- app/src/` kosong, `ARCHIVE_DIRTY=0`, `HACCP_DIRTY=0`, `31/31` unit PASS, build `26` modul (`645 ms`), 2× packaging berjeda 2 detik menghasilkan ZIP **100% byte-identik** (`cmp` exit 0, `1.472.559` B, SHA-256 `ed88e8361a67f2d084bb126f8c8fa7026352593a2fe69c2ac34a606fbe326449`), HTML `2.505.843` B (`0125ff93...`) + CSP SHA-256 cocok persis, **`19/19` aset WebP** (3 Master Opsi D + 16 Studio 3D Item) cocok antara register, disk, & data URI HTML (`0` mismatch), `unzip -l` 5 file + `SHA256SUMS.txt` OK, serta penutupan penuh `S2-1..S2-3` & `S3-1..S3-2`. E2E independen tercatat jujur `NOT_RUN / BLOCKED_SANDBOX_EPERM`. Laporan verbatim: `evidence/checkpoints/CP05-R1/CODEX_CP05_R1_GHS_SUP_006_AUDIT.md` & `CHECKPOINT_REPORTS/CP05-R1-CODEX-GHS-SUP-006-AUDIT-2026-12-13.md`.
 
 ---
 
