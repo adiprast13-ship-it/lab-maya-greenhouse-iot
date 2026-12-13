@@ -7,7 +7,7 @@
 - **Revisi Kode `CP05-R1` Diuji (Immutable):** `4080e0b` (`4080e0b26a11c86d3643c991fec5a0c5554d580d`) — `app v0.5.1`
 - **Tanggal Eksekusi:** `2026-12-13` (WIB)
 - **Biaya Aktual:** **Rp0** (`0` request jaringan eksternal, 100% offline)
-- **Status Gate:** `PENDING_INDEPENDENT_CODEX_AUDIT` → menuju `READY_FOR_OWNER_APPROVAL` *(STOP sebelum `CP06` — `CP06`–`CP15` tetap `LOCKED`)*
+- **Status Gate:** **`READY_FOR_OWNER_APPROVAL`** *(AGY 9/9 PASS + Codex Delta Re-Audit **`APPROVE_WITH_NOTES`**, `0` S0–S2, `S2-01` & `S2-02` CLOSED; STOP sebelum `CP06` — `CP06`–`CP15` tetap `LOCKED`)*
 
 ---
 
@@ -40,8 +40,9 @@
    - `GAP-05` CLOSED: 8 ikon SVG skematik perangkat keras dikenali secara visual (`componentIcons.js`) pada `S07` dan `S08`.
 3. **Dokumentasi Produksi & Spesifikasi `CP06`:** **13 dokumen baru** (`MASTER_LEARNING_STANDARD.md`, `RUANG_MURID_BENCHMARK.md`, `LEARNING_ALIGNMENT_MATRIX.md`, `SCENE_LEARNING_CONTRACTS.md`, `VISUAL_AUDIT_REPORT.md`, `AUDIO_CUE_REGISTER.md`, `VOICE_OVER_SCRIPT_ID.md`, `ASSESSMENT_MATRIX.md`, `CP06_SPECIFICATION.md`, `RUNTIME_THREAT_MODEL.md`, `QA_REGISTRY.md`, `DEVICE_COMPATIBILITY.md`, `OFFLINE_DISTRIBUTION.md`) + pembaruan **`SNAPSHOT_POLICY.md` (v6)** di `docs/production/` (total 14 artefak dokumentasi standar/spesifikasi terkait `CP05-R1`).
 
-### B. Masih Berjalan
-- Handoff audit independen Codex terhadap revisi `4080e0b` (segera dijalankan setelah commit dokumen & evidence).
+### B. Audit Independen Codex (Selesai — **`APPROVE_WITH_NOTES`**)
+- Audit awal (`CODEX_CP05_R1_AUDIT_4080e0b.md`): kode `4080e0b` lulus penuh (`30/30` unit, `28/28` adversarial schema v6, `0` S0–S1), menemukan `S2-01` & `S2-02` ketidakkonsistenan angka dokumen/log.
+- Delta Re-Audit (`CODEX_CP05_R1_REAUDIT_4080e0b.md` pada `e460964`, `git diff 4080e0b..HEAD -- app/ = 0`): **`APPROVE_WITH_NOTES`** — `S2-01` & `S2-02` **`CLOSED`**, `0` S0, `0` S1, `0` S2, 3 catatan S3 non-blocking (`GHS-REV-007`, `CP05R1-LIM-01`, `CP05R1-S3-01`), `12/12` JSON valid, `30/30` unit PASS, E2E independen tercatat jujur sebagai `NOT_RUN / BLOCKED_SANDBOX_EPERM`.
 
 ### C. Belum Dimulai (Terkunci oleh Scope Lock)
 - `CP06` (Algorithm & OOP Runtime `S14`–`S17`), `CP07` (Fault & Debugging `S18`–`S22`), `CP08` (Vertical Slice Bed A), `CP09` (Final Asset Production), `CP10` (Rekaman & Integrasi Dubbing Asli Owner), `CP11` (Assessment/Kuis/Report Export), `CP12` (Bed B sesuai keputusan Owner), `CP13`–`CP15`.

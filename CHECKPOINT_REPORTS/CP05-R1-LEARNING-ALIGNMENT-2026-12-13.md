@@ -2,7 +2,7 @@
 
 - **Mandat:** `GHS-SUP-005` Rev 1.0 (`CP05-R1`)
 - **Branch:** `pilot/ghs-001` | **Revisi Kode Immutable:** `4080e0b` (`app v0.5.1`)
-- **Status Gate:** Menunggu Audit Independen Codex → **STOP di Gate `CP05-R1` untuk Persetujuan Owner** (`CP06`–`CP15` tetap `LOCKED`)
+- **Status Gate:** **`READY_FOR_OWNER_APPROVAL`** *(AGY 9/9 PASS + Codex Delta Re-Audit **`APPROVE_WITH_NOTES`**, `0` S0–S2, `S2-01` & `S2-02` CLOSED — **STOP di Gate `CP05-R1` untuk Persetujuan Owner**; `CP06`–`CP15` tetap `LOCKED`)*
 - **Biaya:** **Rp0**
 
 ## Ringkasan Eksekusi

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.5.0",
-  "updatedAtWIB": "2026-12-13T19:45:00+07:00",
+  "updatedAtWIB": "2026-12-13T19:57:00+07:00",
   "currentStatusDoc": "docs/production/CURRENT_STATUS.md",
   "blueprintSha256": "c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef",
   "blockerBLK001": "CLOSED_VERIFIED",
@@ -95,7 +95,7 @@
     {
       "id": "CP05-R1",
       "name": "Learning Experience and Pedagogical Alignment (GHS-SUP-005)",
-      "status": "PENDING_INDEPENDENT_CODEX_AUDIT",
+      "status": "READY_FOR_OWNER_APPROVAL",
       "dependsOn": ["CP05"],
       "testedCodeRevision": "4080e0b26a11c86d3643c991fec5a0c5554d580d",
       "testedCodeRevisionShort": "4080e0b",
@@ -103,11 +103,15 @@
       "snapshotSchemaVersion": 6,
       "verificationLayers": {
         "builderSelfTestAGY": "PASS_MACOS_ARM64_9_OF_9",
-        "independentCodexTest": "PENDING",
+        "independentCodexTest": "APPROVE_WITH_NOTES_UNIT_30_30_ADVERSARIAL_28_28_BUILD_FIXTURE_12_JSON_PASS_E2E_BLOCKED_SANDBOX_EPERM",
         "ownerAcceptance": "PENDING"
       },
       "closedGaps": ["GAP-01", "GAP-02a", "GAP-02b", "GAP-03", "GAP-04", "GAP-05"],
+      "closedAuditFindings": ["S2-01", "S2-02"],
+      "openS3Notes": ["GHS-REV-007", "CP05R1-LIM-01", "CP05R1-S3-01"],
       "openConflictsForOwner": ["CNF-001", "CNF-002", "CNF-003"],
+      "priorCodexAudit": "evidence/checkpoints/CP05-R1/CODEX_CP05_R1_AUDIT_4080e0b.md",
+      "codexAuditReport": "evidence/checkpoints/CP05-R1/CODEX_CP05_R1_REAUDIT_4080e0b.md",
       "evidence": "evidence/checkpoints/CP05-R1/REPORT.md",
       "testResults": "evidence/checkpoints/CP05-R1/TEST_RESULTS.json",
       "cp06Specification": "docs/production/CP06_SPECIFICATION.md",

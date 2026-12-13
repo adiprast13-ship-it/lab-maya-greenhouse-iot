@@ -17,7 +17,7 @@
   },
   "verificationLayers": {
     "builderSelfTestAGY": "PASS_MACOS_ARM64",
-    "independentCodexAudit": "PENDING",
+    "independentCodexAudit": "APPROVE_WITH_NOTES_UNIT_30_30_ADVERSARIAL_28_28_BUILD_FIXTURE_12_JSON_PASS_E2E_BLOCKED_SANDBOX_EPERM",
     "ownerAcceptance": "PENDING"
   },
   "steps": [
