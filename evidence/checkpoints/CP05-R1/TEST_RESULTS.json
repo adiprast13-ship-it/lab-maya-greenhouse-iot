@@ -18,7 +18,7 @@
   },
   "verificationLayers": {
     "builderSelfTestAGY": "PASS_MACOS_ARM64_10_OF_10",
-    "independentCodexAudit": "PENDING_DELTA_REAUDIT_85A2559",
+    "independentCodexAudit": "APPROVE_WITH_NOTES_85A2559_UNIT_30_30_BUILD_IIFE_STATIC_12_JSON_PASS_E2E_BLOCKED_SANDBOX_EPERM",
     "ownerAcceptance": "PENDING"
   },
   "steps": [

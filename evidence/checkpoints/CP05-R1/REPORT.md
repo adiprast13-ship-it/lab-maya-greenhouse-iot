@@ -7,7 +7,7 @@
 - **Revisi Kode `CP05-R1` Diuji (Immutable):** `85a2559` (`85a255979b5fcecf30be225531d3cf3b4aab932f`) — `app v0.5.1` *(memperluas `4080e0b` dengan dukungan buka langsung offline `file://` pada `app/dist/index.html` sesuai arahan Owner)*
 - **Tanggal Eksekusi:** `2026-12-13` (WIB)
 - **Biaya Aktual:** **Rp0** (`0` request jaringan eksternal, 100% offline termasuk buka langsung `file://`)
-- **Status Gate:** **`PENDING_CODEX_DELTA_REAUDIT`** *(AGY 10/10 PASS pada `85a2559`; menunggu delta re-audit Codex → STOP sebelum `CP06` — `CP06`–`CP15` tetap `LOCKED`)*
+- **Status Gate:** **`READY_FOR_OWNER_APPROVAL`** *(AGY 10/10 PASS termasuk direct `file://` + Codex Delta Re-Audit **`APPROVE_WITH_NOTES`** pada `85a2559`, `0` S0–S2; STOP sebelum `CP06` — `CP06`–`CP15` tetap `LOCKED`)*
 
 ---
 
@@ -42,9 +42,9 @@
 
 4. **Dukungan Buka Langsung Offline `file://` (`85a2559`, Arahan Owner):** `vite.config.js` dikonfigurasi menghasilkan bundel klasik IIFE (`<script defer src="./assets/greenhouse-app-*.js">` + `<link rel="stylesheet" href="./assets/style-*.css">`, `0` `type="module"`, `0` `crossorigin`, CSP `script-src 'self'` tetap ketat), dibuktikan secara empiris lewat `offline_file_launch.test.mjs` (`file:///.../app/dist/index.html` langsung di Chrome nyata tanpa server: 3D WebGL + `localStorage` resume + `S00`–`S13` **PASS**, `0` error, `0` external req).
 
-### B. Audit Independen Codex
-- Audit & Delta Re-Audit sebelumnya pada `4080e0b` (`CODEX_CP05_R1_REAUDIT_4080e0b.md`): **`APPROVE_WITH_NOTES`** (`0` S0–S2, `S2-01` & `S2-02` CLOSED).
-- Delta Re-Audit terhadap tambahan offline `file://` pada `85a2559` dijalankan segera setelah commit bukti ini.
+### B. Audit Independen Codex (Selesai — **`APPROVE_WITH_NOTES`** pada `85a2559`)
+- Audit & Delta Re-Audit `4080e0b` (`CODEX_CP05_R1_REAUDIT_4080e0b.md`): **`APPROVE_WITH_NOTES`** (`0` S0–S2, `S2-01` & `S2-02` CLOSED).
+- Delta Re-Audit `85a2559` (`CODEX_CP05_R1_REAUDIT_85a2559.md` pada `f573d1e`, `git diff 85a2559..HEAD -- app/ = 0`): **`APPROVE_WITH_NOTES`** — 5 file delta `4080e0b..85a2559` lulus tanpa regresi (`0` S0, `0` S1, `0` S2), `30/30` unit PASS, build IIFE `741.34 kB / 200.95 kB gzip` (`<script defer>`, `0` `type="module"`, `0` `crossorigin`, CSP `script-src 'self'` ketat, `0` `__GHS_CP03__`, `0` `innerHTML`, `0` `distraktor`), `12/12` JSON valid; E2E independen tercatat jujur sebagai `NOT_RUN / BLOCKED_SANDBOX_EPERM`.
 
 ### C. Belum Dimulai (Terkunci oleh Scope Lock)
 - `CP06` (Algorithm & OOP Runtime `S14`–`S17`), `CP07` (Fault & Debugging `S18`–`S22`), `CP08` (Vertical Slice Bed A), `CP09` (Final Asset Production), `CP10` (Rekaman & Integrasi Dubbing Asli Owner), `CP11` (Assessment/Kuis/Report Export), `CP12` (Bed B sesuai keputusan Owner), `CP13`–`CP15`.

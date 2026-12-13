@@ -2,7 +2,7 @@
 
 - **Mandat:** `GHS-SUP-005` Rev 1.0 (`CP05-R1`)
 - **Branch:** `pilot/ghs-001` | **Revisi Kode Immutable:** `85a2559` (`app v0.5.1`, memperluas `4080e0b` dengan dukungan buka langsung offline `file://`)
-- **Status Gate:** **`PENDING_CODEX_DELTA_REAUDIT`** *(AGY 10/10 PASS termasuk `file://` direct launch — menuju **STOP Gate `CP05-R1` Owner**; `CP06`–`CP15` tetap `LOCKED`)*
+- **Status Gate:** **`READY_FOR_OWNER_APPROVAL`** *(AGY 10/10 PASS termasuk `file://` direct launch + Codex Delta Re-Audit **`APPROVE_WITH_NOTES`** pada `85a2559`, `0` S0–S2 — **STOP Gate `CP05-R1` Owner**; `CP06`–`CP15` tetap `LOCKED`)*
 - **Biaya:** **Rp0**
 
 ## Ringkasan Eksekusi

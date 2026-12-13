@@ -23,7 +23,7 @@
 
 ## 2. Anggaran Ukuran Paket & Target Performa Pra-CP13
 
-| Metrik | Nilai Terukur Saat Ini (`4080e0b`, macOS arm64) | Target Realistis Sekolah (Core i3 8 GB, CP13) | Status |
+| Metrik | Nilai Terukur Saat Ini (`85a2559`, macOS arm64) | Target Realistis Sekolah (Core i3 8 GB, CP13) | Status |
 |---|---|---|---|
 | Ukuran `app/dist/` total | `3.5 MB` (bundle tunggal IIFE `greenhouse-app-*.js` `741.34 kB` / gzip `200.95 kB`; CSS `22.95 kB` / gzip `5.26 kB`; `0` warning Vite) | `<= 25 MB` termasuk aset final CP09 + audio terkompresi OGG/WebM CP10 | Terkendali |
 | Permintaan jaringan eksternal | `0` request | `0` request (100% offline) | **PASS** |

@@ -1,4 +1,4 @@
-# Known Issues & Open Limitations — `CP05-R1` (`4080e0b`)
+# Known Issues & Open Limitations — `CP05-R1` (`85a2559`)
 
 - **Open S0 (Blocker):** **`0`**
 - **Open S1 (Critical):** **`0`**

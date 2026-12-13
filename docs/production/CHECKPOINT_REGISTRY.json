@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.5.0",
-  "updatedAtWIB": "2026-12-13T20:36:00+07:00",
+  "updatedAtWIB": "2026-12-13T20:42:00+07:00",
   "currentStatusDoc": "docs/production/CURRENT_STATUS.md",
   "blueprintSha256": "c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef",
   "blockerBLK001": "CLOSED_VERIFIED",
@@ -95,7 +95,7 @@
     {
       "id": "CP05-R1",
       "name": "Learning Experience Alignment and Direct Offline file:// Launch (GHS-SUP-005)",
-      "status": "PENDING_CODEX_DELTA_REAUDIT",
+      "status": "READY_FOR_OWNER_APPROVAL",
       "dependsOn": ["CP05"],
       "priorCp05R1CodeRevision": "4080e0b26a11c86d3643c991fec5a0c5554d580d",
       "testedCodeRevision": "85a255979b5fcecf30be225531d3cf3b4aab932f",
@@ -104,7 +104,7 @@
       "snapshotSchemaVersion": 6,
       "verificationLayers": {
         "builderSelfTestAGY": "PASS_MACOS_ARM64_10_OF_10_INCLUDING_DIRECT_FILE_PROTOCOL",
-        "independentCodexTest": "PENDING_DELTA_REAUDIT_85A2559",
+        "independentCodexTest": "APPROVE_WITH_NOTES_85A2559_UNIT_30_30_BUILD_IIFE_STATIC_12_JSON_PASS_E2E_BLOCKED_SANDBOX_EPERM",
         "ownerAcceptance": "PENDING"
       },
       "closedGaps": ["GAP-01", "GAP-02a", "GAP-02b", "GAP-03", "GAP-04", "GAP-05"],
@@ -113,6 +113,7 @@
       "openConflictsForOwner": ["CNF-001", "CNF-002", "CNF-003"],
       "priorCodexAudit": "evidence/checkpoints/CP05-R1/CODEX_CP05_R1_AUDIT_4080e0b.md",
       "priorCodexReaudit": "evidence/checkpoints/CP05-R1/CODEX_CP05_R1_REAUDIT_4080e0b.md",
+      "codexAuditReport": "evidence/checkpoints/CP05-R1/CODEX_CP05_R1_REAUDIT_85a2559.md",
       "evidence": "evidence/checkpoints/CP05-R1/REPORT.md",
       "testResults": "evidence/checkpoints/CP05-R1/TEST_RESULTS.json",
       "cp06Specification": "docs/production/CP06_SPECIFICATION.md",
