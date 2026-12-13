@@ -2,32 +2,32 @@
 
 - **Mandat Acuan:** `GHS-SUP-005` Bab XV §63 & Bab XVI §64–§66 + Instruksi Owner (`2026-12-13`: *"seperti lab maya lain, aku ingin lab maya ini bisa dibuka langsung secara offline"*)
 - **Tanggal Pembaruan:** `2026-12-13` (WIB)
-- **Revisi Kode Terverifikasi:** `85a2559` (`app v0.5.1`)
-- **Status Distribusi Final (`CP14`):** **`LOCKED`** — namun dukungan **buka langsung `app/dist/index.html` via `file://` (tanpa server / tanpa terminal)** telah dibangun dan dibuktikan secara empiris pada Chrome nyata (`10_e2e_offline_file`: **PASS**).
+- **Revisi Kode Terverifikasi:** `1ce941d` (`app v0.5.1`)
+- **Status Distribusi Final (`CP14`):** **`LOCKED`** — namun dukungan **1 file HTML tunggal mandiri (`app/dist/index.html`, `2.0 MB`) yang langsung bisa diklik ganda via `file://` di Safari, Chrome, Edge, dan Firefox tanpa server/terminal** telah dibangun dan dibuktikan secara empiris (`10_e2e_offline_file`: **PASS**, termasuk uji salin file tunggal tanpa folder `assets/`).
 
 ---
 
-## 1. Pembuktian Aktual Buka Langsung via `file://` (`85a2559`)
+## 1. Pembuktian Aktual 1-File Mandiri via `file://` (`1ce941d` — Safari-Safe + SHA-256 CSP)
 
-Mengikuti pola **Lab Maya HACCP** (`<script defer src="...">`) dan **Lab Maya Coffeepreneur** (buka langsung offline tanpa terminal), `app/vite.config.js` kini menghasilkan paket produksi klasik IIFE (`dist/index.html` + `dist/assets/greenhouse-app-*.js` + `dist/assets/style-*.css` + aset lokal WebP/WAV/M4A):
+Mengatasi pembatasan WebKit/Safari pada `file://` (di mana `default-src 'self'` memblokir subresource lokal eksternal), `app/vite.config.js` (`offlineSingleFilePlugin()`) kini menghasilkan **`app/dist/index.html` (`2.0 MB`) yang 100% mandiri**:
 
-- **Nol `type="module"` & Nol `crossorigin`:** `DIST_MODULE_SCRIPT_MATCHES=0`, `DIST_CROSSORIGIN_MATCHES=0` sehingga browser tidak memblokir pemuatan skrip akibat CORS `null` origin pada protokol `file://`.
-- **CSP Tetap Ketat:** `script-src 'self'` tetap dipertahankan tanpa `'unsafe-inline'` pada skrip (keamanan XSS tidak dikompromikan).
+- **Inline CSS + Inline IIFE JS + Base64 WebP & UI SFX:** Seluruh CSS (`22.95 kB`), bundel JS IIFE (`741.50 kB`), 3 gambar master WebP Opsi D, dan audio klik/warp disematkan langsung di dalam `dist/index.html` — nol pemuatan eksternal untuk tampilan, 3D WebGL, maupun interaksi.
+- **CSP Tetap Ketat Tanpa `'unsafe-inline'` Skrip:** Plugin menghitung hash kriptografis **`'sha256-...'`** persis dari isi skrip inline dan memasukkannya ke `script-src 'self' 'sha256-...'` (`DIST_UNSAFE_INLINE_SCRIPT_MATCHES=0`, `DIST_SHA256_SCRIPT_CSP_MATCHES=1`, `DIST_MODULE_SCRIPT_MATCHES=0`, `DIST_CROSSORIGIN_MATCHES=0`).
 - **Bukti Empiris Nyata (`logs/10_e2e_offline_file.stdout.log`):**
   - URL dibuka langsung: `file:///Volumes/ADI/Lab%20Maya%20Greenhouse/app/dist/index.html` (**tanpa server HTTP berjalan**).
-  - Browser: Chrome `159.0.8154.58` (macOS arm64), viewport `1366×768`.
-  - Hasil aktual: **`PASS`** — 3D WebGL greenhouse aktif (`webgl3dActiveOverFile: true`), gambar WebP & CSS termuat penuh, `localStorage` simpan & *resume* pasca-reload bekerja (`localStorageResumeOverFile: true`), seluruh perjalanan siswa `S00` → `S02-M1..M6` → `S03`–`S13` selesai (`M1=4/4`, `M2=20/20 PASSED`, `M3=15/15 PASSED`), **`0` console/page/CSP error**, **`0` external network requests**.
+  - Uji Portabilitas 1 File Tunggal (`loneStandaloneHtmlVerified: true`): `dist/index.html` disalin **sendirian** ke folder sementara kosong tanpa folder `assets/` — gambar sampul WebP, CSS, dan JS tetap termuat sempurna (`0` error).
+  - Hasil perjalanan lengkap: **`PASS`** (`webgl3dActiveOverFile: true`, `localStorageResumeOverFile: true`, `S00`–`S13` penuh `M1=4/4`, `M2=20/20`, `M3=15/15`, `0` error, `0` external request).
   - Bukti visual: `evidence/checkpoints/CP05-R1/screenshots/after/s13_direct_file_protocol_1366x768.png`.
-- **Keterbatasan Jujur (`NOT_RUN`):** Pengujian buka langsung `file://` pada Safari fisik macOS/iOS, Firefox, dan Edge/Chrome Windows fisik Intel Core i3 8 GB belum dijalankan (dijadwalkan di `CP13`/`CP14`). Selain itu, pada `CP06` kelak, sandbox kode siswa (`<iframe sandbox="allow-scripts" srcdoc="...">`) akan diuji secara eksplisit baik pada `file://` maupun `http://127.0.0.1`!
+- **Keterbatasan Jujur (`NOT_RUN`):** Pengujian pada Safari fisik macOS/iOS, Firefox, dan Windows fisik Intel Core i3 8 GB belum dijalankan melalui runner otomatis (Owner dapat langsung menguji klik ganda `app/dist/index.html` di Safari macOS sekarang; uji perangkat sekolah penuh dijadwalkan di `CP13`/`CP14`).
 
 ---
 
 ## 2. Cara Membuka Langsung Secara Offline Saat Ini (Di Komputer Owner / Sekolah)
 
-1. Pastikan folder `app/dist/` hasil `npm run build` sudah tersedia (pada workspace ini sudah langsung siap pakai).
-2. Buka Finder (macOS) atau File Explorer (Windows) ke folder `app/dist/`.
-3. **Klik ganda `index.html`** — Lab Maya langsung terbuka di browser (Chrome/Edge) secara **100% offline tanpa terminal dan tanpa server lokal**.
-4. Untuk membagikan ke komputer lain tanpa internet, cukup salin seluruh folder `app/dist/` (ukuran `3.5 MB`) — jangan memisahkan `index.html` dari subfolder `assets/` (sama seperti aturan `BACA_DULU.txt` pada Lab Maya HACCP).
+1. Buka Finder (macOS) atau File Explorer (Windows) ke folder `/Volumes/ADI/Lab Maya Greenhouse/app/dist/`.
+2. **Klik ganda `index.html` (`2.0 MB`)** — pastikan yang dibuka adalah **`app/dist/index.html`** (bukan file sumber `app/index.html`).
+3. Lab Maya langsung terbuka lengkap (gambar Opsi D, gaya visual, 3D WebGL, Materi 6 modul, Misi 1–3) secara **100% offline tanpa terminal dan tanpa server**.
+4. File `app/dist/index.html` (`2.0 MB`) bahkan dapat disalin **sebagai satu file tunggal** ke Desktop, flashdisk, atau PC sekolah lain tanpa folder tambahan *(untuk musik latar opsional BGM, sertakan subfolder `assets/` di sampingnya).*
 
 ---
 

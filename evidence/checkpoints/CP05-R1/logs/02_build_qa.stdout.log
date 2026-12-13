@@ -7,7 +7,7 @@ transforming...
 ✓ 26 modules transformed.
 rendering chunks...
 computing gzip size...
-dist/index.html                          42.86 kB │ gzip:   9.88 kB
+dist/index.html                          42.89 kB │ gzip:   9.89 kB
 dist/assets/style-Dyc0DKqL.css           22.95 kB │ gzip:   5.26 kB
-dist/assets/greenhouse-app-5ZzxFVon.js  741.46 kB │ gzip: 201.00 kB
-✓ built in 643ms
+dist/assets/greenhouse-app-jYidpLk8.js  741.62 kB │ gzip: 201.03 kB
+✓ built in 616ms

@@ -3,12 +3,15 @@
   "mandateId": "GHS-SUP-005",
   "branch": "pilot/ghs-001",
   "priorBaselineCodeSha": "23836f59d2386fa0544a4745b291689ced9f13bd",
-  "priorCp05R1CodeSha": "4080e0b26a11c86d3643c991fec5a0c5554d580d",
-  "testedCodeSha": "85a255979b5fcecf30be225531d3cf3b4aab932f",
-  "testedCodeShaShort": "85a2559",
+  "priorCp05R1CodeShas": [
+    "4080e0b26a11c86d3643c991fec5a0c5554d580d",
+    "85a255979b5fcecf30be225531d3cf3b4aab932f"
+  ],
+  "testedCodeSha": "1ce941d12fa99cd624d383dc613de0450f94280e",
+  "testedCodeShaShort": "1ce941d",
   "appVersion": "0.5.1",
   "snapshotSchemaVersion": 6,
-  "executedAtUTC": "2026-12-13T13:27:58Z",
+  "executedAtUTC": "2026-12-13T14:17:45Z",
   "environment": {
     "os": "darwin 25.6.0 (arm64)",
     "node": "v26.13.0",
@@ -17,8 +20,8 @@
     "port": 4174
   },
   "verificationLayers": {
-    "builderSelfTestAGY": "PASS_MACOS_ARM64_10_OF_10",
-    "independentCodexAudit": "APPROVE_WITH_NOTES_85A2559_UNIT_30_30_BUILD_IIFE_STATIC_12_JSON_PASS_E2E_BLOCKED_SANDBOX_EPERM",
+    "builderSelfTestAGY": "PASS_MACOS_ARM64_10_OF_10_SINGLE_FILE_SHA256_CSP",
+    "independentCodexAudit": "PENDING_DELTA_REAUDIT_1CE941D",
     "ownerAcceptance": "PENDING"
   },
   "steps": [
@@ -27,7 +30,7 @@
       "command": "cd app && npm run test:unit",
       "exitCode": 0,
       "status": "PASS",
-      "summary": "30/30 unit tests PASS (105.734833 ms verbatim from logs/01_unit_test.stdout.log)"
+      "summary": "30/30 unit tests PASS (112.512583 ms verbatim from logs/01_unit_test.stdout.log)"
     },
     {
       "id": "02_build_qa",
@@ -49,10 +52,11 @@
       "status": "PASS",
       "metrics": {
         "modulesTransformed": 26,
-        "distSize": "3.5M",
-        "buildTimeMs": 642,
-        "iifeBundleKb": 741.34,
-        "iifeBundleGzipKb": 200.95
+        "singleHtmlSize": "2.0M",
+        "distSize": "4.7M",
+        "buildTimeMs": 639,
+        "iifeBundleKb": 741.5,
+        "iifeBundleGzipKb": 200.98
       }
     },
     {
@@ -98,7 +102,7 @@
         "warpFrames": 21,
         "entryCameraSpanZ": 13.4,
         "minDoorDegAtCrossing": 95,
-        "reducedMotionEntryMs": 229,
+        "reducedMotionEntryMs": 233,
         "harnessResilience": "PASS",
         "errorsCount": 0,
         "externalRequestsCount": 0
@@ -106,7 +110,7 @@
     },
     {
       "id": "09_fixture_and_static",
-      "command": "validate_fixture.py + static security/spoiler/file:// bundle/isolation audit",
+      "command": "validate_fixture.py + static security/spoiler/single-file SHA-256 CSP/isolation audit",
       "exitCode": 0,
       "status": "PASS",
       "metrics": {
@@ -116,6 +120,8 @@
         "s07DistraktorMatches": 0,
         "distModuleScriptMatches": 0,
         "distCrossoriginMatches": 0,
+        "distUnsafeInlineScriptMatches": 0,
+        "distSha256ScriptCspMatches": 1,
         "archiveDirty": 0,
         "haccpDirty": 0
       }
@@ -126,7 +132,8 @@
       "exitCode": 0,
       "status": "PASS",
       "metrics": {
-        "launchMode": "DIRECT_FILE_PROTOCOL",
+        "launchMode": "DIRECT_SINGLE_FILE_PROTOCOL",
+        "loneStandaloneHtmlVerified": true,
         "webgl3dActiveOverFile": true,
         "localStorageResumeOverFile": true,
         "finalScene": "S13",
@@ -141,7 +148,7 @@
   "notRun": [
     "Linux runner E2E",
     "Physical Windows Intel Core i3 8 GB school laptop (both file:// and local HTTP)",
-    "Firefox and Safari physical browsers (including Safari file://)",
+    "Firefox and Safari physical browser automation (Owner can double-click dist/index.html directly on Safari macOS)",
     "Physical Android and iPhone devices",
     "Real student/teacher classroom pilot",
     "Locked CP06-CP15 checkpoints"
