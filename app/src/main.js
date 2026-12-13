@@ -1,4 +1,3 @@
-import './styles.css';
 import {
   ACTORS,
   CANONICAL_TELEMETRY_TOPIC,
