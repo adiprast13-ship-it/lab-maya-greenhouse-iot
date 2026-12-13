@@ -26,6 +26,9 @@ import { AudioManager } from './audio/audioManager.js';
 import { GreenhouseScene, detectWebGLSupport } from './scene/GreenhouseScene.js';
 import { renderWiringBoardSvg } from './ui/wiringBoard.js';
 import { renderIoTStageOverlay } from './ui/iotMonitorStage.js';
+import { MATERI_PAGES, MATERI_PAGE_COUNT, renderMateriDiagramSvg } from './core/learning/materiCatalog.js';
+import { getActiveVoiceOverCue } from './core/audio/voiceOverCatalog.js';
+import { createHardwareIconSvg } from './ui/componentIcons.js';
 
 const mediaReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const store = createGreenhouseStore({
@@ -50,7 +53,22 @@ const identityForm = el('identity-form');
 const studentNameInput = el('student-name-input');
 const identityError = el('identity-error');
 const s01BackBtn = el('s01-back-btn');
+const s02FlowProgress = el('s02-flow-progress');
+const s02VisitedPill = el('s02-visited-pill');
+const s02DiagramStage = el('s02-diagram-stage');
+const s02TopicTags = el('s02-topic-tags');
+const s02ModuleTag = el('s02-module-tag');
+const s02Heading = el('s02-heading');
+const s02BulletList = el('s02-bullet-list');
+const s02TakeawayBox = el('s02-takeaway-box');
+const s02VoCueId = el('s02-vo-cue-id');
+const s02VoSubtitle = el('s02-vo-subtitle');
+const s02MateriPrev = el('s02-materi-prev');
+const s02PageDots = el('s02-page-dots');
+const s02MateriNext = el('s02-materi-next');
+const s02UnlockHint = el('s02-unlock-hint');
 const s02AcceptBtn = el('s02-accept-btn');
+const learningStepper = el('learning-stepper');
 const topSceneTitle = el('top-scene-title');
 const metaStudent = el('meta-student');
 const metaMission = el('meta-mission');
@@ -100,9 +118,14 @@ const s05ScoreSummary = el('s05-score-summary');
 const openJournalFromS05 = el('open-journal-from-s05');
 const lobbyFooter = el('lobby-footer');
 const startBtn = el('greenhouse-start');
+const voSubtitleBar = el('vo-subtitle-bar');
+const voCueBadge = el('vo-cue-badge');
+const voSubtitleText = el('vo-subtitle-text');
+const dockMateriBtn = el('dock-materi-btn');
 const dockMapBtn = el('dock-map-btn');
 const dockJournalBtn = el('dock-journal-btn');
 const dockGuideBtn = el('dock-guide-btn');
+const dockVoBtn = el('dock-vo-btn');
 const toggleMotionBtn = el('toggle-motion-btn');
 const toggle2DBtn = el('toggle-2d-btn');
 const toggleAudioBtn = el('toggle-audio-btn');
@@ -321,10 +344,11 @@ function showGuideModal() {
     ])
   );
   const items = [
-    ['S03: ', 'Buka pintu greenhouse dan amati Bed A, tangki air, dan sakelar pompa manual.'],
-    ['S04: ', 'Uji penyiraman manual (ON/OFF), percepat waktu, lalu jalankan skenario petugas pergi dan pompa lupa dimatikan.'],
-    ['S05: ', 'Catat hasil observasi dan identifikasi minimal 2 kelemahan sistem manual untuk Problem Identification Report.'],
-    ['Aksesibilitas: ', 'Mendukung keyboard (Tab/Enter/Escape), mode Gerak Rendah, dan tampilan 2D bila WebGL tidak tersedia.'],
+    ['S02 (Materi): ', 'Pelajari 6 modul visual pengantar (Greenhouse, IPO, ESP32/MOSFET, MQTT, Histeresis/OOP, Fail-Safe) sebelum memulai praktik.'],
+    ['Misi 1 (S03–S05): ', 'Masuk greenhouse State 0, amati Bed A/Tangki/Pompa, uji penyiraman manual + 2 skenario kelemahan, dan susun laporan masalah.'],
+    ['Misi 2 (S06–S10): ', 'Rancang IPO, pilih 6 komponen wajib, pasang perangkat, rangkai wiring ESP32 + Driver MOSFET, kalibrasi sensor, dan uji aktuator.'],
+    ['Misi 3 (S11–S13): ', 'Konfigurasi jaringan virtual & broker MQTT, uji salah topik, lalu susun 4 widget dashboard berbasis broker.'],
+    ['Aksesibilitas: ', 'Mendukung keyboard (Tab/Enter/Escape), subtitel narasi tiap scene, mode Gerak Rendah, dan tampilan 2D.'],
   ];
   const ul = createEl(
     'ul',
@@ -335,6 +359,142 @@ function showGuideModal() {
   openModal('Panduan Lab Maya — Smart Greenhouse IoT', frag, [
     { label: 'Mengerti', className: 'btn-primary', onClick: () => closeModal() },
   ]);
+}
+
+function showMateriReviewModal(initialPage = 1) {
+  let reviewPage = Math.max(1, Math.min(MATERI_PAGE_COUNT, initialPage));
+  const wrap = createEl('div', { className: 'materi-modal-body' });
+  const topRow = createEl('div', { className: 'materi-top-strip' });
+  const modLabel = createEl('span', { className: 'eyebrow' });
+  const pagePill = createEl('span', { className: 'meta-chip meta-chip-accent' });
+  topRow.append(modLabel, pagePill);
+
+  const diagStage = createEl('div', { className: 'materi-diagram-stage' });
+  const titleEl = createEl('h4', { attrs: { style: 'margin:0;color:#f7fafa;font-size:1rem' } });
+  const bulletsEl = createEl('ul', { className: 'materi-bullet-list' });
+  const takeawayEl = createEl('div', { className: 'materi-takeaway-box' });
+  const navRow = createEl('div', { className: 'btn-row-2' });
+  const prevBtn = createEl('button', { className: 'btn-secondary', text: '← Modul Sebelumnya', attrs: { type: 'button', id: 'modal-materi-prev' } });
+  const nextBtn = createEl('button', { className: 'btn-secondary', text: 'Modul Berikutnya →', attrs: { type: 'button', id: 'modal-materi-next' } });
+  navRow.append(prevBtn, nextBtn);
+
+  wrap.append(topRow, diagStage, titleEl, bulletsEl, takeawayEl, navRow);
+
+  const paintReview = () => {
+    const pageMeta = MATERI_PAGES[reviewPage - 1] || MATERI_PAGES[0];
+    modLabel.textContent = pageMeta.missionTag;
+    pagePill.textContent = `Tinjau Materi ${reviewPage}/${MATERI_PAGE_COUNT}`;
+    titleEl.textContent = pageMeta.title;
+    renderMateriDiagramSvg(diagStage, reviewPage);
+    bulletsEl.replaceChildren(...pageMeta.bullets.map((b) => createEl('li', { text: b })));
+    takeawayEl.textContent = `Inti Konsep: ${pageMeta.takeaway}`;
+    prevBtn.disabled = reviewPage <= 1;
+    nextBtn.disabled = reviewPage >= MATERI_PAGE_COUNT;
+  };
+
+  prevBtn.addEventListener('click', () => {
+    if (reviewPage > 1) {
+      reviewPage -= 1;
+      paintReview();
+    }
+  });
+  nextBtn.addEventListener('click', () => {
+    if (reviewPage < MATERI_PAGE_COUNT) {
+      reviewPage += 1;
+      paintReview();
+    }
+  });
+
+  paintReview();
+  openModal('Tinjau Materi Pengantar — Smart Greenhouse IoT', wrap, [
+    { label: 'Kembali ke Praktik', className: 'btn-primary', onClick: () => closeModal() },
+  ]);
+}
+
+function renderS02MateriDeck(s) {
+  const pageNum = s.learning.materiPage || 1;
+  const visitedSet = new Set(s.learning.materiVisited || [1]);
+  const meta = MATERI_PAGES[pageNum - 1] || MATERI_PAGES[0];
+  const cue = getActiveVoiceOverCue(s);
+
+  s02FlowProgress.textContent = `Materi (${visitedSet.size}/${MATERI_PAGE_COUNT})`;
+  s02VisitedPill.textContent = s.learning.materiCompleted
+    ? `✓ Materi Tuntas (${MATERI_PAGE_COUNT}/${MATERI_PAGE_COUNT})`
+    : `Progres Materi: ${visitedSet.size}/${MATERI_PAGE_COUNT}`;
+  s02ModuleTag.textContent = meta.missionTag;
+  s02Heading.textContent = meta.title;
+
+  renderMateriDiagramSvg(s02DiagramStage, pageNum);
+
+  s02TopicTags.replaceChildren(
+    ...meta.topics.map((t) => createEl('span', { className: 'materi-topic-pill', text: t }))
+  );
+  s02BulletList.replaceChildren(...meta.bullets.map((b) => createEl('li', { text: b })));
+  s02TakeawayBox.textContent = `Inti Konsep: ${meta.takeaway}`;
+
+  s02VoCueId.textContent = cue.cueId;
+  s02VoSubtitle.textContent = cue.subtitle;
+
+  s02PageDots.replaceChildren();
+  MATERI_PAGES.forEach((p) => {
+    const isCur = p.page === pageNum;
+    const isVis = visitedSet.has(p.page);
+    const dot = createEl('button', {
+      className: `materi-dot-btn${isVis ? ' is-visited' : ''}${isCur ? ' is-current' : ''}`,
+      text: String(p.page),
+      attrs: {
+        type: 'button',
+        'data-materi-page-btn': String(p.page),
+        'aria-label': `Buka Materi Halaman ${p.page}: ${p.title}`,
+        ...(isCur ? { 'aria-current': 'step' } : {}),
+      },
+    });
+    dot.addEventListener('click', () => {
+      store.setMateriPage(p.page);
+      audio.playClick();
+      render();
+    });
+    s02PageDots.appendChild(dot);
+  });
+
+  s02MateriPrev.disabled = pageNum <= 1;
+  s02MateriNext.disabled = pageNum >= MATERI_PAGE_COUNT;
+  s02AcceptBtn.disabled = !s.learning.materiCompleted;
+  s02UnlockHint.textContent = s.learning.materiCompleted
+    ? '✓ Seluruh 6 modul tuntas — siap masuk greenhouse State 0!'
+    : `Buka semua modul (${visitedSet.size}/${MATERI_PAGE_COUNT}) untuk mengaktifkan tombol mulai praktik.`;
+}
+
+function renderWorkspaceStepperAndVo(s, isM2Scene, isM3Scene) {
+  const cue = getActiveVoiceOverCue(s);
+  appEl.dataset.voCueId = cue.cueId;
+
+  const stepM1 = learningStepper.querySelector('[data-step="M1"]');
+  const stepM2 = learningStepper.querySelector('[data-step="M2"]');
+  const stepM3 = learningStepper.querySelector('[data-step="M3"]');
+
+  const m1Done = s.missions.M1.reportSubmitted;
+  const m2Done = s.missions.M2.status === 'PASSED';
+  const m3Done = s.missions.M3.status === 'PASSED';
+
+  if (stepM1) {
+    stepM1.className = !isM2Scene && !isM3Scene ? 'is-active' : m1Done ? 'is-done' : '';
+    stepM1.textContent = m1Done ? '✓ M1 Manual' : 'M1 Manual';
+  }
+  if (stepM2) {
+    stepM2.className = isM2Scene ? 'is-active' : m2Done ? 'is-done' : s.missions.M2.status === 'LOCKED' ? 'is-locked' : '';
+    stepM2.textContent = m2Done ? '✓ M2 Hardware' : 'M2 Hardware';
+  }
+  if (stepM3) {
+    stepM3.className = isM3Scene ? 'is-active' : m3Done ? 'is-done' : s.missions.M3.status === 'LOCKED' ? 'is-locked' : '';
+    stepM3.textContent = m3Done ? '✓ M3 IoT' : 'M3 IoT';
+  }
+
+  voSubtitleBar.hidden = !s.learning.subtitleVisible;
+  voCueBadge.textContent = cue.cueId;
+  voSubtitleText.textContent = cue.subtitle;
+  dockVoBtn.setAttribute('aria-pressed', String(s.learning.subtitleVisible));
+  dockVoBtn.textContent = `Narasi: ${s.learning.subtitleVisible ? 'Aktif' : 'Mati'}`;
 }
 
 function showMapModal() {
@@ -548,6 +708,10 @@ function render() {
   appEl.dataset.s03Phase = s.s03Phase;
   appEl.dataset.renderMode = s.renderMode;
   appEl.dataset.worldState = String(s.worldState);
+  appEl.dataset.materiPage = String(s.learning.materiPage);
+  appEl.dataset.materiVisitedCount = String(s.learning.materiVisited.length);
+  appEl.dataset.materiCompleted = String(s.learning.materiCompleted);
+  appEl.dataset.voCueId = getActiveVoiceOverCue(s).cueId;
   appEl.dataset.dashboardActive = String(s.dashboard.active);
   appEl.dataset.hardwareInstalled = String(s.hardware.installed);
   appEl.dataset.sensorInstalled = String(s.bedA.sensor.installed);
@@ -603,10 +767,17 @@ function render() {
     corruptSessionNotice.hidden = !(inspected.status === 'CORRUPTED' || (inspected.status === 'VALID' && !schemaOk));
   }
 
+  if (s.sceneId === SCENES.S02) {
+    renderS02MateriDeck(s);
+    persistProgress();
+  }
+
   if (!inWorkspace) {
     ensureLiveSimulationTicker();
     return;
   }
+
+  renderWorkspaceStepperAndVo(s, isM2Scene, isM3Scene);
 
   // Top bar
   const titles = {
@@ -999,6 +1170,18 @@ identityForm.addEventListener('submit', (ev) => {
   el('s02-heading').focus();
 });
 
+s02MateriPrev.addEventListener('click', () => {
+  if (!store.prevMateriPage()) return;
+  audio.playClick();
+  render();
+});
+
+s02MateriNext.addEventListener('click', () => {
+  if (!store.nextMateriPage()) return;
+  audio.playClick();
+  render();
+});
+
 s02AcceptBtn.addEventListener('click', () => {
   if (!store.acceptBriefing()) return;
   audio.playClick();
@@ -1193,6 +1376,13 @@ function renderS07Panel(s) {
   const chosen = new Set(s.hardware.selectedComponents);
   WORKSHOP_INVENTORY.forEach((item) => {
     const isSel = chosen.has(item.id);
+    const headRow = createEl('div', { className: 'hw-item-head' }, [
+      createHardwareIconSvg(item.id),
+      createEl('div', { className: 'hw-item-text' }, [
+        createEl('strong', { text: `${isSel ? '✓ ' : '☐ '}${item.name}` }),
+        createEl('small', { text: `${item.category} • ${item.spec}` }),
+      ]),
+    ]);
     const btn = createEl(
       'button',
       {
@@ -1203,10 +1393,7 @@ function renderS07Panel(s) {
           'data-inv-id': item.id,
         },
       },
-      [
-        createEl('strong', { text: `${isSel ? '✓ ' : '☐ '}${item.name} (${item.category})` }),
-        createEl('small', { text: item.spec }),
-      ]
+      [headRow]
     );
     btn.addEventListener('click', () => {
       store.toggleInventoryComponent(item.id);
@@ -1225,6 +1412,13 @@ function renderS08Panel(s) {
     const placedZoneId = s.hardware.placements[compId];
     const zoneObj = INSTALLATION_ZONES.find((z) => z.id === placedZoneId);
     const isSel = selectedInstallComponent === compId;
+    const headRow = createEl('div', { className: 'hw-item-head' }, [
+      createHardwareIconSvg(compId),
+      createEl('div', { className: 'hw-item-text' }, [
+        createEl('strong', { text: item?.name || compId }),
+        createEl('small', { text: zoneObj ? `Terpasang: ${zoneObj.label}` : 'Belum dipasang' }),
+      ]),
+    ]);
     const btn = createEl(
       'button',
       {
@@ -1236,10 +1430,7 @@ function renderS08Panel(s) {
           'data-hw-comp': compId,
         },
       },
-      [
-        createEl('strong', { text: item?.name || compId }),
-        createEl('small', { text: zoneObj ? `Terpasang: ${zoneObj.label}` : 'Belum dipasang' }),
-      ]
+      [headRow]
     );
     btn.addEventListener('dragstart', (ev) => {
       selectedInstallComponent = compId;
@@ -1894,9 +2085,15 @@ toggleLeftInstBtn.addEventListener('click', () => {
   render();
 });
 
+dockMateriBtn.addEventListener('click', () => showMateriReviewModal(1));
 dockMapBtn.addEventListener('click', showMapModal);
 dockJournalBtn.addEventListener('click', showJournalModal);
 dockGuideBtn.addEventListener('click', showGuideModal);
+dockVoBtn.addEventListener('click', () => {
+  store.toggleSubtitleVisible();
+  audio.playClick();
+  render();
+});
 dockResetBtn.addEventListener('click', showResetConfirmModal);
 modalCloseBtn.addEventListener('click', () => closeModal());
 modalBackdrop.addEventListener('click', (ev) => {

@@ -21,6 +21,9 @@ import {
 function completeM1AndM2ToPassed(store) {
   store.startFromCover();
   store.submitIdentity('Siswa Uji CP05');
+  while (store.nextMateriPage()) {
+    // Visit all 6 visual Materi modules (S02-M1..S02-M6)
+  }
   store.acceptBriefing();
   store.markLobbyReady();
   store.startDoorEntry();

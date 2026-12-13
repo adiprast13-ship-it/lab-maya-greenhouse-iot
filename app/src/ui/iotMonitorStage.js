@@ -166,7 +166,7 @@ export function renderIoTStageOverlay(container, state) {
     ])
   );
   const logList = makeEl('div', { className: 'mqtt-log-list', attrs: { id: 'mqtt-broker-log' } });
-  const recent = state.broker.messages.slice(-5).reverse();
+  const recent = state.broker.messages.slice(-4).reverse();
   if (recent.length === 0) {
     logList.appendChild(
       makeEl('div', {

@@ -27,6 +27,9 @@ function createStoreAtFreshS04(studentName = 'Raka Pratama (XII-A)') {
   const store = createGreenhouseStore();
   assert.equal(store.startFromCover(), true);
   assert.equal(store.submitIdentity(studentName), true);
+  while (store.nextMateriPage()) {
+    // Visit all 6 visual Materi modules (S02-M1..S02-M6) legitimately
+  }
   assert.equal(store.acceptBriefing(), true);
   assert.equal(store.markLobbyReady(), true);
   assert.equal(store.startDoorEntry(), true);

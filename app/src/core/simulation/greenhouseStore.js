@@ -53,6 +53,7 @@ import {
   validateDashboardCompleteness,
 } from '../iot/dashboardModel.js';
 import { SNAPSHOT_SCHEMA_VERSION } from '../storage/localSession.js';
+import { MATERI_PAGE_COUNT } from '../learning/materiCatalog.js';
 import { computeEntryFrame } from '../../state/pilotState.js';
 
 export {
@@ -64,6 +65,7 @@ export {
   INSTALLATION_ZONES,
   IPO_CARDS,
   IPO_SLOTS,
+  MATERI_PAGE_COUNT,
   MIN_CALIBRATION_SPAN,
   REQUIRED_COMPONENT_IDS,
   REQUIRED_TELEMETRY_INTERVAL_SEC,
@@ -304,6 +306,46 @@ export function validateSnapshotSchema(snap) {
   }
   if (!isStrictInt(snap.entryCount) || snap.entryCount < 0 || snap.entryCount > 1000) {
     return { ok: false, reason: 'entryCount tidak valid.' };
+  }
+
+  // CP05-R1 Learning Deck & Subtitle State (Materi sebelum Praktik, GHS-SUP-005 §6-§7)
+  const learn = snap.learning;
+  if (
+    !learn ||
+    typeof learn !== 'object' ||
+    Array.isArray(learn) ||
+    !isStrictInt(learn.materiPage) ||
+    learn.materiPage < 1 ||
+    learn.materiPage > MATERI_PAGE_COUNT ||
+    !Array.isArray(learn.materiVisited) ||
+    learn.materiVisited.length < 1 ||
+    learn.materiVisited.length > MATERI_PAGE_COUNT ||
+    !isStrictBool(learn.materiCompleted) ||
+    !isStrictBool(learn.subtitleVisible)
+  ) {
+    return { ok: false, reason: 'Struktur learning (Materi Pengantar) tidak valid.' };
+  }
+  const visitedSet = new Set();
+  for (const p of learn.materiVisited) {
+    if (!isStrictInt(p) || p < 1 || p > MATERI_PAGE_COUNT || visitedSet.has(p)) {
+      return { ok: false, reason: 'Daftar learning.materiVisited mengandung halaman tidak valid atau duplikat.' };
+    }
+    visitedSet.add(p);
+  }
+  if (!visitedSet.has(learn.materiPage)) {
+    return { ok: false, reason: 'learning.materiPage aktif harus tercatat pada learning.materiVisited.' };
+  }
+  const allMateriVisited = visitedSet.size === MATERI_PAGE_COUNT;
+  if (learn.materiCompleted && !allMateriVisited) {
+    return { ok: false, reason: 'Status learning.materiCompleted palsu sebelum seluruh 6 halaman Materi dikunjungi.' };
+  }
+  if (
+    snap.sceneId !== SCENES.S00 &&
+    snap.sceneId !== SCENES.S01 &&
+    snap.sceneId !== SCENES.S02 &&
+    !learn.materiCompleted
+  ) {
+    return { ok: false, reason: 'Progres scene ilegal: masuk praktik S03+ sebelum Materi Pengantar S02-M1..S02-M6 selesai.' };
   }
 
   // Clock
@@ -978,6 +1020,12 @@ export function createGreenhouseStore({
       entryCount: 0,
       entryElapsedMs: 0,
       actualEntryMs: 0,
+      learning: {
+        materiPage: 1,
+        materiVisited: [1],
+        materiCompleted: false,
+        subtitleVisible: true,
+      },
       clock: {
         nowSec: 0,
         paused: false,
@@ -1363,16 +1411,53 @@ export function createGreenhouseStore({
     if (cleaned.length < 2) return false;
     state.journal.studentIdentity = cleaned.slice(0, 120);
     state.sceneId = SCENES.S02;
+    state.learning.materiPage = 1;
+    if (!state.learning.materiVisited.includes(1)) {
+      state.learning.materiVisited = [1, ...state.learning.materiVisited].sort((a, b) => a - b);
+    }
     addJournal('IDENTITY_SAVED', `Identitas sesi lokal dicatat: ${state.journal.studentIdentity}`, ACTORS.STUDENT);
     return true;
   }
 
+  function setMateriPage(pageNum) {
+    if (!isStrictInt(pageNum) || pageNum < 1 || pageNum > MATERI_PAGE_COUNT) return false;
+    state.learning.materiPage = pageNum;
+    if (!state.learning.materiVisited.includes(pageNum)) {
+      state.learning.materiVisited = [...state.learning.materiVisited, pageNum].sort((a, b) => a - b);
+    }
+    if (!state.learning.materiCompleted && state.learning.materiVisited.length === MATERI_PAGE_COUNT) {
+      state.learning.materiCompleted = true;
+      addJournal(
+        'MATERI_COMPLETED',
+        'Siswa menyelesaikan seluruh 6 modul Materi Pengantar Smart Greenhouse IoT (S02-M1..S02-M6).',
+        ACTORS.STUDENT
+      );
+    }
+    return true;
+  }
+
+  function nextMateriPage() {
+    if (state.learning.materiPage >= MATERI_PAGE_COUNT) return false;
+    return setMateriPage(state.learning.materiPage + 1);
+  }
+
+  function prevMateriPage() {
+    if (state.learning.materiPage <= 1) return false;
+    return setMateriPage(state.learning.materiPage - 1);
+  }
+
+  function toggleSubtitleVisible() {
+    state.learning.subtitleVisible = !state.learning.subtitleVisible;
+    return state.learning.subtitleVisible;
+  }
+
   function acceptBriefing() {
     if (state.sceneId !== SCENES.S02) return false;
+    if (!state.learning.materiCompleted) return false;
     state.sceneId = SCENES.S03;
     state.s03Phase = state.renderMode === '2d' ? S03_PHASES.LOBBY_READY : S03_PHASES.LOBBY_LOADING;
     state.missions.M1.status = 'IN_PROGRESS';
-    addJournal('BRIEFING_ACCEPTED', 'Siswa menerima peran Junior IoT Engineer untuk Misi 1.', ACTORS.STUDENT);
+    addJournal('BRIEFING_ACCEPTED', 'Siswa menuntaskan Materi Pengantar dan menerima peran Junior IoT Engineer untuk Misi 1.', ACTORS.STUDENT);
     return true;
   }
 
@@ -2607,6 +2692,12 @@ export function createGreenhouseStore({
     fresh.entryCount = snap.entryCount;
     fresh.entryElapsedMs = isStrictNum(snap.entryElapsedMs) && snap.entryElapsedMs >= 0 ? snap.entryElapsedMs : 0;
     fresh.actualEntryMs = isStrictNum(snap.actualEntryMs) && snap.actualEntryMs >= 0 ? snap.actualEntryMs : 0;
+    fresh.learning = {
+      materiPage: snap.learning.materiPage,
+      materiVisited: [...snap.learning.materiVisited].sort((a, b) => a - b),
+      materiCompleted: snap.learning.materiCompleted,
+      subtitleVisible: snap.learning.subtitleVisible,
+    };
 
     fresh.tank.levelPct = snap.tank.levelPct;
     fresh.bedA.moistureIndex = snap.bedA.moistureIndex;
@@ -2873,6 +2964,10 @@ export function createGreenhouseStore({
     broker,
     startFromCover,
     submitIdentity,
+    setMateriPage,
+    nextMateriPage,
+    prevMateriPage,
+    toggleSubtitleVisible,
     acceptBriefing,
     markLobbyReady,
     force2DMode,

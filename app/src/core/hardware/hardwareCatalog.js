@@ -103,22 +103,22 @@ export const WORKSHOP_INVENTORY = Object.freeze([
     required: true,
     spec: 'Menyalurkan air dari keluaran pompa tepat ke bedeng melon Bed A.',
   },
-  // Distractors so component selection is a real engineering decision
+  // Non-essential workshop items (neutral labels — zero answer spoilers for S07!)
   {
     id: 'rgb-lamp',
     assetId: 'OPT-DIST-01',
     name: 'Lampu LED RGB Dekorasi',
-    category: 'Distraktor',
+    category: 'Pencahayaan',
     required: false,
-    spec: 'Aksesori pencahayaan hias; tidak dibutuhkan untuk rangkaian irigasi dasar.',
+    spec: 'Modul LED RGB 5V untuk penerangan hias atau indikator warna visual pada greenhouse.',
   },
   {
     id: 'decor-buzzer',
     assetId: 'OPT-DIST-02',
     name: 'Buzzer Musik Pengingat',
-    category: 'Distraktor',
+    category: 'Audio',
     required: false,
-    spec: 'Penghasil nada audio; tidak mengendalikan aliran air atau membaca kelembapan.',
+    spec: 'Modul buzzer piezo 5V untuk membunyikan nada peringatan suara lokal.',
   },
 ]);
 

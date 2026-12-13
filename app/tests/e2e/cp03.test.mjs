@@ -5,6 +5,15 @@ import { assertPortFree, resolveEvidenceDir, withPreviewAndBrowser } from './har
 
 const { screenshotsDir } = resolveEvidenceDir('../evidence/checkpoints/CP03-R1');
 
+async function completeS02Materi(page, { tap = false } = {}) {
+  for (let i = 0; i < 5; i += 1) {
+    if (tap) await page.tap('#s02-materi-next');
+    else await page.click('#s02-materi-next');
+  }
+  if (tap) await page.tap('#s02-accept-btn');
+  else await page.click('#s02-accept-btn');
+}
+
 async function assertNoHorizontalOverflow(page, label) {
   const { sw, iw } = await page.evaluate(() => ({
     sw: document.documentElement.scrollWidth,
@@ -104,8 +113,8 @@ async function run() {
     await page.keyboard.press('Enter');
     assert.equal(await page.getAttribute('#app', 'data-scene'), 'S02');
 
-    // QA03 & QA04: S02 -> S03 Lobby (Option D State 0 Conventional)
-    await page.click('#s02-accept-btn');
+    // QA03 & QA04: S02 Materi (6 modules) -> S03 Lobby (Option D State 0 Conventional)
+    await completeS02Materi(page);
     await page.waitForFunction(() => document.getElementById('app').dataset.s03Phase === 'LOBBY_READY', {
       timeout: 8000,
     });
@@ -356,7 +365,7 @@ async function run() {
     await page.click('#open-lab-btn');
     await page.fill('#student-name-input', xssPayload);
     await page.click('#s01-submit-btn');
-    await page.click('#s02-accept-btn');
+    await completeS02Materi(page);
     await page.waitForFunction(() => document.getElementById('app').dataset.s03Phase === 'LOBBY_READY');
     await page.click('#dock-journal-btn');
     const xssCheck1 = await page.evaluate(() => ({
@@ -405,7 +414,7 @@ async function run() {
     await fhdPage.click('#open-lab-btn');
     await fhdPage.fill('#student-name-input', 'FHD Tester');
     await fhdPage.click('#s01-submit-btn');
-    await fhdPage.click('#s02-accept-btn');
+    await completeS02Materi(fhdPage);
     await fhdPage.waitForFunction(() => document.getElementById('app').dataset.s03Phase === 'LOBBY_READY');
     await assertNoHorizontalOverflow(fhdPage, 'S03 1920x1080');
     await ctx1920.close();
@@ -423,7 +432,7 @@ async function run() {
     await rmPage.click('#open-lab-btn');
     await rmPage.fill('#student-name-input', 'RM User');
     await rmPage.click('#s01-submit-btn');
-    await rmPage.click('#s02-accept-btn');
+    await completeS02Materi(rmPage);
     await rmPage.waitForFunction(() => document.getElementById('app').dataset.s03Phase === 'LOBBY_READY');
     await rmPage.click('#greenhouse-start');
     await rmPage.waitForFunction(() => document.getElementById('app').dataset.s03Phase === 'EXPLORE');
@@ -449,7 +458,7 @@ async function run() {
     await noGlPage.click('#open-lab-btn');
     await noGlPage.fill('#student-name-input', 'NoWebGL Student');
     await noGlPage.click('#s01-submit-btn');
-    await noGlPage.click('#s02-accept-btn');
+    await completeS02Materi(noGlPage);
     await noGlPage.waitForFunction(() => document.getElementById('app').dataset.renderMode === '2d');
     await noGlPage.click('#greenhouse-start');
     await noGlPage.waitForFunction(() => document.getElementById('app').dataset.s03Phase === 'EXPLORE');
@@ -485,7 +494,7 @@ async function run() {
     await mobPage.tap('#open-lab-btn');
     await mobPage.fill('#student-name-input', 'Siswa HP');
     await mobPage.tap('#s01-submit-btn');
-    await mobPage.tap('#s02-accept-btn');
+    await completeS02Materi(mobPage, { tap: true });
     await mobPage.waitForFunction(() => document.getElementById('app').dataset.s03Phase === 'LOBBY_READY');
     await assertNoHorizontalOverflow(mobPage, 'S03 Lobby Mobile 360');
     await mobPage.tap('#greenhouse-start');

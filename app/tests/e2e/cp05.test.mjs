@@ -34,6 +34,7 @@ async function completeM1AndM2ToS11(page, studentName = 'Siswa CP05 IoT') {
   await page.click('#open-lab-btn');
   await page.fill('#student-name-input', studentName);
   await page.click('#s01-submit-btn');
+  for (let i = 0; i < 5; i += 1) await page.click('#s02-materi-next');
   await page.click('#s02-accept-btn');
   await page.waitForFunction(() => document.getElementById('app').dataset.s03Phase === 'LOBBY_READY', {
     timeout: 8000,

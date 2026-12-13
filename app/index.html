@@ -69,28 +69,56 @@
           <p id="identity-error" class="error-banner" role="alert" hidden></p>
           <div class="form-actions">
             <button type="button" id="s01-back-btn" class="btn-secondary">Kembali</button>
-            <button type="submit" id="s01-submit-btn" class="btn-primary">Lanjut ke Briefing</button>
+            <button type="submit" id="s01-submit-btn" class="btn-primary">Lanjut ke Materi &amp; Briefing</button>
           </div>
         </form>
       </section>
 
-      <!-- S02: Project Briefing -->
+      <!-- S02: Visual Materi Pengantar & Project Briefing (S02-M1..S02-M6, GHS-SUP-005 §6-§7) -->
       <section id="screen-s02" class="screen screen-center" hidden aria-labelledby="s02-heading">
-        <div class="dialog-card briefing-card">
-          <p class="eyebrow">LANGKAH S02 • PROJECT BRIEFING</p>
-          <h2 id="s02-heading" tabindex="-1">Penugasan Junior IoT Engineer</h2>
-          <div class="briefing-quote">
-            <strong>Petugas Greenhouse:</strong>
-            “Selamat datang di greenhouse melon sekolah. Selama ini penyiraman masih dilakukan secara manual.
-            Petugas harus memeriksa media tanam dan menyalakan sakelar pompa sendiri. Tugasmu adalah mengamati masalahnya dulu,
-            lalu merancang dan membangun sistem otomatis langkah demi langkah.”
+        <div class="materi-deck-card">
+          <div class="materi-top-strip">
+            <ol class="flow-breadcrumb" aria-label="Alur Utama Lab Maya">
+              <li class="is-done">Cover</li>
+              <li class="is-done">Identitas</li>
+              <li class="is-active" id="s02-flow-progress">Materi (1/6)</li>
+              <li>Praktik M1–M3</li>
+              <li class="is-locked">M4–M6 Terkunci</li>
+            </ol>
+            <span id="s02-visited-pill" class="meta-chip meta-chip-accent">Progres Materi: 1/6</span>
           </div>
-          <ul class="problem-preview-list">
-            <li>Greenhouse dimulai pada <strong>State 0 (Konvensional)</strong> — belum ada sensor, mikrokontroler, atau dashboard aktif.</li>
-            <li>Di <strong>Misi 1 (S03–S05)</strong>, kamu akan masuk melalui pintu, mencoba penyiraman manual, dan menguji kelemahannya.</li>
-          </ul>
-          <div class="form-actions">
-            <button type="button" id="s02-accept-btn" class="btn-primary">Terima Tugas &amp; Menuju Greenhouse</button>
+
+          <div class="materi-stage-grid">
+            <div class="materi-visual-col">
+              <div id="s02-diagram-stage" class="materi-diagram-stage"></div>
+              <div id="s02-topic-tags" class="materi-topic-tags" aria-label="Topik modul aktif"></div>
+            </div>
+            <div class="materi-copy-col">
+              <p id="s02-module-tag" class="eyebrow">MODUL 1/6 • KONTEKS &amp; MASALAH</p>
+              <h2 id="s02-heading" tabindex="-1">Smart Greenhouse &amp; Masalah Pertanian Konvensional</h2>
+              <ul id="s02-bullet-list" class="materi-bullet-list"></ul>
+              <div id="s02-takeaway-box" class="materi-takeaway-box"></div>
+            </div>
+          </div>
+
+          <div id="s02-vo-strip" class="vo-cue-strip" aria-live="polite">
+            <span id="s02-vo-cue-id" class="vo-cue-badge">DUB-S02-M1</span>
+            <p id="s02-vo-subtitle" class="vo-subtitle-text"></p>
+            <span class="vo-status-pill">Narasi Subtitel • Menunggu Rekaman Owner</span>
+          </div>
+
+          <div class="materi-nav-footer">
+            <div class="materi-pager">
+              <button type="button" id="s02-materi-prev" class="btn-secondary">← Sebelumnya</button>
+              <div id="s02-page-dots" class="materi-page-dots" role="group" aria-label="Navigasi halaman materi"></div>
+              <button type="button" id="s02-materi-next" class="btn-secondary">Berikutnya →</button>
+            </div>
+            <div class="materi-accept-wrap">
+              <span id="s02-unlock-hint" class="muted-copy">Pelajari 6/6 modul untuk membuka praktik</span>
+              <button type="button" id="s02-accept-btn" class="btn-primary" disabled>
+                Terima Tugas &amp; Menuju Greenhouse
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -100,7 +128,16 @@
         <!-- Area Atas -->
         <header class="top-bar">
           <div class="top-brand">
-            <span class="eyebrow">SMART GREENHOUSE IoT • OPSI D</span>
+            <div class="top-brand-row">
+              <span class="eyebrow">SMART GREENHOUSE IoT • OPSI D</span>
+              <ol id="learning-stepper" class="learning-stepper" aria-label="Alur Pembelajaran">
+                <li data-step="materi" class="is-done">✓ Materi</li>
+                <li data-step="M1" class="is-active">M1 Manual</li>
+                <li data-step="M2">M2 Hardware</li>
+                <li data-step="M3">M3 IoT</li>
+                <li data-step="M4" class="is-locked">M4–M6 🔒</li>
+              </ol>
+            </div>
             <h2 id="top-scene-title" class="top-title">S03 • Masuk Greenhouse (State 0 Konvensional)</h2>
           </div>
           <div class="top-meta">
@@ -208,9 +245,11 @@
               <div id="s03-zone-detail" class="detail-box" aria-live="polite">
                 Pilih salah satu zona untuk memeriksa perlengkapan penyiraman manual.
               </div>
-              <button type="button" id="goto-s04-btn" class="btn-primary full-width" disabled>
-                Lanjut ke Praktik Penyiraman Manual (S04)
-              </button>
+              <div class="panel-sticky-footer">
+                <button type="button" id="goto-s04-btn" class="btn-primary full-width" disabled>
+                  Lanjut ke Praktik Penyiraman Manual (S04)
+                </button>
+              </div>
             </div>
 
             <!-- S04 Manual Irrigation Core Simulation Panel -->
@@ -278,9 +317,11 @@
                 <div class="check-item" id="chk-forgot">☐ Skenario pompa lupa mati 45 menit (media terlalu basah)</div>
               </div>
 
-              <button type="button" id="goto-s05-btn" class="btn-primary full-width" disabled>
-                Lanjut ke Identifikasi Masalah (S05)
-              </button>
+              <div class="panel-sticky-footer">
+                <button type="button" id="goto-s05-btn" class="btn-primary full-width" disabled>
+                  Lanjut ke Identifikasi Masalah (S05)
+                </button>
+              </div>
             </div>
 
             <!-- S05 Problem Identification Panel -->
@@ -358,9 +399,11 @@
                 <div id="s06-card-bank" class="card-bank"></div>
               </div>
               <p id="s06-feedback" class="error-banner" role="alert" hidden></p>
-              <div class="btn-row-2">
-                <button type="button" id="btn-validate-s06" class="btn-secondary">Periksa Arsitektur</button>
-                <button type="button" id="goto-s07-btn" class="btn-primary" disabled>Lanjut ke S07</button>
+              <div class="panel-sticky-footer">
+                <div class="btn-row-2">
+                  <button type="button" id="btn-validate-s06" class="btn-secondary">Periksa Arsitektur</button>
+                  <button type="button" id="goto-s07-btn" class="btn-primary" disabled>Lanjut ke S07</button>
+                </div>
               </div>
             </div>
 
@@ -369,14 +412,16 @@
               <span class="eyebrow">MISI 2 • S07 ENGINEERING WORKSHOP</span>
               <h3 id="s07-heading" tabindex="-1">Pilih Komponen dari Meja Kerja</h3>
               <p class="panel-copy">
-                Pilih tepat <strong>6 komponen wajib</strong> untuk membangun sistem irigasi ESP32 + Driver MOSFET.
-                Hindari komponen distraktor yang tidak diperlukan.
+                Analisislah spesifikasi tiap perangkat dan pilih tepat <strong>6 komponen wajib</strong>
+                untuk membangun sistem irigasi ESP32 + Driver MOSFET.
               </p>
               <div id="s07-inventory-list" class="inventory-list" role="group" aria-label="Inventory komponen meja kerja"></div>
               <p id="s07-feedback" class="error-banner" role="alert" hidden></p>
-              <div class="btn-row-2">
-                <button type="button" id="btn-validate-s07" class="btn-secondary">Periksa Pilihan</button>
-                <button type="button" id="goto-s08-btn" class="btn-primary" disabled>Lanjut ke S08</button>
+              <div class="panel-sticky-footer">
+                <div class="btn-row-2">
+                  <button type="button" id="btn-validate-s07" class="btn-secondary">Periksa Pilihan</button>
+                  <button type="button" id="goto-s08-btn" class="btn-primary" disabled>Lanjut ke S08</button>
+                </div>
               </div>
             </div>
 
@@ -397,9 +442,11 @@
                 <div id="s08-snap-zones" class="snap-zone-list"></div>
               </div>
               <p id="s08-feedback" class="error-banner" role="alert" hidden></p>
-              <div class="btn-row-2">
-                <button type="button" id="btn-validate-s08" class="btn-secondary">Validasi Posisi</button>
-                <button type="button" id="goto-s09-btn" class="btn-primary" disabled>Lanjut ke S09</button>
+              <div class="panel-sticky-footer">
+                <div class="btn-row-2">
+                  <button type="button" id="btn-validate-s08" class="btn-secondary">Validasi Posisi</button>
+                  <button type="button" id="goto-s09-btn" class="btn-primary" disabled>Lanjut ke S09</button>
+                </div>
               </div>
             </div>
 
@@ -417,13 +464,15 @@
                 <div id="s09-wire-list" class="wire-chip-list"></div>
               </div>
               <p id="s09-feedback" class="error-banner" role="alert" hidden></p>
-              <div class="btn-row-2">
-                <button type="button" id="btn-clear-wires" class="pill-btn">Hapus Semua Kabel</button>
-                <button type="button" id="btn-validate-s09" class="btn-secondary">Periksa Rangkaian</button>
+              <div class="panel-sticky-footer">
+                <div class="btn-row-2">
+                  <button type="button" id="btn-clear-wires" class="pill-btn">Hapus Semua Kabel</button>
+                  <button type="button" id="btn-validate-s09" class="btn-secondary">Periksa Rangkaian</button>
+                </div>
+                <button type="button" id="goto-s10-btn" class="btn-primary full-width" disabled>
+                  Lanjut ke Pengujian &amp; Kalibrasi (S10)
+                </button>
               </div>
-              <button type="button" id="goto-s10-btn" class="btn-primary full-width" disabled>
-                Lanjut ke Pengujian &amp; Kalibrasi (S10)
-              </button>
             </div>
 
             <!-- S10 Hardware Testing: Calibration (3 Poin) + Virtual Driver Actuator Test (3 Poin) -->
@@ -485,9 +534,11 @@
                 <div class="check-item" id="chk-m2-iso">☐ Bed B tetap terisolasi (tidak ikut berubah)</div>
               </div>
 
-              <button type="button" id="btn-complete-m2" class="btn-primary full-width" disabled>
-                Simpan Hardware Installation Report (Misi 2)
-              </button>
+              <div class="panel-sticky-footer">
+                <button type="button" id="btn-complete-m2" class="btn-primary full-width" disabled>
+                  Simpan Hardware Installation Report (Misi 2)
+                </button>
+              </div>
 
               <div id="s10-complete-box" class="complete-box" hidden aria-live="polite">
                 <h4>✓ Misi 2 (CP04) Selesai!</h4>
@@ -535,9 +586,11 @@
               <div class="checklist-box" aria-live="polite">
                 <div class="check-item" id="chk-m3-net">☐ Perangkat bed-a terhubung ke mqtt://lab-broker (interval 2s)</div>
               </div>
-              <div class="btn-row-2">
-                <button type="button" id="btn-s11-connect" class="btn-secondary">Hubungkan Broker</button>
-                <button type="button" id="goto-s12-btn" class="btn-primary" disabled>Lanjut ke S12</button>
+              <div class="panel-sticky-footer">
+                <div class="btn-row-2">
+                  <button type="button" id="btn-s11-connect" class="btn-secondary">Hubungkan Broker</button>
+                  <button type="button" id="goto-s12-btn" class="btn-primary" disabled>Lanjut ke S12</button>
+                </div>
               </div>
             </div>
 
@@ -581,9 +634,11 @@
                 <div class="check-item" id="chk-m3-wrong">☐ Amati 0 pesan saat salah topik lalu perbaiki hingga data masuk lagi</div>
               </div>
 
-              <button type="button" id="goto-s13-btn" class="btn-primary full-width" disabled>
-                Lanjut ke Dashboard Builder (S13)
-              </button>
+              <div class="panel-sticky-footer">
+                <button type="button" id="goto-s13-btn" class="btn-primary full-width" disabled>
+                  Lanjut ke Dashboard Builder (S13)
+                </button>
+              </div>
             </div>
 
             <!-- S13 Dashboard Builder (3 + 2 Poin -> Total Misi 3 = 15 Poin) -->
@@ -626,9 +681,11 @@
                 <div class="check-item" id="chk-m3-sub">☐ Dashboard menerima ≥2 paket langsung dari broker virtual</div>
               </div>
 
-              <button type="button" id="btn-complete-m3" class="btn-primary full-width" disabled>
-                Simpan IoT Configuration Report (Misi 3)
-              </button>
+              <div class="panel-sticky-footer">
+                <button type="button" id="btn-complete-m3" class="btn-primary full-width" disabled>
+                  Simpan IoT Configuration Report (Misi 3)
+                </button>
+              </div>
 
               <div id="s13-complete-box" class="complete-box" hidden aria-live="polite">
                 <h4>✓ Misi 3 (CP05) Selesai!</h4>
@@ -653,14 +710,23 @@
           <button class="greenhouse-start" type="button" id="greenhouse-start">START</button>
         </footer>
 
+        <!-- Scene Voice-Over / Subtitle Cue Bar (Non-overlapping, GHS-SUP-005 §45-§49) -->
+        <div id="vo-subtitle-bar" class="vo-cue-strip vo-workspace-bar" aria-live="polite">
+          <span id="vo-cue-badge" class="vo-cue-badge">DUB-S03</span>
+          <p id="vo-subtitle-text" class="vo-subtitle-text"></p>
+          <span class="vo-status-pill">Subtitel • Menunggu Rekaman Owner</span>
+        </div>
+
         <!-- Area Bawah: Dock Utilitas (Bab VIII §8.3) -->
         <nav class="bottom-dock" aria-label="Utilitas Lab Maya">
           <div class="dock-group">
+            <button type="button" id="dock-materi-btn" class="pill-btn">Materi</button>
             <button type="button" id="dock-map-btn" class="pill-btn">Peta 11 Lokasi</button>
             <button type="button" id="dock-journal-btn" class="pill-btn">Jurnal</button>
             <button type="button" id="dock-guide-btn" class="pill-btn">Panduan</button>
           </div>
           <div class="dock-group">
+            <button type="button" id="dock-vo-btn" class="pill-btn" aria-pressed="true">Narasi: Aktif</button>
             <button type="button" id="toggle-motion-btn" class="pill-btn" aria-pressed="false">Gerak Rendah: Mati</button>
             <button type="button" id="toggle-2d-btn" class="pill-btn" aria-pressed="false">Tampilan 2D</button>
             <button type="button" id="toggle-audio-btn" class="pill-btn" aria-pressed="false">Suara: Mati</button>
