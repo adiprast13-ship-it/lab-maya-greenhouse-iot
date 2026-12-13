@@ -1,16 +1,18 @@
-# Ringkasan Laporan Gate `CP05-R1` — Learning Experience & Pedagogical Alignment (`2026-12-13`)
+# Ringkasan Laporan Gate `CP05-R1` — Product Transformation & Learning Experience Alignment (`GHS-SUP-005` + `GHS-SUP-006`, `2026-12-13`)
 
-- **Mandat:** `GHS-SUP-005` Rev 1.0 (`CP05-R1`)
-- **Branch:** `pilot/ghs-001` | **Revisi Kode Immutable:** `1ce941d` (`app v0.5.1`, file tunggal mandiri `app/dist/index.html` `2.0 MB` + SHA-256 CSP aman untuk Safari/Chrome/Edge/Firefox via `file://`)
-- **Status Gate:** **`READY_FOR_OWNER_APPROVAL`** *(AGY 10/10 PASS termasuk uji 1-file mandiri `file://` + Codex Delta Re-Audit **`APPROVE_WITH_NOTES`** pada `1ce941d`, `0` S0–S2, SHA-256 CSP byte-for-byte verified — **STOP Gate `CP05-R1` Owner**; `CP06`–`CP15` tetap `LOCKED`)*
+- **Mandat:** `GHS-SUP-005` Rev 1.0 + `GHS-SUP-006` + Umpan Balik Langsung Owner (16 aset studio 3D item)
+- **Branch:** `pilot/ghs-001` | **Revisi Kode Aplikasi:** `fb08c40` (`app v0.5.2`, test helper `b19a157`, `0` perubahan `app/src/`)
+- **Status Gate:** **`READY_FOR_INDEPENDENT_CODEX_AUDIT → OWNER_APPROVAL`** *(AGY 12/12 PASS; menunggu Audit Independen Codex, lalu **STOP Gate `CP05-R1` Owner**; `CP06`–`CP15` tetap `LOCKED`)*
 - **Biaya:** **Rp0**
 
-## Ringkasan Eksekusi
-1. **Materi Sebelum Praktik (`S02-M1..S02-M6`):** 6 modul visual dengan diagram SVG safe-DOM mencakup seluruh 16 topik §7, penegakan alur kode (`acceptBriefing()` & snapshot v6), dan tombol dock **Materi** untuk tinjau ulang tanpa menghapus progres.
-2. **Penghapusan Spoiler & Peningkatan Visual (`S07`, `S08`, `S00`–`S13`):** Label `"Distraktor"` dihapus total (`S07_DISTRAKTOR_MATCHES=0`), diganti kategori netral `Pencahayaan`/`Audio` + 8 ikon perangkat SVG skematik (`componentIcons.js`), grid 2 kolom S07, `.panel-sticky-footer` solid, `#learning-stepper`, dan bilah subtitel narasi `#vo-subtitle-bar` (`PENDING_OWNER_RECORDING`, nol TTS/clone).
-3. **Verifikasi Aktual Builder (`1ce941d`, 10/10 `exit=0`):**
-   - `30/30` unit test PASS (`112.51 ms` / `112.512583 ms`), Build QA + GPU disposal (`478/20 → 0/0`), Build Produksi 1-File Mandiri (`26` modul, `639 ms`, `dist/index.html = 2.0M` / `dist/` total `4.7M`, JS IIFE `741.50 kB` / `200.98 kB` gzip, `0` warning Vite, `0` `__GHS_CP03__`, `0` `innerHTML`, `0` `type="module"`, `0` `crossorigin`, `0` `'unsafe-inline'` skrip, `1` `'sha256-...'` CSP).
-   - **Direct Single-File `file://` E2E PASS:** `file:///.../app/dist/index.html` dibuka langsung di Chrome tanpa server + uji salin file tunggal tanpa folder `assets/` (`loneStandaloneHtmlVerified: true`, `webgl3dActiveOverFile: true`, `localStorageResumeOverFile: true`, `S00`–`S13` penuh, `0` error, `0` external req).
-   - `CP05-R1` E2E PASS pada `1366×768`, `1280×720`, `1920×1080` (`20/20` langkah masing-masing, **`0` page vertical scroll**, **`0` horizontal overflow**) + mobile `360×800` (`0` horizontal overflow).
-   - Regresi penuh `CP05`, `CP04`, `CP03-R1` E2E + Fixture `14/14` + `ARCHIVE_DIRTY=0` + `HACCP_DIRTY=0` seluruhnya **PASS**.
-4. **Laporan Lengkap & Bukti:** `evidence/checkpoints/CP05-R1/REPORT.md`, `TEST_RESULTS.json`, 16 screenshot `before/`, 19 screenshot `after/`, **13 dokumen baru** + pembaruan `SNAPSHOT_POLICY.md` v6 di `docs/production/` (termasuk `CP06_SPECIFICATION.md` & `RUNTIME_THREAT_MODEL.md`), serta register **34 cue** VO (`20` aktif di kode, `0/34` rekaman).
+## Deliverable Utama Siap Uji Owner
+1. **HTML Offline Mandiri (Klik Ganda):** `/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html` (**`2.39 MB`**, SHA-256 `0125ff9366402e10b05edb5e554655a55b90100a19dc70e1e758e36a41a4bf8a`, CSP `sha256-xAT9rHtiqrLfCN5E3KvHkcxOvv5ixKr4AaYN3PzJrBk=`)
+2. **ZIP Offline Alternatif (User-Only):** `/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip` (**`1.40 MB`**, SHA-256 `d5e93e22143c3f8090bfecf3310b2e59d25e9c21a74dc230a60cac40bdd294e3`)
+3. **16 Aset Item Studio 3D PBR (`ITM-001..016`):** `docs/production/assets_items_v1/ALL_16_ITEMS_PROOF_SHEET.png` (`283.0 KB` total, tertanam terdeduplikasi di HTML)
+4. **Video Walkthrough (`S00`–`S13` dari `file://`):** `evidence/checkpoints/CP05-R1/CP05-R1_walkthrough_S00_S13.mp4` (**`3.27 MB`**)
+
+## Ringkasan Eksekusi & Verifikasi (`fb08c40`, 12/12 `exit=0`)
+- **Transformasi Cover & Materi:** Sampul full-bleed 16:9 Master Visual Opsi D + **18 slide Materi visual (`MAT-01..MAT-18`)** dalam 5 bab + 2 mini-sim (`MAT-08`, `MAT-13`) + **16 aset studio 3D PBR WebP** pada `S02`/`S03`/`S06`/`S07`/`S08` + snapshot schema **`v7`**.
+- **Audio Multi-Kanal Standar HACCP:** `AudioManager` (`↻ Ulangi`, `⏭ Lewati`, `Suara`, ambience ducking, auto-stop, WebAudio chimes, `0` error 404 di `file://`), **46 cue** terekonsiliasi (`32` aktif runtime, `0/46` rekaman Owner — nol TTS/clone).
+- **Verifikasi 12/12 AGY PASS:** Unit `31/31` (`106.20 ms`), Build QA + GPU Disposal (`478/20 → 0/0`), Build Produksi (`642 ms`, `0` warning), Offline Packager (`2.39 MB` HTML + `1.40 MB` ZIP), `CP05-R1` E2E (`32` langkah × 3 viewport zero-scroll + zero-clipping S04 + 16 aset 3D + mobile `360×800`), Regresi `CP05`/`CP04`/`CP03-R1` (`reducedMotionEntryMs: 162`), Direct `file://` E2E (`loneStandaloneHtmlVerified: true`, WebGL2 + `localStorage` v7), Video MP4 (`3.27 MB`), Fixture `14/14`, `0` `__GHS_CP03__`, `0` `.innerHTML` eksekusi, `0` `'unsafe-inline'` skrip, `ARCHIVE_DIRTY=0`, `HACCP_DIRTY=0`.
+- **Laporan Lengkap:** `evidence/checkpoints/CP05-R1/REPORT.md` & `TEST_RESULTS.json`.

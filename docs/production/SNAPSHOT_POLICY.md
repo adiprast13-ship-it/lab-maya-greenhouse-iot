@@ -1,17 +1,17 @@
 # Kebijakan Snapshot & Batas Kepercayaan Offline (`GHS-SUP-003`)
 
 - **Proyek:** Lab Maya Smart Greenhouse IoT (`GHS-001`)
-- **Berlaku sejak:** CP03-R1 (`v3`) → CP04 (`app v0.4.0`, `683a190`, `v4`) → CP05 (`app v0.5.0`, `23836f5`, `v5`) → diperluas **CP05-R1 (`app v0.5.1`, revisi kode `4080e0b`, `v6` — Materi Sebelum Praktik & Subtitel Narasi)**
-- **Schema Aktif:** `schemaVersion = 6` (`STORAGE_KEY = "ghs_smart_greenhouse_session_v1"`)
+- **Berlaku sejak:** CP03-R1 (`v3`) → CP04 (`app v0.4.0`, `683a190`, `v4`) → CP05 (`app v0.5.0`, `23836f5`, `v5`) → CP05-R1 awal (`app v0.5.1`, `4080e0b`, `v6`) → diperluas **CP05-R1 / GHS-SUP-006 (`app v0.5.2`, revisi kode `fb08c40`, `v7` — 18 Slide Materi Visual `MAT-01..MAT-18` & Subtitel Narasi)**
+- **Schema Aktif:** `schemaVersion = 7` (`STORAGE_KEY = "ghs_smart_greenhouse_session_v1"`)
 
 ## 1. Kebijakan Schema & Validasi Ketat (`validateSnapshotSchema`)
 
 Setiap snapshot yang dibaca dari `localStorage` wajib lulus seluruh validasi ketat di `app/src/core/simulation/greenhouseStore.js` sebelum dapat dipulihkan melalui tombol `Lanjutkan Sesi Terakhir`:
 
-1. **Versi Schema Exact:** Hanya `schemaVersion === 6` (integer ketat) yang diterima (snapshot lama v1/v2/v3/v4/v5 ditolak deterministik tanpa migrasi lossy).
-2. **Validasi `learning` (`CP05-R1` — Materi Sebelum Praktik):**
-   - `learning` wajib berupa objek dengan `materiPage` integer ketat `1..6`, `materiVisited` array unik integer `1..6` yang memuat `materiPage`, serta `materiCompleted` & `subtitleVisible` boolean murni.
-   - `learning.materiCompleted === true` ditolak bila `materiVisited` belum memuat seluruh 6 halaman (`1..6`).
+1. **Versi Schema Exact:** Hanya `schemaVersion === 7` (integer ketat) yang diterima (snapshot lama `v1..v6` ditolak deterministik tanpa migrasi lossy).
+2. **Validasi `learning` (`CP05-R1 / GHS-SUP-006` — 18 Materi Visual Sebelum Praktik):**
+   - `learning` wajib berupa objek dengan `materiPage` integer ketat `1..18`, `materiVisited` array unik integer `1..18` yang memuat `materiPage`, serta `materiCompleted` & `subtitleVisible` boolean murni.
+   - `learning.materiCompleted === true` ditolak bila `materiVisited` belum memuat seluruh 18 slide (`MAT-01..MAT-18`).
    - Seluruh scene praktik (`S03`–`S13`) ditolak apabila `learning.materiCompleted !== true`.
 3. **Validasi Tipe Ketat (Tanpa Coercion Longgar):**
    - Seluruh field boolean (`clock.paused`, `bedA.pump.on`, `bedA.soilInspected`, `bedA.irrigation.hoseConnected`, `bedA.irrigation.isFlowing`, `world.hardwareInstalled`, `world.dashboardActive`, `world.sensorInstalled`, seluruh evidence M1, `journal.entries[].archived`, dll.) wajib bertipe JavaScript `typeof v === 'boolean'`.
@@ -36,7 +36,7 @@ Setiap snapshot yang dibaca dari `localStorage` wajib lulus seluruh validasi ket
 
 ## 2. Kebijakan Migrasi / Penolakan Snapshot Lama
 
-- **Kebijakan:** **Penolakan deterministik tanpa migrasi lossy** untuk snapshot dengan `schemaVersion < 6` (v1/v2/v3/v4/v5) maupun JSON rusak/dimodifikasi secara inkonsisten.
+- **Kebijakan:** **Penolakan deterministik tanpa migrasi lossy** untuk snapshot dengan `schemaVersion < 7` (`v1..v6`) maupun JSON rusak/dimodifikasi secara inkonsisten.
 - **Alasan:** Snapshot v1/v2 tidak menyimpan field provenance terpisah (`studentMediaInspectedS04`, `studentManualPumpOnDone`, `studentManualPumpOffAfterOnDone`, `studentManualWateringChangedMedia`, `actor`, `attemptId`, `archived`), sehingga migrasi otomatis berisiko memberi kredit praktik palsu dari skenario otomatis lama.
 - **Perilaku UI:** Saat snapshot lama/rusak terdeteksi di `S00`, tombol `Lanjutkan Sesi Terakhir` disembunyikan dan panel pemulihan `#corrupt-session-notice` ditampilkan dengan pesan alasan penolakan serta tombol `Hapus Sesi Rusak & Mulai Baru`.
 

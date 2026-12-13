@@ -1,28 +1,57 @@
 {
   "checkpoint": "CP05-R1",
-  "mandateId": "GHS-SUP-005",
+  "mandateIds": ["GHS-SUP-005", "GHS-SUP-006"],
   "branch": "pilot/ghs-001",
   "priorBaselineCodeSha": "23836f59d2386fa0544a4745b291689ced9f13bd",
   "priorCp05R1CodeShas": [
     "4080e0b26a11c86d3643c991fec5a0c5554d580d",
-    "85a255979b5fcecf30be225531d3cf3b4aab932f"
+    "85a255979b5fcecf30be225531d3cf3b4aab932f",
+    "1ce941d12fa99cd624d383dc613de0450f94280e",
+    "43ea93f32ad338cbe2ce562230509977ee0100b2"
   ],
-  "testedCodeSha": "1ce941d12fa99cd624d383dc613de0450f94280e",
-  "testedCodeShaShort": "1ce941d",
-  "appVersion": "0.5.1",
-  "snapshotSchemaVersion": 6,
-  "executedAtUTC": "2026-12-13T14:17:45Z",
+  "testedCodeSha": "fb08c4014dd90ff187c2577f2ea34edfdba2ccf6",
+  "testedCodeShaShort": "fb08c40",
+  "testHelperSha": "b19a1572e3ae82b6bc3891daffc394b5177a062d",
+  "appVersion": "0.5.2",
+  "snapshotSchemaVersion": 7,
+  "executedAtUTC": "2026-12-13T16:31:00Z",
   "environment": {
     "os": "darwin 25.6.0 (arm64)",
     "node": "v26.13.0",
     "npm": "11.20.0",
     "browser": "Chrome 159.0.8154.58 (playwright-channel:chrome)",
-    "port": 4174
+    "portsUsed": [4174, 4175, 4176, 4177, 4178]
   },
   "verificationLayers": {
-    "builderSelfTestAGY": "PASS_MACOS_ARM64_10_OF_10_SINGLE_FILE_SHA256_CSP",
-    "independentCodexAudit": "APPROVE_WITH_NOTES_1CE941D_UNIT_30_30_SHA256_CSP_EXACT_3_WEBP_EMBEDDED_12_JSON_PASS_E2E_BLOCKED_SANDBOX_EPERM",
+    "builderSelfTestAGY": "PASS_MACOS_ARM64_12_OF_12_STANDALONE_HTML_ZIP_16_3D_ITEMS_VIDEO",
+    "independentCodexAudit": "PENDING_INDEPENDENT_AUDIT_FB08C40",
+    "priorIndependentCodexAudit1ce941d": "APPROVE_WITH_NOTES",
     "ownerAcceptance": "PENDING"
+  },
+  "deliverables": {
+    "standaloneHtml": {
+      "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
+      "bytes": 2505843,
+      "humanSize": "2.39 MB",
+      "sha256": "0125ff9366402e10b05edb5e554655a55b90100a19dc70e1e758e36a41a4bf8a",
+      "cspScriptSha256": "sha256-xAT9rHtiqrLfCN5E3KvHkcxOvv5ixKr4AaYN3PzJrBk="
+    },
+    "offlineZip": {
+      "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip",
+      "bytes": 1472999,
+      "humanSize": "1.40 MB",
+      "sha256": "d5e93e22143c3f8090bfecf3310b2e59d25e9c21a74dc230a60cac40bdd294e3"
+    },
+    "studioItemAssets": {
+      "count": 16,
+      "totalBytes": 289792,
+      "proofSheetPath": "docs/production/assets_items_v1/ALL_16_ITEMS_PROOF_SHEET.png"
+    },
+    "walkthroughVideoMp4": {
+      "path": "evidence/checkpoints/CP05-R1/CP05-R1_walkthrough_S00_S13.mp4",
+      "bytes": 3428775,
+      "humanSize": "3.27 MB"
+    }
   },
   "steps": [
     {
@@ -30,13 +59,14 @@
       "command": "cd app && npm run test:unit",
       "exitCode": 0,
       "status": "PASS",
-      "summary": "30/30 unit tests PASS (112.512583 ms verbatim from logs/01_unit_test.stdout.log)"
+      "summary": "31/31 unit tests PASS (106.199167 ms verbatim from logs/01_unit_test.log)"
     },
     {
       "id": "02_build_qa",
       "command": "cd app && npm run build:qa",
       "exitCode": 0,
-      "status": "PASS"
+      "status": "PASS",
+      "metrics": { "modulesTransformed": 26, "buildTimeMs": 688 }
     },
     {
       "id": "03_e2e_qa_hooks",
@@ -52,78 +82,73 @@
       "status": "PASS",
       "metrics": {
         "modulesTransformed": 26,
-        "singleHtmlSize": "2.0M",
-        "distSize": "4.7M",
-        "buildTimeMs": 639,
-        "iifeBundleKb": 741.5,
-        "iifeBundleGzipKb": 200.98
+        "buildTimeMs": 642,
+        "cssKb": 36.21,
+        "iifeBundleKb": 774.74,
+        "iifeBundleGzipKb": 210.88
       }
     },
     {
-      "id": "05_e2e_cp05_r1",
-      "command": "cd app && TEST_PORT=4174 EVIDENCE_DIR=../evidence/checkpoints/CP05-R1 npm run test:e2e:cp05r1",
+      "id": "05_package_offline",
+      "command": "cd app && npm run package:offline",
+      "exitCode": 0,
+      "status": "PASS",
+      "metrics": {
+        "htmlBytes": 2505843,
+        "zipBytes": 1472999,
+        "containedFiles": 5
+      }
+    },
+    {
+      "id": "06_e2e_cp05_r1",
+      "command": "cd app && TEST_PORT=4175 EVIDENCE_DIR=../evidence/checkpoints/CP05-R1 npm run test:e2e:cp05r1",
       "exitCode": 0,
       "status": "PASS",
       "metrics": {
         "viewportsDesktopZeroPageScroll": ["1366x768", "1280x720", "1920x1080"],
-        "stepsPerDesktopViewport": 20,
+        "stepsPerDesktopViewport": 32,
+        "s04ZeroButtonClipping": true,
         "mobile360ZeroHorizontalOverflow": true,
         "s07DistraktorMatches": 0,
-        "s07SvgIconCount": 8,
-        "s08SvgIconCount": 6,
+        "s07Studio3dThumbCount": 8,
+        "s08Studio3dThumbCount": 6,
+        "studio3dItemAssetsTotal": 16,
+        "materiSlidesVerified": 18,
         "workspaceVoCuesVerified": 12,
-        "materiVoCuesVerified": 6,
-        "totalVoCuesInCatalog": 20,
-        "totalVoCuesInRegister": 34,
+        "totalVoCuesActiveRuntime": 32,
+        "webAudioFeedbackCues": 3,
+        "totalVoCuesInRegister": 46,
         "ownerRecordingsIntegrated": 0
       }
     },
     {
-      "id": "06_e2e_cp05_regression",
-      "command": "cd app && TEST_PORT=4174 npm run test:e2e:cp05",
+      "id": "07_e2e_cp05_regression",
+      "command": "cd app && TEST_PORT=4176 EVIDENCE_DIR=../evidence/checkpoints/CP05-R1/regression_runs npm run test:e2e:cp05",
       "exitCode": 0,
       "status": "PASS",
-      "metrics": { "publishedCountFinal": 14, "dashReceivedFinal": 6, "qa19BrokerOnlyVerified": true, "errorsCount": 0, "externalRequestsCount": 0 }
+      "metrics": { "publishedCountFinal": 14, "dashReceivedFinal": 6, "qa19BrokerOnlyVerified": true, "v5ResumeLiveDeliveryVerified": true, "errorsCount": 0, "externalRequestsCount": 0 }
     },
     {
-      "id": "07_e2e_cp04_regression",
-      "command": "cd app && TEST_PORT=4174 npm run test:e2e:cp04",
+      "id": "08_e2e_cp04_regression",
+      "command": "cd app && TEST_PORT=4177 EVIDENCE_DIR=../evidence/checkpoints/CP05-R1/regression_runs npm run test:e2e:cp04",
       "exitCode": 0,
       "status": "PASS",
       "metrics": { "dryAdcBefore": 2785, "wetAdcAfter": 1776, "calibrationSpan": 1009, "bedBIsolated": true, "errorsCount": 0, "externalRequestsCount": 0 }
     },
     {
-      "id": "08_e2e_cp03_regression",
-      "command": "cd app && TEST_PORT=4174 npm run test:e2e",
+      "id": "09_e2e_cp03_regression",
+      "command": "cd app && TEST_PORT=4178 EVIDENCE_DIR=../evidence/checkpoints/CP05-R1/regression_runs npm run test:e2e",
       "exitCode": 0,
       "status": "PASS",
       "metrics": {
         "productionMutableHookExposed": false,
-        "warpFrames": 21,
+        "warpFrames": 17,
         "entryCameraSpanZ": 13.4,
         "minDoorDegAtCrossing": 95,
-        "reducedMotionEntryMs": 233,
+        "reducedMotionEntryMs": 162,
         "harnessResilience": "PASS",
         "errorsCount": 0,
         "externalRequestsCount": 0
-      }
-    },
-    {
-      "id": "09_fixture_and_static",
-      "command": "validate_fixture.py + static security/spoiler/single-file SHA-256 CSP/isolation audit",
-      "exitCode": 0,
-      "status": "PASS",
-      "metrics": {
-        "fixtureCasesPassed": 14,
-        "distQaHookMatches": 0,
-        "srcInnerHtmlMatches": 0,
-        "s07DistraktorMatches": 0,
-        "distModuleScriptMatches": 0,
-        "distCrossoriginMatches": 0,
-        "distUnsafeInlineScriptMatches": 0,
-        "distSha256ScriptCspMatches": 1,
-        "archiveDirty": 0,
-        "haccpDirty": 0
       }
     },
     {
@@ -133,6 +158,7 @@
       "status": "PASS",
       "metrics": {
         "launchMode": "DIRECT_SINGLE_FILE_PROTOCOL",
+        "fileUrl": "file:///Volumes/ADI/Lab%20Maya%20Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
         "loneStandaloneHtmlVerified": true,
         "webgl3dActiveOverFile": true,
         "localStorageResumeOverFile": true,
@@ -143,12 +169,43 @@
         "errorsCount": 0,
         "externalRequestsCount": 0
       }
+    },
+    {
+      "id": "11_walkthrough_video",
+      "command": "cd app && npm run record:walkthrough",
+      "exitCode": 0,
+      "status": "PASS",
+      "metrics": {
+        "sourceProtocol": "file://",
+        "mp4Path": "evidence/checkpoints/CP05-R1/CP05-R1_walkthrough_S00_S13.mp4",
+        "mp4Bytes": 3428775
+      }
+    },
+    {
+      "id": "12_static_and_integrity",
+      "command": "static security / CSP / embedded WebP / archive & sibling isolation audit + validate_fixture.py",
+      "exitCode": 0,
+      "status": "PASS",
+      "metrics": {
+        "fixtureCasesPassed": 14,
+        "distQaHookMatches": 0,
+        "srcExecInnerHtmlMatches": 0,
+        "srcCommentInnerHtmlMentions": 3,
+        "s07DistraktorMatches": 0,
+        "distModuleScriptMatches": 0,
+        "distCrossoriginMatches": 0,
+        "distUnsafeInlineScriptMatches": 0,
+        "distSha256ScriptCspMatches": 1,
+        "embeddedWebpCount": 22,
+        "archiveDirty": 0,
+        "haccpDirty": 0
+      }
     }
   ],
   "notRun": [
     "Linux runner E2E",
     "Physical Windows Intel Core i3 8 GB school laptop (both file:// and local HTTP)",
-    "Firefox and Safari physical browser automation (Owner can double-click dist/index.html directly on Safari macOS)",
+    "Firefox and Safari physical browser automation (Owner can double-click Smart_Greenhouse_IoT_Premium_Offline.html directly on Safari macOS)",
     "Physical Android and iPhone devices",
     "Real student/teacher classroom pilot",
     "Locked CP06-CP15 checkpoints"

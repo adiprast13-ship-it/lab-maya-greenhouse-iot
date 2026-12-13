@@ -1,0 +1,45 @@
+=== STEP 01_unit_test (SHA fb08c40) ===
+
+> greenhouse-iot-sekolah@0.5.2 test:unit
+> node --test tests/unit/*.test.js
+
+✔ State 0 starts strictly conventional: zero IoT hardware, inactive dashboard, zero digital moisture exposed (QA03, QA04) (0.865708ms)
+✔ Pump ON raises Bed A moisture & drains tank while Bed B stays isolated; Pump OFF stops flow immediately (QA05, QA06, QA36) (3.682833ms)
+✔ Moisture index & tank level strictly stay within [0, 100] and empty tank stops watering (QA06) (3.918666ms)
+✔ Virtual clock is monotonic, executes every 1s logical tick identically on acceleration, and freezes on pause (QA07) (3.262ms)
+✔ REG-001 (GHS-SUP-001): Fresh S04 -> Away Scenario -> Forgot Scenario keeps S05 strictly LOCKED (5.525791ms)
+✔ REG-002 (GHS-SUP-001): Fresh S04 -> Forgot Scenario -> Away Scenario keeps S05 strictly LOCKED (6.787667ms)
+✔ REG-003 (GHS-SUP-001): Clicking ON and OFF immediately without media change does NOT complete practice (3.28075ms)
+✔ REG-004 (GHS-SUP-001): Media inspection + student ON watering media change + OFF + both scenarios unlocks S05 (4/4 + 6 REVIEW_REQUIRED) (2.710042ms)
+✔ REG-005 (GHS-SUP-001 + GHS-DELTA-001): Reset Simulasi clears active evidence/score, increments attemptId, archives prior journal; Reset Sesi wipes all (3.052375ms)
+✔ GHS-SUP-004: Single flow derivation handles pause, pump ON/OFF, refill, resume, empty tank, hose disconnect, paused scenarios, & CP04 extension (0.640625ms)
+✔ GHS-SUP-003: Strict snapshot validation rejects invalid booleans, inconsistent evidence, forged progression/report/score, & accepts valid resume (6.994833ms)
+✔ CP04 S06-S07: IPO Architecture rejects distractors (direct GPIO pump) & Inventory enforces MOSFET driver (QA08) (11.694125ms)
+✔ CP04 S08 (QA08, QA09): Sensor outside root zone & hose to Bed B fail with real functional consequences (5.388875ms)
+✔ CP04 S09 (QA10, QA11): Direct pump->GPIO, power short, wrong ADC pin, missing GND fail functionally; valid topology unlocks S10 (9.029834ms)
+✔ CP04 S10 (QA12, QA13, QA36): Sensor calibration, virtual driver watering to Bed A only, Bed B isolation, & Hardware Report (20/20) (6.417375ms)
+✔ CP04 Snapshot v4 Integrity: rejects forged M2 progression/wiring/calibration/score/dashboard & restores valid S10 PASSED snapshot (7.906667ms)
+✔ CP04 AUD-CP04-01 Regression (QA10): Canonical wiring + ANY cross-rail/cross-net extra wire (including PSU 5V->3V3) MUST fault & fail (2.41275ms)
+✔ CP05 Virtual MQTT Broker Engine (§6.6): connect, wrong broker/network, publish/subscribe/unsubscribe, disconnect/reconnect, & topic matching (1.067625ms)
+✔ CP05 S11 (QA14): Device configuration rejects wrong device_id, network, broker, interval; valid config unlocks S12 (4/15) (13.03825ms)
+✔ CP05 S12 (QA15, QA17, QA18): 2s telemetry cadence with 7-field payload + guided wrong-topic zero-delivery & recovery (10/15) (5.781458ms)
+✔ CP05 S13 (QA16, QA19): Dashboard starts empty, NEVER reads simulation directly, updates ONLY via broker subscribe, completes M3 (15/15) (8.166542ms)
+✔ CP05 Snapshot v5 Integrity: rejects forged M3 progression/dashboard/score/OOP controller & restores valid S13 PASSED snapshot with live broker (10.871792ms)
+✔ CP05-R1 / GHS-SUP-006 Materi Catalog: 18 concise single-concept slides (MAT-01..MAT-18) across 5 chapters map to pending Owner VO cues (0.786375ms)
+✔ CP05-R1 Materi Sebelum Praktik: acceptBriefing strictly blocked until all 18 slides MAT-01..MAT-18 visited (0.675792ms)
+✔ CP05-R1 S07 Zero Answer Spoilers: neutral categories/specs while validation still rejects non-essential items (0.16425ms)
+✔ CP05-R1 AudioManager: honors mute-by-default, stops VO on scene change, and reports PENDING_OWNER_RECORDING cleanly (0.169875ms)
+✔ CP05-R1 Snapshot v7 Integrity: rejects v6 legacy, forged materiCompleted, & forged S03 jump without all 18 Materi slides (2.249625ms)
+✔ pilotState: COVER -> LOBBY_LOADING -> LOBBY_READY dan START idempoten (0.813709ms)
+✔ computeEntryFrame: pintu terbuka >= 80 deg sebelum kamera melintasi z=0 dan lintasan C2 mulus tanpa lonjakan (0.920042ms)
+✔ pilotState S04: eksplorasi 4 komponen dan kuis dua alur tidak mereset progres saat salah (0.130459ms)
+✔ preflight: package.json dan DENAH_3D.json tersedia dan valid (0.556708ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.199167
+EXIT_CODE=0

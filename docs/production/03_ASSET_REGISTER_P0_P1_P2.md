@@ -1,8 +1,8 @@
 # Master Asset Register Selaras Blueprint v1.0 (Prioritas P0, P1, P2)
 
 - **Acuan Kanonis:** `docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md` (Bab IX §9.1–9.6, Bab XI, Bab XII; `BLK-001` **CLOSED_VERIFIED**).
-- **Status:** **`ALIGNED_DRAFT — MENUNGGU APPROVAL TERPISAH CP01 & CP02`** (**belum ada produksi aset massal**; biaya **Rp0**).
-- **Manifest 14-Field JSON:** [ASSET_REGISTER.json](./ASSET_REGISTER.json) (memuat 14 field wajib Bab IX §9.5 untuk seluruh **47 aset visual/UI/FX** + **15 audio `AUD-001..015`** + **26 cue dubbing `DUB-S02..S27`**).
+- **Status:** **`CP01 & CP02 APPROVED_LOCKED (Opsi D)` + Pembaruan `CP05-R1 / GHS-SUP-006`** (*16 aset item studio 3D PBR WebP aktif untuk Materi `MAT-01..MAT-18` & Workshop `S03`/`S06`/`S07`/`S08`; produksi aset final massal `CP09` tetap `LOCKED`; biaya **Rp0***).
+- **Manifest JSON:** [ASSET_REGISTER.json](./ASSET_REGISTER.json) (memuat 14 field wajib Bab IX §9.5 untuk **45 aset visual/UI/FX** + **16 aset item studio 3D PBR aktif `ITM-001..016`** + **15 audio `AUD-001..015`** + **46 cue dubbing terekonsiliasi** di `AUDIO_CUE_REGISTER.md` [`26` baseline Blueprint + `20` ekspansi sampul/identitas/18 slide materi/lobi]).
 - **Aturan Pemisahan Wajib (Bab IX §9.2):** Background (`BG-*`), tanaman/tanah (`OBJ-001..004`), perangkat elektronik (`OBJ-010..017`), pompa/selang/sakelar (`OBJ-005..009`), karakter (`CHR-*`), efek (`FX-*`), dan UI (`UI-*`) **tidak boleh menyatu permanen**.
 
 ---
@@ -85,6 +85,31 @@
 | `BG-006` | Bed B close-up (untuk Optional Challenge `S24` / CP12) | Render lokal dari master | Terkunci hingga Bed A lulus (`CP08`) |
 | `AUD-001` | Main menu instrumental BGM (`bgm_exploration_kauffman_cc0.m4a`) | CC0 1.0 (Cleyton Kauffman), terverifikasi SHA256 | **TERSEDIA & LAZY-LOADED** (0 request saat mute) |
 | `AUD-002`–`AUD-015` | Ambience daytime + 13 SFX (termasuk `click_kenney_cc0.wav` → `AUD-007`/`AUD-015` dan `warp_accent_artisticdude_cc0.wav` → `AUD-003` terverifikasi SHA256) | CC0 1.0 terverifikasi + koleksi CC0 lokal Rp0 di CP10 | 3 tersedia & verified; 12 sisanya disiapkan pada CP10 |
+
+## Aset Item Studio 3D PBR Aktif — `CP05-R1 / GHS-SUP-006` (`ITM-001`–`ITM-016`)
+
+Menjawab umpan balik langsung Owner (*"untuk materi baru diawal tdak terdapat aset yang bagus sehingga terkesan jelek. buat aset untuk semua item yang ada pada lab maya ini"*), seluruh **16 item** di Lab Maya telah dirender ulang menggunakan studio PBR Three.js lokal (**Rp0**, `app/scripts/render_all_lab_item_assets.mjs`), disematkan 1× (terdeduplikasi via `ITEM_ASSET_MAP`) ke `Smart_Greenhouse_IoT_Premium_Offline.html`, dan diverifikasi utuh melalui lembar bukti 4×4 [`docs/production/assets_items_v1/ALL_16_ITEMS_PROOF_SHEET.png`](./assets_items_v1/ALL_16_ITEMS_PROOF_SHEET.png) (total `289.792` byte / `283.0 KB`):
+
+| ID | File Aktif (`app/public/assets/items/`) | Item & Fungsi | Ukuran | Scene Pengguna | Status |
+|---|---|---|---:|---|---|
+| `ITM-001` | `item_greenhouse_exterior.webp` | Greenhouse Kaca Sekolah 3/4 (Opsi D) | `27,3 KB` | `S00`, `MAT-01`, `S03` | **ACTIVE_EMBEDDED** |
+| `ITM-002` | `item_melon_plant.webp` | Tanaman Melon Rambatan & Buah Jaring | `19,8 KB` | `MAT-01/02/18`, `S03` | **ACTIVE_EMBEDDED** |
+| `ITM-003` | `item_soil_states.webp` | 3 Kondisi Media Tanam (Kering/Lembap/Basah) | `16,1 KB` | `MAT-02/04`, `S03` | **ACTIVE_EMBEDDED** |
+| `ITM-004` | `item_manual_switch.webp` | Sakelar Pompa Manual IP65 (State 0) | `5,4 KB` | `MAT-02/05`, `S03` | **ACTIVE_EMBEDDED** |
+| `ITM-005` | `item_capacitive_sensor.webp` | Sensor Kelembapan Tanah Kapasitif v1.2 | `24,1 KB` | `MAT-03/04/07/08/14/17`, `S06`, `S07`, `S08` | **ACTIVE_EMBEDDED** |
+| `ITM-006` | `item_water_pump_12v.webp` | Pompa Air DC 12V Aktuator Irigasi | `7,1 KB` | `MAT-03/05/07/12/14`, `S03`, `S06`, `S07`, `S08` | **ACTIVE_EMBEDDED** |
+| `ITM-007` | `item_water_tank.webp` | Tangki Air HDPE + Sight Glass & Kran | `4,5 KB` | `MAT-05/17`, `S03` | **ACTIVE_EMBEDDED** |
+| `ITM-008` | `item_drip_hose.webp` | Selang Irigasi LDPE & Emiter Tetes | `31,1 KB` | `MAT-05/07`, `S03`, `S07`, `S08` | **ACTIVE_EMBEDDED** |
+| `ITM-009` | `item_esp32_devkit.webp` | Mikrokontroler ESP32 DevKit (`GPIO34`/`GPIO26`) | `24,2 KB` | `MAT-03/06/07/09/12/15/16`, `S06`, `S07`, `S08` | **ACTIVE_EMBEDDED** |
+| `ITM-010` | `item_mosfet_driver.webp` | Modul Driver MOSFET Proteksi Induktif | `15,9 KB` | `MAT-06/07`, `S06`, `S07`, `S08` | **ACTIVE_EMBEDDED** |
+| `ITM-011` | `item_power_supply.webp` | Catu Daya DC 12V/5V & Common GND | `17,7 KB` | `MAT-06/07`, `S07`, `S08` | **ACTIVE_EMBEDDED** |
+| `ITM-012` | `item_control_box.webp` | Kotak Panel Kontrol IP65 DIN-Rail | `18,6 KB` | `MAT-07/09/17`, `S08` | **ACTIVE_EMBEDDED** |
+| `ITM-013` | `item_rgb_lamp.webp` | Lampu LED RGB (Komponen Non-Esensial `S07`) | `6,6 KB` | `S07` | **ACTIVE_EMBEDDED** |
+| `ITM-014` | `item_decor_buzzer.webp` | Buzzer Musik (Komponen Non-Esensial `S07`) | `9,3 KB` | `S07` | **ACTIVE_EMBEDDED** |
+| `ITM-015` | `item_iot_mqtt_hub.webp` | Router Wi-Fi & Broker MQTT Virtual | `15,2 KB` | `MAT-09/10/11/17` | **ACTIVE_EMBEDDED** |
+| `ITM-016` | `item_smart_greenhouse_scaled.webp` | Smart Greenhouse Multi-Bed (Bed A & Bed B) | `46,9 KB` | `MAT-11/18` | **ACTIVE_EMBEDDED** |
+
+> Lihat daftar lengkap klasifikasi aset aktif vs arsip legacy (`docs/archive/legacy_pilot_public_assets/`) di [`FILE_INVENTORY_AND_RECONCILIATION.md`](./FILE_INVENTORY_AND_RECONCILIATION.md).
 
 ## Aset Ditolak dari Build Runtime (Tetap di Arsip)
 - `Addendum_Greenhouse_IoT_v0.2/assets/greenhouse_aluminium_ref_cc0.glb` — ukuran 6×8 ft, pintu geser menyatu dengan kaca tanpa node pintu terpisah (gagal gate lintas pintu). Tidak masuk `app/public/` maupun `app/dist/`.

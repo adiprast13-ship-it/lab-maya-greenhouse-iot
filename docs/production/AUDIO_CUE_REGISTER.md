@@ -1,82 +1,89 @@
-# Audio & Voice-Over Cue Register (`GHS-001`)
+# AUDIO CUE REGISTER — GHS-001 (CP05-R1 / GHS-SUP-006 §12)
 
-- **Mandat Acuan:** `GHS-SUP-005` Bab XII §45–§49 (`Audio dan Voice-Over`) & `CNF-003`
-- **Tanggal:** `2026-12-13` (WIB)
-- **Kebijakan Ketat Suara (§47):**
-  - Dubbing final **WAJIB menggunakan rekaman suara asli Owner (Nur Kodrad Adi Prastowo)** pada `CP10`.
-  - **DILARANG** menggunakan TTS atau AI voice clone sebagai dubbing final.
-  - Status seluruh **34 cue** narasi (`S00` + `S01` + `S02-M1..M6` [6] + `S03-LOBBY` + `S03..S27` [25]) saat ini tercatat jujur sebagai **`PENDING_OWNER_RECORDING` (`0/34` rekaman)**; **20 cue aktif** telah terdaftar di `app/src/core/audio/voiceOverCatalog.js` (`18` tampil di UI `S02-M1..M6`, `S03_LOBBY`, `S03`–`S13`, dan `2` siap untuk `S00`/`S01`).
-  - Status CP10 tetap **`LOCKED`** (dan kelak `BLOCKED`/`PARTIAL` apabila rekaman Owner belum tersedia; dilarang menyatakan PASS sebelum rekaman asli Owner terintegrasi & diuji).
+**Project:** Lab Maya Smart Greenhouse IoT (`GHS-001`)  
+**Code Revision:** `fb08c40` (`app v0.5.2`)  
+**Audio Governance:** Final dubbing MUST use Owner's original recorded voice (**`CP10`**). **ZERO TTS synthesis or AI voice clone.**  
+**Status Rekaman Owner:** **`0 / 46` direkam (`PENDING_OWNER_RECORDING`)** — seluruh 32 cue runtime aktif menampilkan subtitel sinkron Bahasa Indonesia + tombol **`↻ Ulangi`**, **`⏭ Lewati`**, **`Suara`**, auto-stop saat ganti scene/slide, dan WebAudio feedback chimes non-intrusif (saat `Suara: Nyala`).
 
 ---
 
-## 1. Kanal Audio & Aturan Eksekusi (`§49`)
+## 1. Ringkasan Hitungan Kanonis (Sinkron 100% dengan Kode & Naskah)
 
-| Kanal | Fungsi | Aturan Ducking | Aturan Transisi Scene | Kontrol Pengguna |
-|---|---|---|---|---|
-| **Voice-Over (`vo`)** | Narasi pengantar materi & instruksi praktik (Suara Asli Owner) | Prioritas tertinggi (`P1`) — men-duck ambience/musik `-12 dB` saat aktif | Hentikan cue sebelumnya segera saat berpindah scene/modul (nol tumpang tindih) | Ulangi Narasi, Lewati Narasi, Toggle Subtitel (`Narasi`), Mute |
-| **Sound Effects (`sfx`)** | Umpan balik klik, sakelar pompa, aliran air, pasang kabel, alert fault | Prioritas `P2` (pendek, non-blocking) | Hentikan loop aliran air bila pompa OFF / simulasi dijeda / pindah scene | Mute & Volume SFX |
-| **Ambience (`amb`)** | Suasana lembut greenhouse pagi/siang (opsional sangat halus) | Prioritas `P3` (otomatis ducking saat VO berbunyi) | Fade out halus saat keluar workspace atau mute aktif | Toggle Suara (`Suara: Mati/Nyala`) |
-
----
-
-## 2. Register 34 Cue Voice-Over (`DUB-S00` s.d. `DUB-S27`, termasuk `S02-M1..M6` & `S03-LOBBY`)
-
-| Cue ID | Scene / Subscene | Trigger | Nama File Target (`CP10`) | Durasi Aktual | Replay | Skip | Stop on Leave | Prioritas | Status Saat Ini |
-|---|---|---|---|---|---|---|---|---|---|
-| `DUB-S00` | `S00` | Masuk Cover | `vo_dub_s00_cover.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Subtitel siap) |
-| `DUB-S01` | `S01` | Masuk Identitas | `vo_dub_s01_identity.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Subtitel siap) |
-| `DUB-S02-M1` | `S02` / `S02-M1` | Buka Modul Materi 1 | `vo_dub_s02_m1_konvensional.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Subtitel aktif UI) |
-| `DUB-S02-M2` | `S02` / `S02-M2` | Buka Modul Materi 2 | `vo_dub_s02_m2_ipo.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Subtitel aktif UI) |
-| `DUB-S02-M3` | `S02` / `S02-M3` | Buka Modul Materi 3 | `vo_dub_s02_m3_hardware.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Subtitel aktif UI) |
-| `DUB-S02-M4` | `S02` / `S02-M4` | Buka Modul Materi 4 | `vo_dub_s02_m4_mqtt.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Subtitel aktif UI) |
-| `DUB-S02-M5` | `S02` / `S02-M5` | Buka Modul Materi 5 | `vo_dub_s02_m5_histeresis_oop.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Subtitel aktif UI) |
-| `DUB-S02-M6` | `S02` / `S02-M6` | Buka Modul Materi 6 | `vo_dub_s02_m6_failsafe_brief.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Subtitel aktif UI) |
-| `DUB-S03-LOBBY` | `S03` (`LOBBY_READY`) | Lobi Greenhouse siap | `vo_dub_s03_lobby.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Subtitel aktif UI) |
-| `DUB-S03` | `S03` (`EXPLORE`) | Selesai masuk pintu | `vo_dub_s03_explore.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Subtitel aktif UI) |
-| `DUB-S04` | `S04` | Masuk S04 Manual | `vo_dub_s04_manual.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Subtitel aktif UI) |
-| `DUB-S05` | `S05` | Masuk S05 Laporan M1 | `vo_dub_s05_problem.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Subtitel aktif UI) |
-| `DUB-S06` | `S06` | Masuk S06 IPO | `vo_dub_s06_ipo.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Subtitel aktif UI) |
-| `DUB-S07` | `S07` | Masuk S07 Workshop | `vo_dub_s07_workshop.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Subtitel aktif UI) |
-| `DUB-S08` | `S08` | Masuk S08 Instalasi | `vo_dub_s08_install.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Subtitel aktif UI) |
-| `DUB-S09` | `S09` | Masuk S09 Wiring | `vo_dub_s09_wiring.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Subtitel aktif UI) |
-| `DUB-S10` | `S10` | Masuk S10 Testing | `vo_dub_s10_testing.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Subtitel aktif UI) |
-| `DUB-S11` | `S11` | Masuk S11 Network | `vo_dub_s11_network.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Subtitel aktif UI) |
-| `DUB-S12` | `S12` | Masuk S12 MQTT | `vo_dub_s12_mqtt.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Subtitel aktif UI) |
-| `DUB-S13` | `S13` | Masuk S13 Dashboard | `vo_dub_s13_dashboard.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Subtitel aktif UI) |
-| `DUB-S14` | `S14` *(CP06 LOCKED)* | Masuk S14 Flowchart | `vo_dub_s14_algorithm.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Naskah siap) |
-| `DUB-S15` | `S15` *(CP06 LOCKED)* | Masuk S15 OOP | `vo_dub_s15_oop.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Naskah siap) |
-| `DUB-S16` | `S16` *(CP06 LOCKED)* | Masuk S16 Coding | `vo_dub_s16_coding.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Naskah siap) |
-| `DUB-S17` | `S17` *(CP06 LOCKED)* | Masuk S17 AUTO | `vo_dub_s17_integration.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Naskah siap) |
-| `DUB-S18` | `S18` *(CP07 LOCKED)* | Masuk S18 Normal Ops | `vo_dub_s18_normal.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Naskah siap) |
-| `DUB-S19` | `S19` *(CP07 LOCKED)* | Masuk S19 Net Fault | `vo_dub_s19_net_fault.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Naskah siap) |
-| `DUB-S20` | `S20` *(CP07 LOCKED)* | Masuk S20 Sensor Fault | `vo_dub_s20_sensor_fault.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Naskah siap) |
-| `DUB-S21` | `S21` *(CP07 LOCKED)* | Masuk S21 Debug | `vo_dub_s21_debugging.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Naskah siap) |
-| `DUB-S22` | `S22` *(CP07 LOCKED)* | Masuk S22 Commissioning | `vo_dub_s22_commissioning.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Naskah siap) |
-| `DUB-S23` | `S23` *(CP11 LOCKED)* | Masuk S23 Evaluation | `vo_dub_s23_evaluation.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Naskah siap) |
-| `DUB-S24` | `S24` *(CP12 LOCKED)* | Masuk S24 Bed B | `vo_dub_s24_bed_b.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Naskah siap) |
-| `DUB-S25` | `S25` *(CP11 LOCKED)* | Masuk S25 Report | `vo_dub_s25_report.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Naskah siap) |
-| `DUB-S26` | `S26` *(CP11 LOCKED)* | Masuk S26 Refleksi | `vo_dub_s26_reflection.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Naskah siap) |
-| `DUB-S27` | `S27` *(CP11 LOCKED)* | Masuk S27 Penutup | `vo_dub_s27_closing.ogg` | `PENDING` | Ya | Ya | Ya | P1 | `PENDING_OWNER_RECORDING` (Naskah siap) |
+| Metrik | Jumlah | Rincian |
+|---|---:|---|
+| **Total Cue Register (S00–S27 + MAT-01..18)** | **46** | `S00` (1) + `S01` (1) + `MAT-01..MAT-18` (18) + `S03-LOBBY` (1) + `S03..S27` (25) |
+| **Cue Runtime Aktif (`voiceOverCatalog.js`)** | **32** | `S00`, `S01`, `MAT-01..MAT-18` (18), `S03_LOBBY`, `S03_EXPLORE`, `S04..S13` (10) |
+| **Cue Terkunci (`S14..S27`, `CP06`–`CP12`)** | **14** | Terdokumentasi penuh untuk rekaman Owner di CP10; runtime tetap `LOCKED` |
+| **WebAudio Feedback Cues (`FEEDBACK_AUDIO_CUES`)** | **3** | `FB-SUCCESS`, `FB-ERROR`, `FB-MISSION-COMPLETE` (sintesis nada pendek WebAudio, bukan VO/TTS) |
+| **Rekaman Suara Owner Selesai** | **0 / 46** | Status CP10: `LOCKED` / `PENDING_OWNER_RECORDING` |
 
 ---
 
-## 3. Register 15 Audio Cue SFX & Ambience (Baseline Blueprint v1.0)
+## 2. Daftar Cue Berdasarkan Kategori (`MATERI | INSTRUKSI_PRAKTIK | FEEDBACK | EVALUASI`)
 
-| SFX ID | Nama Cue | Kanal | Trigger | Status Saat Ini |
-|---|---|---|---|---|
-| `SFX-01` | UI Click Soft | `sfx` | Klik tombol navigasi & panel | Web Audio synth lokal aktif (`audioManager.js`) |
-| `SFX-02` | Door Slide & Entry Accent | `sfx` | Transisi `START` masuk pintu `S03` | Web Audio accent aktif (`playWarpAccent()`) |
-| `SFX-03` | Mechanical Pump Switch | `sfx` | Toggle sakelar manual `S04` | Direncanakan finalisasi di `CP10` |
-| `SFX-04` | Water Drip / Flow Loop | `sfx` | Saat `bedA.irrigation.isFlowing === true` | Direncanakan finalisasi di `CP10` |
-| `SFX-05` | Tank Refill Splash | `sfx` | Klik `Isi Tangki 100%` | Direncanakan finalisasi di `CP10` |
-| `SFX-06` | Component Snap Click | `sfx` | Pemasangan perangkat sah di `S08` | Direncanakan finalisasi di `CP10` |
-| `SFX-07` | Wire Plug Connect | `sfx` | Menyambung kabel terminal di `S09` | Direncanakan finalisasi di `CP10` |
-| `SFX-08` | Hardware Fault Alert | `sfx` | Short circuit / pompa langsung GPIO (`S09`) | Direncanakan finalisasi di `CP10` |
-| `SFX-09` | Calibration Beep OK | `sfx` | Kalibrasi ADC berhasil (`S10`) | Direncanakan finalisasi di `CP10` |
-| `SFX-10` | MQTT Packet Ping | `sfx` | Paket telemetri masuk di `S12`/`S13` | Direncanakan finalisasi di `CP10` |
-| `SFX-11` | Mission Complete Fanfare | `sfx` | Penyelesaian Misi 1–6 | Direncanakan finalisasi di `CP10` |
-| `SFX-12` | Code Test Pass | `sfx` | Lulus Test Runner `T01`–`T10` (`CP06`) | `LOCKED` (`CP06`/`CP10`) |
-| `SFX-13` | Fault Warning Alarm | `sfx` | Network/Sensor Fault (`CP07`) | `LOCKED` (`CP07`/`CP10`) |
-| `SFX-14` | Fault Recovery Chime | `sfx` | Sistem pulih aman (`CP07`) | `LOCKED` (`CP07`/`CP10`) |
-| `AMB-01` | Greenhouse Daylight Soft | `amb` | BGM/ambience halus workspace | Web Audio ambient lokal aktif (default muted) |
+### A. Kategori `MATERI` (19 Cue — Sampul & 18 Slide Visual `MAT-01..MAT-18`)
+
+| Cue ID | Scene / Subscene | Nama File CP10 | Trigger | Replay / Skip / Stop | Status |
+|---|---|---|---|---|---|
+| `DUB-S00` | `S00` | `DUB-S00.mp3` | Masuk sampul / Ulangi | Ya / Ya / Stop saat pindah | `PENDING_OWNER_RECORDING` |
+| `DUB-MAT-01` | `S02` / `S02-M1` (`MAT-01`) | `DUB-MAT-01.mp3` | Buka MAT-01 | Ya / Ya / Stop saat pindah | `PENDING_OWNER_RECORDING` |
+| `DUB-MAT-02` | `S02` / `S02-M2` (`MAT-02`) | `DUB-MAT-02.mp3` | Buka MAT-02 | Ya / Ya / Stop saat pindah | `PENDING_OWNER_RECORDING` |
+| `DUB-MAT-03` | `S02` / `S02-M3` (`MAT-03`) | `DUB-MAT-03.mp3` | Buka MAT-03 | Ya / Ya / Stop saat pindah | `PENDING_OWNER_RECORDING` |
+| `DUB-MAT-04` | `S02` / `S02-M4` (`MAT-04`) | `DUB-MAT-04.mp3` | Buka MAT-04 | Ya / Ya / Stop saat pindah | `PENDING_OWNER_RECORDING` |
+| `DUB-MAT-05` | `S02` / `S02-M5` (`MAT-05`) | `DUB-MAT-05.mp3` | Buka MAT-05 | Ya / Ya / Stop saat pindah | `PENDING_OWNER_RECORDING` |
+| `DUB-MAT-06` | `S02` / `S02-M6` (`MAT-06`) | `DUB-MAT-06.mp3` | Buka MAT-06 | Ya / Ya / Stop saat pindah | `PENDING_OWNER_RECORDING` |
+| `DUB-MAT-07` | `S02` / `S02-M7` (`MAT-07`) | `DUB-MAT-07.mp3` | Buka MAT-07 | Ya / Ya / Stop saat pindah | `PENDING_OWNER_RECORDING` |
+| `DUB-MAT-08` | `S02` / `S02-M8` (`MAT-08`) | `DUB-MAT-08.mp3` | Buka MAT-08 | Ya / Ya / Stop saat pindah | `PENDING_OWNER_RECORDING` |
+| `DUB-MAT-09` | `S02` / `S02-M9` (`MAT-09`) | `DUB-MAT-09.mp3` | Buka MAT-09 | Ya / Ya / Stop saat pindah | `PENDING_OWNER_RECORDING` |
+| `DUB-MAT-10` | `S02` / `S02-M10` (`MAT-10`) | `DUB-MAT-10.mp3` | Buka MAT-10 | Ya / Ya / Stop saat pindah | `PENDING_OWNER_RECORDING` |
+| `DUB-MAT-11` | `S02` / `S02-M11` (`MAT-11`) | `DUB-MAT-11.mp3` | Buka MAT-11 | Ya / Ya / Stop saat pindah | `PENDING_OWNER_RECORDING` |
+| `DUB-MAT-12` | `S02` / `S02-M12` (`MAT-12`) | `DUB-MAT-12.mp3` | Buka MAT-12 | Ya / Ya / Stop saat pindah | `PENDING_OWNER_RECORDING` |
+| `DUB-MAT-13` | `S02` / `S02-M13` (`MAT-13`) | `DUB-MAT-13.mp3` | Buka MAT-13 | Ya / Ya / Stop saat pindah | `PENDING_OWNER_RECORDING` |
+| `DUB-MAT-14` | `S02` / `S02-M14` (`MAT-14`) | `DUB-MAT-14.mp3` | Buka MAT-14 | Ya / Ya / Stop saat pindah | `PENDING_OWNER_RECORDING` |
+| `DUB-MAT-15` | `S02` / `S02-M15` (`MAT-15`) | `DUB-MAT-15.mp3` | Buka MAT-15 | Ya / Ya / Stop saat pindah | `PENDING_OWNER_RECORDING` |
+| `DUB-MAT-16` | `S02` / `S02-M16` (`MAT-16`) | `DUB-MAT-16.mp3` | Buka MAT-16 | Ya / Ya / Stop saat pindah | `PENDING_OWNER_RECORDING` |
+| `DUB-MAT-17` | `S02` / `S02-M17` (`MAT-17`) | `DUB-MAT-17.mp3` | Buka MAT-17 | Ya / Ya / Stop saat pindah | `PENDING_OWNER_RECORDING` |
+| `DUB-MAT-18` | `S02` / `S02-M18` (`MAT-18`) | `DUB-MAT-18.mp3` | Buka MAT-18 | Ya / Ya / Stop saat pindah | `PENDING_OWNER_RECORDING` |
+
+### B. Kategori `INSTRUKSI_PRAKTIK` (21 Cue — 11 Aktif `S01, S03–S12` + 10 Terkunci `S14–S22, S24`)
+
+| Cue ID | Scene | Runtime Scope | Nama File CP10 | Pemetaan Naskah Lama (`01_NASKAH_DUBBING_ADI.md`) | Status |
+|---|---|---|---|---|---|
+| `DUB-S01` | `S01` | Aktif (`CP05-R1`) | `DUB-S01.mp3` | Baru (Identitas lokal) | `PENDING_OWNER_RECORDING` |
+| `DUB-S03-LOBBY` | `S03` (Lobi) | Aktif (`CP05-R1`) | `DUB-S03-LOBBY.mp3` | `VO_02_lobi.wav` | `PENDING_OWNER_RECORDING` |
+| `DUB-S03` | `S03` (Explore) | Aktif (`CP05-R1`) | `DUB-S03.mp3` | Adaptasi `VO_04A_masuk.wav` (State 0) | `PENDING_OWNER_RECORDING` |
+| `DUB-S04` | `S04` | Aktif (`CP05-R1`) | `DUB-S04.mp3` | Baru (Praktik manual M1) | `PENDING_OWNER_RECORDING` |
+| `DUB-S06` | `S06` | Aktif (`CP05-R1`) | `DUB-S06.mp3` | Adaptasi `VO_04B_alur.wav` | `PENDING_OWNER_RECORDING` |
+| `DUB-S07` | `S07` | Aktif (`CP05-R1`) | `DUB-S07.mp3` | Baru (Workshop inventaris) | `PENDING_OWNER_RECORDING` |
+| `DUB-S08` | `S08` | Aktif (`CP05-R1`) | `DUB-S08.mp3` | Baru (Instalasi perangkat) | `PENDING_OWNER_RECORDING` |
+| `DUB-S09` | `S09` | Aktif (`CP05-R1`) | `DUB-S09.mp3` | Baru (Wiring station 10 kabel) | `PENDING_OWNER_RECORDING` |
+| `DUB-S10` | `S10` | Aktif (`CP05-R1`) | `DUB-S10.mp3` | Baru (Kalibrasi & uji pompa) | `PENDING_OWNER_RECORDING` |
+| `DUB-S11` | `S11` | Aktif (`CP05-R1`) | `DUB-S11.mp3` | Baru (Konfigurasi LAN & broker) | `PENDING_OWNER_RECORDING` |
+| `DUB-S12` | `S12` | Aktif (`CP05-R1`) | `DUB-S12.mp3` | Baru (Publish/Subscribe & salah topik) | `PENDING_OWNER_RECORDING` |
+| `DUB-S14` | `S14` | Terkunci (`CP06`) | `DUB-S14.mp3` | `VO_05_aturan.wav` (Histeresis) | `PENDING_OWNER_RECORDING` |
+| `DUB-S15` | `S15` | Terkunci (`CP06`) | `DUB-S15.mp3` | Baru (OOP Learning) | `PENDING_OWNER_RECORDING` |
+| `DUB-S16` | `S16` | Terkunci (`CP06`) | `DUB-S16.mp3` | Baru (Coding Station) | `PENDING_OWNER_RECORDING` |
+| `DUB-S17` | `S17` | Terkunci (`CP06`) | `DUB-S17.mp3` | Baru (System Integration AUTO) | `PENDING_OWNER_RECORDING` |
+| `DUB-S18` | `S18` | Terkunci (`CP07`) | `DUB-S18.mp3` | Baru (Normal Operation baseline) | `PENDING_OWNER_RECORDING` |
+| `DUB-S19` | `S19` | Terkunci (`CP07`) | `DUB-S19.mp3` | `VO_07B_dasbor.wav` (Gangguan jaringan) | `PENDING_OWNER_RECORDING` |
+| `DUB-S20` | `S20` | Terkunci (`CP07`) | `DUB-S20.mp3` | `VO_07A_sensor.wav` (Gagal sensor) | `PENDING_OWNER_RECORDING` |
+| `DUB-S21` | `S21` | Terkunci (`CP07`) | `DUB-S21.mp3` | `VO_08_patch.wav` (Debugging & patch) | `PENDING_OWNER_RECORDING` |
+| `DUB-S22` | `S22` | Terkunci (`CP07`) | `DUB-S22.mp3` | Baru (Final Commissioning) | `PENDING_OWNER_RECORDING` |
+| `DUB-S24` | `S24` | Terkunci (`CP12`) | `DUB-S24.mp3` | `VO_06_dua_bedeng.wav` (Bed B expansion) | `PENDING_OWNER_RECORDING` |
+
+### C. Kategori `EVALUASI` (6 Cue — 2 Aktif `S05, S13` + 4 Terkunci `S23, S25–S27`)
+
+| Cue ID | Scene | Runtime Scope | Nama File CP10 | Pemetaan Naskah Lama | Status |
+|---|---|---|---|---|---|
+| `DUB-S05` | `S05` | Aktif (`CP05-R1`) | `DUB-S05.mp3` | Baru (Problem Identification Report) | `PENDING_OWNER_RECORDING` |
+| `DUB-S13` | `S13` | Aktif (`CP05-R1`) | `DUB-S13.mp3` | Baru (Dashboard Builder & IoT Report) | `PENDING_OWNER_RECORDING` |
+| `DUB-S23` | `S23` | Terkunci (`CP11`) | `DUB-S23.mp3` | Baru (Evaluasi Manual vs Otomatis) | `PENDING_OWNER_RECORDING` |
+| `DUB-S25` | `S25` | Terkunci (`CP11`) | `DUB-S25.mp3` | `VO_09_laporan.wav` (Engineering Report) | `PENDING_OWNER_RECORDING` |
+| `DUB-S26` | `S26` | Terkunci (`CP11`) | `DUB-S26.mp3` | Baru (Ringkasan & Refleksi) | `PENDING_OWNER_RECORDING` |
+| `DUB-S27` | `S27` | Terkunci (`CP11`) | `DUB-S27.mp3` | Baru (Penutup & Reset Sesi) | `PENDING_OWNER_RECORDING` |
+
+### D. Kategori `FEEDBACK` & Kanal Audio Lain (`audioManager.js`)
+
+- **Feedback Chimes (WebAudio, aktif hanya bila `Suara: Nyala`):** `FB-SUCCESS` (triad C5–E5–G5), `FB-ERROR` (dual-tone rendah), `FB-MISSION-COMPLETE` (fanfare C5–E5–G5–C6).
+- **SFX CC0 tertanam di standalone HTML:** `click_kenney_cc0.wav` (`16 KB`), `warp_accent_artisticdude_cc0.wav` (`52 KB`).
+- **Ambience:** `bgm_exploration_kauffman_cc0.m4a` lazy-load saat unmute via HTTP dengan auto-ducking (`0.16 → 0.05`) saat VO berbunyi; pada protokol `file://` mandiri dinonaktifkan agar 0 galat 404 ketika berkas HTML disalin sendirian.

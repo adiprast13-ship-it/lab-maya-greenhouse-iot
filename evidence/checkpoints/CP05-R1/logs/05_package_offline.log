@@ -1,0 +1,29 @@
+=== STEP 05_package_offline (SHA fb08c40) ===
+
+> greenhouse-iot-sekolah@0.5.2 package:offline
+> node scripts/package_offline.mjs
+
+{
+  "status": "PACKAGED_VERIFIED",
+  "standaloneHtml": {
+    "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
+    "bytes": 2505843,
+    "humanSize": "2.39 MB",
+    "sha256": "0125ff9366402e10b05edb5e554655a55b90100a19dc70e1e758e36a41a4bf8a",
+    "cspScriptSha256": "sha256-xAT9rHtiqrLfCN5E3KvHkcxOvv5ixKr4AaYN3PzJrBk="
+  },
+  "offlineZip": {
+    "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip",
+    "bytes": 1472999,
+    "humanSize": "1.40 MB",
+    "sha256": "d5e93e22143c3f8090bfecf3310b2e59d25e9c21a74dc230a60cac40bdd294e3"
+  },
+  "containedFiles": [
+    "Smart_Greenhouse_IoT_Premium_Offline.html",
+    "BACA_DULU_OFFLINE.txt",
+    "buka_lokal_mac_linux.sh",
+    "buka_lokal_windows.bat",
+    "SHA256SUMS.txt"
+  ]
+}
+EXIT_CODE=0

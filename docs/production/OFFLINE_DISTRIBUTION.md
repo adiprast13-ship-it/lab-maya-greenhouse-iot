@@ -1,46 +1,56 @@
-# Offline Distribution Plan & Direct `file://` Verification (`GHS-001`)
+# Offline Distribution & Standalone Packaging Verification (`GHS-001`)
 
-- **Mandat Acuan:** `GHS-SUP-005` Bab XV §63 & Bab XVI §64–§66 + Instruksi Owner (`2026-12-13`: *"seperti lab maya lain, aku ingin lab maya ini bisa dibuka langsung secara offline"*)
+- **Mandat Acuan:** `GHS-SUP-005` §63–§66 & `GHS-SUP-006` §14–§15, §18
 - **Tanggal Pembaruan:** `2026-12-13` (WIB)
-- **Revisi Kode Terverifikasi:** `1ce941d` (`app v0.5.1`)
-- **Status Distribusi Final (`CP14`):** **`LOCKED`** — namun dukungan **1 file HTML tunggal mandiri (`app/dist/index.html`, `2.0 MB`) yang langsung bisa diklik ganda via `file://` di Safari, Chrome, Edge, dan Firefox tanpa server/terminal** telah dibangun dan dibuktikan secara empiris (`10_e2e_offline_file`: **PASS**, termasuk uji salin file tunggal tanpa folder `assets/`).
+- **Revisi Kode Terverifikasi:** `fb08c40` (`app v0.5.2`; test helper HEAD `b19a157`, `0` perubahan `app/src/`)
+- **Status Distribusi Final (`CP14`):** **`LOCKED`** — namun preview build offline mandiri **`Smart_Greenhouse_IoT_Premium_Offline.html`** dan paket alternatif **`Smart_Greenhouse_IoT_Premium_Offline.zip`** sudah dibangun, diuji langsung via `file://`, dan diverifikasi integritasnya.
 
 ---
 
-## 1. Pembuktian Aktual 1-File Mandiri via `file://` (`1ce941d` — Safari-Safe + SHA-256 CSP)
+## 1. Feasibility & Arsitektur Standalone Single-File HTML (`Smart_Greenhouse_IoT_Premium_Offline.html`)
 
-Mengatasi pembatasan WebKit/Safari pada `file://` (di mana `default-src 'self'` memblokir subresource lokal eksternal), `app/vite.config.js` (`offlineSingleFilePlugin()`) kini menghasilkan **`app/dist/index.html` (`2.0 MB`) yang 100% mandiri**:
+Hasil uji kelayakan `GHS-SUP-006 §14`: **FORMAT SINGLE HTML 100% LAYAK & TERBUKTI BERJALAN LANGSUNG VIA `file://`** (setara `cofeepreneur-spa.html`, dengan tambahan 16 aset 3D studio WebP & Three.js WebGL2 penuh):
 
-- **Inline CSS + Inline IIFE JS + Base64 WebP & UI SFX:** Seluruh CSS (`22.95 kB`), bundel JS IIFE (`741.50 kB`), 3 gambar master WebP Opsi D, dan audio klik/warp disematkan langsung di dalam `dist/index.html` — nol pemuatan eksternal untuk tampilan, 3D WebGL, maupun interaksi.
-- **CSP Tetap Ketat Tanpa `'unsafe-inline'` Skrip:** Plugin menghitung hash kriptografis **`'sha256-...'`** persis dari isi skrip inline dan memasukkannya ke `script-src 'self' 'sha256-...'` (`DIST_UNSAFE_INLINE_SCRIPT_MATCHES=0`, `DIST_SHA256_SCRIPT_CSP_MATCHES=1`, `DIST_MODULE_SCRIPT_MATCHES=0`, `DIST_CROSSORIGIN_MATCHES=0`).
-- **Bukti Empiris Nyata (`logs/10_e2e_offline_file.stdout.log`):**
-  - URL dibuka langsung: `file:///Volumes/ADI/Lab%20Maya%20Greenhouse/app/dist/index.html` (**tanpa server HTTP berjalan**).
-  - Uji Portabilitas 1 File Tunggal (`loneStandaloneHtmlVerified: true`): `dist/index.html` disalin **sendirian** ke folder sementara kosong tanpa folder `assets/` — gambar sampul WebP, CSS, dan JS tetap termuat sempurna (`0` error).
-  - Hasil perjalanan lengkap: **`PASS`** (`webgl3dActiveOverFile: true`, `localStorageResumeOverFile: true`, `S00`–`S13` penuh `M1=4/4`, `M2=20/20`, `M3=15/15`, `0` error, `0` external request).
-  - Bukti visual: `evidence/checkpoints/CP05-R1/screenshots/after/s13_direct_file_protocol_1366x768.png`.
-- **Keterbatasan Jujur (`NOT_RUN`):** Pengujian pada Safari fisik macOS/iOS, Firefox, dan Windows fisik Intel Core i3 8 GB belum dijalankan melalui runner otomatis (Owner dapat langsung menguji klik ganda `app/dist/index.html` di Safari macOS sekarang; uji perangkat sekolah penuh dijadwalkan di `CP13`/`CP14`).
-
----
-
-## 2. Cara Membuka Langsung Secara Offline Saat Ini (Di Komputer Owner / Sekolah)
-
-1. Buka Finder (macOS) atau File Explorer (Windows) ke folder `/Volumes/ADI/Lab Maya Greenhouse/app/dist/`.
-2. **Klik ganda `index.html` (`2.0 MB`)** — pastikan yang dibuka adalah **`app/dist/index.html`** (bukan file sumber `app/index.html`).
-3. Lab Maya langsung terbuka lengkap (gambar Opsi D, gaya visual, 3D WebGL, Materi 6 modul, Misi 1–3) secara **100% offline tanpa terminal dan tanpa server**.
-4. File `app/dist/index.html` (`2.0 MB`) bahkan dapat disalin **sebagai satu file tunggal** ke Desktop, flashdisk, atau PC sekolah lain tanpa folder tambahan *(untuk musik latar opsional BGM, sertakan subfolder `assets/` di sampingnya).*
-
----
-
-## 3. Metode Distribusi Final `CP14` (Disesuaikan dengan Arahan Owner)
-
-| Mode Peluncuran | Mekanisme | Status Aktual (`1ce941d`) |
+| Komponen | Metode Pemaketan (`app/vite.config.js` + `app/scripts/package_offline.mjs`) | Status |
 |---|---|---|
-| **Utama (Sesuai Permintaan Owner):** Buka Langsung `index.html` (`file://`) | Ekstrak ZIP siswa → klik ganda `index.html` langsung di browser tanpa server, tanpa terminal, tanpa internet (`Rp0`). | **TERBUKTI PASS di Chrome macOS** (`10_e2e_offline_file`); uji Windows/Safari/Firefox dijadwalkan di `CP13`–`CP14`. |
-| **Pendukung Opsional (LAN Intranet Sekolah):** Folder `dist/` yang sama ditaruh di server LAN sekolah | Folder statis yang sama juga 100% kompatibel dijalankan via `http://127.0.0.1` / LAN intranet sekolah. | **TERBUKTI PASS** (`05`–`08` E2E via `http://127.0.0.1:4174`). |
+| JavaScript Bundle + Three.js (`0.174.0`) + Virtual MQTT + Engine | Classic IIFE (`format: 'iife'`, `inlineDynamicImports: true`) di-inline ke `<script>` tanpa `type="module"` atau `crossorigin` | **VERIFIED** |
+| Kebijakan Keamanan CSP | Hash kriptografis tepat `script-src 'self' 'sha256-xAT9rHtiqrLfCN5E3KvHkcxOvv5ixKr4AaYN3PzJrBk='` (**0 `'unsafe-inline'` skrip**) | **VERIFIED** |
+| CSS (`36.21 kB`) & Font Sistem | Di-inline ke `<style>`, 0 font CDN eksternal | **VERIFIED** |
+| 3 Master Visual Opsi D + **16 Aset Item Studio 3D PBR (`item_*.webp`)** | Di-inline 1× per aset (deduplikasi via `ITEM_ASSET_MAP`) sebagai `data:image/webp;base64,...` (Safari `file://` safe!) | **VERIFIED** |
+| Audio SFX & Chimes | `click_kenney_cc0.wav` & `warp_accent_artisticdude_cc0.wav` tertanam base64 + WebAudio chimes (0 galat 404 saat unmute di `file://`) | **VERIFIED** |
+| Penyimpanan Progres & Jurnal | `localStorage` lokal (`SNAPSHOT_SCHEMA_VERSION = 7`) + fallback bersih bila browser membatasi `file://` storage | **VERIFIED** |
+| Runtime Kode Siswa (`CP06` mendatang) | Tetap `LOCKED`; saat CP06 dibuka, isolasi sandbox tetap diprioritaskan (tidak dikorbankan demi single-HTML) | **LOCKED CP06** |
 
 ---
 
-## 4. Pemisahan Kunci Jawaban Guru (`§65`)
+## 2. Lokasi Absolut, Ukuran & SHA-256 Deliverable Offline (`fb08c40`)
 
-- Paket rilis final `CP14` memisahkan arsip menjadi `GHS-001_Student_Offline.zip` (hanya folder aplikasi siswa + panduan siswa) dan `GHS-001_Teacher_Guide_And_Key.zip` (panduan guru + kunci pembahasan + rubrik `REVIEW_REQUIRED`), lengkap dengan `SHA256` checksum.
-- Keterbatasan keamanan paket offline dicatat jujur: perlindungan kunci jawaban bertumpu pada pemisahan paket distribusi siswa vs guru, bukan enkripsi client-side absolut.
+1. **File HTML Mandiri (Klik Ganda Langsung):**
+   - Path absolut: `/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html`
+   - Ukuran aktual: **`2.39 MB`** (`2.505.843` byte)
+   - SHA-256: `0125ff9366402e10b05edb5e554655a55b90100a19dc70e1e758e36a41a4bf8a`
+   - CSP Script SHA-256: `sha256-xAT9rHtiqrLfCN5E3KvHkcxOvv5ixKr4AaYN3PzJrBk=`
+2. **Paket ZIP Offline Alternatif (User-Only Clean Bundle):**
+   - Path absolut: `/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip`
+   - Ukuran aktual: **`1.40 MB`** (`1.472.999` byte)
+   - SHA-256: `d5e93e22143c3f8090bfecf3310b2e59d25e9c21a74dc230a60cac40bdd294e3`
+   - Isi paket ZIP (diverifikasi **0 `node_modules`, 0 `.git`, 0 `.DS_Store`, 0 `__GHS_CP03__`, 0 kredensial, 0 aset legacy**):
+     - `Smart_Greenhouse_IoT_Premium_Offline.html`
+     - `BACA_DULU_OFFLINE.txt`
+     - `buka_lokal_mac_linux.sh` (launcher HTTP lokal opsional nol-unduhan)
+     - `buka_lokal_windows.bat` (launcher Windows opsional nol-unduhan)
+     - `SHA256SUMS.txt`
+
+---
+
+## 3. Petunjuk Membuka Aplikasi untuk Owner & Sekolah
+
+1. **Cara Tercepat (Nol Server, Nol Terminal, Nol Internet):**
+   - Buka Finder / File Explorer ke `/Volumes/ADI/Lab Maya Greenhouse/`.
+   - **Klik ganda `Smart_Greenhouse_IoT_Premium_Offline.html` (`2.39 MB`)** dengan **Safari, Google Chrome, Microsoft Edge, atau Firefox**.
+   - File ini dapat disalin **sendirian** ke USB/Desktop tanpa folder tambahan dan seluruh 16 aset item 3D + 3 master Opsi D tetap tampil penuh.
+2. **Alternatif Ekstrak ZIP (Untuk Distribusi ke PC Lab Sekolah):**
+   - Ekstrak `Smart_Greenhouse_IoT_Premium_Offline.zip`, lalu klik ganda `Smart_Greenhouse_IoT_Premium_Offline.html` (atau jalankan `buka_lokal_mac_linux.sh` / `buka_lokal_windows.bat` apabila kebijakan browser sekolah membatasi `localStorage` pada protokol `file://`).
+3. **Keterbatasan Uji Lintas Perangkat (`NOT_RUN`):**
+   - Uji otomatis `10_e2e_offline_file` dijalankan pada Chrome macOS arm64 (`PASS`, termasuk uji file tunggal terisolasi tanpa folder `assets/`).
+   - Uji otomatis Safari fisik macOS/iOS, Windows perangkat sekolah (Intel Core i3 / RAM 8 GB), dan Firefox berstatus **`NOT_RUN`** (dijadwalkan uji langsung oleh Owner & tahap `CP13`).

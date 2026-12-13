@@ -1,0 +1,38 @@
+=== STEP 09_e2e_cp03_regression (SHA fb08c40) ===
+
+> greenhouse-iot-sekolah@0.5.2 test:e2e
+> node tests/e2e/cp03.test.mjs
+
+{
+  "status": "PASS",
+  "checkpoint": "CP03-R1",
+  "envInfo": {
+    "os": "darwin 25.6.0 (arm64)",
+    "node": "v26.13.0",
+    "browserVersion": "159.0.8154.58",
+    "browserSource": "playwright-channel:chrome",
+    "gitSha": "fb08c40",
+    "port": "4178",
+    "timestampISO": "2026-12-13T16:22:48.988Z"
+  },
+  "metrics": {
+    "productionMutableHookExposed": false,
+    "warpReport": {
+      "entryCount": 1,
+      "totalFrames": 17,
+      "crossedCount": 4,
+      "badCount": 0,
+      "minDoorDegAtCrossing": 95,
+      "entryCameraSpanZ": 13.4,
+      "entryMinRenderedZ": -2.4,
+      "entryStageModeOk": true,
+      "actualEntryMs": 2808
+    },
+    "reducedMotionEntryMs": 162
+  },
+  "errorsCount": 0,
+  "externalRequestsCount": 0,
+  "screenshotsDir": "/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP05-R1/regression_runs/screenshots"
+}
+{"harnessResilience":"PASS","strictPortCheck":true,"browserFailCleanup":true}
+EXIT_CODE=0

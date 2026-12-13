@@ -1,0 +1,44 @@
+=== STEP 06_e2e_cp05_r1 (SHA fb08c40) ===
+
+> greenhouse-iot-sekolah@0.5.2 test:e2e:cp05r1
+> node tests/e2e/cp05_r1.test.mjs
+
+{
+  "status": "PASS",
+  "checkpoint": "CP05-R1",
+  "envInfo": {
+    "os": "darwin 25.6.0 (arm64)",
+    "node": "v26.13.0",
+    "browserVersion": "159.0.8154.58",
+    "browserSource": "playwright-channel:chrome",
+    "gitSha": "fb08c40",
+    "port": "4175",
+    "timestampISO": "2026-12-13T16:15:36.118Z"
+  },
+  "desktopResults": [
+    {
+      "viewport": "1366x768",
+      "stepsChecked": 32,
+      "zeroVerticalOverflow": true,
+      "zeroHorizontalOverflow": true,
+      "seenCuesCount": 12
+    },
+    {
+      "viewport": "1280x720",
+      "stepsChecked": 32,
+      "zeroVerticalOverflow": true,
+      "zeroHorizontalOverflow": true,
+      "seenCuesCount": 12
+    },
+    {
+      "viewport": "1920x1080",
+      "stepsChecked": 32,
+      "zeroVerticalOverflow": true,
+      "zeroHorizontalOverflow": true,
+      "seenCuesCount": 12
+    }
+  ],
+  "mobile360ZeroHorizontalOverflow": true,
+  "afterScreenshotsDir": "/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP05-R1/screenshots/after"
+}
+EXIT_CODE=0

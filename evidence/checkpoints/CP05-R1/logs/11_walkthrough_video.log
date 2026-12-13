@@ -1,0 +1,14 @@
+=== STEP 11_walkthrough_video (APP CODE SHA fb08c40) ===
+
+> greenhouse-iot-sekolah@0.5.2 record:walkthrough
+> node tests/e2e/record_cp05_r1_walkthrough.mjs
+
+{
+  "status": "RECORDED",
+  "sourceUrl": "file:///Volumes/ADI/Lab%20Maya%20Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
+  "webmPath": "/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP05-R1/CP05-R1_walkthrough_S00_S13.webm",
+  "webmBytes": 20757308,
+  "mp4Path": "/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP05-R1/CP05-R1_walkthrough_S00_S13.mp4",
+  "mp4Bytes": 3428775
+}
+EXIT_CODE=0
