@@ -1,34 +1,46 @@
-# Offline Distribution Plan & Verification (`GHS-001`)
+# Offline Distribution Plan & Direct `file://` Verification (`GHS-001`)
 
-- **Mandat Acuan:** `GHS-SUP-005` Bab XV §63 & Bab XVI §64–§66 (*Jangan menganggap folder build otomatis berjalan lewat `file://`; buktikan metode peluncuran aktual*)
-- **Tanggal:** `2026-12-13` (WIB)
-- **Status Distribusi Final:** **`LOCKED` (`CP14` belum dimulai)** — Dokumen ini menetapkan kontrak teknis offline aktual saat ini (`4080e0b`) dan rencana distribusi sekolah Rp0 untuk `CP14`.
-
----
-
-## 1. Status Verifikasi Offline Aktual (`4080e0b`)
-
-1. **Nol Ketergantungan Internet/CDN/API Berbayar:**
-   - Seluruh pengujian browser (`cp05_r1.test.mjs`, `cp05.test.mjs`, `cp04.test.mjs`, `cp03.test.mjs`) memasang *network request guard* dan membuktikan **`externalRequestsCount === 0`**.
-   - CSP aktif di `app/index.html`: `default-src 'self'; script-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'`.
-   - Font memakai `system-ui` lokal, ikon & diagram materi menggunakan SVG safe-DOM lokal, Three.js dibundel di `dist/assets/`, dan broker MQTT berjalan 100% di memori lokal (`virtualMqttBroker.js`).
-2. **Alasan Teknis `dist/` Tidak Dapat Diasumsikan Berjalan via `file://`:**
-   - Vite menghasilkan `<script type="module">` (ES Modules). Browser modern (Chrome/Edge/Firefox/Safari) memblokir pemuatan ES Module lintas-file pada skema `file://` karena kebijakan CORS `null` origin.
-   - Oleh karena itu, paket distribusi `CP14` **wajib** menyertakan mekanisme peluncuran server HTTP lokal `127.0.0.1` tanpa internet dan tanpa `npm install`, ATAU dibundel dalam mode single-file / static portable server yang telah diuji aktual pada lingkungan bersih.
+- **Mandat Acuan:** `GHS-SUP-005` Bab XV §63 & Bab XVI §64–§66 + Instruksi Owner (`2026-12-13`: *"seperti lab maya lain, aku ingin lab maya ini bisa dibuka langsung secara offline"*)
+- **Tanggal Pembaruan:** `2026-12-13` (WIB)
+- **Revisi Kode Terverifikasi:** `85a2559` (`app v0.5.1`)
+- **Status Distribusi Final (`CP14`):** **`LOCKED`** — namun dukungan **buka langsung `app/dist/index.html` via `file://` (tanpa server / tanpa terminal)** telah dibangun dan dibuktikan secara empiris pada Chrome nyata (`10_e2e_offline_file`: **PASS**).
 
 ---
 
-## 2. Opsi Metode Distribusi Final `CP14` (Menunggu Keputusan Owner §80)
+## 1. Pembuktian Aktual Buka Langsung via `file://` (`85a2559`)
 
-| Opsi | Mekanisme Peluncuran di Lab Komputer Sekolah (Rp0, Tanpa Internet) | Kelebihan | Keterbatasan |
-|---|---|---|---|
-| **Opsi A (Direkomendasikan): Paket Static `dist/` + Launcher Lokal Otomatis** | ZIP berisi folder `dist/` siap pakai + skrip peluncur ganda (`Mulai_Lab_Windows.bat` via Python/PowerShell HTTP lokal port `4173`, `Mulai_Lab_Mac_Linux.command` via `python3 -m http.server`) yang otomatis membuka browser ke `http://127.0.0.1:4173/`. | 100% kompatibel dengan ES Modules, WebGL, CSP ketat, dan Web Worker / iframe sandbox `CP06`; ukuran ringkas (`< 25 MB`); tidak perlu `npm install`. | Membutuhkan izin menjalankan skrip `.bat`/`.command` lokal (Windows PowerShell bawaan tidak perlu instalasi tambahan). |
-| **Opsi B: Web Static Internal Server Sekolah (LAN Intranet)** | Folder `dist/` disalin langsung ke komputer server lab sekolah (XAMPP / Nginx / Python HTTP) lalu diakses seluruh PC siswa melalui LAN lokal tanpa internet. | Siswa cukup klik bookmark browser LAN sekolah tanpa menyalin file ke tiap PC. | Membutuhkan 1 PC/server LAN aktif di ruang lab. |
-| **Opsi C: Kombinasi A + B** | Satu folder `dist/` yang sama dapat langsung dijalankan di server LAN sekolah **maupun** lewat launcher portable offline per-PC. | Paling fleksibel untuk kondisi sekolah yang beragam; biaya tetap **Rp0**. | Wajib menguji kedua metode secara aktual pada lingkungan bersih di `CP14`. |
+Mengikuti pola **Lab Maya HACCP** (`<script defer src="...">`) dan **Lab Maya Coffeepreneur** (buka langsung offline tanpa terminal), `app/vite.config.js` kini menghasilkan paket produksi klasik IIFE (`dist/index.html` + `dist/assets/greenhouse-app-*.js` + `dist/assets/style-*.css` + aset lokal WebP/WAV/M4A):
+
+- **Nol `type="module"` & Nol `crossorigin`:** `DIST_MODULE_SCRIPT_MATCHES=0`, `DIST_CROSSORIGIN_MATCHES=0` sehingga browser tidak memblokir pemuatan skrip akibat CORS `null` origin pada protokol `file://`.
+- **CSP Tetap Ketat:** `script-src 'self'` tetap dipertahankan tanpa `'unsafe-inline'` pada skrip (keamanan XSS tidak dikompromikan).
+- **Bukti Empiris Nyata (`logs/10_e2e_offline_file.stdout.log`):**
+  - URL dibuka langsung: `file:///Volumes/ADI/Lab%20Maya%20Greenhouse/app/dist/index.html` (**tanpa server HTTP berjalan**).
+  - Browser: Chrome `159.0.8154.58` (macOS arm64), viewport `1366×768`.
+  - Hasil aktual: **`PASS`** — 3D WebGL greenhouse aktif (`webgl3dActiveOverFile: true`), gambar WebP & CSS termuat penuh, `localStorage` simpan & *resume* pasca-reload bekerja (`localStorageResumeOverFile: true`), seluruh perjalanan siswa `S00` → `S02-M1..M6` → `S03`–`S13` selesai (`M1=4/4`, `M2=20/20 PASSED`, `M3=15/15 PASSED`), **`0` console/page/CSP error**, **`0` external network requests**.
+  - Bukti visual: `evidence/checkpoints/CP05-R1/screenshots/after/s13_direct_file_protocol_1366x768.png`.
+- **Keterbatasan Jujur (`NOT_RUN`):** Pengujian buka langsung `file://` pada Safari fisik macOS/iOS, Firefox, dan Edge/Chrome Windows fisik Intel Core i3 8 GB belum dijalankan (dijadwalkan di `CP13`/`CP14`). Selain itu, pada `CP06` kelak, sandbox kode siswa (`<iframe sandbox="allow-scripts" srcdoc="...">`) akan diuji secara eksplisit baik pada `file://` maupun `http://127.0.0.1`!
 
 ---
 
-## 3. Batas Keamanan Kunci Jawaban Guru pada Paket Offline (§65)
+## 2. Cara Membuka Langsung Secara Offline Saat Ini (Di Komputer Owner / Sekolah)
 
-- Kunci pembahasan guru dan rubrik peninjauan (`REVIEW_REQUIRED`) akan disimpan sebagai **dokumen terpisah khusus guru** di luar bundle aplikasi siswa `dist/`, sehingga tidak pernah muncul pada alur normal siswa.
-- Sesuai prinsip kejujuran §65, apabila paket distribusi offline diserahkan dalam satu arsip utuh kepada siswa yang memiliki akses penuh ke seluruh sistem file, tidak ada mekanisme client-side yang dapat mencegah pembacaan file di luar pemisahan paket **ZIP Siswa** vs **ZIP Guru**. Karena itu, `CP14` akan memisahkan paket distribusi menjadi `GHS-001_Student_Offline.zip` dan `GHS-001_Teacher_Guide_And_Key.zip` lengkap dengan checksum `SHA256`.
+1. Pastikan folder `app/dist/` hasil `npm run build` sudah tersedia (pada workspace ini sudah langsung siap pakai).
+2. Buka Finder (macOS) atau File Explorer (Windows) ke folder `app/dist/`.
+3. **Klik ganda `index.html`** — Lab Maya langsung terbuka di browser (Chrome/Edge) secara **100% offline tanpa terminal dan tanpa server lokal**.
+4. Untuk membagikan ke komputer lain tanpa internet, cukup salin seluruh folder `app/dist/` (ukuran `3.5 MB`) — jangan memisahkan `index.html` dari subfolder `assets/` (sama seperti aturan `BACA_DULU.txt` pada Lab Maya HACCP).
+
+---
+
+## 3. Metode Distribusi Final `CP14` (Disesuaikan dengan Arahan Owner)
+
+| Mode Peluncuran | Mekanisme | Status Aktual (`85a2559`) |
+|---|---|---|
+| **Utama (Sesuai Permintaan Owner):** Buka Langsung `index.html` (`file://`) | Ekstrak ZIP siswa → klik ganda `index.html` langsung di browser tanpa server, tanpa terminal, tanpa internet (`Rp0`). | **TERBUKTI PASS di Chrome macOS** (`10_e2e_offline_file`); uji Windows/Safari/Firefox dijadwalkan di `CP13`–`CP14`. |
+| **Pendukung Opsional (LAN Intranet Sekolah):** Folder `dist/` yang sama ditaruh di server LAN sekolah | Folder statis yang sama juga 100% kompatibel dijalankan via `http://127.0.0.1` / LAN intranet sekolah. | **TERBUKTI PASS** (`05`–`08` E2E via `http://127.0.0.1:4174`). |
+
+---
+
+## 4. Pemisahan Kunci Jawaban Guru (`§65`)
+
+- Paket rilis final `CP14` memisahkan arsip menjadi `GHS-001_Student_Offline.zip` (hanya folder aplikasi siswa + panduan siswa) dan `GHS-001_Teacher_Guide_And_Key.zip` (panduan guru + kunci pembahasan + rubrik `REVIEW_REQUIRED`), lengkap dengan `SHA256` checksum.
+- Keterbatasan keamanan paket offline dicatat jujur: perlindungan kunci jawaban bertumpu pada pemisahan paket distribusi siswa vs guru, bukan enkripsi client-side absolut.

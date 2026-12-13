@@ -1,6 +1,6 @@
-# Changed Files — `CP05-R1` (`4080e0b`, `app v0.5.1`)
+# Changed Files — `CP05-R1` (`4080e0b` → `85a2559`, `app v0.5.1`)
 
-## 1. Kode Aplikasi & Tes (`app/` — Commit Immutable `4080e0b`)
+## 1. Kode Aplikasi & Tes (`app/` — Commit Immutable `4080e0b` + Direct Offline `file://` `85a2559`)
 
 ### File Baru (`app/`)
 - `app/src/core/learning/materiCatalog.js` — Katalog 6 modul Materi visual (`S02-M1..S02-M6`, 16 topik §7) + renderer diagram SVG safe-DOM (`createElementNS`).
@@ -8,8 +8,10 @@
 - `app/src/ui/componentIcons.js` — Factory 8 ikon skematik SVG perangkat keras safe-DOM untuk `S07` & `S08`.
 - `app/tests/unit/cp05_r1_learning.test.js` — 4 suite unit test (16 topik Materi, gating `acceptBriefing()`, S07 bebas spoiler, integritas snapshot v6).
 - `app/tests/e2e/cp05_r1.test.mjs` — Uji browser multi-viewport (`1366×768`, `1280×720`, `1920×1080`, `360×800`) + tangkapan screenshot AFTER.
+- `app/tests/e2e/offline_file_launch.test.mjs` — Uji E2E Chrome nyata membuka `file:///.../app/dist/index.html` langsung tanpa server (`S00`–`S13`, 3D WebGL, `localStorage` resume).
 
 ### File Dimodifikasi (`app/`)
+- `app/vite.config.js` — Plugin `offlineFileProtocolPlugin()` + Rollup IIFE `cssCodeSplit: false` untuk menghasilkan `dist/index.html` klasik (`<script defer>`, nol `type="module"`, nol `crossorigin`) yang langsung dapat diklik ganda via `file://`.
 - `app/src/core/hardware/hardwareCatalog.js` — Mengganti kategori/spesifikasi S07 (`Distraktor` → `Pencahayaan`/`Audio` netral tanpa bocoran jawaban).
 - `app/src/core/storage/localSession.js` — Menaikkan `SNAPSHOT_SCHEMA_VERSION` `5 → 6` (penolakan deterministik v1–v5).
 - `app/src/core/simulation/greenhouseStore.js` — Menambahkan state & aksi `learning`, penegakan `materiCompleted` di `acceptBriefing()`, serta validasi ketat `snap.learning` di `validateSnapshotSchema()`.

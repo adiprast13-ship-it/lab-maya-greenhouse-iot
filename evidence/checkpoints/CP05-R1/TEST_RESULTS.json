@@ -3,11 +3,12 @@
   "mandateId": "GHS-SUP-005",
   "branch": "pilot/ghs-001",
   "priorBaselineCodeSha": "23836f59d2386fa0544a4745b291689ced9f13bd",
-  "testedCodeSha": "4080e0b26a11c86d3643c991fec5a0c5554d580d",
-  "testedCodeShaShort": "4080e0b",
+  "priorCp05R1CodeSha": "4080e0b26a11c86d3643c991fec5a0c5554d580d",
+  "testedCodeSha": "85a255979b5fcecf30be225531d3cf3b4aab932f",
+  "testedCodeShaShort": "85a2559",
   "appVersion": "0.5.1",
   "snapshotSchemaVersion": 6,
-  "executedAtUTC": "2026-12-13T12:32:14Z",
+  "executedAtUTC": "2026-12-13T13:27:58Z",
   "environment": {
     "os": "darwin 25.6.0 (arm64)",
     "node": "v26.13.0",
@@ -16,8 +17,8 @@
     "port": 4174
   },
   "verificationLayers": {
-    "builderSelfTestAGY": "PASS_MACOS_ARM64",
-    "independentCodexAudit": "APPROVE_WITH_NOTES_UNIT_30_30_ADVERSARIAL_28_28_BUILD_FIXTURE_12_JSON_PASS_E2E_BLOCKED_SANDBOX_EPERM",
+    "builderSelfTestAGY": "PASS_MACOS_ARM64_10_OF_10",
+    "independentCodexAudit": "PENDING_DELTA_REAUDIT_85A2559",
     "ownerAcceptance": "PENDING"
   },
   "steps": [
@@ -26,7 +27,7 @@
       "command": "cd app && npm run test:unit",
       "exitCode": 0,
       "status": "PASS",
-      "summary": "30/30 unit tests PASS (106.264459 ms verbatim from logs/01_unit_test.stdout.log), including 4 new CP05-R1 learning/spoiler/v6 snapshot suites"
+      "summary": "30/30 unit tests PASS (105.734833 ms verbatim from logs/01_unit_test.stdout.log)"
     },
     {
       "id": "02_build_qa",
@@ -46,7 +47,13 @@
       "command": "cd app && npm run build",
       "exitCode": 0,
       "status": "PASS",
-      "metrics": { "modulesTransformed": 27, "distSize": "3.5M", "buildTimeMs": 609, "threeChunkWarningKb": 508.26 }
+      "metrics": {
+        "modulesTransformed": 26,
+        "distSize": "3.5M",
+        "buildTimeMs": 642,
+        "iifeBundleKb": 741.34,
+        "iifeBundleGzipKb": 200.95
+      }
     },
     {
       "id": "05_e2e_cp05_r1",
@@ -91,7 +98,7 @@
         "warpFrames": 21,
         "entryCameraSpanZ": 13.4,
         "minDoorDegAtCrossing": 95,
-        "reducedMotionEntryMs": 307,
+        "reducedMotionEntryMs": 229,
         "harnessResilience": "PASS",
         "errorsCount": 0,
         "externalRequestsCount": 0
@@ -99,7 +106,7 @@
     },
     {
       "id": "09_fixture_and_static",
-      "command": "validate_fixture.py + static security/spoiler/isolation audit",
+      "command": "validate_fixture.py + static security/spoiler/file:// bundle/isolation audit",
       "exitCode": 0,
       "status": "PASS",
       "metrics": {
@@ -107,15 +114,34 @@
         "distQaHookMatches": 0,
         "srcInnerHtmlMatches": 0,
         "s07DistraktorMatches": 0,
+        "distModuleScriptMatches": 0,
+        "distCrossoriginMatches": 0,
         "archiveDirty": 0,
         "haccpDirty": 0
+      }
+    },
+    {
+      "id": "10_e2e_offline_file",
+      "command": "cd app && EVIDENCE_DIR=../evidence/checkpoints/CP05-R1 npm run test:e2e:offline-file",
+      "exitCode": 0,
+      "status": "PASS",
+      "metrics": {
+        "launchMode": "DIRECT_FILE_PROTOCOL",
+        "webgl3dActiveOverFile": true,
+        "localStorageResumeOverFile": true,
+        "finalScene": "S13",
+        "scoreM1": 4,
+        "scoreM2": 20,
+        "scoreM3": 15,
+        "errorsCount": 0,
+        "externalRequestsCount": 0
       }
     }
   ],
   "notRun": [
     "Linux runner E2E",
-    "Physical Windows Intel Core i3 8 GB school laptop",
-    "Firefox and Safari physical browsers",
+    "Physical Windows Intel Core i3 8 GB school laptop (both file:// and local HTTP)",
+    "Firefox and Safari physical browsers (including Safari file://)",
     "Physical Android and iPhone devices",
     "Real student/teacher classroom pilot",
     "Locked CP06-CP15 checkpoints"

@@ -10,24 +10,24 @@
     "node": "v26.13.0",
     "browserVersion": "159.0.8154.58",
     "browserSource": "playwright-channel:chrome",
-    "gitSha": "4080e0b",
+    "gitSha": "85a2559",
     "port": "4174",
-    "timestampISO": "2026-12-13T12:39:25.397Z"
+    "timestampISO": "2026-12-13T13:34:32.212Z"
   },
   "metrics": {
     "productionMutableHookExposed": false,
     "warpReport": {
       "entryCount": 1,
       "totalFrames": 21,
-      "crossedCount": 4,
+      "crossedCount": 5,
       "badCount": 0,
       "minDoorDegAtCrossing": 95,
       "entryCameraSpanZ": 13.4,
       "entryMinRenderedZ": -2.4,
       "entryStageModeOk": true,
-      "actualEntryMs": 2633
+      "actualEntryMs": 2686
     },
-    "reducedMotionEntryMs": 307
+    "reducedMotionEntryMs": 229
   },
   "errorsCount": 0,
   "externalRequestsCount": 0,
