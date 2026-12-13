@@ -141,13 +141,15 @@ async function run() {
     await page.click('#goto-s10-btn');
     await page.waitForTimeout(600);
 
-    await page.click('#btn-cal-wet');
     await page.click('#btn-prep-dry-s10');
     await page.click('#btn-cal-dry');
-    await page.click('#btn-apply-cal');
+    await page.click('#btn-s10-refill');
     await page.click('#btn-s10-driver-pump');
     await page.click('#btn-s10-adv-10m');
+    await page.click('#btn-s10-adv-10m');
     await page.click('#btn-s10-driver-pump');
+    await page.click('#btn-cal-wet');
+    await page.click('#btn-apply-cal');
     await page.click('#btn-complete-m2');
     await page.waitForTimeout(600);
     await page.click('#goto-s11-btn');
