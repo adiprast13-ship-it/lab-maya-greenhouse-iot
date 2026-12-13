@@ -10,7 +10,7 @@
 
 | Lingkungan / Perangkat | Tipe Pengujian | Browser / Engine | Viewport Diuji | Status Aktual | Catatan & Temuan |
 |---|---|---|---|---|---|
-| **MacBook Air Apple Silicon (macOS 25.6.0 arm64)** | Fisik Lokal (AGY) | Chrome `159.0.8154.58` (Playwright) | `1920×1080`, `1366×768`, `1280×720` | **PASS** | Seluruh 20 langkah `S00`–`S13` bebas page vertical scroll & horizontal overflow; `0` console error; `0` external request; GPU disposal `478/20 → 0/0`; build `603 ms`. |
+| **MacBook Air Apple Silicon (macOS 25.6.0 arm64)** | Fisik Lokal (AGY) | Chrome `159.0.8154.58` (Playwright) | `1920×1080`, `1366×768`, `1280×720` | **PASS** | Seluruh 20 langkah `S00`–`S13` bebas page vertical scroll & horizontal overflow; `0` console error; `0` external request; GPU disposal `478/20 → 0/0`; build `609 ms` (dengan warning chunk Three.js `508.26 kB`, `S3-01`). |
 | **MacBook Air Apple Silicon (WebGL Disabled)** | Simulasi Lokal (AGY) | Chrome `159` (`getContext = null`) | `1280×720` | **PASS** | Fallback otomatis ke aset 2D WebP Opsi D (`bg_bed_a_closeup_v002.webp`), interaksi penuh berjalan tanpa error. |
 | **Mobile Touch Emulation** | **Emulasi Desktop** *(BUKAN perangkat fisik)* | Chrome `159` (`hasTouch: true`) | `360×800` | **PASS (Emulasi)** | `0` horizontal overflow pada `S00`, `S02-M1`, `S03`, `S04`, `S13`; hotspot `S03` disjoint tanpa tumpang tindih. |
 | **Windows Laptop Sekolah (Intel Core i3, RAM 8 GB)** | Fisik Target Sekolah | Chrome / Edge | `1366×768`, `1280×720` | **`NOT_RUN`** | **Target wajib CP13.** Performa Apple Silicon tidak diklaim mewakili Intel Core i3. |

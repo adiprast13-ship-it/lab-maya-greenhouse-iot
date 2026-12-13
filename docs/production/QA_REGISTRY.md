@@ -34,7 +34,7 @@
 | `QA28`–`QA35` | Misi 5: Normal Ops, Network Stale >6s, Sensor Timeout 10s, Debugging, Commissioning | `CP07` | **`LOCKED` (`NOT_RUN`)** | Menunggu `CP07` |
 | `QA36` | Isolasi Bed B sepanjang Misi 1–3 (Bed B tidak berubah oleh operasi Bed A) | `CP03-R1`–`CP05` | **PASS (AGY + Codex Unit)** | `bedBIsolated: true` di `cp03`, `cp04`, `cp05` |
 | `QA37`–`QA42` | Evaluasi Manual vs Auto (`S23`), Bed B (`S24`), Export PDF/HTML/JSON (`S25`), Refleksi (`S26`–`S27`) | `CP11` / `CP12` | **`LOCKED` (`NOT_RUN`)** | Menunggu `CP11` / keputusan `CNF-001` |
-| `QA43`–`QA45` | Aset Final P0/P1 & Integrasi Dubbing Suara Asli Owner | `CP09` / `CP10` | **`LOCKED` (`NOT_RUN`)** | Naskah & cue register 35 cue siap; rekaman Owner belum tersedia |
+| `QA43`–`QA45` | Aset Final P0/P1 & Integrasi Dubbing Suara Asli Owner | `CP09` / `CP10` | **`LOCKED` (`NOT_RUN`)** | Naskah & register **34 cue** siap (`20` aktif di katalog kode, `0/34` rekaman); rekaman Owner belum tersedia |
 | `QA46` | Keyboard navigation, focus trap modal, & focus restoration | `CP03-R1` / `CP13` | **PASS (AGY)** | `GHS-REV-002` di `cp03.test.mjs` |
 | `QA47` | Dukungan `prefers-reduced-motion` (`<= 350ms`) & fallback 2D WebP | `CP03-R1` / `CP13` | **PASS (AGY)** | `reducedMotionEntryMs: 307`, `s04_webgl_off_2d.png` |
 | `QA48` | 100% Offline (`0` request jaringan eksternal, nol CDN/API berbayar) | `CP03-R1`–`CP05-R1` | **PASS (AGY)** | `externalRequestsCount: 0` di seluruh suite E2E |

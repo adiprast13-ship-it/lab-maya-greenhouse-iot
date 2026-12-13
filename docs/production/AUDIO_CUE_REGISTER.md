@@ -5,7 +5,7 @@
 - **Kebijakan Ketat Suara (§47):**
   - Dubbing final **WAJIB menggunakan rekaman suara asli Owner (Nur Kodrad Adi Prastowo)** pada `CP10`.
   - **DILARANG** menggunakan TTS atau AI voice clone sebagai dubbing final.
-  - Status seluruh 35 cue narasi saat ini tercatat jujur sebagai **`PENDING_OWNER_RECORDING`**; subtitel Bahasa Indonesia sinkron telah aktif untuk `S00`–`S13` + `S02-M1..M6` pada `app/src/core/audio/voiceOverCatalog.js`.
+  - Status seluruh **34 cue** narasi (`S00` + `S01` + `S02-M1..M6` [6] + `S03-LOBBY` + `S03..S27` [25]) saat ini tercatat jujur sebagai **`PENDING_OWNER_RECORDING` (`0/34` rekaman)**; **20 cue aktif** telah terdaftar di `app/src/core/audio/voiceOverCatalog.js` (`18` tampil di UI `S02-M1..M6`, `S03_LOBBY`, `S03`–`S13`, dan `2` siap untuk `S00`/`S01`).
   - Status CP10 tetap **`LOCKED`** (dan kelak `BLOCKED`/`PARTIAL` apabila rekaman Owner belum tersedia; dilarang menyatakan PASS sebelum rekaman asli Owner terintegrasi & diuji).
 
 ---
@@ -20,7 +20,7 @@
 
 ---
 
-## 2. Register 35 Cue Voice-Over (`DUB-S00` s.d. `DUB-S27`, termasuk `S02-M1..M6` & `S03-LOBBY`)
+## 2. Register 34 Cue Voice-Over (`DUB-S00` s.d. `DUB-S27`, termasuk `S02-M1..M6` & `S03-LOBBY`)
 
 | Cue ID | Scene / Subscene | Trigger | Nama File Target (`CP10`) | Durasi Aktual | Replay | Skip | Stop on Leave | Prioritas | Status Saat Ini |
 |---|---|---|---|---|---|---|---|---|---|
