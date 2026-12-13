@@ -471,11 +471,19 @@ async function run() {
     await noGlPage.waitForTimeout(150);
     const img2dOk = await noGlPage.evaluate(() => {
       const img = document.getElementById('fallback-2d-img');
-      return { complete: img.complete, naturalWidth: img.naturalWidth, src: img.getAttribute('src') };
+      return {
+        complete: img.complete,
+        naturalWidth: img.naturalWidth,
+        src: img.getAttribute('src'),
+        assetName: img.dataset.assetName || '',
+      };
     });
     assert.equal(img2dOk.complete, true);
     assert.ok(img2dOk.naturalWidth >= 1200);
-    assert.match(img2dOk.src, /bg_bed_a_closeup_v002\.webp/);
+    assert.ok(
+      img2dOk.assetName === 'bg_bed_a_closeup_v002.webp' || /bg_bed_a_closeup_v002\.webp/.test(img2dOk.src || ''),
+      '2D fallback image must be bg_bed_a_closeup_v002.webp'
+    );
     await noGlPage.screenshot({ path: path.join(screenshotsDir, 's04_webgl_off_2d.png') });
     await ctxNoGl.close();
 

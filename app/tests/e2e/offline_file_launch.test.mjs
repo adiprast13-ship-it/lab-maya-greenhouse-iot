@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { launchPortableChromium, resolveEvidenceDir } from './harness.mjs';
@@ -229,14 +231,47 @@ async function run() {
     assert.equal(errors.length, 0, `Errors over file://: ${errors.join(' | ')}`);
     assert.equal(externalRequests.length, 0, `External requests over file://: ${externalRequests.join(', ')}`);
 
+    // Also verify true single-file portability: copy dist/index.html ALONE to an empty temp dir (no assets/ folder!)
+    const loneDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ghs-lone-html-'));
+    const loneFile = path.join(loneDir, 'Smart_Greenhouse_IoT_Offline.html');
+    fs.copyFileSync(distIndexPath, loneFile);
+    let loneOk = false;
+    try {
+      const lonePage = await ctx.newPage();
+      const loneErrors = [];
+      lonePage.on('pageerror', (err) => loneErrors.push(err.message));
+      lonePage.on('console', (msg) => {
+        if (msg.type() === 'error') loneErrors.push(msg.text());
+      });
+      await lonePage.goto(pathToFileURL(loneFile).href, { waitUntil: 'load' });
+      await lonePage.waitForTimeout(200);
+      const loneState = await lonePage.evaluate(() => {
+        const img = document.querySelector('.hero-visual-img');
+        return {
+          coverImgLoaded: Boolean(img && img.complete && img.naturalWidth >= 1200),
+          cssLoaded: getComputedStyle(document.body).backgroundColor !== 'rgba(0, 0, 0, 0)',
+          scene: document.getElementById('app')?.dataset.scene,
+        };
+      });
+      assert.equal(loneState.coverImgLoaded, true, 'Lone copied single-file HTML must load embedded cover WebP');
+      assert.equal(loneState.cssLoaded, true, 'Lone copied single-file HTML must apply embedded CSS');
+      assert.equal(loneState.scene, 'S00');
+      assert.equal(loneErrors.length, 0, `Lone single-file HTML errors: ${loneErrors.join(' | ')}`);
+      loneOk = true;
+      await lonePage.close();
+    } finally {
+      fs.rmSync(loneDir, { recursive: true, force: true });
+    }
+
     console.log(
       JSON.stringify(
         {
           status: 'PASS',
-          launchMode: 'DIRECT_FILE_PROTOCOL',
+          launchMode: 'DIRECT_SINGLE_FILE_PROTOCOL',
           fileUrl,
           browserSource,
           browserVersion,
+          loneStandaloneHtmlVerified: loneOk,
           localStorageResumeOverFile: canResumeOverFile,
           webgl3dActiveOverFile: stageCheck.hasCanvas,
           finalState,
