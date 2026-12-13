@@ -100,11 +100,11 @@ async function run() {
     // M2: S06 -> S07 -> S08 -> S09 -> S10
     await page.waitForTimeout(500);
     await page.click('#ipo-slot-input');
-    await page.click('[data-ipo-card="soil-sensor"]');
+    await page.click('[data-ipo-card="capacitive-sensor"]');
     await page.click('#ipo-slot-process');
-    await page.click('[data-ipo-card="esp32-controller"]');
+    await page.click('[data-ipo-card="esp32-mcu"]');
     await page.click('#ipo-slot-output');
-    await page.click('[data-ipo-card="mosfet-pump-driver"]');
+    await page.click('[data-ipo-card="mosfet-pump-actuator"]');
     await page.click('#btn-validate-s06');
     await page.click('#goto-s07-btn');
     await page.waitForTimeout(550);
@@ -117,15 +117,15 @@ async function run() {
     await page.waitForTimeout(650);
 
     const placements = [
-      ['sensor', 'bed-a-root'],
+      ['sensor', 'root-zone-bed-a'],
       ['esp32', 'control-box-mcu'],
       ['mosfet', 'control-box-driver'],
       ['psu', 'control-box-psu'],
-      ['pump', 'pump-station-pad'],
-      ['hose', 'hose-bed-a'],
+      ['pump', 'pump-bay-bed-a'],
+      ['hose', 'hose-target-bed-a'],
     ];
     for (const [comp, zone] of placements) {
-      await page.click(`[data-install-comp="${comp}"]`);
+      await page.click(`[data-hw-comp="${comp}"]`);
       await page.click(`[data-snap-zone="${zone}"]`);
     }
     await page.click('#btn-validate-s08');

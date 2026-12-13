@@ -30,13 +30,13 @@ export const ITEM_ASSET_MAP = Object.freeze({
   // Workshop / Install IDs
   'rgb-lamp': ASSETS.rgbLamp,
   'decor-buzzer': ASSETS.buzzer,
-  // S06 IPO Card IDs
-  'soil-sensor': ASSETS.sensor,
-  'esp32-controller': ASSETS.esp32,
-  'mosfet-pump-driver': ASSETS.mosfet,
+  // S06 IPO Card IDs (exact hardwareCatalog.js keys)
+  'capacitive-sensor': ASSETS.sensor,
+  'esp32-mcu': ASSETS.esp32,
+  'mosfet-pump-actuator': ASSETS.mosfet,
   'direct-gpio-pump': ASSETS.pump,
-  'manual-switch': ASSETS.manualSwitch,
-  'decor-rgb': ASSETS.rgbLamp,
+  'manual-switch-only': ASSETS.manualSwitch,
+  'water-tank-only': ASSETS.tank,
   // S03 State 0 Zones
   bedA: ASSETS.melon,
   pumpStation: ASSETS.manualSwitch,
