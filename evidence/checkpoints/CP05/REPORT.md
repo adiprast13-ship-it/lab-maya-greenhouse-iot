@@ -6,7 +6,7 @@
 - **Revisi Kode CP05 Diuji (Immutable):** `23836f5` (`23836f59d2386fa0544a4745b291689ced9f13bd`) — `app v0.5.0` *(mencakup penutupan `AUD-CP05-01` di `f6354c4` + perbaikan & penghalusan $C^2$ transisi kamera `START` melewati pintu terbuka di `9069837`..`23836f5`)*
 - **Tanggal Eksekusi:** `2026-12-12` (WIB)
 - **Acuan Otoritatif:** `docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md` (Bab III, IV, VI §6.6, VII, VIII, XI, XIV, XVI `QA14`–`QA19`, XIX)
-- **Status Gate:** `READY_FOR_OWNER_APPROVAL` *(AGY 8/8 logs PASS pada `23836f5`; Codex Delta Re-Audit `f6354c4` **`APPROVE_WITH_NOTES`**, `0` S0–S3)*
+- **Status Gate:** `READY_FOR_OWNER_APPROVAL` *(AGY 8/8 logs PASS + Codex Final Delta Audit **`APPROVE_WITH_NOTES`** pada `23836f5`, `0` S0–S3, `AUD-CP05-01 CLOSED`)*
 - **Biaya:** **Rp0** (100% offline virtual broker internal; `0` request jaringan eksternal)
 
 ---
@@ -72,6 +72,6 @@ Seluruh mekanisme Misi 3 dibangun di atas arsitektur CP03-R1 + CP04 tanpa mengub
 ## 4. Pemisahan Status Verifikasi & Cakupan `NOT_RUN`
 
 - **Builder Self-Test (AGY):** `PASS` pada macOS arm64 (Chrome 159 via Playwright, Node v26.13.0, port `4174`).
-- **Independent Codex Delta Re-Audit (`f6354c4`):** **`APPROVE_WITH_NOTES`** (`0` S0, `0` S1, `0` S2, `0` S3; `AUD-CP05-01 CLOSED`; `26/26` unit, build + `0` hooks/`0` `innerHTML`, `14/14` fixture, `20/20` adversarial + positive control PASS; E2E independen tercatat jujur sebagai `BLOCKED_SANDBOX_EPERM`). Laporan lengkap: `evidence/checkpoints/CP05/CODEX_CP05_REAUDIT_f6354c4.md`.
+- **Independent Codex Final Delta Audit (`23836f5`):** **`APPROVE_WITH_NOTES`** (`0` S0, `0` S1, `0` S2, `0` S3; `AUD-CP05-01 CLOSED`; `26/26` unit, build + `0` hooks/`0` `innerHTML`, `14/14` fixture, audit 10ms lintasan kamera $C^2$ + lifecycle single-RAF/`ResizeObserver` + regresi `QA14`–`QA19` PASS; E2E independen tercatat jujur sebagai `BLOCKED_SANDBOX_EPERM`). Laporan lengkap: `evidence/checkpoints/CP05/CODEX_CP05_REAUDIT_23836f5.md` *(arsip sebelumnya: `CODEX_CP05_REAUDIT_f6354c4.md`, `CODEX_CP05_AUDIT_34dc5ed.md`)*.
 - **Owner Acceptance:** `PENDING` *(Stop Rule: dilarang memulai CP06 atau deploy sebelum Owner Approve Gate CP05)*.
 - **`NOT_RUN` (Jujur):** Linux runner E2E (tanpa Docker/Linux gratis lokal), benchmark laptop fisik Intel Core i3 8 GB, Firefox & iPhone Safari fisik, serta fitur CP06–CP15.
