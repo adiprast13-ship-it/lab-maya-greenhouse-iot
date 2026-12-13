@@ -307,22 +307,21 @@ async function run() {
 
     await page.click('#submit-s05-btn');
     assert.equal(await page.isVisible('#s05-error'), true);
-    await page.fill(
-      '#obs-notes-input',
-      'Saat sakelar manual OFF dan petugas pergi 4 jam, media Bed A menjadi kering. Saat pompa lupa dimatikan 45 menit, media terlalu basah.'
-    );
+    // Owner-approved zero-essay S05: verify ZERO <textarea> in S05 panel!
+    assert.equal(await page.locator('#panel-s05-report textarea').count(), 0);
+    for (const id of ['obs_manual_flow', 'obs_away_dry', 'obs_forgot_wet']) {
+      await page.locator(`#observation-checkboxes input[value="${id}"]`).check();
+    }
     const checkboxes = page.locator('#weakness-checkboxes input[type="checkbox"]');
     await checkboxes.nth(0).check();
     await checkboxes.nth(3).check();
-    await page.fill(
-      '#proposal-input',
-      'Perlu sensor kelembapan media, ESP32, dan driver pompa untuk menyiram otomatis sesuai ambang batas.'
-    );
+    for (const id of ['prop_sensor', 'prop_controller', 'prop_driver_pump']) {
+      await page.locator(`#proposal-checkboxes input[value="${id}"]`).check();
+    }
     await page.click('#submit-s05-btn');
     assert.equal(await page.isVisible('#s05-complete-box'), true);
     const scoreSummary = await page.textContent('#s05-score-summary');
-    assert.match(scoreSummary, /4\/4/);
-    assert.match(scoreSummary, /REVIEW_REQUIRED/);
+    assert.match(scoreSummary, /10\/10/);
     await page.screenshot({ path: path.join(screenshotsDir, 's05_problem_report.png') });
 
     // GHS-REV-002: Modal Focus Trap (Tab / Shift+Tab) & Focus Restoration (Escape + Backdrop)

@@ -477,6 +477,7 @@ export class GreenhouseScene {
     }
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height, false);
+    this.renderer.render(this.scene, this.camera);
   }
 
   _startLoop() {

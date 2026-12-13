@@ -54,11 +54,15 @@ async function completeM1AndM2ToS11(page, studentName = 'Siswa CP05 IoT') {
   await page.click('#btn-scenario-away');
   await page.click('#btn-scenario-forgot');
   await page.click('#goto-s05-btn');
-  await page.fill('#obs-notes-input', 'Media kering bila petugas pergi 4 jam dan jenuh bila pompa lupa mati.');
+  for (const id of ['obs_manual_flow', 'obs_away_dry', 'obs_forgot_wet']) {
+    await page.locator(`#observation-checkboxes input[value="${id}"]`).check();
+  }
   const checkboxes = page.locator('#weakness-checkboxes input[type="checkbox"]');
   await checkboxes.nth(0).check();
   await checkboxes.nth(3).check();
-  await page.fill('#proposal-input', 'Pasang sensor kapasitif, ESP32, MOSFET, dan telemetry MQTT lokal.');
+  for (const id of ['prop_sensor', 'prop_controller', 'prop_driver_pump']) {
+    await page.locator(`#proposal-checkboxes input[value="${id}"]`).check();
+  }
   await page.click('#submit-s05-btn');
 
   // Mission 2 (S06 -> S10)

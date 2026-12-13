@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' ws://127.0.0.1:*; object-src 'none'; base-uri 'self'"
+      content="default-src 'self'; script-src 'self' 'sha256-uJyBcrso2nZD1mgnMMVMF8WnzUXjOwMMMdkLjXPZgv4='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self' blob: data:; child-src 'self' blob:; connect-src 'self' ws://127.0.0.1:*; object-src 'none'; base-uri 'self'"
     />
     <title>Smart Greenhouse IoT — Lab Maya KKA Fase F</title>
     <link
@@ -168,7 +168,8 @@
                 <li data-step="M1" class="is-active">M1 Manual</li>
                 <li data-step="M2">M2 Hardware</li>
                 <li data-step="M3">M3 IoT</li>
-                <li data-step="M4" class="is-locked">M4–M6 🔒</li>
+                <li data-step="M4">M4 OOP</li>
+                <li data-step="M5" class="is-locked">M5–M6 🔒</li>
               </ol>
             </div>
             <h2 id="top-scene-title" class="top-title">S03 • Masuk Greenhouse (State 0 Konvensional)</h2>
@@ -250,6 +251,9 @@
 
             <!-- S12 / S13 Virtual MQTT Broker & Dashboard Builder Stage Overlay (UI-003) -->
             <div id="s12-s13-iot-stage-overlay" class="iot-stage-overlay" hidden></div>
+
+            <!-- S14 / S15 / S16 Algorithm Flowchart, OOP Composition & Coding Station Stage Overlay (CP06) -->
+            <div id="s14-s16-coding-stage-overlay" class="coding-stage-overlay" hidden></div>
 
             <div id="mode-badge" class="mode-badge" hidden></div>
           </div>
@@ -369,44 +373,40 @@
               </div>
             </div>
 
-            <!-- S05 Problem Identification Panel -->
+            <!-- S05 Problem Identification Panel (Zero-Essay Structured Selection, Owner Approved 2026-12-13) -->
             <div id="panel-s05-report" class="panel-block" hidden>
               <span class="eyebrow">MISI 1 • S05 IDENTIFIKASI MASALAH</span>
               <h3 id="s05-heading" tabindex="-1">Problem Identification Report</h3>
               <form id="problem-form" class="problem-form" novalidate>
-                <label for="obs-notes-input" class="field-label">1. Catatan Observasi Praktik Manual (Review Guru)</label>
-                <textarea
-                  id="obs-notes-input"
-                  rows="2"
-                  class="text-input"
-                  placeholder="Tuliskan apa yang terjadi pada media saat pompa menyala, saat petugas pergi, dan saat lupa dimatikan..."
-                ></textarea>
+                <fieldset class="weakness-fieldset">
+                  <legend class="field-label">1. Pilih 3 Hasil Observasi Nyata dari Praktik Manual</legend>
+                  <div id="observation-checkboxes" class="weakness-list"></div>
+                </fieldset>
 
                 <fieldset class="weakness-fieldset">
                   <legend class="field-label">2. Pilih Minimal 2 Kelemahan Sistem Manual</legend>
                   <div id="weakness-checkboxes" class="weakness-list"></div>
                 </fieldset>
 
-                <label for="proposal-input" class="field-label">3. Usulan Kebutuhan Otomatisasi (Review Guru)</label>
-                <textarea
-                  id="proposal-input"
-                  rows="2"
-                  class="text-input"
-                  placeholder="Komponen atau mekanisme apa yang dibutuhkan agar penyiraman tidak bergantung pada kehadiran petugas?"
-                ></textarea>
+                <fieldset class="weakness-fieldset">
+                  <legend class="field-label">3. Pilih 3 Kebutuhan Otomatisasi yang Tepat</legend>
+                  <div id="proposal-checkboxes" class="weakness-list"></div>
+                </fieldset>
 
                 <p id="s05-error" class="error-banner" role="alert" hidden></p>
-                <button type="submit" id="submit-s05-btn" class="btn-primary full-width">
-                  Simpan Problem Identification Report
-                </button>
+                <div class="panel-sticky-footer">
+                  <button type="submit" id="submit-s05-btn" class="btn-primary full-width">
+                    Verifikasi &amp; Simpan Problem Identification Report
+                  </button>
+                </div>
               </form>
 
               <div id="s05-complete-box" class="complete-box" hidden aria-live="polite">
-                <h4>✓ Misi 1 (CP03) Selesai!</h4>
+                <h4>✓ Misi 1 Selesai!</h4>
                 <p id="s05-score-summary"></p>
                 <p class="muted-copy">
-                  Catatan observasi &amp; analisis ditandai <strong>REVIEW_REQUIRED</strong> (dipisah dari skor praktik otomatis).
-                  Tahap berikutnya adalah <strong>Misi 2 — Design &amp; Build (CP04)</strong>.
+                  Hasil praktik manual, observasi, analisis kelemahan, dan kebutuhan otomatisasi telah terverifikasi otomatis.
+                  Tahap berikutnya adalah <strong>Misi 2 — Design &amp; Build</strong>.
                 </p>
                 <button type="button" id="goto-s06-btn" class="btn-primary full-width">
                   Lanjut ke Misi 2: Design &amp; Build (S06)
@@ -737,10 +737,145 @@
                 <p id="s13-score-summary"></p>
                 <p class="muted-copy">
                   Sistem kini berada di <strong>World State 2 (Connected)</strong> dengan dashboard monitoring berbasis broker MQTT virtual.
-                  Pompa masih manual virtual — tahap berikutnya adalah <strong>Misi 4 — Algoritma &amp; OOP (CP06)</strong>.
+                  Tahap berikutnya adalah <strong>Misi 4 — Algoritma, OOP &amp; Otomatisasi (CP06)</strong>.
                 </p>
+                <button type="button" id="goto-s14-btn" class="btn-primary full-width">
+                  Lanjut ke Misi 4: Algoritma &amp; Flowchart (S14)
+                </button>
                 <button type="button" id="open-journal-from-s13" class="btn-secondary full-width">
                   Lihat IoT Report di Jurnal
+                </button>
+              </div>
+            </div>
+
+            <!-- S14 Algorithm Design Panel (Flowchart Builder, 6 Poin) -->
+            <div id="panel-s14-algorithm" class="panel-block" hidden>
+              <span class="eyebrow">MISI 4 • S14 ALGORITHM DESIGN (6 POIN)</span>
+              <h3 id="s14-heading" tabindex="-1">Susun Flowchart Histeresis</h3>
+              <p class="panel-copy">
+                Atur seluruh 6 blok logika pengendali (<strong>&lt; 35% ON</strong>, <strong>&gt; 45% OFF</strong>,
+                <strong>[35%–45%] inklusif HOLD</strong>, sensor invalid <strong>OFF</strong>), lalu uji pada simulator dan vektor batas.
+              </p>
+              <div id="s14-slot-controls" class="cp06-form-list"></div>
+              <p id="s14-feedback" class="error-banner" role="alert" hidden></p>
+              <div class="panel-sticky-footer">
+                <button type="button" id="btn-validate-s14" class="btn-secondary full-width">
+                  Uji Flowchart (10 Vektor Batas &amp; Histeresis)
+                </button>
+                <button type="button" id="goto-s15-btn" class="btn-primary full-width" disabled>
+                  Lanjut ke OOP Learning (S15)
+                </button>
+              </div>
+            </div>
+
+            <!-- S15 OOP Learning Panel (4 Poin Pemetaan) -->
+            <div id="panel-s15-oop" class="panel-block" hidden>
+              <span class="eyebrow">MISI 4 • S15 OOP LEARNING (4 POIN)</span>
+              <h3 id="s15-heading" tabindex="-1">Pemetaan Class, Object, Property &amp; Method</h3>
+              <p class="panel-copy">
+                Klik 3 kartu perangkat OOP di panggung kiri untuk meninjau konstruktor, property, dan method, lalu lengkapi 6 pemetaan berikut.
+              </p>
+              <div id="s15-mapping-controls" class="cp06-form-list"></div>
+              <p id="s15-feedback" class="error-banner" role="alert" hidden></p>
+              <div class="panel-sticky-footer">
+                <button type="button" id="btn-validate-s15" class="btn-secondary full-width">
+                  Verifikasi Pemetaan OOP
+                </button>
+                <button type="button" id="goto-s16-btn" class="btn-primary full-width" disabled>
+                  Lanjut ke Coding Station (S16)
+                </button>
+              </div>
+            </div>
+
+            <!-- S16 Coding Station Panel (Test Runner T01-T10) -->
+            <div id="panel-s16-coding" class="panel-block" hidden>
+              <span class="eyebrow">MISI 4 • S16 TEST RUNNER T01–T10 (16 POIN)</span>
+              <h3 id="s16-heading" tabindex="-1">Hasil Uji Sandbox Terisolasi</h3>
+              <p id="s16-test-summary" class="panel-copy">
+                Lengkapi <code>IrrigationController.evaluate()</code> di editor kiri lalu tekan <strong>Run &amp; Uji T01–T10</strong>.
+              </p>
+              <div id="s16-test-runner-list" class="test-runner-list" aria-live="polite"></div>
+              <div class="panel-sticky-footer">
+                <button type="button" id="goto-s17-btn" class="btn-primary full-width" disabled>
+                  Lanjut ke Integrasi Mode AUTO (S17)
+                </button>
+              </div>
+            </div>
+
+            <!-- S17 System Integration Panel (Live Student OOP AUTO -> World State 3) -->
+            <div id="panel-s17-integration" class="panel-block" hidden>
+              <span class="eyebrow">MISI 4 • S17 SYSTEM INTEGRATION (WORLD STATE 3)</span>
+              <h3 id="s17-heading" tabindex="-1">Kendali Otomatis Program Siswa</h3>
+              <p class="panel-copy">
+                Pompa Bed A dikendalikan langsung oleh program <code>IrrigationController</code> milikmu di sandbox terisolasi.
+                Batas keselamatan fisik (tangki kosong / wiring) tetap terpisah di engine.
+              </p>
+
+              <div class="s17-telemetry-grid" aria-live="polite">
+                <div class="s17-metric">
+                  <span>Mode Kendali</span>
+                  <strong id="s17-controller-mode">NONAKTIF (MANUAL)</strong>
+                </div>
+                <div class="s17-metric">
+                  <span>Ambang Aktif Kodemu</span>
+                  <strong id="s17-thresholds">—</strong>
+                </div>
+                <div class="s17-metric">
+                  <span>Kelembapan Bed A</span>
+                  <strong id="s17-moisture-pct">—</strong>
+                </div>
+                <div class="s17-metric">
+                  <span>Tangki &amp; Aliran</span>
+                  <strong id="s17-tank-pct">—</strong>
+                </div>
+                <div class="s17-metric">
+                  <span>Status Pompa (Kode)</span>
+                  <strong id="s17-pump-status">OFF</strong>
+                </div>
+                <div class="s17-metric">
+                  <span>Keputusan Terakhir</span>
+                  <strong id="s17-last-decision">Belum dievaluasi</strong>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <span class="group-title">1. Aktivasi &amp; Simulasi Otomatisasi</span>
+                <button type="button" id="btn-s17-toggle-auto" class="btn-primary full-width">
+                  Aktifkan Mode AUTO (Program Siswa)
+                </button>
+                <div class="btn-row-2">
+                  <button type="button" id="btn-s17-prep-dry" class="pill-btn">Siapkan Media Kering</button>
+                  <button type="button" id="btn-s17-eval-tick" class="pill-btn" disabled>Evaluasi 1 Siklus</button>
+                </div>
+                <div class="btn-row-2">
+                  <button type="button" id="btn-s17-step-auto" class="pill-btn" disabled>Siram (+10m &amp; Eval)</button>
+                  <button type="button" id="btn-s17-edit-code" class="pill-btn">← Ubah Kode S16</button>
+                </div>
+              </div>
+
+              <p id="s17-feedback" class="error-banner" role="alert" hidden></p>
+
+              <div class="checklist-box" aria-label="Syarat lulus Misi 4">
+                <div class="check-item" id="chk-m4-auto">☐ Mode AUTO aktif (World State 3 — Automated)</div>
+                <div class="check-item" id="chk-m4-on">☐ Program siswa terbukti menyalakan pompa (ON) saat kering</div>
+                <div class="check-item" id="chk-m4-off">☐ Program siswa terbukti mematikan pompa (OFF) di atas ambang atas</div>
+              </div>
+
+              <div class="panel-sticky-footer">
+                <button type="button" id="btn-complete-m4" class="btn-primary full-width" disabled>
+                  Simpan Automation Report (Misi 4)
+                </button>
+              </div>
+
+              <div id="s17-complete-box" class="complete-box" hidden aria-live="polite">
+                <h4>✓ Misi 4 (CP06) Selesai!</h4>
+                <p id="s17-score-summary"></p>
+                <p class="muted-copy">
+                  Greenhouse kini berada di <strong>World State 3 (Automated)</strong> yang dikendalikan langsung oleh program OOP milikmu.
+                  Tahap berikutnya (<strong>Misi 5 — Fault &amp; Debugging</strong>) masih terkunci menunggu persetujuan Owner pada Gate CP06.
+                </p>
+                <button type="button" id="open-journal-from-s17" class="btn-secondary full-width">
+                  Lihat Automation Report di Jurnal
                 </button>
               </div>
             </div>

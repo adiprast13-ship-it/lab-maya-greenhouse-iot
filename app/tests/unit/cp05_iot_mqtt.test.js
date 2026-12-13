@@ -40,9 +40,9 @@ function completeM1AndM2ToPassed(store) {
   store.runScenarioForgotPumpOff();
   store.proceedToS05();
   store.submitProblemReport({
-    observationNotes: 'Media kering tanpa petugas dan jenuh bila pompa lupa dimatikan.',
+    selectedObservations: ['obs_manual_flow', 'obs_away_dry', 'obs_forgot_wet'],
     selectedWeaknesses: ['w_dependent_human', 'w_forgot_turn_off'],
-    automationProposal: 'Pasang sensor kapasitif, ESP32, driver MOSFET, dan MQTT monitoring.',
+    selectedProposals: ['prop_sensor', 'prop_controller', 'prop_driver_pump'],
   });
   store.proceedToS06();
   store.setIpoSlot('input', 'capacitive-sensor');

@@ -295,7 +295,7 @@ export const VOICE_OVER_CUES = Object.freeze({
     trigger: 'Masuk scene S05 Identifikasi Masalah',
     title: 'Identifikasi Masalah Manual',
     subtitle:
-      'Catat hasil observasimu, pilih minimal dua kelemahan pengairan manual, dan tulis usulan otomatisasi untuk melengkapi Problem Identification Report.',
+      'Pilih temuan observasimu, minimal dua kelemahan pengairan manual, dan kebutuhan otomatisasi yang tepat untuk melengkapi Problem Identification Report.',
     audioStatus: 'PENDING_OWNER_RECORDING',
   },
   S06: {
@@ -376,6 +376,46 @@ export const VOICE_OVER_CUES = Object.freeze({
     title: 'Misi 3 — Dashboard Builder',
     subtitle:
       'Tambahkan empat widget pada dashboard kosong, hubungkan ke broker melalui subscribe topic yang tepat, dan verifikasi data live masuk lewat MQTT.',
+    audioStatus: 'PENDING_OWNER_RECORDING',
+  },
+  S14: {
+    cueId: 'DUB-S14',
+    sceneId: 'S14',
+    category: AUDIO_CATEGORIES.INSTRUKSI_PRAKTIK,
+    trigger: 'Masuk scene S14 Algorithm Design (Flowchart Builder)',
+    title: 'Misi 4 — Perancangan Algoritma & Flowchart',
+    subtitle:
+      'Sistem yang terhubung belum tentu otomatis. Susun blok flowchart pengendali histeresis dan uji langsung pada nilai ambang 35% hingga 45%.',
+    audioStatus: 'PENDING_OWNER_RECORDING',
+  },
+  S15: {
+    cueId: 'DUB-S15',
+    sceneId: 'S15',
+    category: AUDIO_CATEGORIES.MATERI,
+    trigger: 'Masuk scene S15 OOP Learning',
+    title: 'Misi 4 — Pemrograman Berorientasi Objek (OOP)',
+    subtitle:
+      'Petakan perangkat virtual greenhouse menjadi tiga class nyata: SoilSensor, WaterPump, dan IrrigationController lengkap dengan property, method, dan constructor.',
+    audioStatus: 'PENDING_OWNER_RECORDING',
+  },
+  S16: {
+    cueId: 'DUB-S16',
+    sceneId: 'S16',
+    category: AUDIO_CATEGORIES.INSTRUKSI_PRAKTIK,
+    trigger: 'Masuk scene S16 Coding Station',
+    title: 'Misi 4 — Coding Station & Sandbox Test Runner',
+    subtitle:
+      'Lengkapi starter code IrrigationController.evaluate(), jalankan pada sandbox terisolasi, perbaiki error bila muncul, dan tuntaskan seluruh uji T01 hingga T10.',
+    audioStatus: 'PENDING_OWNER_RECORDING',
+  },
+  S17: {
+    cueId: 'DUB-S17',
+    sceneId: 'S17',
+    category: AUDIO_CATEGORIES.EVALUASI,
+    trigger: 'Masuk scene S17 System Integration (Mode AUTO)',
+    title: 'Misi 4 — Integrasi Sistem & Mode AUTO',
+    subtitle:
+      'Programmu kini mengendalikan mikrokontroler virtual Bed A. Aktifkan mode AUTO dan amati bagaimana logika kodemu menyalakan dan mematikan pompa secara nyata.',
     audioStatus: 'PENDING_OWNER_RECORDING',
   },
 });

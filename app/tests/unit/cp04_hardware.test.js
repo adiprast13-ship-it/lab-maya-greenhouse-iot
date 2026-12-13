@@ -35,9 +35,9 @@ function completeM1ToS05Submitted(store) {
   store.runScenarioForgotPumpOff();
   assert.equal(store.proceedToS05(), true);
   const rep = store.submitProblemReport({
-    observationNotes: 'Media mengering tanpa petugas dan jenuh air bila pompa lupa dimatikan.',
+    selectedObservations: ['obs_manual_flow', 'obs_away_dry', 'obs_forgot_wet'],
     selectedWeaknesses: ['w_dependent_human', 'w_forgot_turn_off'],
-    automationProposal: 'Pasang sensor kelembapan kapasitif, ESP32, dan driver MOSFET untuk pompa.',
+    selectedProposals: ['prop_sensor', 'prop_controller', 'prop_driver_pump'],
   });
   assert.equal(rep.ok, true);
 }

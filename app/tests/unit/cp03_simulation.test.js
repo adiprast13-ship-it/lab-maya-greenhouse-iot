@@ -239,21 +239,25 @@ test('REG-004 (GHS-SUP-001): Media inspection + student ON watering media change
   assert.ok(studentPumpEntries.every((e) => e.actor === ACTORS.STUDENT));
   assert.ok(scenarioEntries.every((e) => e.actor === ACTORS.SIMULATOR_SCENARIO));
 
-  // Invalid report rejected; valid report keeps 4/4 auto separated from 6 REVIEW_REQUIRED
+  // Invalid S05 selections rejected; valid zero-essay structured selections (Owner Approved) yield 10/10 auto score
   assert.equal(
-    store.submitProblemReport({ observationNotes: 'short', selectedWeaknesses: ['w_dependent_human'], automationProposal: 'short' }).ok,
+    store.submitProblemReport({
+      selectedObservations: ['obs_manual_flow', 'obs_auto_stop'],
+      selectedWeaknesses: ['w_dependent_human'],
+      selectedProposals: ['prop_sensor'],
+    }).ok,
     false
   );
   const okRes = store.submitProblemReport({
-    observationNotes: 'Saat petugas pergi 4 jam media kering, saat lupa mematikan pompa 45 menit media terlalu basah.',
+    selectedObservations: ['obs_manual_flow', 'obs_away_dry', 'obs_forgot_wet'],
     selectedWeaknesses: ['w_dependent_human', 'w_forgot_turn_off'],
-    automationProposal: 'Pasang sensor kelembapan media, ESP32, dan driver pompa untuk penyiraman otomatis.',
+    selectedProposals: ['prop_sensor', 'prop_controller', 'prop_driver_pump'],
   });
   assert.equal(okRes.ok, true);
-  assert.equal(store.state.assessment.autoScoreM1, 4);
-  assert.equal(store.state.assessment.autoMaxM1, 4);
-  assert.equal(store.state.assessment.reviewRequiredMaxM1, 6);
-  assert.equal(store.state.assessment.reviewStatus, 'REVIEW_REQUIRED');
+  assert.equal(store.state.assessment.autoScoreM1, 10);
+  assert.equal(store.state.assessment.autoMaxM1, 10);
+  assert.equal(store.state.assessment.reviewRequiredMaxM1, 0);
+  assert.equal(store.state.missions.M1.status, 'PASSED');
   assert.equal(store.state.missions.M2.status, 'AVAILABLE');
 });
 
@@ -452,7 +456,7 @@ test('GHS-SUP-003: Strict snapshot validation rejects invalid booleans, inconsis
   // 5. Forged report status / forged score / forged State 0 hardware
   const forgedReport = structuredClone(validSnap);
   forgedReport.missions.M1.reportSubmitted = true;
-  forgedReport.missions.M1.observationNotes = 'too short';
+  forgedReport.missions.M1.selectedObservations = ['obs_auto_stop'];
   assert.equal(validateSnapshotSchema(forgedReport).ok, false);
 
   const forgedScore = structuredClone(validSnap);

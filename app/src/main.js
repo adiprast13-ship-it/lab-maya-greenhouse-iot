@@ -1,11 +1,16 @@
 import {
   ACTORS,
+  AUTOMATION_PROPOSAL_OPTIONS,
   CANONICAL_TELEMETRY_TOPIC,
+  CODING_HINTS,
   DASHBOARD_WIDGET_CATALOG,
+  FLOWCHART_SLOTS,
   INSTALLATION_ZONES,
   IPO_CARDS,
   IPO_SLOTS,
+  MANUAL_OBSERVATION_OPTIONS,
   MANUAL_WEAKNESS_OPTIONS,
+  OOP_MAPPING_ITEMS,
   REQUIRED_COMPONENT_IDS,
   S03_PHASES,
   SCENES,
@@ -34,6 +39,14 @@ import {
 } from './core/learning/materiCatalog.js';
 import { getActiveVoiceOverCue } from './core/audio/voiceOverCatalog.js';
 import { createHardwareIconSvg } from './ui/componentIcons.js';
+import { createBrowserSandboxRunner } from './core/coding/studentSandbox.js';
+import { evaluateStudentCodeTick, runStudentTestSuite } from './core/coding/testRunner.js';
+import {
+  createS16CodingStageController,
+  renderS14FlowchartStage,
+  renderS15OopStage,
+  renderS16TestRunnerList,
+} from './ui/codingStation.js';
 
 const mediaReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const store = createGreenhouseStore({
@@ -42,6 +55,7 @@ const store = createGreenhouseStore({
   muted: true,
 });
 const audio = new AudioManager();
+const sandboxRunner = createBrowserSandboxRunner();
 
 const el = (id) => document.getElementById(id);
 const appEl = el('app');
@@ -128,9 +142,9 @@ const btnScenarioForgot = el('btn-scenario-forgot');
 const s04Feedback = el('s04-feedback');
 const gotoS05Btn = el('goto-s05-btn');
 const problemForm = el('problem-form');
-const obsNotesInput = el('obs-notes-input');
+const observationContainer = el('observation-checkboxes');
 const weaknessContainer = el('weakness-checkboxes');
-const proposalInput = el('proposal-input');
+const proposalContainer = el('proposal-checkboxes');
 const s05Error = el('s05-error');
 const s05CompleteBox = el('s05-complete-box');
 const s05ScoreSummary = el('s05-score-summary');
@@ -169,6 +183,40 @@ const panelS07Workshop = el('panel-s07-workshop');
 const panelS08Install = el('panel-s08-install');
 const panelS09Wiring = el('panel-s09-wiring');
 const panelS10Testing = el('panel-s10-testing');
+// CP06 Misi 4 DOM elements (S14 - S17)
+const s14S16CodingStageOverlay = el('s14-s16-coding-stage-overlay');
+const gotoS14Btn = el('goto-s14-btn');
+const panelS14Algorithm = el('panel-s14-algorithm');
+const s14SlotControls = el('s14-slot-controls');
+const s14Feedback = el('s14-feedback');
+const btnValidateS14 = el('btn-validate-s14');
+const gotoS15Btn = el('goto-s15-btn');
+const panelS15Oop = el('panel-s15-oop');
+const s15MappingControls = el('s15-mapping-controls');
+const s15Feedback = el('s15-feedback');
+const btnValidateS15 = el('btn-validate-s15');
+const gotoS16Btn = el('goto-s16-btn');
+const panelS16Coding = el('panel-s16-coding');
+const s16TestSummary = el('s16-test-summary');
+const s16TestRunnerList = el('s16-test-runner-list');
+const gotoS17Btn = el('goto-s17-btn');
+const panelS17Integration = el('panel-s17-integration');
+const s17ControllerMode = el('s17-controller-mode');
+const s17Thresholds = el('s17-thresholds');
+const s17MoisturePct = el('s17-moisture-pct');
+const s17TankPct = el('s17-tank-pct');
+const s17PumpStatus = el('s17-pump-status');
+const s17LastDecision = el('s17-last-decision');
+const btnS17ToggleAuto = el('btn-s17-toggle-auto');
+const btnS17PrepDry = el('btn-s17-prep-dry');
+const btnS17EvalTick = el('btn-s17-eval-tick');
+const btnS17StepAuto = el('btn-s17-step-auto');
+const btnS17EditCode = el('btn-s17-edit-code');
+const s17Feedback = el('s17-feedback');
+const btnCompleteM4 = el('btn-complete-m4');
+const s17CompleteBox = el('s17-complete-box');
+const s17ScoreSummary = el('s17-score-summary');
+const openJournalFromS17 = el('open-journal-from-s17');
 const s06CardBank = el('s06-card-bank');
 const s06Feedback = el('s06-feedback');
 const btnValidateS06 = el('btn-validate-s06');
@@ -243,6 +291,12 @@ const openJournalFromS13 = el('open-journal-from-s13');
 let activeIpoSlot = 'input';
 let selectedInstallComponent = 'sensor';
 let selectedWiringTerminal = null;
+let s14SimInput = { moisture: 40, sensorValid: true, prevPumpOn: false };
+let s15SelectedClassId = 'IrrigationController';
+let s16Running = false;
+let s16IdeController = null;
+let s16StageMounted = false;
+let s17RunningTick = false;
 
 const ZONE_DESCRIPTIONS = {
   bedA: 'Bed A berisi 3 rambatan melon dengan media tanam konvensional. Belum terpasang sensor kelembapan digital — petugas hanya dapat menilai secara visual.',
@@ -301,20 +355,26 @@ function setBackgroundInert(isInert) {
   });
 }
 
-function buildWeaknessCheckboxes() {
-  if (weaknessContainer.childElementCount > 0) return;
-  MANUAL_WEAKNESS_OPTIONS.forEach((opt) => {
+function buildChecklistInto(container, name, options) {
+  if (!container || container.childElementCount > 0) return;
+  options.forEach((opt) => {
     const label = document.createElement('label');
     label.className = 'weakness-label';
     const cb = document.createElement('input');
     cb.type = 'checkbox';
-    cb.name = 'weakness';
+    cb.name = name;
     cb.value = opt.id;
     const span = document.createElement('span');
     span.textContent = opt.label;
     label.append(cb, span);
-    weaknessContainer.appendChild(label);
+    container.appendChild(label);
   });
+}
+
+function buildS05Checklists() {
+  buildChecklistInto(observationContainer, 'observation', MANUAL_OBSERVATION_OPTIONS);
+  buildChecklistInto(weaknessContainer, 'weakness', MANUAL_WEAKNESS_OPTIONS);
+  buildChecklistInto(proposalContainer, 'proposal', AUTOMATION_PROPOSAL_OPTIONS);
 }
 
 function persistProgress() {
@@ -584,20 +644,22 @@ function renderS02MateriDeck(s) {
     : `Buka seluruh ${MATERI_PAGE_COUNT} slide (${visitedSet.size}/${MATERI_PAGE_COUNT}) untuk mengaktifkan tombol praktik.`;
 }
 
-function renderWorkspaceStepperAndVo(s, isM2Scene, isM3Scene) {
+function renderWorkspaceStepperAndVo(s, isM2Scene, isM3Scene, isM4Scene) {
   const cue = getActiveVoiceOverCue(s);
   appEl.dataset.voCueId = cue.cueId;
 
   const stepM1 = learningStepper.querySelector('[data-step="M1"]');
   const stepM2 = learningStepper.querySelector('[data-step="M2"]');
   const stepM3 = learningStepper.querySelector('[data-step="M3"]');
+  const stepM4 = learningStepper.querySelector('[data-step="M4"]');
 
   const m1Done = s.missions.M1.reportSubmitted;
   const m2Done = s.missions.M2.status === 'PASSED';
   const m3Done = s.missions.M3.status === 'PASSED';
+  const m4Done = s.missions.M4.status === 'PASSED';
 
   if (stepM1) {
-    stepM1.className = !isM2Scene && !isM3Scene ? 'is-active' : m1Done ? 'is-done' : '';
+    stepM1.className = !isM2Scene && !isM3Scene && !isM4Scene ? 'is-active' : m1Done ? 'is-done' : '';
     stepM1.textContent = m1Done ? '✓ M1 Manual' : 'M1 Manual';
   }
   if (stepM2) {
@@ -607,6 +669,10 @@ function renderWorkspaceStepperAndVo(s, isM2Scene, isM3Scene) {
   if (stepM3) {
     stepM3.className = isM3Scene ? 'is-active' : m3Done ? 'is-done' : s.missions.M3.status === 'LOCKED' ? 'is-locked' : '';
     stepM3.textContent = m3Done ? '✓ M3 IoT' : 'M3 IoT';
+  }
+  if (stepM4) {
+    stepM4.className = isM4Scene ? 'is-active' : m4Done ? 'is-done' : s.missions.M4.status === 'LOCKED' ? 'is-locked' : '';
+    stepM4.textContent = m4Done ? '✓ M4 OOP' : 'M4 OOP';
   }
 
   voSubtitleBar.hidden = !s.learning.subtitleVisible;
@@ -654,13 +720,26 @@ function showMapModal() {
 }
 
 function showJournalModal() {
-  const { studentIdentity, entries, problemReport, hardwareReport, iotReport } = store.state.journal;
+  const { studentIdentity, entries, problemReport, hardwareReport, iotReport, automationReport } = store.state.journal;
   const frag = document.createDocumentFragment();
   const actorLabels = {
     [ACTORS.STUDENT]: 'Siswa',
     [ACTORS.SIMULATOR_SCENARIO]: 'Skenario',
     [ACTORS.SYSTEM]: 'Sistem',
   };
+
+  if (automationReport) {
+    const autoBox = createEl('div', { className: 'complete-box', attrs: { style: 'margin-bottom:10px' } }, [
+      createEl('strong', { text: 'Automation & OOP Report (Misi 4 • CP06 — World State 3)' }),
+      document.createElement('br'),
+      `Skor Otomatis Misi 4: ${automationReport.autoScoreM4} • Uji T01–T10: ${automationReport.testsPassed} (Revisi #${automationReport.codeRevision}) • Mode: ${automationReport.controllerMode}`,
+      document.createElement('br'),
+      `Evaluasi Program Siswa: ${automationReport.autoEvaluationsCount} siklus (ON: ${automationReport.autoObservedPumpOn ? 'Ya' : 'Belum'}, OFF: ${automationReport.autoObservedPumpOffAfterOn ? 'Ya' : 'Belum'})`,
+      document.createElement('br'),
+      createEl('em', { text: automationReport.simulationBoundaryNotice }),
+    ]);
+    frag.appendChild(autoBox);
+  }
 
   if (iotReport) {
     const iotBox = createEl('div', { className: 'complete-box', attrs: { style: 'margin-bottom:10px' } }, [
@@ -692,8 +771,7 @@ function showJournalModal() {
     const box = createEl('div', { className: 'complete-box', attrs: { style: 'margin-bottom:10px' } }, [
       createEl('strong', { text: `Problem Identification Report (Percobaan #${problemReport.attemptId || 1})` }),
       document.createElement('br'),
-      `Skor Praktik Otomatis: ${problemReport.autoPracticeScore} • Jawaban Terbuka (${problemReport.openAnswerPointsPendingTeacherReview} poin): `,
-      createEl('strong', { text: 'REVIEW_REQUIRED' }),
+      `Skor Otomatis Misi 1: ${problemReport.autoScoreM1} • Observasi: ${(problemReport.selectedObservations || []).length} • Kelemahan: ${(problemReport.selectedWeaknesses || []).length} • Kebutuhan Otomatisasi: ${(problemReport.selectedProposals || []).length}`,
       document.createElement('br'),
       createEl('em', { text: problemReport.simulationBoundaryNotice }),
     ]);
@@ -738,16 +816,19 @@ function showResetConfirmModal() {
       className: 'btn-primary',
       onClick: () => {
         cancelTimers();
+        sandboxRunner.destroy();
         clearLocalSession();
         audio.setMuted(true);
         audio.toggleBgm(false);
         store.resetFullSession();
         studentNameInput.value = '';
-        obsNotesInput.value = '';
-        proposalInput.value = '';
-        weaknessContainer.querySelectorAll('input[type="checkbox"]').forEach((c) => {
-          c.checked = false;
+        [observationContainer, weaknessContainer, proposalContainer].forEach((box) => {
+          box?.querySelectorAll('input[type="checkbox"]').forEach((c) => {
+            c.checked = false;
+          });
         });
+        s16IdeController = null;
+        s16StageMounted = false;
         closeModal({ restoreFocus: false });
         render();
         openLabBtn.focus();
@@ -857,11 +938,14 @@ function render() {
   appEl.dataset.autoScoreM1 = String(s.assessment.autoScoreM1);
   appEl.dataset.autoScoreM2 = String(s.assessment.autoScoreM2);
   appEl.dataset.autoScoreM3 = String(s.assessment.autoScoreM3);
+  appEl.dataset.autoScoreM4 = String(s.assessment.autoScoreM4);
+  appEl.dataset.controllerMode = String(s.controller.mode);
   appEl.dataset.wiringValid = String(s.wiring.valid);
   appEl.dataset.calibrationValid = String(s.calibration.valid);
   appEl.dataset.m2Status = String(s.missions.M2.status);
   appEl.dataset.m3Status = String(s.missions.M3.status);
   appEl.dataset.m4Status = String(s.missions.M4.status);
+  appEl.dataset.m5Status = String(s.missions.M5.status);
   appEl.dataset.brokerConnected = String(s.broker.connected);
   appEl.dataset.publishedCount = String(s.telemetry.publishedCount);
   appEl.dataset.dashReceivedCount = String(s.dashboard.receivedCount);
@@ -880,8 +964,18 @@ function render() {
     s.sceneId === SCENES.S09 ||
     s.sceneId === SCENES.S10;
   const isM3Scene = s.sceneId === SCENES.S11 || s.sceneId === SCENES.S12 || s.sceneId === SCENES.S13;
+  const isM4Scene =
+    s.sceneId === SCENES.S14 ||
+    s.sceneId === SCENES.S15 ||
+    s.sceneId === SCENES.S16 ||
+    s.sceneId === SCENES.S17;
   const inWorkspace =
-    s.sceneId === SCENES.S03 || s.sceneId === SCENES.S04 || s.sceneId === SCENES.S05 || isM2Scene || isM3Scene;
+    s.sceneId === SCENES.S03 ||
+    s.sceneId === SCENES.S04 ||
+    s.sceneId === SCENES.S05 ||
+    isM2Scene ||
+    isM3Scene ||
+    isM4Scene;
   screenWorkspace.hidden = !inWorkspace;
 
   if (s.sceneId === SCENES.S00) {
@@ -901,7 +995,7 @@ function render() {
     return;
   }
 
-  renderWorkspaceStepperAndVo(s, isM2Scene, isM3Scene);
+  renderWorkspaceStepperAndVo(s, isM2Scene, isM3Scene, isM4Scene);
 
   // Top bar
   const titles = {
@@ -919,14 +1013,20 @@ function render() {
     S11: 'S11 • Network Configuration (Perangkat & Broker Virtual)',
     S12: 'S12 • MQTT Communication (Publish, Subscribe & Salah Topik)',
     S13: 'S13 • Dashboard Builder (Monitoring Berbasis Broker MQTT)',
+    S14: 'S14 • Algorithm Design (Flowchart Builder & Uji Histeresis)',
+    S15: 'S15 • OOP Learning (SoilSensor, WaterPump, IrrigationController)',
+    S16: 'S16 • Coding Station (Sandbox Terisolasi & Uji T01–T10)',
+    S17: 'S17 • System Integration (Mode AUTO Program Siswa — State 3)',
   };
   topSceneTitle.textContent = titles[s.sceneId] || 'Smart Greenhouse IoT';
   metaStudent.textContent = `Siswa: ${s.journal.studentIdentity || '-'}`;
-  metaMission.textContent = isM3Scene
-    ? `Misi 3 • Skor Otomatis: ${s.assessment.autoScoreM3}/${s.assessment.autoMaxM3}`
-    : isM2Scene
-      ? `Misi 2 • Skor Otomatis: ${s.assessment.autoScoreM2}/${s.assessment.autoMaxM2}`
-      : `Misi 1 • Skor Otomatis: ${s.assessment.autoScoreM1}/${s.assessment.autoMaxM1}`;
+  metaMission.textContent = isM4Scene
+    ? `Misi 4 • Skor Otomatis: ${s.assessment.autoScoreM4}/${s.assessment.autoMaxM4}`
+    : isM3Scene
+      ? `Misi 3 • Skor Otomatis: ${s.assessment.autoScoreM3}/${s.assessment.autoMaxM3}`
+      : isM2Scene
+        ? `Misi 2 • Skor Otomatis: ${s.assessment.autoScoreM2}/${s.assessment.autoMaxM2}`
+        : `Misi 1 • Skor Otomatis: ${s.assessment.autoScoreM1}/${s.assessment.autoMaxM1}`;
   metaClock.hidden = s.sceneId === SCENES.S03;
   metaClock.textContent = s.clock.label;
 
@@ -944,6 +1044,12 @@ function render() {
   s03HotspotOverlay.hidden = !(s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.EXPLORE);
   s09WiringStageOverlay.hidden = s.sceneId !== SCENES.S09;
   s12S13IoTStageOverlay.hidden = !(s.sceneId === SCENES.S12 || s.sceneId === SCENES.S13);
+  const showCodingOverlay = s.sceneId === SCENES.S14 || s.sceneId === SCENES.S15 || s.sceneId === SCENES.S16;
+  s14S16CodingStageOverlay.hidden = !showCodingOverlay;
+  if (!showCodingOverlay) {
+    s16StageMounted = false;
+    s16IdeController = null;
+  }
   webglMount.hidden = s.renderMode !== '3d';
   fallback2DLayer.hidden = s.renderMode !== '2d';
 
@@ -1004,7 +1110,8 @@ function render() {
     s.sceneId === SCENES.S04 ||
     s.sceneId === SCENES.S05 ||
     isM2Scene ||
-    isM3Scene;
+    isM3Scene ||
+    isM4Scene;
   rightPanel.hidden = !showRight;
   workspaceBody.classList.toggle('has-right-panel', showRight);
   panelS03Explore.hidden = !(s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.EXPLORE);
@@ -1018,6 +1125,10 @@ function render() {
   panelS11Network.hidden = s.sceneId !== SCENES.S11;
   panelS12Mqtt.hidden = s.sceneId !== SCENES.S12;
   panelS13Dashboard.hidden = s.sceneId !== SCENES.S13;
+  panelS14Algorithm.hidden = s.sceneId !== SCENES.S14;
+  panelS15Oop.hidden = s.sceneId !== SCENES.S15;
+  panelS16Coding.hidden = s.sceneId !== SCENES.S16;
+  panelS17Integration.hidden = s.sceneId !== SCENES.S17;
 
   // Render S03 Explore zone states
   if (s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.EXPLORE) {
@@ -1065,13 +1176,13 @@ function render() {
     gotoS05Btn.disabled = !v.readyForS05;
   }
 
-  // Render S05 Problem Identification
+  // Render S05 Problem Identification (Zero-Essay Structured Selection, Owner Approved)
   if (s.sceneId === SCENES.S05) {
-    buildWeaknessCheckboxes();
+    buildS05Checklists();
     const submitted = s.missions.M1.reportSubmitted;
     s05CompleteBox.hidden = !submitted;
     if (submitted && s.journal.problemReport) {
-      s05ScoreSummary.textContent = `Skor Praktik Otomatis: ${s.journal.problemReport.autoPracticeScore} • Catatan Observasi & Analisis (${s.journal.problemReport.openAnswerPointsPendingTeacherReview} poin): REVIEW_REQUIRED.`;
+      s05ScoreSummary.textContent = `Skor Otomatis Misi 1: ${s.journal.problemReport.autoScoreM1} (4 praktik manual + 3 observasi + 3 analisis & kebutuhan otomatisasi).`;
     }
   }
 
@@ -1090,6 +1201,12 @@ function render() {
     renderIoTStageOverlay(s12S13IoTStageOverlay, s);
   }
 
+  // Render S14 - S17 (CP06 Misi 4 Algorithm, OOP, Coding Station & Live AUTO)
+  if (s.sceneId === SCENES.S14) renderS14Scene(s);
+  if (s.sceneId === SCENES.S15) renderS15Scene(s);
+  if (s.sceneId === SCENES.S16) renderS16Scene(s);
+  if (s.sceneId === SCENES.S17) renderS17Scene(s);
+
   // Sync 3D Scene strictly from Single Source of Truth
   if (scene3d) {
     scene3d.setReducedMotion(s.reducedMotion);
@@ -1098,7 +1215,7 @@ function render() {
         ? s.s03Phase
         : s.sceneId === SCENES.S04
           ? 'MANUAL_SIM'
-          : s.sceneId === SCENES.S08 || s.sceneId === SCENES.S10
+          : s.sceneId === SCENES.S08 || s.sceneId === SCENES.S10 || s.sceneId === SCENES.S17
             ? 'HARDWARE_VIEW'
             : 'EXPLORE';
     if (scene3d.stageMode !== desiredMode) {
@@ -1253,8 +1370,6 @@ resumeSessionBtn.addEventListener('click', () => {
     return;
   }
   studentNameInput.value = store.state.journal.studentIdentity || '';
-  obsNotesInput.value = store.state.missions.M1.observationNotes || '';
-  proposalInput.value = store.state.missions.M1.automationProposal || '';
   s11DeviceIdInput.value = store.state.network.deviceId || '';
   s11NetworkSelect.value = store.state.network.networkName || '';
   s11BrokerUrlInput.value = store.state.network.brokerUrl || '';
@@ -1263,10 +1378,18 @@ resumeSessionBtn.addEventListener('click', () => {
   s12SubTopicInput.value = store.state.telemetry.monitorSubTopic || '';
   s13DashBrokerInput.value = store.state.dashboard.brokerUrl || '';
   s13DashSubTopicInput.value = store.state.dashboard.subscribedTopic || '';
-  buildWeaknessCheckboxes();
-  const sel = new Set(store.state.missions.M1.selectedWeaknesses || []);
+  buildS05Checklists();
+  const selObs = new Set(store.state.missions.M1.selectedObservations || []);
+  observationContainer.querySelectorAll('input[type="checkbox"]').forEach((c) => {
+    c.checked = selObs.has(c.value);
+  });
+  const selWeak = new Set(store.state.missions.M1.selectedWeaknesses || []);
   weaknessContainer.querySelectorAll('input[type="checkbox"]').forEach((c) => {
-    c.checked = sel.has(c.value);
+    c.checked = selWeak.has(c.value);
+  });
+  const selProp = new Set(store.state.missions.M1.selectedProposals || []);
+  proposalContainer.querySelectorAll('input[type="checkbox"]').forEach((c) => {
+    c.checked = selProp.has(c.value);
   });
   render();
   if (store.state.sceneId !== SCENES.S00 && store.state.sceneId !== SCENES.S01 && store.state.sceneId !== SCENES.S02) {
@@ -1464,19 +1587,22 @@ gotoS05Btn.addEventListener('click', () => {
 
 problemForm.addEventListener('submit', (ev) => {
   ev.preventDefault();
-  const checked = Array.from(weaknessContainer.querySelectorAll('input[type="checkbox"]:checked')).map((c) => c.value);
+  const checkedObs = Array.from(observationContainer.querySelectorAll('input[type="checkbox"]:checked')).map((c) => c.value);
+  const checkedWeak = Array.from(weaknessContainer.querySelectorAll('input[type="checkbox"]:checked')).map((c) => c.value);
+  const checkedProp = Array.from(proposalContainer.querySelectorAll('input[type="checkbox"]:checked')).map((c) => c.value);
   const res = store.submitProblemReport({
-    observationNotes: obsNotesInput.value,
-    selectedWeaknesses: checked,
-    automationProposal: proposalInput.value,
+    selectedObservations: checkedObs,
+    selectedWeaknesses: checkedWeak,
+    selectedProposals: checkedProp,
   });
   if (!res.ok) {
     s05Error.hidden = false;
     s05Error.textContent = res.reason;
+    audio.playChime('error');
     return;
   }
   s05Error.hidden = true;
-  audio.playClick();
+  audio.playChime('complete');
   render();
 });
 
@@ -2084,7 +2210,252 @@ function renderS13Panel(s) {
   if (s.missions.M3.reportGenerated && s.journal.iotReport) {
     s13ScoreSummary.textContent = `Skor Otomatis Misi 3: ${s.journal.iotReport.autoScoreM3} • Total Otomatis M1–M3: ${
       s.assessment.autoScoreM1 + s.assessment.autoScoreM2 + s.assessment.autoScoreM3
-    }/39 (+6 poin M1 REVIEW_REQUIRED) • Misi 4 (CP06): AVAILABLE.`;
+    }/45 • Misi 4 (Algoritma & OOP): TERBUKA.`;
+  }
+}
+
+// ============================================================================
+// CP06 — MISI 4 RENDERERS & SANDBOX EVENT HANDLERS (S14 - S17)
+// ============================================================================
+
+function renderS14Scene(s) {
+  renderS14FlowchartStage(s14S16CodingStageOverlay, {
+    slots: s.coding.flowchartSlots,
+    simInput: s14SimInput,
+    onSimInputChange: (next) => {
+      s14SimInput = next;
+      render();
+    },
+    lastResult: s.coding.flowchartLastResult,
+  });
+
+  if (s14SlotControls.childElementCount === 0) {
+    FLOWCHART_SLOTS.forEach((slot) => {
+      const group = createEl('div', { className: 'cp06-select-group' });
+      const label = createEl('label', {
+        className: 'cp06-select-label',
+        text: slot.stepLabel,
+        attrs: { for: `s14-slot-${slot.id}` },
+      });
+      const sel = createEl('select', {
+        className: 'cp06-select',
+        attrs: { id: `s14-slot-${slot.id}`, 'data-fc-slot': slot.id },
+      });
+      sel.appendChild(createEl('option', { text: '— Pilih blok logika —', attrs: { value: '' } }));
+      slot.options.forEach((opt) => {
+        sel.appendChild(createEl('option', { text: opt.label, attrs: { value: opt.id } }));
+      });
+      sel.addEventListener('change', () => {
+        store.setFlowchartSlot(slot.id, sel.value || null);
+        s14Feedback.hidden = true;
+        render();
+      });
+      group.append(label, sel);
+      s14SlotControls.appendChild(group);
+    });
+  }
+
+  FLOWCHART_SLOTS.forEach((slot) => {
+    const sel = el(`s14-slot-${slot.id}`);
+    if (sel) sel.value = s.coding.flowchartSlots[slot.id] || '';
+  });
+  gotoS15Btn.disabled = !s.missions.M4.flowchartValid;
+}
+
+function renderS15Scene(s) {
+  renderS15OopStage(s14S16CodingStageOverlay, {
+    selectedClassId: s15SelectedClassId,
+    onSelectClass: (id) => {
+      s15SelectedClassId = id;
+      render();
+    },
+  });
+
+  if (s15MappingControls.childElementCount === 0) {
+    OOP_MAPPING_ITEMS.forEach((item) => {
+      const group = createEl('div', { className: 'cp06-select-group', attrs: { id: `s15-grp-${item.id}` } });
+      const label = createEl('label', {
+        className: 'cp06-select-label',
+        text: item.prompt,
+        attrs: { for: `s15-map-${item.id}` },
+      });
+      const sel = createEl('select', {
+        className: 'cp06-select',
+        attrs: { id: `s15-map-${item.id}`, 'data-oop-map': item.id },
+      });
+      sel.appendChild(createEl('option', { text: '— Pilih jawaban —', attrs: { value: '' } }));
+      item.options.forEach((opt) => {
+        sel.appendChild(createEl('option', { text: opt.label, attrs: { value: opt.id } }));
+      });
+      sel.addEventListener('change', () => {
+        store.setOopMapping(item.id, sel.value || null);
+        s15Feedback.hidden = true;
+        render();
+      });
+      group.append(label, sel);
+      s15MappingControls.appendChild(group);
+    });
+  }
+
+  const wrongSet = new Set(s.coding.oopLastResult?.wrongIds || []);
+  OOP_MAPPING_ITEMS.forEach((item) => {
+    const sel = el(`s15-map-${item.id}`);
+    if (sel) sel.value = s.coding.oopAnswers[item.id] || '';
+    const grp = el(`s15-grp-${item.id}`);
+    if (grp) grp.classList.toggle('is-wrong', wrongSet.has(item.id));
+  });
+  gotoS16Btn.disabled = !s.missions.M4.oopMappingValid;
+}
+
+async function handleRunS16Code() {
+  if (s16Running) return;
+  s16Running = true;
+  render();
+  try {
+    const runResult = await runStudentTestSuite(sandboxRunner, store.state.coding.studentCode);
+    store.recordStudentCodeRun(runResult);
+    audio.playChime(runResult.allPassed ? 'complete' : 'error');
+  } finally {
+    s16Running = false;
+    render();
+  }
+}
+
+function renderS16Scene(s) {
+  if (!s16StageMounted || !s16IdeController) {
+    s16IdeController = createS16CodingStageController(s14S16CodingStageOverlay, {
+      onCodeChange: (code) => {
+        store.updateStudentCode(code);
+        gotoS17Btn.disabled = !store.state.missions.M4.allTestsPassed;
+        persistProgress();
+      },
+      onRun: handleRunS16Code,
+      onStop: () => {
+        sandboxRunner.stop();
+        s16Running = false;
+        render();
+      },
+      onReset: () => {
+        sandboxRunner.stop();
+        s16Running = false;
+        store.resetStudentCode();
+        audio.playClick();
+        render();
+      },
+      onHint: () => {
+        store.requestCodingHint();
+        audio.playClick();
+        render();
+      },
+    });
+    s16StageMounted = true;
+  }
+
+  s16IdeController.update({
+    studentCode: s.coding.studentCode,
+    running: s16Running,
+    lastRun: s.coding.lastRun,
+    hintsUnlocked: s.coding.hintsUnlocked,
+    unlockedHintsList: CODING_HINTS.slice(0, s.coding.hintsUnlocked),
+  });
+
+  renderS16TestRunnerList(s16TestRunnerList, s.coding.lastRun);
+  if (s.coding.lastRun) {
+    s16TestSummary.textContent = s.coding.lastRun.allPassed
+      ? `✓ Semua ${s.coding.lastRun.passedCount}/${s.coding.lastRun.totalCount} uji T01–T10 LULUS (${s.coding.lastRun.elapsedMs} ms). Mode AUTO S17 kini terbuka!`
+      : `Hasil Revisi #${s.coding.lastRun.revision}: ${s.coding.lastRun.passedCount}/${s.coding.lastRun.totalCount} lulus. Perbaiki logika sesuai pesan uji yang gagal lalu tekan Run kembali.`;
+  } else {
+    s16TestSummary.textContent =
+      'Lengkapi IrrigationController.evaluate() di editor kiri lalu tekan Run & Uji T01–T10.';
+  }
+  gotoS17Btn.disabled = !s.missions.M4.allTestsPassed;
+}
+
+async function runLiveAutoCycleS17({ advanceMinutesAfter = 0 } = {}) {
+  if (s17RunningTick || store.state.controller.mode !== 'STUDENT_OOP_AUTO') return;
+  s17RunningTick = true;
+  render();
+  try {
+    const evalOnce = async () => {
+      const reading = store.getVirtualSensorReading();
+      const sensorValid = Boolean(reading.signalValid && reading.calibratedPct !== null);
+      const tickRes = await evaluateStudentCodeTick(sandboxRunner, store.state.coding.studentCode, {
+        moisture: reading.calibratedPct,
+        sensorValid,
+        prevPumpOn: store.state.bedA.pump.on,
+      });
+      store.applyStudentAutoDecision({
+        ok: tickRes.ok,
+        desiredPumpOn: tickRes.desiredPumpOn,
+        moisturePct: reading.calibratedPct,
+        sensorValid,
+        effectiveLow: tickRes.effectiveLow,
+        effectiveHigh: tickRes.effectiveHigh,
+        elapsedMs: tickRes.elapsedMs,
+        timedOut: tickRes.timedOut,
+        error: tickRes.error,
+      });
+    };
+
+    await evalOnce();
+    if (advanceMinutesAfter > 0) {
+      store.advanceVirtualSeconds(advanceMinutesAfter * 60);
+      await evalOnce();
+    }
+    s17Feedback.hidden = true;
+  } finally {
+    s17RunningTick = false;
+    render();
+  }
+}
+
+function renderS17Scene(s) {
+  const autoActive = s.controller.mode === 'STUDENT_OOP_AUTO';
+  const reading = store.getVirtualSensorReading();
+  const dec = s.coding.lastAutoDecision;
+  const effLow = dec?.effectiveLow ?? s.coding.lastRun?.defaultThresholds?.low;
+  const effHigh = dec?.effectiveHigh ?? s.coding.lastRun?.defaultThresholds?.high;
+
+  s17ControllerMode.textContent = autoActive
+    ? 'AKTIF — STUDENT OOP AUTO (State 3)'
+    : 'NONAKTIF (Siap Diaktifkan)';
+  s17Thresholds.textContent =
+    typeof effLow === 'number' && typeof effHigh === 'number' ? `< ${effLow}% ON / > ${effHigh}% OFF` : 'Sesuai constructor kodemu';
+  s17MoisturePct.textContent =
+    reading.calibratedPct !== null ? `${reading.calibratedPct.toFixed(1)}% (${s.bedA.visual.label})` : 'Tidak terbaca';
+  s17TankPct.textContent = `${Math.round(s.tank.levelPct)}% • ${s.bedA.irrigation.isFlowing ? 'Air Mengalir' : 'Aliran Berhenti'}`;
+  s17PumpStatus.textContent = s.bedA.pump.on ? '▶ ON (Dikendalikan Program Siswa)' : '⏹ OFF';
+  s17LastDecision.textContent = dec
+    ? dec.error
+      ? `Error: ${dec.error}`
+      : `m=${dec.moisturePct}% → ${dec.desiredPumpOn ? 'ON' : 'OFF'} (${dec.elapsedMs} ms)`
+    : 'Belum dievaluasi';
+
+  btnS17ToggleAuto.textContent = autoActive
+    ? 'Matikan Mode AUTO'
+    : 'Aktifkan Mode AUTO (Program Siswa)';
+  btnS17EvalTick.disabled = !autoActive || s17RunningTick;
+  btnS17StepAuto.disabled = !autoActive || s17RunningTick;
+
+  const setChk = (id, ok, text) => {
+    const node = el(id);
+    if (!node) return;
+    node.textContent = `${ok ? '✓' : '☐'} ${text}`;
+    node.classList.toggle('is-done', ok);
+  };
+  setChk('chk-m4-auto', s.missions.M4.autoModeActivated && autoActive, 'Mode AUTO aktif (World State 3 — Automated)');
+  setChk('chk-m4-on', s.coding.autoObservedPumpOn, 'Program siswa terbukti menyalakan pompa (ON) saat kering');
+  setChk('chk-m4-off', s.coding.autoObservedPumpOffAfterOn, 'Program siswa terbukti mematikan pompa (OFF) di atas ambang atas');
+
+  btnCompleteM4.disabled = !(autoActive && s.missions.M4.autoControlVerified);
+  s17CompleteBox.hidden = !s.missions.M4.reportGenerated;
+  if (s.missions.M4.reportGenerated && s.journal.automationReport) {
+    const totalActive =
+      s.assessment.autoScoreM1 +
+      s.assessment.autoScoreM2 +
+      s.assessment.autoScoreM3 +
+      s.assessment.autoScoreM4;
+    s17ScoreSummary.textContent = `Skor Otomatis Misi 4: ${s.journal.automationReport.autoScoreM4} • Total Aktif M1–M4: ${totalActive}/75 • World State 3 (Automated) Terverifikasi!`;
   }
 }
 
@@ -2248,6 +2619,121 @@ btnCompleteM3.addEventListener('click', () => {
 
 openJournalFromS13.addEventListener('click', showJournalModal);
 
+// CP06 Misi 4 Event Listeners (S14 - S17)
+gotoS14Btn.addEventListener('click', () => {
+  if (store.proceedToS14()) {
+    s14Feedback.hidden = true;
+    audio.playClick();
+    render();
+    el('s14-heading').focus();
+  }
+});
+
+btnValidateS14.addEventListener('click', () => {
+  const res = store.runFlowchartTestSuite();
+  s14Feedback.textContent = res.message;
+  s14Feedback.hidden = false;
+  audio.playChime(res.valid ? 'success' : 'error');
+  render();
+});
+
+gotoS15Btn.addEventListener('click', () => {
+  if (store.proceedToS15()) {
+    s15Feedback.hidden = true;
+    audio.playClick();
+    render();
+    el('s15-heading').focus();
+  }
+});
+
+btnValidateS15.addEventListener('click', () => {
+  const res = store.validateOopStation();
+  s15Feedback.textContent = res.message;
+  s15Feedback.hidden = false;
+  audio.playChime(res.valid ? 'success' : 'error');
+  render();
+});
+
+gotoS16Btn.addEventListener('click', () => {
+  if (store.proceedToS16()) {
+    audio.playClick();
+    render();
+    el('s16-heading').focus();
+  }
+});
+
+gotoS17Btn.addEventListener('click', () => {
+  if (store.proceedToS17()) {
+    s17Feedback.hidden = true;
+    audio.playClick();
+    render();
+    el('s17-heading').focus();
+  }
+});
+
+btnS17ToggleAuto.addEventListener('click', async () => {
+  if (store.state.controller.mode === 'STUDENT_OOP_AUTO') {
+    store.deactivateAutoMode();
+    s17Feedback.hidden = true;
+    audio.playClick();
+    render();
+    return;
+  }
+  const res = store.activateAutoMode();
+  if (!res.ok) {
+    s17Feedback.textContent = res.reason;
+    s17Feedback.hidden = false;
+    audio.playChime('error');
+    render();
+    return;
+  }
+  s17Feedback.hidden = true;
+  audio.playChime('success');
+  await runLiveAutoCycleS17({ advanceMinutesAfter: 0 });
+});
+
+btnS17PrepDry.addEventListener('click', async () => {
+  store.prepareDryConditionS17();
+  s17Feedback.hidden = true;
+  audio.playClick();
+  if (store.state.controller.mode === 'STUDENT_OOP_AUTO') {
+    await runLiveAutoCycleS17({ advanceMinutesAfter: 0 });
+  } else {
+    render();
+  }
+});
+
+btnS17EvalTick.addEventListener('click', async () => {
+  await runLiveAutoCycleS17({ advanceMinutesAfter: 0 });
+});
+
+btnS17StepAuto.addEventListener('click', async () => {
+  await runLiveAutoCycleS17({ advanceMinutesAfter: 10 });
+});
+
+btnS17EditCode.addEventListener('click', () => {
+  if (store.proceedToS16()) {
+    audio.playClick();
+    render();
+    el('s16-heading').focus();
+  }
+});
+
+btnCompleteM4.addEventListener('click', () => {
+  const res = store.completeMission4AutomationReport();
+  if (!res.ok) {
+    s17Feedback.textContent = res.reason;
+    s17Feedback.hidden = false;
+    audio.playChime('error');
+  } else {
+    s17Feedback.hidden = true;
+    audio.playChime('complete');
+  }
+  render();
+});
+
+openJournalFromS17.addEventListener('click', showJournalModal);
+
 toggleLeftInstBtn.addEventListener('click', () => {
   leftInstCollapsed = !leftInstCollapsed;
   render();
@@ -2349,6 +2835,7 @@ window.addEventListener('resize', () => {
 
 function teardownApp() {
   cancelTimers();
+  sandboxRunner.destroy();
   audio.dispose();
   if (scene3d) {
     scene3d.dispose();

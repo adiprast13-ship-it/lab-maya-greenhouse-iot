@@ -88,11 +88,15 @@ async function run() {
     await page.waitForTimeout(500);
     await page.click('#goto-s05-btn');
     await page.waitForTimeout(600);
-    await page.fill('#obs-notes-input', 'Media kering bila ditinggal dan jenuh jika pompa lupa dimatikan.');
+    for (const id of ['obs_manual_flow', 'obs_away_dry', 'obs_forgot_wet']) {
+      await page.locator(`#observation-checkboxes input[value="${id}"]`).check();
+    }
     const cbs = page.locator('#weakness-checkboxes input[type="checkbox"]');
     await cbs.nth(0).check();
     await cbs.nth(3).check();
-    await page.fill('#proposal-input', 'Pasang sensor kapasitif, ESP32, Driver MOSFET, dan monitoring MQTT.');
+    for (const id of ['prop_sensor', 'prop_controller', 'prop_driver_pump']) {
+      await page.locator(`#proposal-checkboxes input[value="${id}"]`).check();
+    }
     await page.click('#submit-s05-btn');
     await page.waitForTimeout(600);
     await page.click('#goto-s06-btn');

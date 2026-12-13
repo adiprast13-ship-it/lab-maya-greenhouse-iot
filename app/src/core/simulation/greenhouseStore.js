@@ -55,22 +55,52 @@ import {
 import { SNAPSHOT_SCHEMA_VERSION } from '../storage/localSession.js';
 import { MATERI_PAGE_COUNT } from '../learning/materiCatalog.js';
 import { computeEntryFrame } from '../../state/pilotState.js';
+import {
+  FLOWCHART_SLOTS,
+  FLOWCHART_SLOT_IDS,
+  FLOWCHART_TEST_VECTORS,
+  createEmptyFlowchartSlots,
+  evaluateStudentFlowchart,
+  isValidFlowchartOption,
+  validateStudentFlowchart,
+} from '../coding/flowchartModel.js';
+import {
+  OOP_CLASSES,
+  OOP_MAPPING_IDS,
+  OOP_MAPPING_ITEMS,
+  createEmptyOopAnswers,
+  isValidOopOption,
+  validateOopMapping,
+} from '../coding/oopCatalog.js';
+import {
+  CODING_HINTS,
+  MAX_STUDENT_CODE_CHARS,
+  STARTER_CODE,
+} from '../coding/studentSandbox.js';
+import { TEST_DEFINITIONS } from '../coding/testRunner.js';
 
 export {
   CANONICAL_DEVICE_ID,
   CANONICAL_TELEMETRY_TOPIC,
   CANONICAL_WIRING_PAIRS,
+  CODING_HINTS,
   DASHBOARD_WIDGET_CATALOG,
   EXPECTED_PLACEMENTS,
+  FLOWCHART_SLOTS,
+  FLOWCHART_TEST_VECTORS,
   INSTALLATION_ZONES,
   IPO_CARDS,
   IPO_SLOTS,
   MATERI_PAGE_COUNT,
   MIN_CALIBRATION_SPAN,
+  OOP_CLASSES,
+  OOP_MAPPING_ITEMS,
   REQUIRED_COMPONENT_IDS,
   REQUIRED_TELEMETRY_INTERVAL_SEC,
   REQUIRED_WIDGET_IDS,
+  STARTER_CODE,
   TERMINAL_MAP,
+  TEST_DEFINITIONS,
   VALID_BROKER_URL,
   VALID_VIRTUAL_NETWORK,
   VIRTUAL_NETWORK_OPTIONS,
@@ -80,6 +110,7 @@ export {
   computeEntryFrame,
   createVirtualMqttBroker,
   deriveWaterFlowState,
+  evaluateStudentFlowchart,
   evaluateWiringGraph,
   mqttTopicMatches,
   readVirtualSoilSensor,
@@ -89,15 +120,17 @@ export {
   validateHardwareInstallation,
   validateInventorySelection,
   validateIpoArchitecture,
+  validateOopMapping,
+  validateStudentFlowchart,
 };
 
 export const SCENES = Object.freeze({
   S00: 'S00', // Cover
   S01: 'S01', // Player Identity
-  S02: 'S02', // Project Briefing
+  S02: 'S02', // Project Briefing (18 visual Materi slides)
   S03: 'S03', // Enter Greenhouse (Lobby -> Door-Open Warp -> Explore State 0)
   S04: 'S04', // Manual Irrigation
-  S05: 'S05', // Problem Identification
+  S05: 'S05', // Problem Identification (Zero-Essay Structured Selection, Owner Approved)
   S06: 'S06', // Misi 2: Design Solution (IPO Architecture)
   S07: 'S07', // Misi 2: Engineering Workshop (Component Inventory)
   S08: 'S08', // Misi 2: Installation (Drag/Drop + Snap Zones -> World State 1)
@@ -106,6 +139,10 @@ export const SCENES = Object.freeze({
   S11: 'S11', // Misi 3: Network Configuration (Device ID, Virtual Network, Broker, 2s Interval)
   S12: 'S12', // Misi 3: MQTT Communication (2s Publish/Subscribe, Log, Wrong-Topic Recovery)
   S13: 'S13', // Misi 3: Dashboard Builder (4 Widgets, Broker Subscribe Provenance, IoT Report)
+  S14: 'S14', // Misi 4 (CP06): Algorithm Design (Interactive Flowchart Builder & Hysteresis Test)
+  S15: 'S15', // Misi 4 (CP06): OOP Learning (SoilSensor, WaterPump, IrrigationController)
+  S16: 'S16', // Misi 4 (CP06): Coding Station (Isolated Sandbox Editor & Test Runner T01-T10)
+  S17: 'S17', // Misi 4 (CP06): System Integration (Live Student OOP Mode AUTO -> World State 3)
 });
 
 export const S03_PHASES = Object.freeze({
@@ -120,6 +157,62 @@ export const ACTORS = Object.freeze({
   SIMULATOR_SCENARIO: 'SIMULATOR_SCENARIO',
   SYSTEM: 'SYSTEM',
 });
+
+export const MANUAL_OBSERVATION_OPTIONS = Object.freeze([
+  {
+    id: 'obs_manual_flow',
+    label: 'Menyalakan sakelar manual mengalirkan air ke Bed A dan menurunkan level air tangki',
+    accurate: true,
+  },
+  {
+    id: 'obs_away_dry',
+    label: 'Saat petugas pergi 4 jam, media tanam Bed A mengering karena pompa tetap mati',
+    accurate: true,
+  },
+  {
+    id: 'obs_forgot_wet',
+    label: 'Saat pompa lupa dimatikan 45 menit, media menjadi jenuh/terlalu basah dan tangki terkuras',
+    accurate: true,
+  },
+  {
+    id: 'obs_auto_stop',
+    label: 'Pompa berhenti sendiri secara otomatis begitu media tanam Bed A sudah lembap',
+    accurate: false,
+  },
+  {
+    id: 'obs_digital_pct',
+    label: 'Angka kelembapan tanah dalam persen tampil langsung pada panel sakelar manual',
+    accurate: false,
+  },
+]);
+
+export const AUTOMATION_PROPOSAL_OPTIONS = Object.freeze([
+  {
+    id: 'prop_sensor',
+    label: 'Memasang sensor kelembapan media untuk membaca kondisi tanah secara kontinu',
+    accurate: true,
+  },
+  {
+    id: 'prop_controller',
+    label: 'Menggunakan pengendali/mikrokontroler otomatis yang membandingkan data sensor dengan ambang batas',
+    accurate: true,
+  },
+  {
+    id: 'prop_driver_pump',
+    label: 'Mengendalikan pompa melalui rangkaian driver elektronik agar menyala dan mati otomatis',
+    accurate: true,
+  },
+  {
+    id: 'prop_shift_24h',
+    label: 'Menambah jadwal piket petugas berjaga 24 jam penuh di dekat sakelar manual',
+    accurate: false,
+  },
+  {
+    id: 'prop_always_on',
+    label: 'Membiarkan pompa manual menyala terus-menerus tanpa pernah dimatikan',
+    accurate: false,
+  },
+]);
 
 export const MANUAL_WEAKNESS_OPTIONS = Object.freeze([
   {
@@ -181,6 +274,10 @@ const PRE_IOT_SCENES = new Set([
 const VALID_PHASES = new Set(Object.values(S03_PHASES));
 const VALID_ACTORS = new Set(Object.values(ACTORS));
 const VALID_WEAKNESS_IDS = new Set(MANUAL_WEAKNESS_OPTIONS.map((o) => o.id));
+const VALID_OBSERVATION_IDS = new Set(MANUAL_OBSERVATION_OPTIONS.map((o) => o.id));
+const ACCURATE_OBSERVATION_IDS = MANUAL_OBSERVATION_OPTIONS.filter((o) => o.accurate).map((o) => o.id);
+const VALID_PROPOSAL_IDS = new Set(AUTOMATION_PROPOSAL_OPTIONS.map((o) => o.id));
+const ACCURATE_PROPOSAL_IDS = AUTOMATION_PROPOSAL_OPTIONS.filter((o) => o.accurate).map((o) => o.id);
 const BROKER_MAX_LOG_ENTRIES = 200;
 const CANONICAL_TELEMETRY_KEYS = Object.freeze([
   'device_id',
@@ -191,10 +288,12 @@ const CANONICAL_TELEMETRY_KEYS = Object.freeze([
   'publish_time_s',
   'sequence',
 ]);
-const VALID_M1_STATUSES = new Set(['AVAILABLE', 'IN_PROGRESS', 'REVIEW_REQUIRED']);
+const VALID_M1_STATUSES = new Set(['AVAILABLE', 'IN_PROGRESS', 'PASSED']);
 const VALID_M2_STATUSES = new Set(['LOCKED', 'AVAILABLE', 'IN_PROGRESS', 'PASSED']);
 const VALID_M3_STATUSES = new Set(['LOCKED', 'AVAILABLE', 'IN_PROGRESS', 'PASSED']);
-const VALID_M4_STATUSES = new Set(['LOCKED', 'AVAILABLE']);
+const VALID_M4_STATUSES = new Set(['LOCKED', 'AVAILABLE', 'IN_PROGRESS', 'PASSED']);
+const VALID_CONTROLLER_MODES = new Set(['NONE', 'STUDENT_OOP_AUTO']);
+const M4_SCENES = new Set([SCENES.S14, SCENES.S15, SCENES.S16, SCENES.S17]);
 const VALID_WIDGET_SET = new Set(REQUIRED_WIDGET_IDS);
 const VALID_IPO_CARD_IDS = new Set(IPO_CARDS.map((c) => c.id));
 const VALID_INVENTORY_SET = new Set(VALID_INVENTORY_IDS);
@@ -225,12 +324,75 @@ function computeM1ValidationFromRecord(m) {
   };
 }
 
+export function validateS05Observations(selectedIds) {
+  const unique = Array.isArray(selectedIds)
+    ? Array.from(new Set(selectedIds.filter((id) => VALID_OBSERVATION_IDS.has(id))))
+    : [];
+  const hasAllAccurate = ACCURATE_OBSERVATION_IDS.every((id) => unique.includes(id));
+  const wrongCount = unique.filter((id) => !ACCURATE_OBSERVATION_IDS.includes(id)).length;
+  return {
+    valid: hasAllAccurate && wrongCount === 0,
+    selected: unique,
+    wrongCount,
+  };
+}
+
+export function validateS05Proposals(selectedIds) {
+  const unique = Array.isArray(selectedIds)
+    ? Array.from(new Set(selectedIds.filter((id) => VALID_PROPOSAL_IDS.has(id))))
+    : [];
+  const hasAllAccurate = ACCURATE_PROPOSAL_IDS.every((id) => unique.includes(id));
+  const wrongCount = unique.filter((id) => !ACCURATE_PROPOSAL_IDS.includes(id)).length;
+  return {
+    valid: hasAllAccurate && wrongCount === 0,
+    selected: unique,
+    wrongCount,
+  };
+}
+
 function computeM1AutoScoreFromValidation(v) {
   let score = 0;
   if (v.manualControlOk) score += 1;
   if (v.mediaChangedOk) score += 1;
   if (v.noAttendantOk) score += 1;
   if (v.forgotPumpOffOk) score += 1;
+  return score;
+}
+
+/**
+ * Owner-Approved Zero-Essay Misi 1 Rubric = 10 points total (auto-verified):
+ * - Praktik manual + 2 skenario S04 (4 poin)
+ * - Pilihan hasil observasi tervalidasi S05 (3 poin)
+ * - Pilihan kelemahan & kebutuhan otomatisasi tervalidasi S05 (3 poin)
+ */
+function computeM1TotalAutoScore(m1, v) {
+  let score = computeM1AutoScoreFromValidation(v);
+  if (m1.reportSubmitted) {
+    if (validateS05Observations(m1.selectedObservations).valid) score += 3;
+    const weaknesses = new Set(Array.isArray(m1.selectedWeaknesses) ? m1.selectedWeaknesses : []);
+    if (weaknesses.size >= 2 && validateS05Proposals(m1.selectedProposals).valid) score += 3;
+  }
+  return score;
+}
+
+/**
+ * Blueprint v1.0 Bab VII Misi 4 Rubric = 30 points total (auto-verified):
+ * - Flowchart S14: 6
+ * - Implementasi OOP (S15 pemetaan: 4 + T01-T04 instansiasi/sensor/pompa: 4) = 8
+ * - Logika pengendali (T05-T06 ambang: 4 + S17 kontrol pompa nyata mode AUTO: 4) = 8
+ * - Histeresis & pengujian (T07: 2, T08: 2, T09: 2, T10: 2) = 8
+ */
+function computeM4AutoScoreFromRecord(m4) {
+  let score = 0;
+  if (m4.flowchartValid) score += 6;
+  if (m4.oopMappingValid) score += 4;
+  if (m4.t01To04Passed) score += 4;
+  if (m4.t05To06Passed) score += 4;
+  if (m4.autoControlVerified) score += 4;
+  if (m4.t07Passed) score += 2;
+  if (m4.t08Passed) score += 2;
+  if (m4.t09Passed) score += 2;
+  if (m4.t10Passed) score += 2;
   return score;
 }
 
@@ -286,14 +448,17 @@ export function validateSnapshotSchema(snap) {
   if (!VALID_SCENES.has(snap.sceneId)) {
     return { ok: false, reason: 'sceneId tidak valid.' };
   }
-  if (snap.worldState !== 0 && snap.worldState !== 1 && snap.worldState !== 2) {
-    return { ok: false, reason: 'worldState tidak valid untuk ruang lingkup CP05 (harus 0, 1, atau 2).' };
+  if (snap.worldState !== 0 && snap.worldState !== 1 && snap.worldState !== 2 && snap.worldState !== 3) {
+    return { ok: false, reason: 'worldState tidak valid untuk ruang lingkup CP06 (harus 0, 1, 2, atau 3).' };
   }
   if (STATE0_ONLY_SCENES.has(snap.sceneId) && snap.worldState !== 0) {
     return { ok: false, reason: 'Invarian State 0 dilanggar (worldState != 0 pada scene S00–S07).' };
   }
   if (PRE_IOT_SCENES.has(snap.sceneId) && snap.worldState > 1) {
     return { ok: false, reason: 'Invarian CP05 dilanggar (worldState > 1 sebelum Misi 3).' };
+  }
+  if (!M4_SCENES.has(snap.sceneId) && snap.worldState > 2) {
+    return { ok: false, reason: 'Invarian CP06 dilanggar (worldState 3 hanya boleh aktif pada Misi 4 S17).' };
   }
   if (!VALID_PHASES.has(snap.s03Phase)) {
     return { ok: false, reason: 's03Phase tidak valid.' };
@@ -414,8 +579,19 @@ export function validateSnapshotSchema(snap) {
   if (PRE_DASHBOARD_SCENES.has(snap.sceneId) && snap.dashboard?.active !== false) {
     return { ok: false, reason: 'Invarian QA04 dilanggar: dashboard tidak boleh aktif sebelum siswa membangunnya di S13.' };
   }
-  if (snap.controller?.mode !== 'NONE' || snap.controller?.installed !== false) {
-    return { ok: false, reason: 'Invarian CP05 dilanggar: OOP controller belum boleh aktif sebelum CP06.' };
+  if (
+    !snap.controller ||
+    typeof snap.controller !== 'object' ||
+    !isStrictBool(snap.controller.installed) ||
+    !VALID_CONTROLLER_MODES.has(snap.controller.mode)
+  ) {
+    return { ok: false, reason: 'Struktur controller OOP tidak valid.' };
+  }
+  if (!M4_SCENES.has(snap.sceneId) && (snap.controller.mode !== 'NONE' || snap.controller.installed !== false)) {
+    return { ok: false, reason: 'Invarian CP06 dilanggar: OOP controller hanya boleh aktif pada Misi 4 (S17).' };
+  }
+  if (snap.controller.mode === 'STUDENT_OOP_AUTO' && !snap.controller.installed) {
+    return { ok: false, reason: 'Invarian controller dilanggar: mode STUDENT_OOP_AUTO tanpa controller.installed=true.' };
   }
   if (
     STATE0_ONLY_SCENES.has(snap.sceneId) &&
@@ -596,14 +772,100 @@ export function validateSnapshotSchema(snap) {
   if (!isStrictNum(m2.driverWateringDelta) || m2.driverWateringDelta < 0 || !isStrictNum(m2.bedBBaselineMoisture) || m2.bedBBaselineMoisture < 0 || m2.bedBBaselineMoisture > 100) {
     return { ok: false, reason: 'Metrik pengujian aktuator M2 tidak valid.' };
   }
-  if (!isStrictStr(m1.observationNotes) || !isStrictStr(m1.automationProposal) || !Array.isArray(m1.selectedWeaknesses)) {
-    return { ok: false, reason: 'Field teks/array laporan M1 tidak valid.' };
+  if (
+    !Array.isArray(m1.selectedObservations) ||
+    !Array.isArray(m1.selectedWeaknesses) ||
+    !Array.isArray(m1.selectedProposals)
+  ) {
+    return { ok: false, reason: 'Field pilihan laporan M1 (observasi/kelemahan/usulan) harus berupa array valid.' };
   }
-  if (m1.observationNotes.length > 2000 || m1.automationProposal.length > 2000) {
-    return { ok: false, reason: 'Panjang teks laporan melebihi batas.' };
+  if (!m1.selectedObservations.every((id) => isStrictStr(id) && VALID_OBSERVATION_IDS.has(id))) {
+    return { ok: false, reason: 'ID observasi M1 tidak valid.' };
   }
   if (!m1.selectedWeaknesses.every((id) => isStrictStr(id) && VALID_WEAKNESS_IDS.has(id))) {
     return { ok: false, reason: 'ID kelemahan tidak valid.' };
+  }
+  if (!m1.selectedProposals.every((id) => isStrictStr(id) && VALID_PROPOSAL_IDS.has(id))) {
+    return { ok: false, reason: 'ID usulan otomatisasi M1 tidak valid.' };
+  }
+
+  // CP06 M4 & Coding state validation (strictly locks M5/M6)
+  const m5 = snap.missions?.M5;
+  const m6 = snap.missions?.M6;
+  if (!m5 || !m6 || m5.status !== 'LOCKED' || m6.status !== 'LOCKED') {
+    return { ok: false, reason: 'Invarian CP06 dilanggar: M5 dan M6 (CP07-CP15) wajib tetap LOCKED.' };
+  }
+  const m4BoolFields = [
+    m4.flowchartValid,
+    m4.oopMappingValid,
+    m4.t01To04Passed,
+    m4.t05To06Passed,
+    m4.t07Passed,
+    m4.t08Passed,
+    m4.t09Passed,
+    m4.t10Passed,
+    m4.allTestsPassed,
+    m4.autoModeActivated,
+    m4.autoControlVerified,
+    m4.reportGenerated,
+  ];
+  if (!m4BoolFields.every(isStrictBool)) {
+    return { ok: false, reason: 'Seluruh field evidence M4 harus bertipe boolean murni.' };
+  }
+  const coding = snap.coding;
+  if (
+    !coding ||
+    typeof coding !== 'object' ||
+    !coding.flowchartSlots ||
+    typeof coding.flowchartSlots !== 'object' ||
+    !coding.oopAnswers ||
+    typeof coding.oopAnswers !== 'object' ||
+    !isStrictStr(coding.studentCode) ||
+    coding.studentCode.length > MAX_STUDENT_CODE_CHARS ||
+    !isStrictInt(coding.codeRevision) ||
+    coding.codeRevision < 0 ||
+    !isStrictInt(coding.hintsUnlocked) ||
+    coding.hintsUnlocked < 0 ||
+    coding.hintsUnlocked > CODING_HINTS.length ||
+    !isStrictInt(coding.autoEvaluationsCount) ||
+    coding.autoEvaluationsCount < 0 ||
+    !isStrictBool(coding.autoObservedPumpOn) ||
+    !isStrictBool(coding.autoObservedPumpOffAfterOn) ||
+    !isStrictBool(coding.autoObservedBandHold)
+  ) {
+    return { ok: false, reason: 'Struktur coding CP06 tidak valid.' };
+  }
+  for (const slotId of FLOWCHART_SLOT_IDS) {
+    const valSlot = coding.flowchartSlots[slotId];
+    if (valSlot !== null && (!isStrictStr(valSlot) || !isValidFlowchartOption(slotId, valSlot))) {
+      return { ok: false, reason: `Pilihan flowchart tidak valid pada slot ${slotId}.` };
+    }
+  }
+  for (const mapId of OOP_MAPPING_IDS) {
+    const valMap = coding.oopAnswers[mapId];
+    if (valMap !== null && (!isStrictStr(valMap) || !isValidOopOption(mapId, valMap))) {
+      return { ok: false, reason: `Pilihan pemetaan OOP tidak valid pada item ${mapId}.` };
+    }
+  }
+  if (m4.flowchartValid && !validateStudentFlowchart(coding.flowchartSlots).valid) {
+    return { ok: false, reason: 'Evidence M4 palsu: flowchartValid=true padahal konfigurasi flowchart gagal uji batas.' };
+  }
+  if (m4.oopMappingValid && !validateOopMapping(coding.oopAnswers).valid) {
+    return { ok: false, reason: 'Evidence M4 palsu: oopMappingValid=true padahal pemetaan OOP belum tepat.' };
+  }
+  const allTestFlagsTrue =
+    m4.t01To04Passed && m4.t05To06Passed && m4.t07Passed && m4.t08Passed && m4.t09Passed && m4.t10Passed;
+  if (m4.allTestsPassed && !allTestFlagsTrue) {
+    return { ok: false, reason: 'Evidence M4 palsu: allTestsPassed=true tanpa seluruh grup T01-T10 lulus.' };
+  }
+  if ((m4.autoModeActivated || snap.controller.mode === 'STUDENT_OOP_AUTO') && (!m4.allTestsPassed || !m4.flowchartValid || !m4.oopMappingValid)) {
+    return { ok: false, reason: 'Invarian CP06 dilanggar: mode AUTO diaktifkan sebelum S14, S15, dan T01-T10 lulus penuh.' };
+  }
+  if (snap.worldState === 3 && (snap.controller.mode !== 'STUDENT_OOP_AUTO' || !m4.autoModeActivated)) {
+    return { ok: false, reason: 'Invarian World State 3 dilanggar: Automated membutuhkan mode STUDENT_OOP_AUTO aktif.' };
+  }
+  if (m4.autoControlVerified && (!m4.autoModeActivated || !coding.autoObservedPumpOn || !coding.autoObservedPumpOffAfterOn || coding.autoEvaluationsCount < 2)) {
+    return { ok: false, reason: 'Evidence M4 palsu: autoControlVerified=true tanpa bukti siklus ON dan OFF aktual dari program siswa.' };
   }
 
   // Logical sequence & provenance consistency checks (reject forged evidence!)
@@ -818,16 +1080,24 @@ export function validateSnapshotSchema(snap) {
     return { ok: false, reason: 'Evidence M3 palsu: publishVerified=true tanpa >=2 paket kanonis sah di broker.messages.' };
   }
 
-  // Re-verify wrongTopicObservedZeroDelivery & wrongTopicRecovered from journal + zero-delivery -> recovered broker envelopes
+  // Re-verify wrongTopicObservedZeroDelivery & wrongTopicRecovered from journal + zero-delivery -> recovered envelopes.
+  // When live M4 AUTO telemetry rolls broker.messages past BROKER_MAX_LOG_ENTRIES (200), verify against the preserved
+  // M3 iotReport.mqttLogSample so genuine long sessions remain restorable while forgery is still strictly rejected!
   const wrongTopicJournal = snap.journal.entries.find(
     (e) =>
       e.actor === ACTORS.STUDENT &&
       (e.eventType === 'MQTT_WRONG_TOPIC_SUBSCRIBED' ||
         (e.eventType === 'DASHBOARD_SUBSCRIBED' && e.detail.includes('topik tidak cocok')))
   );
+  const rolledOver = tel.publishedCount > BROKER_MAX_LOG_ENTRIES;
+  const archivedSample =
+    rolledOver && m3.reportGenerated && Array.isArray(snap.journal.iotReport?.mqttLogSample)
+      ? snap.journal.iotReport.mqttLogSample
+      : [];
+  const checkLogPool = rolledOver && archivedSample.length > 0 ? archivedSample : brk.messages;
   const zeroDelivIdx = wrongTopicJournal
-    ? brk.messages.findIndex(
-        (m) => m.topic === CANONICAL_TELEMETRY_TOPIC && m.deliveredCount === 0 && m.publishTimeSec >= wrongTopicJournal.timeSec
+    ? checkLogPool.findIndex(
+        (m) => m && m.topic === CANONICAL_TELEMETRY_TOPIC && m.deliveredCount === 0 && m.publishTimeSec >= wrongTopicJournal.timeSec
       )
     : -1;
   if (m3.wrongTopicObservedZeroDelivery && zeroDelivIdx < 0) {
@@ -835,13 +1105,15 @@ export function validateSnapshotSchema(snap) {
   }
   const recoveredMsgIdx =
     zeroDelivIdx >= 0
-      ? brk.messages.findIndex(
+      ? checkLogPool.findIndex(
           (m, idx) =>
             idx > zeroDelivIdx &&
+            m &&
             m.topic === CANONICAL_TELEMETRY_TOPIC &&
             m.deliveredCount >= 1 &&
-            m.payload.sequence > brk.messages[zeroDelivIdx].payload.sequence &&
-            m.publishTimeSec >= brk.messages[zeroDelivIdx].publishTimeSec + REQUIRED_TELEMETRY_INTERVAL_SEC
+            m.payload &&
+            m.payload.sequence > checkLogPool[zeroDelivIdx].payload.sequence &&
+            m.publishTimeSec >= checkLogPool[zeroDelivIdx].publishTimeSec + REQUIRED_TELEMETRY_INTERVAL_SEC
         )
       : -1;
   if (m3.wrongTopicRecovered && (!m3.wrongTopicObservedZeroDelivery || zeroDelivIdx < 0 || recoveredMsgIdx < 0)) {
@@ -890,13 +1162,14 @@ export function validateSnapshotSchema(snap) {
     return { ok: false, reason: 'Evidence M3 palsu: subscribeVerified=true tanpa penerimaan broker kanonis sah di broker.messages.' };
   }
 
-  // Progression gates consistency (reject forged scene jumps across S00..S13!)
+  // Progression gates consistency (reject forged scene jumps across S00..S17!)
   const identityClean = snap.journal.studentIdentity.trim();
   const allZonesOk = m1.inspectedZones.bedA && m1.inspectedZones.tank && m1.inspectedZones.pumpStation;
   const val = computeM1ValidationFromRecord(m1);
-  const expectedScoreM1 = computeM1AutoScoreFromValidation(val);
+  const expectedScoreM1 = computeM1TotalAutoScore(m1, val);
   const expectedScoreM2 = computeM2AutoScoreFromRecord(m2);
   const expectedScoreM3 = computeM3AutoScoreFromRecord(m3);
+  const expectedScoreM4 = computeM4AutoScoreFromRecord(m4);
 
   if (snap.sceneId !== SCENES.S00 && snap.sceneId !== SCENES.S01 && identityClean.length < 2) {
     return { ok: false, reason: 'Progres scene ilegal: identitas siswa belum valid.' };
@@ -909,16 +1182,16 @@ export function validateSnapshotSchema(snap) {
   }
 
   // Report & Score consistency checks (reject forged report/score!)
-  const notesOk = m1.observationNotes.trim().length >= 10;
-  const proposalOk = m1.automationProposal.trim().length >= 10;
+  const obsOk = validateS05Observations(m1.selectedObservations).valid;
+  const proposalOk = validateS05Proposals(m1.selectedProposals).valid;
   const uniqueWeaknesses = new Set(m1.selectedWeaknesses);
-  const reportRequirementsMet = val.readyForS05 && notesOk && proposalOk && uniqueWeaknesses.size >= 2;
+  const reportRequirementsMet = val.readyForS05 && obsOk && proposalOk && uniqueWeaknesses.size >= 2;
 
   if (m1.reportSubmitted && !reportRequirementsMet) {
-    return { ok: false, reason: 'Status reportSubmitted palsu: syarat laporan belum terpenuhi.' };
+    return { ok: false, reason: 'Status reportSubmitted palsu: syarat laporan S05 belum terpenuhi.' };
   }
-  if (m1.status === 'REVIEW_REQUIRED' && !m1.reportSubmitted) {
-    return { ok: false, reason: 'Status M1 REVIEW_REQUIRED palsu tanpa laporan sah.' };
+  if (m1.status === 'PASSED' && !m1.reportSubmitted) {
+    return { ok: false, reason: 'Status M1 PASSED palsu tanpa laporan sah.' };
   }
   if (m2.status !== 'LOCKED' && !m1.reportSubmitted) {
     return { ok: false, reason: 'Status M2 terbuka palsu sebelum M1 selesai.' };
@@ -972,8 +1245,26 @@ export function validateSnapshotSchema(snap) {
   if (m3.status === 'PASSED' && !m3.reportGenerated) {
     return { ok: false, reason: 'Status M3 PASSED palsu tanpa IoT Configuration Report.' };
   }
-  if (m4.status === 'AVAILABLE' && m3.status !== 'PASSED') {
-    return { ok: false, reason: 'Status M4 AVAILABLE palsu sebelum M3 PASSED.' };
+  if (m4.status !== 'LOCKED' && m3.status !== 'PASSED') {
+    return { ok: false, reason: 'Status M4 terbuka palsu sebelum M3 PASSED.' };
+  }
+  if (M4_SCENES.has(snap.sceneId) && m3.status !== 'PASSED') {
+    return { ok: false, reason: 'Progres scene ilegal: masuk Misi 4 sebelum Misi 3 PASSED.' };
+  }
+  if ((snap.sceneId === SCENES.S15 || snap.sceneId === SCENES.S16 || snap.sceneId === SCENES.S17) && !m4.flowchartValid) {
+    return { ok: false, reason: 'Progres scene ilegal: melompati Flowchart Builder S14.' };
+  }
+  if ((snap.sceneId === SCENES.S16 || snap.sceneId === SCENES.S17) && !m4.oopMappingValid) {
+    return { ok: false, reason: 'Progres scene ilegal: melompati OOP Learning S15.' };
+  }
+  if (snap.sceneId === SCENES.S17 && !m4.allTestsPassed) {
+    return { ok: false, reason: 'Progres scene ilegal: masuk S17 sebelum 10/10 uji T01-T10 lulus di S16.' };
+  }
+  if (m4.reportGenerated && expectedScoreM4 !== 30) {
+    return { ok: false, reason: 'Laporan M4 palsu: syarat 30/30 Misi 4 belum lengkap.' };
+  }
+  if (m4.status === 'PASSED' && !m4.reportGenerated) {
+    return { ok: false, reason: 'Status M4 PASSED palsu tanpa Automation Report.' };
   }
   if (
     !snap.assessment ||
@@ -982,15 +1273,14 @@ export function validateSnapshotSchema(snap) {
     !isStrictInt(snap.assessment.autoScoreM2) ||
     snap.assessment.autoScoreM2 !== expectedScoreM2 ||
     !isStrictInt(snap.assessment.autoScoreM3) ||
-    snap.assessment.autoScoreM3 !== expectedScoreM3
+    snap.assessment.autoScoreM3 !== expectedScoreM3 ||
+    !isStrictInt(snap.assessment.autoScoreM4) ||
+    snap.assessment.autoScoreM4 !== expectedScoreM4
   ) {
-    return { ok: false, reason: 'Skor otomatis M1/M2/M3 tidak konsisten dengan evidence aktif.' };
-  }
-  if (snap.assessment.reviewStatus === 'REVIEW_REQUIRED' && !m1.reportSubmitted) {
-    return { ok: false, reason: 'Status assessment REVIEW_REQUIRED palsu.' };
+    return { ok: false, reason: 'Skor otomatis M1/M2/M3/M4 tidak konsisten dengan evidence aktif.' };
   }
 
-  return { ok: true, validation: val, expectedScore: expectedScoreM1, expectedScoreM2, expectedScoreM3 };
+  return { ok: true, validation: val, expectedScore: expectedScoreM1, expectedScoreM2, expectedScoreM3, expectedScoreM4 };
 }
 
 /**
@@ -1126,6 +1416,22 @@ export function createGreenhouseStore({
       },
       dashboard: createInitialDashboardState(),
       controller: { installed: false, mode: 'NONE' },
+      coding: {
+        flowchartSlots: createEmptyFlowchartSlots(),
+        flowchartLastResult: null,
+        oopAnswers: createEmptyOopAnswers(),
+        oopLastResult: null,
+        studentCode: STARTER_CODE,
+        codeRevision: 0,
+        hintsUnlocked: 0,
+        lastRun: null,
+        revisionHistory: [],
+        autoEvaluationsCount: 0,
+        autoObservedPumpOn: false,
+        autoObservedPumpOffAfterOn: false,
+        autoObservedBandHold: false,
+        lastAutoDecision: null,
+      },
       missions: {
         M1: {
           status: 'AVAILABLE',
@@ -1139,10 +1445,10 @@ export function createGreenhouseStore({
           // Automated failure scenario evidence (credited ONLY by actor === 'SIMULATOR_SCENARIO')
           noAttendantScenarioDone: false,
           forgotPumpOffScenarioDone: false,
-          // S05 report
-          observationNotes: '',
+          // S05 structured interactive report (Zero-Essay, Owner Approved 2026-12-13)
+          selectedObservations: [],
           selectedWeaknesses: [],
-          automationProposal: '',
+          selectedProposals: [],
           reportSubmitted: false,
         },
         M2: {
@@ -1169,20 +1475,36 @@ export function createGreenhouseStore({
           dashboardBuiltValid: false,
           reportGenerated: false,
         },
-        M4: { status: 'LOCKED' },
+        M4: {
+          status: 'LOCKED',
+          flowchartValid: false,
+          oopMappingValid: false,
+          t01To04Passed: false,
+          t05To06Passed: false,
+          t07Passed: false,
+          t08Passed: false,
+          t09Passed: false,
+          t10Passed: false,
+          allTestsPassed: false,
+          autoModeActivated: false,
+          autoControlVerified: false,
+          reportGenerated: false,
+        },
         M5: { status: 'LOCKED' },
         M6: { status: 'LOCKED' },
       },
       tests: { records: [] },
       assessment: {
         autoScoreM1: 0,
-        autoMaxM1: 4,
-        reviewRequiredMaxM1: 6,
+        autoMaxM1: 10,
+        reviewRequiredMaxM1: 0,
         autoScoreM2: 0,
         autoMaxM2: 20,
         autoScoreM3: 0,
         autoMaxM3: 15,
-        reviewStatus: 'NOT_SUBMITTED',
+        autoScoreM4: 0,
+        autoMaxM4: 30,
+        reviewStatus: 'AUTO_GRADED_M1_M4',
       },
       journal: {
         studentIdentity: '',
@@ -1190,6 +1512,7 @@ export function createGreenhouseStore({
         problemReport: null,
         hardwareReport: null,
         iotReport: null,
+        automationReport: null,
       },
     };
   }
@@ -1261,6 +1584,10 @@ export function createGreenhouseStore({
 
   function recomputeM3AutoScore() {
     state.assessment.autoScoreM3 = computeM3AutoScoreFromRecord(state.missions.M3);
+  }
+
+  function recomputeM4AutoScore() {
+    state.assessment.autoScoreM4 = computeM4AutoScoreFromRecord(state.missions.M4);
   }
 
   function onMonitorBrokerMessage(envelope) {
@@ -1402,7 +1729,7 @@ export function createGreenhouseStore({
 
   function recomputeM1AutoScore() {
     const v = getM1PracticeValidation();
-    state.assessment.autoScoreM1 = computeM1AutoScoreFromValidation(v);
+    state.assessment.autoScoreM1 = computeM1TotalAutoScore(state.missions.M1, v);
   }
 
   function startFromCover() {
@@ -1817,14 +2144,14 @@ export function createGreenhouseStore({
     m.studentManualWateringChangedMedia = false;
     m.noAttendantScenarioDone = false;
     m.forgotPumpOffScenarioDone = false;
-    m.observationNotes = '';
+    m.selectedObservations = [];
     m.selectedWeaknesses = [];
-    m.automationProposal = '';
+    m.selectedProposals = [];
     m.reportSubmitted = false;
 
     state.missions.M2.status = 'LOCKED';
     state.assessment.autoScoreM1 = 0;
-    state.assessment.reviewStatus = 'NOT_SUBMITTED';
+    state.assessment.reviewStatus = 'AUTO_GRADED_M1_M4';
     state.journal.problemReport = null;
 
     if (state.sceneId === SCENES.S05) {
@@ -1852,48 +2179,75 @@ export function createGreenhouseStore({
     return true;
   }
 
-  function submitProblemReport({ observationNotes, selectedWeaknesses, automationProposal }) {
-    const notes = String(observationNotes || '').trim();
-    const proposal = String(automationProposal || '').trim();
+  function submitProblemReport({ selectedObservations, selectedWeaknesses, selectedProposals }) {
+    const obsCheck = validateS05Observations(selectedObservations);
+    const propCheck = validateS05Proposals(selectedProposals);
     const weaknesses = Array.isArray(selectedWeaknesses)
       ? Array.from(new Set(selectedWeaknesses.filter((id) => VALID_WEAKNESS_IDS.has(id))))
       : [];
     const practice = getM1PracticeValidation();
 
-    if (!practice.readyForS05 || notes.length < 10 || weaknesses.length < 2 || proposal.length < 10) {
+    if (!practice.readyForS05) {
+      return {
+        ok: false,
+        reason: 'Selesaikan seluruh praktik manual dan kedua skenario di S04 sebelum menyimpan laporan.',
+      };
+    }
+    if (!obsCheck.valid) {
       return {
         ok: false,
         reason:
-          'Pastikan praktik manual & kedua skenario selesai, catatan observasi & usulan otomatisasi terisi (min. 10 karakter), dan minimal 2 kelemahan sistem dipilih.',
+          obsCheck.wrongCount > 0
+            ? 'Pada bagian 1 (Hasil Observasi), masih ada pernyataan yang tidak sesuai hasil praktik State 0. Lepas pilihan yang keliru dan pilih 3 temuan yang benar-benar terjadi.'
+            : 'Pada bagian 1 (Hasil Observasi), pilih lengkap 3 temuan nyata dari praktik manual dan kedua skenario S04.',
+      };
+    }
+    if (weaknesses.length < 2) {
+      return {
+        ok: false,
+        reason: 'Pada bagian 2 (Kelemahan Sistem Manual), pilih minimal 2 kelemahan pengairan manual.',
+      };
+    }
+    if (!propCheck.valid) {
+      return {
+        ok: false,
+        reason:
+          propCheck.wrongCount > 0
+            ? 'Pada bagian 3 (Kebutuhan Otomatisasi), masih ada pilihan yang tidak mengatasi ketergantungan manual secara otomatis. Pilih tepat 3 kebutuhan teknis otomatisasi.'
+            : 'Pada bagian 3 (Kebutuhan Otomatisasi), pilih lengkap 3 komponen/mekanisme utama otomatisasi irigasi.',
       };
     }
 
     const m = state.missions.M1;
-    m.observationNotes = notes.slice(0, 2000);
+    m.selectedObservations = obsCheck.selected;
     m.selectedWeaknesses = weaknesses;
-    m.automationProposal = proposal.slice(0, 2000);
+    m.selectedProposals = propCheck.selected;
     m.reportSubmitted = true;
-    // Bab V line 293 & Bab VII line 969: open answers are flagged REVIEW_REQUIRED for teacher, NOT auto-graded as 10/10
-    m.status = 'REVIEW_REQUIRED';
-    state.missions.M2.status = 'AVAILABLE';
-    state.assessment.reviewStatus = 'REVIEW_REQUIRED';
+    m.status = 'PASSED';
+    if (state.missions.M2.status === 'LOCKED') state.missions.M2.status = 'AVAILABLE';
+    state.assessment.reviewStatus = 'AUTO_GRADED_M1_M4';
     recomputeM1AutoScore();
 
     state.journal.problemReport = {
       studentIdentity: state.journal.studentIdentity,
       attemptId: m.attemptId,
       submittedAtSec: clock.getNowSec(),
-      autoPracticeScore: `${state.assessment.autoScoreM1}/${state.assessment.autoMaxM1}`,
-      openAnswerPointsPendingTeacherReview: state.assessment.reviewRequiredMaxM1,
-      observationNotes: m.observationNotes,
-      selectedWeaknesses: weaknesses.map((id) => MANUAL_WEAKNESS_OPTIONS.find((o) => o.id === id)?.label || id),
-      automationProposal: m.automationProposal,
+      autoScoreM1: `${state.assessment.autoScoreM1}/${state.assessment.autoMaxM1}`,
+      selectedObservations: m.selectedObservations.map(
+        (id) => MANUAL_OBSERVATION_OPTIONS.find((o) => o.id === id)?.label || id
+      ),
+      selectedWeaknesses: weaknesses.map(
+        (id) => MANUAL_WEAKNESS_OPTIONS.find((o) => o.id === id)?.label || id
+      ),
+      selectedProposals: m.selectedProposals.map(
+        (id) => AUTOMATION_PROPOSAL_OPTIONS.find((o) => o.id === id)?.label || id
+      ),
       simulationBoundaryNotice:
         'Catatan: Pengujian ini membuktikan keterbatasan pengendalian manual dalam simulasi, bukan hasil budidaya tanaman nyata.',
     };
     addJournal(
       'PROBLEM_REPORT_SUBMITTED',
-      'Problem Identification Report Misi 1 disimpan (jawaban terbuka bertanda REVIEW_REQUIRED).',
+      `Problem Identification Report Misi 1 lulus verifikasi otomatis (${state.assessment.autoScoreM1}/${state.assessment.autoMaxM1}).`,
       ACTORS.STUDENT
     );
     return { ok: true, report: state.journal.problemReport };
@@ -2640,17 +2994,435 @@ export function createGreenhouseStore({
       },
       dashboardWidgets: [...state.dashboard.widgets],
       lastBrokerMessage: state.dashboard.lastMessage ? { ...state.dashboard.lastMessage } : null,
-      mqttLogSample: state.broker.messages.slice(-8),
+      mqttLogSample: state.broker.messages.slice(-24),
       simulationBoundaryNotice:
         'Catatan: Broker mqtt://lab-broker adalah simulasi pola komunikasi MQTT offline internal, bukan broker produksi atau server eksternal.',
     };
 
     addJournal(
       'IOT_REPORT_GENERATED',
-      `IoT Configuration Report & MQTT Communication Log Misi 3 selesai (${state.assessment.autoScoreM3}/${state.assessment.autoMaxM3}). Misi 4 (CP06) siap dibuka setelah persetujuan gate.`,
+      `IoT Configuration Report & MQTT Communication Log Misi 3 selesai (${state.assessment.autoScoreM3}/${state.assessment.autoMaxM3}). Misi 4 (CP06 — Algorithm & OOP Runtime) kini terbuka.`,
       ACTORS.STUDENT
     );
     return { ok: true, report: state.journal.iotReport };
+  }
+
+  // ===========================================================================
+  // CP06 — MISI 4: ALGORITHM, OOP & CODING RUNTIME (S14 - S17, 30 Poin Otomatis)
+  // ===========================================================================
+
+  function invalidateCodeTestsOnEdit() {
+    const m4 = state.missions.M4;
+    m4.t01To04Passed = false;
+    m4.t05To06Passed = false;
+    m4.t07Passed = false;
+    m4.t08Passed = false;
+    m4.t09Passed = false;
+    m4.t10Passed = false;
+    m4.allTestsPassed = false;
+    m4.autoModeActivated = false;
+    m4.autoControlVerified = false;
+    m4.reportGenerated = false;
+    if (m4.status === 'PASSED') m4.status = 'IN_PROGRESS';
+    state.controller.installed = false;
+    state.controller.mode = 'NONE';
+    if (state.worldState === 3) state.worldState = 2;
+    state.bedA.pump.on = false;
+    state.coding.autoEvaluationsCount = 0;
+    state.coding.autoObservedPumpOn = false;
+    state.coding.autoObservedPumpOffAfterOn = false;
+    state.coding.autoObservedBandHold = false;
+    state.coding.lastAutoDecision = null;
+    state.journal.automationReport = null;
+    syncDerivedFlowState();
+    recomputeM4AutoScore();
+  }
+
+  function proceedToS14() {
+    if (state.missions.M3.status !== 'PASSED') return false;
+    state.sceneId = SCENES.S14;
+    if (state.missions.M4.status === 'AVAILABLE' || state.missions.M4.status === 'LOCKED') {
+      state.missions.M4.status = 'IN_PROGRESS';
+    }
+    syncDerivedFlowState();
+    addJournal('ENTER_S14_ALGORITHM', 'Masuk Misi 4 (S14): Menyusun Flowchart Algoritma Histeresis.', ACTORS.STUDENT);
+    return true;
+  }
+
+  function setFlowchartSlot(slotId, optionId) {
+    if (!FLOWCHART_SLOT_IDS.includes(slotId)) return { ok: false, reason: 'Slot flowchart tidak dikenal.' };
+    if (!isValidFlowchartOption(slotId, optionId)) return { ok: false, reason: 'Opsi flowchart tidak dikenal.' };
+    state.coding.flowchartSlots[slotId] = optionId;
+    state.coding.flowchartLastResult = null;
+    state.missions.M4.flowchartValid = false;
+    recomputeM4AutoScore();
+    return { ok: true };
+  }
+
+  function runFlowchartTestSuite() {
+    const res = validateStudentFlowchart(state.coding.flowchartSlots);
+    state.coding.flowchartLastResult = res;
+    state.missions.M4.flowchartValid = res.valid;
+    recomputeM4AutoScore();
+    addJournal(
+      res.valid ? 'FLOWCHART_VALIDATED' : 'FLOWCHART_FAILED',
+      res.message,
+      ACTORS.STUDENT
+    );
+    return res;
+  }
+
+  function proceedToS15() {
+    if (!state.missions.M4.flowchartValid) return false;
+    state.sceneId = SCENES.S15;
+    addJournal('ENTER_S15_OOP', 'Flowchart S14 lulus; masuk S15 OOP Learning (3 Class Perangkat).', ACTORS.STUDENT);
+    return true;
+  }
+
+  function setOopMapping(itemId, optionId) {
+    if (!OOP_MAPPING_IDS.includes(itemId)) return { ok: false, reason: 'Item pemetaan OOP tidak dikenal.' };
+    if (!isValidOopOption(itemId, optionId)) return { ok: false, reason: 'Opsi pemetaan OOP tidak dikenal.' };
+    state.coding.oopAnswers[itemId] = optionId;
+    state.coding.oopLastResult = null;
+    state.missions.M4.oopMappingValid = false;
+    recomputeM4AutoScore();
+    return { ok: true };
+  }
+
+  function validateOopStation() {
+    const res = validateOopMapping(state.coding.oopAnswers);
+    state.coding.oopLastResult = res;
+    state.missions.M4.oopMappingValid = res.valid;
+    recomputeM4AutoScore();
+    addJournal(
+      res.valid ? 'OOP_MAPPING_VALIDATED' : 'OOP_MAPPING_FAILED',
+      res.message,
+      ACTORS.STUDENT
+    );
+    return res;
+  }
+
+  function proceedToS16() {
+    if (!state.missions.M4.oopMappingValid) return false;
+    state.sceneId = SCENES.S16;
+    if (state.controller.mode === 'STUDENT_OOP_AUTO') {
+      state.bedA.pump.on = false;
+      syncDerivedFlowState();
+    }
+    addJournal('ENTER_S16_CODING', 'Pemetaan OOP S15 lulus; masuk S16 Coding Station (Sandbox Terisolasi).', ACTORS.STUDENT);
+    return true;
+  }
+
+  function updateStudentCode(code) {
+    const clean = String(code ?? '').slice(0, MAX_STUDENT_CODE_CHARS);
+    if (clean === state.coding.studentCode) return { ok: true, changed: false };
+    state.coding.studentCode = clean;
+    invalidateCodeTestsOnEdit();
+    return { ok: true, changed: true };
+  }
+
+  function resetStudentCode() {
+    state.coding.studentCode = STARTER_CODE;
+    state.coding.lastRun = null;
+    invalidateCodeTestsOnEdit();
+    addJournal('CODE_RESET_STARTER', 'Kode di S16 dikembalikan ke starter code awal.', ACTORS.STUDENT);
+    return true;
+  }
+
+  function requestCodingHint() {
+    if (state.coding.hintsUnlocked < CODING_HINTS.length) {
+      state.coding.hintsUnlocked += 1;
+    }
+    const hint = CODING_HINTS[state.coding.hintsUnlocked - 1] || CODING_HINTS[CODING_HINTS.length - 1];
+    addJournal('CODING_HINT_REQUESTED', `Siswa membuka ${hint.title}.`, ACTORS.STUDENT);
+    return { unlockedCount: state.coding.hintsUnlocked, hint };
+  }
+
+  function recordStudentCodeRun(runResult) {
+    if (!runResult || typeof runResult !== 'object') return { ok: false, reason: 'Hasil run tidak valid.' };
+    state.coding.codeRevision += 1;
+    const tests = Array.isArray(runResult.tests) ? runResult.tests : [];
+    const passedSet = new Set(tests.filter((t) => t && t.passed === true).map((t) => t.id));
+
+    const m4 = state.missions.M4;
+    m4.t01To04Passed = ['T01', 'T02', 'T03', 'T04'].every((id) => passedSet.has(id));
+    m4.t05To06Passed = ['T05', 'T06'].every((id) => passedSet.has(id));
+    m4.t07Passed = passedSet.has('T07');
+    m4.t08Passed = passedSet.has('T08');
+    m4.t09Passed = passedSet.has('T09');
+    m4.t10Passed = passedSet.has('T10');
+    m4.allTestsPassed = Boolean(
+      runResult.allPassed === true &&
+        m4.t01To04Passed &&
+        m4.t05To06Passed &&
+        m4.t07Passed &&
+        m4.t08Passed &&
+        m4.t09Passed &&
+        m4.t10Passed
+    );
+
+    const summary = {
+      revision: state.coding.codeRevision,
+      timeSec: clock.getNowSec(),
+      passedCount: passedSet.size,
+      totalCount: TEST_DEFINITIONS.length,
+      allPassed: m4.allTestsPassed,
+      passedIds: Array.from(passedSet),
+      timedOut: Boolean(runResult.timedOut),
+      errorType: runResult.errorType || null,
+      friendlyError: runResult.friendlyError || null,
+      elapsedMs: Number(runResult.elapsedMs || 0),
+      defaultThresholds: runResult.defaultThresholds || null,
+      logs: Array.isArray(runResult.logs) ? runResult.logs.slice(0, 64) : [],
+      logsTruncated: Boolean(runResult.logsTruncated),
+      tests: tests.map((t) => ({ id: t.id, title: t.title, passed: Boolean(t.passed), detail: String(t.detail || '') })),
+    };
+
+    state.coding.lastRun = summary;
+    state.coding.revisionHistory.push({
+      revision: summary.revision,
+      timeSec: summary.timeSec,
+      passedCount: summary.passedCount,
+      totalCount: summary.totalCount,
+      allPassed: summary.allPassed,
+      errorType: summary.errorType,
+      timedOut: summary.timedOut,
+      elapsedMs: summary.elapsedMs,
+    });
+    if (state.coding.revisionHistory.length > 20) state.coding.revisionHistory.shift();
+
+    state.tests.records.push({
+      revision: summary.revision,
+      passedCount: summary.passedCount,
+      totalCount: summary.totalCount,
+      allPassed: summary.allPassed,
+      errorType: summary.errorType,
+    });
+    if (state.tests.records.length > 20) state.tests.records.shift();
+
+    recomputeM4AutoScore();
+    addJournal(
+      summary.allPassed ? 'CODE_TESTS_PASSED' : summary.timedOut ? 'CODE_RUN_TIMEOUT' : 'CODE_TESTS_FAILED',
+      summary.allPassed
+        ? `Revisi #${summary.revision}: Seluruh 10/10 uji T01–T10 LULUS (${summary.elapsedMs} ms). Mode AUTO S17 kini terbuka!`
+        : `Revisi #${summary.revision}: ${summary.passedCount}/10 uji lulus${summary.errorType ? ` (${summary.errorType})` : ''}.`,
+      ACTORS.STUDENT
+    );
+    return { ok: true, summary };
+  }
+
+  function proceedToS17() {
+    if (!state.missions.M4.allTestsPassed || !state.missions.M4.flowchartValid || !state.missions.M4.oopMappingValid) {
+      return false;
+    }
+    state.sceneId = SCENES.S17;
+    state.bedA.pump.mode = 'VIRTUAL_DRIVER';
+    syncDerivedFlowState();
+    addJournal('ENTER_S17_INTEGRATION', '10/10 uji T01–T10 lulus; masuk S17 System Integration (Mode AUTO).', ACTORS.STUDENT);
+    return true;
+  }
+
+  function activateAutoMode() {
+    const m4 = state.missions.M4;
+    if (
+      state.sceneId !== SCENES.S17 ||
+      !m4.allTestsPassed ||
+      !m4.flowchartValid ||
+      !m4.oopMappingValid ||
+      !state.wiring.valid ||
+      !state.calibration.valid
+    ) {
+      return {
+        ok: false,
+        reason: 'Mode AUTO hanya dapat diaktifkan di S17 setelah S14, S15, 10/10 uji T01–T10, wiring, dan kalibrasi sah.',
+      };
+    }
+    state.controller.installed = true;
+    state.controller.mode = 'STUDENT_OOP_AUTO';
+    state.bedA.pump.mode = 'VIRTUAL_DRIVER';
+    state.worldState = 3; // World State 3 — Automated
+    m4.autoModeActivated = true;
+    syncDerivedFlowState();
+    addJournal(
+      'AUTO_MODE_ACTIVATED',
+      'Mode AUTO (Program OOP Siswa) aktif pada ESP32 virtual Bed A — World State meningkat ke State 3 (Automated).',
+      ACTORS.STUDENT
+    );
+    return { ok: true, worldState: state.worldState };
+  }
+
+  function deactivateAutoMode() {
+    state.controller.mode = 'NONE';
+    state.controller.installed = false;
+    state.bedA.pump.on = false;
+    state.bedA.pump.source = ACTORS.STUDENT;
+    if (state.worldState === 3) state.worldState = 2;
+    syncDerivedFlowState();
+    addJournal('AUTO_MODE_DEACTIVATED', 'Mode AUTO dinonaktifkan oleh siswa; pompa dimatikan.', ACTORS.STUDENT);
+    return true;
+  }
+
+  function prepareDryConditionS17() {
+    if (state.sceneId !== SCENES.S17) return false;
+    state.bedA.pump.on = false;
+    state.bedA.moistureIndex = 26;
+    state.bedA.visual = classifySoilVisual(26, params);
+    if (state.tank.levelPct < 60) state.tank.levelPct = 90;
+    syncDerivedFlowState();
+    addJournal(
+      'S17_PREPARE_DRY_MEDIA',
+      'Kondisi Bed A disiapkan kering (26%) untuk menguji respons otomatis program siswa.',
+      ACTORS.STUDENT
+    );
+    return true;
+  }
+
+  /**
+   * Applies the ACTUAL pump command returned by the student's isolated OOP code in S17.
+   * Engine safety layer (tank empty / wiring fault / paused clock) remains strictly separate
+   * in `deriveWaterFlowState()` — NEVER silently overrides student logic to fake success!
+   */
+  function applyStudentAutoDecision({
+    ok = true,
+    desiredPumpOn = false,
+    moisturePct = null,
+    sensorValid = true,
+    effectiveLow = null,
+    effectiveHigh = null,
+    elapsedMs = 0,
+    timedOut = false,
+    error = null,
+  }) {
+    if (state.controller.mode !== 'STUDENT_OOP_AUTO' || state.sceneId !== SCENES.S17) {
+      return { ok: false, reason: 'Mode AUTO belum aktif di S17.' };
+    }
+    const prevPumpOn = state.bedA.pump.on;
+    const appliedPumpOn = ok && !timedOut && !error ? Boolean(desiredPumpOn) : false;
+
+    if (appliedPumpOn && !prevPumpOn) {
+      state.bedA.irrigation.pumpCycles += 1;
+    }
+    state.bedA.pump.on = appliedPumpOn;
+    state.bedA.pump.mode = 'VIRTUAL_DRIVER';
+    state.bedA.pump.source = ACTORS.STUDENT;
+    const flow = syncDerivedFlowState();
+
+    state.coding.autoEvaluationsCount += 1;
+    if (ok && !timedOut && !error) {
+      if (appliedPumpOn) {
+        state.coding.autoObservedPumpOn = true;
+      }
+      if (
+        typeof effectiveLow === 'number' &&
+        typeof effectiveHigh === 'number' &&
+        typeof moisturePct === 'number' &&
+        moisturePct >= effectiveLow &&
+        moisturePct <= effectiveHigh &&
+        appliedPumpOn === prevPumpOn
+      ) {
+        state.coding.autoObservedBandHold = true;
+      }
+      if (state.coding.autoObservedPumpOn && !appliedPumpOn) {
+        state.coding.autoObservedPumpOffAfterOn = true;
+      }
+    }
+
+    state.coding.lastAutoDecision = {
+      timeSec: clock.getNowSec(),
+      moisturePct: typeof moisturePct === 'number' ? Number(moisturePct.toFixed(1)) : null,
+      sensorValid: Boolean(sensorValid),
+      prevPumpOn,
+      desiredPumpOn: appliedPumpOn,
+      flowReason: flow.reason,
+      effectiveLow: typeof effectiveLow === 'number' ? effectiveLow : null,
+      effectiveHigh: typeof effectiveHigh === 'number' ? effectiveHigh : null,
+      elapsedMs: Number(elapsedMs || 0),
+      error: error || (timedOut ? 'Timeout sandbox pada siklus AUTO.' : null),
+    };
+
+    if (
+      state.coding.autoObservedPumpOn &&
+      state.coding.autoObservedPumpOffAfterOn &&
+      state.coding.autoEvaluationsCount >= 2
+    ) {
+      state.missions.M4.autoControlVerified = true;
+    }
+    recomputeM4AutoScore();
+
+    if (appliedPumpOn !== prevPumpOn || error || timedOut) {
+      addJournal(
+        error || timedOut ? 'AUTO_TICK_ERROR' : appliedPumpOn ? 'AUTO_PUMP_ON' : 'AUTO_PUMP_OFF',
+        error || timedOut
+          ? `[AUTO Sandbox Error] ${error || 'Timeout'} → fail-safe Pompa OFF.`
+          : `[Program Siswa AUTO] Kelembapan ${moisturePct ?? '-'}% (batas ${effectiveLow ?? '?'}–${effectiveHigh ?? '?'}%) → Pompa ${appliedPumpOn ? 'ON' : 'OFF'} (flow: ${flow.reason}).`,
+        ACTORS.STUDENT
+      );
+    }
+
+    return { ok: true, appliedPumpOn, flow, decision: state.coding.lastAutoDecision };
+  }
+
+  function completeMission4AutomationReport() {
+    const m4 = state.missions.M4;
+    const ready =
+      m4.flowchartValid &&
+      m4.oopMappingValid &&
+      m4.allTestsPassed &&
+      m4.autoModeActivated &&
+      m4.autoControlVerified &&
+      state.controller.mode === 'STUDENT_OOP_AUTO' &&
+      state.worldState === 3;
+
+    if (!ready) {
+      const reasons = [
+        ...(!m4.autoModeActivated || state.controller.mode !== 'STUDENT_OOP_AUTO'
+          ? ['Aktifkan Mode AUTO terlebih dahulu pada S17.']
+          : []),
+        ...(!state.coding.autoObservedPumpOn
+          ? ['Program siswa belum terbukti menyalakan pompa (ON) saat media kering. Coba siapkan media kering lalu jalankan siklus AUTO.']
+          : []),
+        ...(!state.coding.autoObservedPumpOffAfterOn
+          ? ['Program siswa belum terbukti mematikan pompa (OFF) setelah kelembapan melampaui ambang atas. Majukan waktu simulasi agar air menyiram hingga pompa mati otomatis.']
+          : []),
+      ];
+      return { ok: false, reason: reasons[0] || 'Syarat kelulusan Misi 4 belum lengkap.', reasons };
+    }
+
+    m4.reportGenerated = true;
+    m4.status = 'PASSED';
+    // CP07-CP15 remain strictly LOCKED at Gate CP06!
+    state.missions.M5.status = 'LOCKED';
+    state.missions.M6.status = 'LOCKED';
+    recomputeM4AutoScore();
+
+    state.journal.automationReport = {
+      studentIdentity: state.journal.studentIdentity,
+      completedAtSec: clock.getNowSec(),
+      autoScoreM4: `${state.assessment.autoScoreM4}/${state.assessment.autoMaxM4}`,
+      worldState: state.worldState,
+      controllerMode: state.controller.mode,
+      codeRevision: state.coding.codeRevision,
+      testsPassed: `${state.coding.lastRun?.passedCount || 10}/${TEST_DEFINITIONS.length}`,
+      effectiveThresholds: state.coding.lastAutoDecision
+        ? {
+            low: state.coding.lastAutoDecision.effectiveLow,
+            high: state.coding.lastAutoDecision.effectiveHigh,
+          }
+        : state.coding.lastRun?.defaultThresholds || null,
+      autoEvaluationsCount: state.coding.autoEvaluationsCount,
+      autoObservedPumpOn: state.coding.autoObservedPumpOn,
+      autoObservedPumpOffAfterOn: state.coding.autoObservedPumpOffAfterOn,
+      autoObservedBandHold: state.coding.autoObservedBandHold,
+      simulationBoundaryNotice:
+        'Catatan: Pengendali otomatis dijalankan oleh kode OOP siswa di sandbox terisolasi; batas keamanan fisik tangki/wiring tetap terpisah di engine.',
+    };
+
+    addJournal(
+      'AUTOMATION_REPORT_GENERATED',
+      `Automation & OOP Report Misi 4 selesai (${state.assessment.autoScoreM4}/${state.assessment.autoMaxM4}) — World State 3 (Automated). Misi 5 (CP07) tetap terkunci menunggu persetujuan Gate CP06.`,
+      ACTORS.STUDENT
+    );
+    return { ok: true, report: state.journal.automationReport };
   }
 
   /**
@@ -2801,9 +3573,9 @@ export function createGreenhouseStore({
     m1.studentManualWateringChangedMedia = rawM1.studentManualWateringChangedMedia;
     m1.noAttendantScenarioDone = rawM1.noAttendantScenarioDone;
     m1.forgotPumpOffScenarioDone = rawM1.forgotPumpOffScenarioDone;
-    m1.observationNotes = rawM1.observationNotes.trim();
+    m1.selectedObservations = Array.from(new Set(rawM1.selectedObservations));
     m1.selectedWeaknesses = Array.from(new Set(rawM1.selectedWeaknesses));
-    m1.automationProposal = rawM1.automationProposal.trim();
+    m1.selectedProposals = Array.from(new Set(rawM1.selectedProposals));
     m1.reportSubmitted = rawM1.reportSubmitted;
 
     const rawM2 = snap.missions.M2;
@@ -2832,7 +3604,48 @@ export function createGreenhouseStore({
     m3.dashboardBuiltValid = rawM3.dashboardBuiltValid;
     m3.reportGenerated = rawM3.reportGenerated;
 
-    fresh.missions.M4.status = snap.missions.M4.status;
+    fresh.controller = {
+      installed: snap.controller.installed,
+      mode: snap.controller.mode,
+    };
+    fresh.coding = {
+      flowchartSlots: { ...createEmptyFlowchartSlots(), ...snap.coding.flowchartSlots },
+      flowchartLastResult: snap.coding.flowchartLastResult
+        ? JSON.parse(JSON.stringify(snap.coding.flowchartLastResult))
+        : null,
+      oopAnswers: { ...createEmptyOopAnswers(), ...snap.coding.oopAnswers },
+      oopLastResult: snap.coding.oopLastResult ? JSON.parse(JSON.stringify(snap.coding.oopLastResult)) : null,
+      studentCode: snap.coding.studentCode,
+      codeRevision: snap.coding.codeRevision,
+      hintsUnlocked: snap.coding.hintsUnlocked,
+      lastRun: snap.coding.lastRun ? JSON.parse(JSON.stringify(snap.coding.lastRun)) : null,
+      revisionHistory: Array.isArray(snap.coding.revisionHistory)
+        ? JSON.parse(JSON.stringify(snap.coding.revisionHistory.slice(-20)))
+        : [],
+      autoEvaluationsCount: snap.coding.autoEvaluationsCount,
+      autoObservedPumpOn: snap.coding.autoObservedPumpOn,
+      autoObservedPumpOffAfterOn: snap.coding.autoObservedPumpOffAfterOn,
+      autoObservedBandHold: snap.coding.autoObservedBandHold,
+      lastAutoDecision: snap.coding.lastAutoDecision
+        ? JSON.parse(JSON.stringify(snap.coding.lastAutoDecision))
+        : null,
+    };
+
+    const rawM4 = snap.missions.M4;
+    const m4 = fresh.missions.M4;
+    m4.status = rawM4.status;
+    m4.flowchartValid = rawM4.flowchartValid;
+    m4.oopMappingValid = rawM4.oopMappingValid;
+    m4.t01To04Passed = rawM4.t01To04Passed;
+    m4.t05To06Passed = rawM4.t05To06Passed;
+    m4.t07Passed = rawM4.t07Passed;
+    m4.t08Passed = rawM4.t08Passed;
+    m4.t09Passed = rawM4.t09Passed;
+    m4.t10Passed = rawM4.t10Passed;
+    m4.allTestsPassed = rawM4.allTestsPassed;
+    m4.autoModeActivated = rawM4.autoModeActivated;
+    m4.autoControlVerified = rawM4.autoControlVerified;
+    m4.reportGenerated = rawM4.reportGenerated;
 
     fresh.journal.studentIdentity = snap.journal.studentIdentity.trim();
     fresh.journal.entries = snap.journal.entries.map((e) => ({
@@ -2872,24 +3685,28 @@ export function createGreenhouseStore({
     recomputeM1AutoScore();
     recomputeM2AutoScore();
     recomputeM3AutoScore();
+    recomputeM4AutoScore();
 
     if (state.missions.M1.reportSubmitted) {
-      state.missions.M1.status = 'REVIEW_REQUIRED';
+      state.missions.M1.status = 'PASSED';
       if (state.missions.M2.status === 'LOCKED') state.missions.M2.status = 'AVAILABLE';
-      state.assessment.reviewStatus = 'REVIEW_REQUIRED';
+      state.assessment.reviewStatus = 'AUTO_GRADED_M1_M4';
       state.journal.problemReport = {
         studentIdentity: state.journal.studentIdentity,
         attemptId: state.missions.M1.attemptId,
         submittedAtSec: isStrictInt(snap.journal.problemReport?.submittedAtSec)
           ? snap.journal.problemReport.submittedAtSec
           : snap.clock.nowSec,
-        autoPracticeScore: `${state.assessment.autoScoreM1}/${state.assessment.autoMaxM1}`,
-        openAnswerPointsPendingTeacherReview: state.assessment.reviewRequiredMaxM1,
-        observationNotes: state.missions.M1.observationNotes,
+        autoScoreM1: `${state.assessment.autoScoreM1}/${state.assessment.autoMaxM1}`,
+        selectedObservations: state.missions.M1.selectedObservations.map(
+          (id) => MANUAL_OBSERVATION_OPTIONS.find((o) => o.id === id)?.label || id
+        ),
         selectedWeaknesses: state.missions.M1.selectedWeaknesses.map(
           (id) => MANUAL_WEAKNESS_OPTIONS.find((o) => o.id === id)?.label || id
         ),
-        automationProposal: state.missions.M1.automationProposal,
+        selectedProposals: state.missions.M1.selectedProposals.map(
+          (id) => AUTOMATION_PROPOSAL_OPTIONS.find((o) => o.id === id)?.label || id
+        ),
         simulationBoundaryNotice:
           'Catatan: Pengujian ini membuktikan keterbatasan pengendalian manual dalam simulasi, bukan hasil budidaya tanaman nyata.',
       };
@@ -2944,9 +3761,31 @@ export function createGreenhouseStore({
         },
         dashboardWidgets: [...state.dashboard.widgets],
         lastBrokerMessage: state.dashboard.lastMessage ? { ...state.dashboard.lastMessage } : null,
-        mqttLogSample: state.broker.messages.slice(-8),
+        mqttLogSample: Array.isArray(snap.journal.iotReport?.mqttLogSample)
+          ? JSON.parse(JSON.stringify(snap.journal.iotReport.mqttLogSample))
+          : state.broker.messages.slice(-24),
         simulationBoundaryNotice:
           'Catatan: Broker mqtt://lab-broker adalah simulasi pola komunikasi MQTT offline internal, bukan broker produksi atau server eksternal.',
+      };
+    }
+
+    if (state.missions.M4.reportGenerated) {
+      state.journal.automationReport = {
+        studentIdentity: state.journal.studentIdentity,
+        completedAtSec: isStrictInt(snap.journal.automationReport?.completedAtSec)
+          ? snap.journal.automationReport.completedAtSec
+          : snap.clock.nowSec,
+        autoScoreM4: `${state.assessment.autoScoreM4}/${state.assessment.autoMaxM4}`,
+        worldState: state.worldState,
+        controllerMode: state.controller.mode,
+        codeRevision: state.coding.codeRevision,
+        testsPassed: `${state.coding.lastRun?.passedCount || 10}/${TEST_DEFINITIONS.length}`,
+        autoEvaluationsCount: state.coding.autoEvaluationsCount,
+        autoObservedPumpOn: state.coding.autoObservedPumpOn,
+        autoObservedPumpOffAfterOn: state.coding.autoObservedPumpOffAfterOn,
+        autoObservedBandHold: state.coding.autoObservedBandHold,
+        simulationBoundaryNotice:
+          'Catatan: Pengendali otomatis dijalankan oleh kode OOP siswa di sandbox terisolasi; batas keamanan fisik tangki/wiring tetap terpisah di engine.',
       };
     }
 
@@ -3033,6 +3872,24 @@ export function createGreenhouseStore({
     connectDashboardToBroker,
     disconnectDashboardFromBroker,
     completeMission3IoTReport,
+    // CP06 Misi 4 Algorithm, OOP, Coding Sandbox & AUTO Integration (S14 - S17)
+    proceedToS14,
+    setFlowchartSlot,
+    runFlowchartTestSuite,
+    proceedToS15,
+    setOopMapping,
+    validateOopStation,
+    proceedToS16,
+    updateStudentCode,
+    resetStudentCode,
+    requestCodingHint,
+    recordStudentCodeRun,
+    proceedToS17,
+    activateAutoMode,
+    deactivateAutoMode,
+    prepareDryConditionS17,
+    applyStudentAutoDecision,
+    completeMission4AutomationReport,
     // Shared status & persistence
     getStudentVisibleBedAStatus,
     exportSnapshot,

@@ -41,7 +41,7 @@ test('CP05-R1 / GHS-SUP-006 Materi Catalog: 18 concise single-concept slides (MA
     assert.equal(cue.audioStatus, 'PENDING_OWNER_RECORDING');
   }
 
-  assert.equal(Object.keys(VOICE_OVER_CUES).length, 32, 'Active runtime VO catalog must contain 32 cues (S00, S01, MAT-01..18, S03_LOBBY, S03_EXPLORE, S04..S13)');
+  assert.equal(Object.keys(VOICE_OVER_CUES).length, 36, 'Active runtime VO catalog must contain 36 cues (S00, S01, MAT-01..18, S03_LOBBY, S03_EXPLORE, S04..S17)');
   for (const cue of Object.values(VOICE_OVER_CUES)) {
     assert.equal(cue.audioStatus, 'PENDING_OWNER_RECORDING', 'No TTS or unauthorized voice clone allowed');
     assert.ok(Object.values(AUDIO_CATEGORIES).includes(cue.category), `Cue ${cue.cueId} missing valid category`);
@@ -122,8 +122,8 @@ test('CP05-R1 AudioManager: honors mute-by-default, stops VO on scene change, an
   mgr.dispose();
 });
 
-test('CP05-R1 Snapshot v7 Integrity: rejects v6 legacy, forged materiCompleted, & forged S03 jump without all 18 Materi slides', () => {
-  assert.equal(SNAPSHOT_SCHEMA_VERSION, 7);
+test('CP05-R1 Snapshot v8 Integrity: rejects v7 legacy, forged materiCompleted, & forged S03 jump without all 18 Materi slides', () => {
+  assert.equal(SNAPSHOT_SCHEMA_VERSION, 8);
 
   const store = createGreenhouseStore();
   store.startFromCover();
@@ -131,10 +131,10 @@ test('CP05-R1 Snapshot v7 Integrity: rejects v6 legacy, forged materiCompleted, 
   const snapS02Incomplete = store.exportSnapshot();
   assert.equal(validateSnapshotSchema(snapS02Incomplete).ok, true);
 
-  // 1. Legacy v6 snapshot must be deterministically rejected
-  const legacyV6 = JSON.parse(JSON.stringify(snapS02Incomplete));
-  legacyV6.schemaVersion = 6;
-  assert.equal(validateSnapshotSchema(legacyV6).ok, false);
+  // 1. Legacy v7 snapshot must be deterministically rejected
+  const legacyV7 = JSON.parse(JSON.stringify(snapS02Incomplete));
+  legacyV7.schemaVersion = 7;
+  assert.equal(validateSnapshotSchema(legacyV7).ok, false);
 
   // 2. Forged materiCompleted=true while only [1] visited must be rejected
   const forgedComplete = JSON.parse(JSON.stringify(snapS02Incomplete));

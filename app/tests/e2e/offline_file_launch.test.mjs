@@ -38,7 +38,7 @@ async function run() {
     });
     page.on('request', (req) => {
       const u = req.url();
-      if (!u.startsWith('file://') && !u.startsWith('data:') && !u.startsWith('blob:')) {
+      if (!u.startsWith('file://') && !u.startsWith('data:') && !u.startsWith('blob:') && u !== 'about:srcdoc') {
         externalRequests.push(u);
       }
     });
@@ -139,11 +139,15 @@ async function run() {
     await page.click('#btn-scenario-away');
     await page.click('#btn-scenario-forgot');
     await page.click('#goto-s05-btn');
-    await page.fill('#obs-notes-input', 'Media kering tanpa petugas dan terlalu basah jika pompa lupa dimatikan.');
+    for (const id of ['obs_manual_flow', 'obs_away_dry', 'obs_forgot_wet']) {
+      await page.locator(`#observation-checkboxes input[value="${id}"]`).check();
+    }
     const cbs = page.locator('#weakness-checkboxes input[type="checkbox"]');
     await cbs.nth(0).check();
     await cbs.nth(3).check();
-    await page.fill('#proposal-input', 'Pasang sensor kapasitif, ESP32, driver MOSFET, dan MQTT virtual.');
+    for (const id of ['prop_sensor', 'prop_controller', 'prop_driver_pump']) {
+      await page.locator(`#proposal-checkboxes input[value="${id}"]`).check();
+    }
     await page.click('#submit-s05-btn');
     await page.click('#goto-s06-btn');
 
@@ -154,12 +158,10 @@ async function run() {
     await page.click('[data-ipo-card="esp32-mcu"]');
     await page.click('#ipo-slot-output');
     await page.click('[data-ipo-card="mosfet-pump-actuator"]');
-    await page.click('#btn-validate-s06');
     await page.click('#goto-s07-btn');
     for (const id of ['sensor', 'esp32', 'mosfet', 'psu', 'pump', 'hose']) {
       await page.click(`[data-inv-id="${id}"]`);
     }
-    await page.click('#btn-validate-s07');
     await page.click('#goto-s08-btn');
     for (const [comp, zone] of [
       ['sensor', 'root-zone-bed-a'],
@@ -172,13 +174,11 @@ async function run() {
       await page.click(`[data-hw-comp="${comp}"]`);
       await page.click(`[data-snap-zone="${zone}"]`);
     }
-    await page.click('#btn-validate-s08');
     await page.click('#goto-s09-btn');
     for (const [a, b] of CANONICAL_WIRES) {
       await page.locator(`.wb-pin[data-terminal="${a}"]`).click();
       await page.locator(`.wb-pin[data-terminal="${b}"]`).click();
     }
-    await page.click('#btn-validate-s09');
     await page.click('#goto-s10-btn');
     await page.click('#btn-prep-dry-s10');
     await page.click('#btn-cal-dry');
@@ -229,11 +229,83 @@ async function run() {
     assert.equal(finalState.scene, 'S13');
     assert.equal(finalState.m2Status, 'PASSED');
     assert.equal(finalState.m3Status, 'PASSED');
-    assert.equal(finalState.scoreM1, '4');
+    assert.equal(finalState.scoreM1, '10');
     assert.equal(finalState.scoreM2, '20');
     assert.equal(finalState.scoreM3, '15');
 
-    await page.screenshot({ path: path.join(screenshotsDir, 'after', 's13_direct_file_protocol_1366x768.png') });
+    // Misi 4 (CP06: S14 -> S17) directly over file:// proving null-origin sandbox iframe + Blob Worker + Mode AUTO!
+    await page.click('#goto-s14-btn');
+    await page.selectOption('#s14-slot-validityAction', 'pump_off');
+    await page.selectOption('#s14-slot-lowOperator', 'lt');
+    await page.selectOption('#s14-slot-lowAction', 'pump_on');
+    await page.selectOption('#s14-slot-highOperator', 'gt');
+    await page.selectOption('#s14-slot-highAction', 'pump_off');
+    await page.selectOption('#s14-slot-deadbandAction', 'hold');
+    await page.click('#btn-validate-s14');
+    await page.click('#goto-s15-btn');
+
+    await page.selectOption('#s15-map-map-class-vs-object', 'class');
+    await page.selectOption('#s15-map-map-instance', 'object');
+    await page.selectOption('#s15-map-map-property', 'property');
+    await page.selectOption('#s15-map-map-method', 'method');
+    await page.selectOption('#s15-map-map-constructor', 'constructor');
+    await page.selectOption('#s15-map-map-composition', 'composition');
+    await page.click('#btn-validate-s15');
+    await page.click('#goto-s16-btn');
+
+    const solutionCode = `class SoilSensor {
+  constructor(id, zone) { this.id = id; this.zone = zone; this.lastMoisture = null; this.valid = false; }
+  updateSample(moisture, valid) { this.valid = Boolean(valid) && typeof moisture === 'number' && Number.isFinite(moisture); this.lastMoisture = this.valid ? moisture : null; }
+  readMoisture() { return this.valid ? this.lastMoisture : null; }
+  isValid() { return this.valid === true; }
+}
+class WaterPump {
+  constructor(id) { this.id = id; this.isOn = false; this.cycles = 0; }
+  turnOn() { if (!this.isOn) { this.isOn = true; this.cycles += 1; } }
+  turnOff() { if (this.isOn) { this.isOn = false; } }
+  getState() { return this.isOn; }
+}
+class IrrigationController {
+  constructor(sensor, pump, lowThreshold = 35, highThreshold = 45) { this.sensor = sensor; this.pump = pump; this.lowThreshold = lowThreshold; this.highThreshold = highThreshold; }
+  evaluate() {
+    const valid = this.sensor.isValid();
+    const moisture = this.sensor.readMoisture();
+    if (!valid || moisture === null || !Number.isFinite(moisture)) { this.pump.turnOff(); return false; }
+    if (moisture < this.lowThreshold) { this.pump.turnOn(); }
+    else if (moisture > this.highThreshold) { this.pump.turnOff(); }
+    return this.pump.getState();
+  }
+}`;
+    await page.fill('#s16-code-editor', solutionCode);
+    await page.click('#s16-run-btn');
+    await page.waitForFunction(() => !document.getElementById('goto-s17-btn').disabled, { timeout: 8000 });
+    await page.click('#goto-s17-btn');
+    await page.click('#btn-s17-prep-dry');
+    await page.click('#btn-s17-toggle-auto');
+    await page.waitForFunction(() => document.getElementById('app').dataset.pumpOn === 'true', { timeout: 6000 });
+    await page.click('#btn-s17-step-auto');
+    await page.waitForFunction(() => !document.getElementById('btn-s17-step-auto').disabled, { timeout: 6000 });
+    await page.click('#btn-s17-step-auto');
+    await page.waitForFunction(() => document.getElementById('app').dataset.pumpOn === 'false', { timeout: 6000 });
+    await page.click('#btn-complete-m4');
+
+    const cp06FileState = await page.evaluate(() => ({
+      scene: document.getElementById('app').dataset.scene,
+      worldState: document.getElementById('app').dataset.worldState,
+      controllerMode: document.getElementById('app').dataset.controllerMode,
+      m4Status: document.getElementById('app').dataset.m4Status,
+      m5Status: document.getElementById('app').dataset.m5Status,
+      scoreM4: document.getElementById('app').dataset.autoScoreM4,
+    }));
+    assert.equal(cp06FileState.scene, 'S17');
+    assert.equal(cp06FileState.worldState, '3');
+    assert.equal(cp06FileState.controllerMode, 'STUDENT_OOP_AUTO');
+    assert.equal(cp06FileState.m4Status, 'PASSED');
+    assert.equal(cp06FileState.m5Status, 'LOCKED');
+    assert.equal(cp06FileState.scoreM4, '30');
+
+    fs.mkdirSync(path.join(screenshotsDir, 'after'), { recursive: true });
+    await page.screenshot({ path: path.join(screenshotsDir, 'after', 's17_direct_file_protocol_1366x768.png') });
 
     assert.equal(errors.length, 0, `Errors over file://: ${errors.join(' | ')}`);
     assert.equal(externalRequests.length, 0, `External requests over file://: ${externalRequests.join(', ')}`);
@@ -282,6 +354,7 @@ async function run() {
           localStorageResumeOverFile: canResumeOverFile,
           webgl3dActiveOverFile: stageCheck.hasCanvas,
           finalState,
+          cp06FileState,
           errorsCount: errors.length,
           externalRequestsCount: externalRequests.length,
         },

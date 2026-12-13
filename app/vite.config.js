@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vite';
+import { IFRAME_BOOTSTRAP_SHA256 } from './src/core/coding/studentSandbox.js';
 
 /**
  * Produces a 100% self-contained offline `dist/index.html` that opens directly via `file://`
@@ -74,9 +75,12 @@ function offlineSingleFilePlugin() {
           html = html.replace(scriptMatch[0], '');
           html = html.replace('</body>', () => `<script>${safeJs}</script>\n  </body>`);
 
-          // Keep strict CSP (NO 'unsafe-inline' for scripts!) using exact SHA-256 script hash
+          // Keep strict CSP (NO 'unsafe-inline' for host OR iframe scripts!) using exact SHA-256 hashes:
+          // - sha256: exact host IIFE bundle hash
+          // - IFRAME_BOOTSTRAP_SHA256: exact isolated sandbox="allow-scripts" iframe bootstrap hash
+          // - worker-src 'self' blob:: allows ONLY the sandboxed iframe's isolated Blob Worker
           const strictOfflineCsp =
-            `default-src 'self' file:; script-src 'self' 'sha256-${sha256}'; style-src 'self' 'unsafe-inline'; img-src 'self' file: data: blob:; media-src 'self' file: data: blob:; connect-src 'self' ws://127.0.0.1:*; object-src 'none'; base-uri 'self'`;
+            `default-src 'self' file:; script-src 'self' 'sha256-${sha256}' 'sha256-${IFRAME_BOOTSTRAP_SHA256}'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' file: data: blob:; media-src 'self' file: data: blob:; frame-src 'self' blob: data:; child-src 'self' blob:; connect-src 'self' ws://127.0.0.1:*; object-src 'none'; base-uri 'self'`;
           html = html.replace(
             /(<meta\s+http-equiv="Content-Security-Policy"\s+content=")[^"]*(")/i,
             (_, prefix, suffix) => `${prefix}${strictOfflineCsp}${suffix}`
