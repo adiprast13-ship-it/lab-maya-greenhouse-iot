@@ -383,3 +383,104 @@ test('CP06 S17 Live AUTO Integration, Proof of Real Code Control, Safety Layer &
   assert.equal(restored.state.controller.mode, 'STUDENT_OOP_AUTO');
   assert.equal(restored.state.assessment.autoScoreM4, 30);
 });
+
+test('CP06 AUD-CP06-01 Regression: Snapshot v8 M3 ring-buffer rollover (>200 publishes) strictly validates iotReport.mqttLogSample', async () => {
+  const store = createGreenhouseStore();
+  completeM1ToM3Passed(store);
+  const runner = createNodeSandboxRunner();
+
+  // Complete M4 through S17 with real watering (>200 MQTT telemetry publishes so broker.messages rolls over!)
+  assert.equal(store.proceedToS14(), true);
+  for (const [k, v] of Object.entries(VALID_FLOWCHART)) store.setFlowchartSlot(k, v);
+  assert.equal(store.runFlowchartTestSuite().valid, true);
+  assert.equal(store.proceedToS15(), true);
+  for (const [k, v] of Object.entries(VALID_OOP)) store.setOopMapping(k, v);
+  assert.equal(store.validateOopStation().valid, true);
+  assert.equal(store.proceedToS16(), true);
+  store.updateStudentCode(REFERENCE_SOLUTION_FOR_TESTS_ONLY);
+  const res = await runStudentTestSuite(runner, REFERENCE_SOLUTION_FOR_TESTS_ONLY);
+  assert.equal(res.allPassed, true);
+  store.recordStudentCodeRun(res);
+  assert.equal(store.proceedToS17(), true);
+  assert.equal(store.activateAutoMode().ok, true);
+  store.prepareDryConditionS17();
+
+  // Advance > 420s -> >210 MQTT publishes so broker.messages rolls past 200 entries!
+  const rDry = store.getVirtualSensorReading();
+  const tDry = await evaluateStudentCodeTick(runner, REFERENCE_SOLUTION_FOR_TESTS_ONLY, {
+    moisture: rDry.calibratedPct,
+    sensorValid: rDry.signalValid,
+    prevPumpOn: false,
+  });
+  store.applyStudentAutoDecision({ ...tDry, moisturePct: rDry.calibratedPct, sensorValid: rDry.signalValid });
+  store.advanceVirtualSeconds(1200);
+  const rWet = store.getVirtualSensorReading();
+  const tWet = await evaluateStudentCodeTick(runner, REFERENCE_SOLUTION_FOR_TESTS_ONLY, {
+    moisture: rWet.calibratedPct,
+    sensorValid: rWet.signalValid,
+    prevPumpOn: true,
+  });
+  store.applyStudentAutoDecision({ ...tWet, moisturePct: rWet.calibratedPct, sensorValid: rWet.signalValid });
+  assert.equal(store.completeMission4AutomationReport().ok, true);
+
+  const rolloverSnap = store.exportSnapshot();
+  assert.ok(rolloverSnap.telemetry.publishedCount > 200, 'Must have >200 publishes to trigger ring-buffer rollover');
+  assert.equal(rolloverSnap.broker.messages.length, 200);
+  assert.equal(validateSnapshotSchema(rolloverSnap).ok, true, 'Genuine >200-publish rollover snapshot MUST be accepted');
+
+  // Re-restore and re-export a 2nd time to prove idempotent rollover preservation
+  const restored1 = createGreenhouseStore();
+  assert.equal(restored1.restoreSnapshot(rolloverSnap), true);
+  const reExported = restored1.exportSnapshot();
+  assert.equal(validateSnapshotSchema(reExported).ok, true, 'Re-exported rollover snapshot MUST stay valid');
+
+  // Negative 1: Forged archived envelope with invalid cadence (<2s) MUST FAIL
+  const badCadence = structuredClone(rolloverSnap);
+  badCadence.journal.iotReport.mqttLogSample[1].publishTimeSec =
+    badCadence.journal.iotReport.mqttLogSample[0].publishTimeSec + 1;
+  badCadence.journal.iotReport.mqttLogSample[1].payload.publish_time_s =
+    badCadence.journal.iotReport.mqttLogSample[1].publishTimeSec;
+  assert.equal(validateSnapshotSchema(badCadence).ok, false, 'Archived sample violating >=2s cadence MUST be rejected');
+
+  // Negative 2: Forged non-monotonic sequence in mqttLogSample MUST FAIL
+  const badSeq = structuredClone(rolloverSnap);
+  badSeq.journal.iotReport.mqttLogSample[1].payload.sequence =
+    badSeq.journal.iotReport.mqttLogSample[0].payload.sequence + 5;
+  assert.equal(validateSnapshotSchema(badSeq).ok, false, 'Archived sample with sequence gap MUST be rejected');
+
+  // Negative 3: Forged delivery target in mqttLogSample MUST FAIL
+  const badTarget = structuredClone(rolloverSnap);
+  badTarget.journal.iotReport.mqttLogSample[0].deliveredTo = ['forged-client'];
+  badTarget.journal.iotReport.mqttLogSample[0].deliveredCount = 1;
+  assert.equal(validateSnapshotSchema(badTarget).ok, false, 'Archived sample with forged delivery target MUST be rejected');
+
+  // Negative 4: Missing canonical 7-field payload key in mqttLogSample MUST FAIL
+  const badPayload = structuredClone(rolloverSnap);
+  delete badPayload.journal.iotReport.mqttLogSample[0].payload.sensor_valid;
+  assert.equal(validateSnapshotSchema(badPayload).ok, false, 'Archived sample missing canonical payload field MUST be rejected');
+
+  // Negative 5: Fabricated timestamp exceeding iotReport.completedAtSec MUST FAIL
+  const badTime = structuredClone(rolloverSnap);
+  const lastIdx = badTime.journal.iotReport.mqttLogSample.length - 1;
+  badTime.journal.iotReport.mqttLogSample[lastIdx].publishTimeSec = badTime.journal.iotReport.completedAtSec + 10;
+  badTime.journal.iotReport.mqttLogSample[lastIdx].payload.publish_time_s =
+    badTime.journal.iotReport.mqttLogSample[lastIdx].publishTimeSec;
+  assert.equal(validateSnapshotSchema(badTime).ok, false, 'Archived sample timestamp after completedAtSec MUST be rejected');
+
+  // Negative 6: Forged archived zero-delivery/recovery without genuine wrong-topic journal before completedAtSec MUST FAIL
+  const badJournal = structuredClone(rolloverSnap);
+  badJournal.journal.entries = badJournal.journal.entries.filter(
+    (e) => e.eventType !== 'MQTT_WRONG_TOPIC_SUBSCRIBED'
+  );
+  assert.equal(validateSnapshotSchema(badJournal).ok, false, 'Rollover without student wrong-topic journal MUST be rejected');
+
+  // Negative 7: Forged mismatch between mqttLogSample last sequence and iotReport.mqttTopics.publishedCount MUST FAIL
+  const badBound = structuredClone(rolloverSnap);
+  badBound.journal.iotReport.mqttTopics.publishedCount += 3;
+  assert.equal(validateSnapshotSchema(badBound).ok, false, 'Archived sample unbound to report publishedCount MUST be rejected');
+
+  // Negative 8: Forged non-canonical topic inside archived sample MUST FAIL
+  const badTopic = structuredClone(rolloverSnap);
+  badTopic.journal.iotReport.mqttLogSample[0].topic = 'invalid topic with spaces';
+  assert.equal(validateSnapshotSchema(badTopic).ok, false, 'Archived sample with invalid topic MUST be rejected');
+});

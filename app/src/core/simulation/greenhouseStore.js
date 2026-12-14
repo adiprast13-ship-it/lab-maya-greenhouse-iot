@@ -438,6 +438,94 @@ function computeM3AutoScoreFromRecord(m3) {
  * - Enforces State 0 / State 1 / State 2 invariants, range bounds, evidence sequencing, progression gates,
  *   dashboard provenance, and M1 + M2 + M3 score/report consistency.
  */
+function validateMqttEnvelopeList(messages, { maxPublishTimeSec, expectedLastSequence = null, label = 'broker.messages' }) {
+  if (!Array.isArray(messages)) {
+    return { ok: false, reason: `${label} harus berupa array.` };
+  }
+  let prevEnvId = 0;
+  let prevSeq = 0;
+  let prevPubTime = null;
+  for (const msg of messages) {
+    if (
+      !msg ||
+      typeof msg !== 'object' ||
+      !isStrictInt(msg.envelopeId) ||
+      msg.envelopeId <= prevEnvId ||
+      msg.publisherId !== 'esp32-bed-a' ||
+      !isStrictStr(msg.topic) ||
+      !isValidMqttTopicName(msg.topic) ||
+      !isStrictInt(msg.publishTimeSec) ||
+      msg.publishTimeSec < 0 ||
+      msg.publishTimeSec > maxPublishTimeSec ||
+      !isStrictInt(msg.deliveredCount) ||
+      msg.deliveredCount < 0 ||
+      !Array.isArray(msg.deliveredTo) ||
+      msg.deliveredTo.length !== msg.deliveredCount ||
+      new Set(msg.deliveredTo).size !== msg.deliveredTo.length ||
+      !msg.deliveredTo.every((id) => id === 's12-monitor' || id === 'dashboard-monitor') ||
+      !msg.payload ||
+      typeof msg.payload !== 'object'
+    ) {
+      return { ok: false, reason: `Entri ${label} tidak memenuhi schema ketat.` };
+    }
+    const p = msg.payload;
+    const pKeys = Object.keys(p);
+    if (
+      pKeys.length !== CANONICAL_TELEMETRY_KEYS.length ||
+      !CANONICAL_TELEMETRY_KEYS.every((k) => Object.prototype.hasOwnProperty.call(p, k))
+    ) {
+      return { ok: false, reason: `Payload ${label} tidak memiliki tepat 7 field kanonis.` };
+    }
+    if (
+      p.device_id !== CANONICAL_DEVICE_ID ||
+      !(p.moisture_index === null || (isStrictNum(p.moisture_index) && p.moisture_index >= 0 && p.moisture_index <= 100)) ||
+      (p.pump !== 'ON' && p.pump !== 'OFF') ||
+      !isStrictBool(p.sensor_valid) ||
+      !isStrictInt(p.sample_time_s) ||
+      p.sample_time_s < 0 ||
+      !isStrictInt(p.publish_time_s) ||
+      p.publish_time_s !== msg.publishTimeSec ||
+      p.sample_time_s > p.publish_time_s ||
+      !isStrictInt(p.sequence) ||
+      p.sequence < 1 ||
+      msg.envelopeId < p.sequence
+    ) {
+      return { ok: false, reason: `Nilai field payload ${label} tidak valid.` };
+    }
+    if (prevSeq > 0 && p.sequence !== prevSeq + 1) {
+      return { ok: false, reason: `Urutan sequence ${label} tidak monotonik (+1).` };
+    }
+    if (prevPubTime !== null && msg.publishTimeSec - prevPubTime < REQUIRED_TELEMETRY_INTERVAL_SEC) {
+      return { ok: false, reason: `Interval publish ${label} melanggar cadence minimal 2 detik.` };
+    }
+    prevEnvId = msg.envelopeId;
+    prevSeq = p.sequence;
+    prevPubTime = msg.publishTimeSec;
+  }
+  if (expectedLastSequence !== null && messages.length > 0 && messages[messages.length - 1].payload.sequence !== expectedLastSequence) {
+    return { ok: false, reason: `Sequence terakhir ${label} tidak cocok dengan sequence target.` };
+  }
+  return { ok: true };
+}
+
+function mqttEnvelopesEqual(a, b) {
+  if (!a || !b || !a.payload || !b.payload) return false;
+  if (
+    a.envelopeId !== b.envelopeId ||
+    a.publisherId !== b.publisherId ||
+    a.topic !== b.topic ||
+    a.publishTimeSec !== b.publishTimeSec ||
+    a.deliveredCount !== b.deliveredCount ||
+    !Array.isArray(a.deliveredTo) ||
+    !Array.isArray(b.deliveredTo) ||
+    a.deliveredTo.length !== b.deliveredTo.length ||
+    !a.deliveredTo.every((v, i) => v === b.deliveredTo[i])
+  ) {
+    return false;
+  }
+  return CANONICAL_TELEMETRY_KEYS.every((k) => a.payload[k] === b.payload[k]);
+}
+
 export function validateSnapshotSchema(snap) {
   if (!snap || typeof snap !== 'object' || Array.isArray(snap)) {
     return { ok: false, reason: 'Snapshot bukan objek valid.' };
@@ -1013,63 +1101,67 @@ export function validateSnapshotSchema(snap) {
   if (brk.messages.length !== expectedLogLen) {
     return { ok: false, reason: 'Evidence broker.messages tidak konsisten dengan telemetry.publishedCount.' };
   }
-  let prevEnvId = 0;
-  let prevSeq = 0;
-  let prevPubTime = null;
-  for (const msg of brk.messages) {
-    if (
-      !msg ||
-      typeof msg !== 'object' ||
-      !isStrictInt(msg.envelopeId) ||
-      msg.envelopeId <= prevEnvId ||
-      msg.publisherId !== 'esp32-bed-a' ||
-      !isStrictStr(msg.topic) ||
-      !isValidMqttTopicName(msg.topic) ||
-      !isStrictInt(msg.publishTimeSec) ||
-      msg.publishTimeSec < 0 ||
-      msg.publishTimeSec > snap.clock.nowSec ||
-      !isStrictInt(msg.deliveredCount) ||
-      msg.deliveredCount < 0 ||
-      !Array.isArray(msg.deliveredTo) ||
-      msg.deliveredTo.length !== msg.deliveredCount ||
-      !msg.deliveredTo.every((id) => id === 's12-monitor' || id === 'dashboard-monitor') ||
-      !msg.payload ||
-      typeof msg.payload !== 'object'
-    ) {
-      return { ok: false, reason: 'Entri broker.messages tidak memenuhi schema ketat.' };
-    }
-    const p = msg.payload;
-    const pKeys = Object.keys(p);
-    if (pKeys.length !== CANONICAL_TELEMETRY_KEYS.length || !CANONICAL_TELEMETRY_KEYS.every((k) => Object.prototype.hasOwnProperty.call(p, k))) {
-      return { ok: false, reason: 'Payload broker.messages tidak memiliki tepat 7 field kanonis.' };
-    }
-    if (
-      p.device_id !== CANONICAL_DEVICE_ID ||
-      !(p.moisture_index === null || (isStrictNum(p.moisture_index) && p.moisture_index >= 0 && p.moisture_index <= 100)) ||
-      (p.pump !== 'ON' && p.pump !== 'OFF') ||
-      !isStrictBool(p.sensor_valid) ||
-      !isStrictInt(p.sample_time_s) ||
-      p.sample_time_s < 0 ||
-      !isStrictInt(p.publish_time_s) ||
-      p.publish_time_s !== msg.publishTimeSec ||
-      p.sample_time_s > p.publish_time_s ||
-      !isStrictInt(p.sequence) ||
-      p.sequence < 1
-    ) {
-      return { ok: false, reason: 'Nilai field payload broker.messages tidak valid.' };
-    }
-    if (prevSeq > 0 && p.sequence !== prevSeq + 1) {
-      return { ok: false, reason: 'Urutan sequence broker.messages tidak monotonik (+1).' };
-    }
-    if (prevPubTime !== null && msg.publishTimeSec - prevPubTime < REQUIRED_TELEMETRY_INTERVAL_SEC) {
-      return { ok: false, reason: 'Interval publish broker.messages melanggar cadence minimal 2 detik.' };
-    }
-    prevEnvId = msg.envelopeId;
-    prevSeq = p.sequence;
-    prevPubTime = msg.publishTimeSec;
+  const liveBrokerCheck = validateMqttEnvelopeList(brk.messages, {
+    maxPublishTimeSec: snap.clock.nowSec,
+    expectedLastSequence: tel.sequence,
+    label: 'broker.messages',
+  });
+  if (!liveBrokerCheck.ok) {
+    return liveBrokerCheck;
   }
-  if (brk.messages.length > 0 && brk.messages[brk.messages.length - 1].payload.sequence !== tel.sequence) {
-    return { ok: false, reason: 'Sequence terakhir broker.messages tidak cocok dengan telemetry.sequence.' };
+
+  // Strictly validate archived M3 iotReport.mqttLogSample whenever M3 report exists (AUD-CP06-01):
+  // applies the EXACT same 7-field, monotonic sequence (+1), >=2s cadence, topic, delivery-target,
+  // completion-time, and overlap-consistency checks as live broker.messages!
+  const iotReport = snap.journal.iotReport;
+  let validatedArchivedSample = [];
+  let iotReportCompletedAtSec = null;
+  if (m3.reportGenerated || iotReport !== null) {
+    if (!iotReport || typeof iotReport !== 'object') {
+      return { ok: false, reason: 'Evidence M3 palsu: journal.iotReport wajib tersedia dan valid.' };
+    }
+    if (!isStrictInt(iotReport.completedAtSec) || iotReport.completedAtSec < 0 || iotReport.completedAtSec > snap.clock.nowSec) {
+      return { ok: false, reason: 'Evidence M3 palsu: iotReport.completedAtSec tidak valid atau melampaui jam simulasi.' };
+    }
+    const reportPubCount = iotReport.mqttTopics?.publishedCount;
+    if (!isStrictInt(reportPubCount) || reportPubCount < 2 || reportPubCount > tel.publishedCount) {
+      return { ok: false, reason: 'Evidence M3 palsu: iotReport.mqttTopics.publishedCount di luar rentang sah.' };
+    }
+    if (
+      !Array.isArray(iotReport.mqttLogSample) ||
+      iotReport.mqttLogSample.length < 2 ||
+      iotReport.mqttLogSample.length > Math.min(BROKER_MAX_LOG_ENTRIES, reportPubCount)
+    ) {
+      return { ok: false, reason: 'Evidence M3 palsu: iotReport.mqttLogSample wajib berisi arsip envelope sah.' };
+    }
+    const archivedCheck = validateMqttEnvelopeList(iotReport.mqttLogSample, {
+      maxPublishTimeSec: iotReport.completedAtSec,
+      expectedLastSequence: reportPubCount,
+      label: 'iotReport.mqttLogSample',
+    });
+    if (!archivedCheck.ok) {
+      return archivedCheck;
+    }
+    // Bind any overlapping sequence numbers between archived sample and live broker ring buffer 1:1
+    const liveBySeq = new Map(brk.messages.map((m) => [m.payload.sequence, m]));
+    for (const archivedMsg of iotReport.mqttLogSample) {
+      const liveMatch = liveBySeq.get(archivedMsg.payload.sequence);
+      if (liveMatch && !mqttEnvelopesEqual(archivedMsg, liveMatch)) {
+        return { ok: false, reason: 'Evidence M3 palsu: entri iotReport.mqttLogSample bertentangan dengan broker.messages.' };
+      }
+    }
+    if (brk.messages.length > 0) {
+      const lastArchived = iotReport.mqttLogSample[iotReport.mqttLogSample.length - 1];
+      const firstLive = brk.messages[0];
+      if (
+        lastArchived.payload.sequence < firstLive.payload.sequence &&
+        (lastArchived.envelopeId >= firstLive.envelopeId || lastArchived.publishTimeSec > firstLive.publishTimeSec)
+      ) {
+        return { ok: false, reason: 'Evidence M3 palsu: urutan waktu/envelopeId arsip rollover tidak konsisten dengan broker.messages.' };
+      }
+    }
+    validatedArchivedSample = iotReport.mqttLogSample;
+    iotReportCompletedAtSec = iotReport.completedAtSec;
   }
 
   // Re-verify publishVerified directly from validated canonical broker envelopes
@@ -1080,9 +1172,9 @@ export function validateSnapshotSchema(snap) {
     return { ok: false, reason: 'Evidence M3 palsu: publishVerified=true tanpa >=2 paket kanonis sah di broker.messages.' };
   }
 
-  // Re-verify wrongTopicObservedZeroDelivery & wrongTopicRecovered from journal + zero-delivery -> recovered envelopes.
-  // When live M4 AUTO telemetry rolls broker.messages past BROKER_MAX_LOG_ENTRIES (200), verify against the preserved
-  // M3 iotReport.mqttLogSample so genuine long sessions remain restorable while forgery is still strictly rejected!
+  // Re-verify wrongTopicObservedZeroDelivery & wrongTopicRecovered from journal + STRICTLY validated envelopes.
+  // When live M4 AUTO telemetry rolls broker.messages past BROKER_MAX_LOG_ENTRIES (200), verify ONLY against
+  // the strictly validated & completion-time-bound iotReport.mqttLogSample (AUD-CP05-01 + AUD-CP06-01).
   const wrongTopicJournal = snap.journal.entries.find(
     (e) =>
       e.actor === ACTORS.STUDENT &&
@@ -1090,11 +1182,12 @@ export function validateSnapshotSchema(snap) {
         (e.eventType === 'DASHBOARD_SUBSCRIBED' && e.detail.includes('topik tidak cocok')))
   );
   const rolledOver = tel.publishedCount > BROKER_MAX_LOG_ENTRIES;
-  const archivedSample =
-    rolledOver && m3.reportGenerated && Array.isArray(snap.journal.iotReport?.mqttLogSample)
-      ? snap.journal.iotReport.mqttLogSample
-      : [];
-  const checkLogPool = rolledOver && archivedSample.length > 0 ? archivedSample : brk.messages;
+  if (rolledOver && (m3.wrongTopicObservedZeroDelivery || m3.wrongTopicRecovered)) {
+    if (!m3.reportGenerated || validatedArchivedSample.length === 0 || !wrongTopicJournal || wrongTopicJournal.timeSec > iotReportCompletedAtSec) {
+      return { ok: false, reason: 'Evidence M3 rollover palsu: arsip iotReport.mqttLogSample & waktu jurnal salah-topik tidak sah.' };
+    }
+  }
+  const checkLogPool = rolledOver && validatedArchivedSample.length > 0 ? validatedArchivedSample : brk.messages;
   const zeroDelivIdx = wrongTopicJournal
     ? checkLogPool.findIndex(
         (m) => m && m.topic === CANONICAL_TELEMETRY_TOPIC && m.deliveredCount === 0 && m.publishTimeSec >= wrongTopicJournal.timeSec
@@ -2975,6 +3068,21 @@ export function createGreenhouseStore({
     state.missions.M4.status = 'AVAILABLE';
     recomputeM3AutoScore();
 
+    const wrongTopicEvt = state.journal.entries.find(
+      (e) =>
+        e.actor === ACTORS.STUDENT &&
+        (e.eventType === 'MQTT_WRONG_TOPIC_SUBSCRIBED' ||
+          (e.eventType === 'DASHBOARD_SUBSCRIBED' && e.detail.includes('topik tidak cocok')))
+    );
+    const zeroIdxForArchive = wrongTopicEvt
+      ? state.broker.messages.findIndex(
+          (m) => m.topic === CANONICAL_TELEMETRY_TOPIC && m.deliveredCount === 0 && m.publishTimeSec >= wrongTopicEvt.timeSec
+        )
+      : -1;
+    const defaultStart = Math.max(0, state.broker.messages.length - 24);
+    const archiveStart = zeroIdxForArchive >= 0 ? Math.min(defaultStart, zeroIdxForArchive) : defaultStart;
+    const archivedMqttSample = JSON.parse(JSON.stringify(state.broker.messages.slice(archiveStart)));
+
     state.journal.iotReport = {
       studentIdentity: state.journal.studentIdentity,
       completedAtSec: clock.getNowSec(),
@@ -2994,7 +3102,7 @@ export function createGreenhouseStore({
       },
       dashboardWidgets: [...state.dashboard.widgets],
       lastBrokerMessage: state.dashboard.lastMessage ? { ...state.dashboard.lastMessage } : null,
-      mqttLogSample: state.broker.messages.slice(-24),
+      mqttLogSample: archivedMqttSample,
       simulationBoundaryNotice:
         'Catatan: Broker mqtt://lab-broker adalah simulasi pola komunikasi MQTT offline internal, bukan broker produksi atau server eksternal.',
     };
@@ -3755,8 +3863,12 @@ export function createGreenhouseStore({
         mqttTopics: {
           publishTopic: state.telemetry.publishTopic,
           subscribeTopic: state.dashboard.subscribedTopic,
-          publishedCount: state.telemetry.publishedCount,
-          dashboardReceivedCount: state.dashboard.receivedCount,
+          publishedCount: isStrictInt(snap.journal.iotReport?.mqttTopics?.publishedCount)
+            ? snap.journal.iotReport.mqttTopics.publishedCount
+            : state.telemetry.publishedCount,
+          dashboardReceivedCount: isStrictInt(snap.journal.iotReport?.mqttTopics?.dashboardReceivedCount)
+            ? snap.journal.iotReport.mqttTopics.dashboardReceivedCount
+            : state.dashboard.receivedCount,
           wrongTopicRecovered: true,
         },
         dashboardWidgets: [...state.dashboard.widgets],
