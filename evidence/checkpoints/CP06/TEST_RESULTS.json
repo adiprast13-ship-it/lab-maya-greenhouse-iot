@@ -3,8 +3,9 @@
   "title": "Algorithm & OOP Runtime (Misi 4: S14-S17, 5-Layer Isolated Sandbox, T01-T10, World State 3 AUTO) + Owner Zero-Essay S05",
   "dateWIB": "2026-12-14",
   "branch": "pilot/ghs-001",
-  "codeRevision": "43b7b8fac73e039eec58a8e2ffe1465d11cc3829",
-  "codeRevisionShort": "43b7b8f",
+  "priorCodeRevisionShort": "43b7b8f",
+  "codeRevision": "98ce38ed5df55526b96106377cf570f5de87a26a",
+  "codeRevisionShort": "98ce38e",
   "appVersion": "0.6.0",
   "snapshotSchemaVersion": 8,
   "environment": {
@@ -14,13 +15,13 @@
   },
   "standaloneOfflineDeliverables": {
     "htmlPath": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
-    "htmlBytes": 2606613,
-    "htmlSha256": "d3ad740c60263eca3ff562fe3ef81b5561d5d540f60b3ef2e812dc5fc1214266",
-    "hostCspScriptSha256": "sha256-O4njvW/w7dQYn20OtsokFOPI7oR+NffExoAeSCHojvc=",
+    "htmlBytes": 2609614,
+    "htmlSha256": "cff9e4368ab55d703f5ffa5c9b6c157321029c19dff1e3ea7337fdc636b9da97",
+    "hostCspScriptSha256": "sha256-viqu2E/WGXvFKx47+tUTYa9IOBHSj8+wacPPfD9B2W8=",
     "sandboxIframeCspScriptSha256": "sha256-uJyBcrso2nZD1mgnMMVMF8WnzUXjOwMMMdkLjXPZgv4=",
     "zipPath": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip",
-    "zipBytes": 1502426,
-    "zipSha256": "ba22522531787c9fd48c1d900f50815feea891573c98ede8beb6419373787bf1",
+    "zipBytes": 1503243,
+    "zipSha256": "6425afde5cc4c607402e88318da75390914da1cad780331e0396d39e4dadb9d9",
     "zipReproducibleByteIdentical": true
   },
   "builderSelfTestAGY": {
@@ -28,9 +29,9 @@
     "logsPassed": 13,
     "logsTotal": 13,
     "suites": {
-      "unitTests": { "status": "PASS", "passed": 35, "failed": 0, "durationMs": 814.18, "log": "logs/01_unit_test.log" },
+      "unitTests": { "status": "PASS", "passed": 36, "failed": 0, "durationMs": 956.78, "log": "logs/01_unit_test.log" },
       "qaBuildAndGpuDisposal": { "status": "PASS", "geometriesBefore": 478, "texturesBefore": 20, "geometriesAfter": 0, "texturesAfter": 0, "rebuiltOk": true, "log": "logs/03_e2e_qa_hooks.log" },
-      "prodBuild": { "status": "PASS", "modules": 31, "durationMs": 697, "cssKb": 44.88, "jsKb": 859.03, "jsGzipKb": 236.21, "log": "logs/04_build_prod.log" },
+      "prodBuild": { "status": "PASS", "modules": 31, "durationMs": 673, "cssKb": 44.88, "jsKb": 862.04, "jsGzipKb": 237.05, "log": "logs/04_build_prod.log" },
       "offlinePackagingReproducible": { "status": "PASS", "byteIdenticalTwoRuns": true, "log": "logs/05_package_offline.log" },
       "cp06E2E": {
         "status": "PASS",
@@ -108,7 +109,8 @@
     "Owner original voice-over recordings (CP10, 0/46 recorded)"
   ],
   "independentCodexAudit": {
-    "status": "PENDING_AUDIT"
+    "priorAudit50c368e": "HOLD_REWORK_REQUIRED (1 S1 AUD-CP06-01 + 2 S3 doc wording; archived in CODEX_CP06_AUDIT_50c368e.md)",
+    "status": "PENDING_DELTA_REAUDIT"
   },
   "ownerAcceptance": {
     "status": "PENDING_GATE_CP06_STOP"

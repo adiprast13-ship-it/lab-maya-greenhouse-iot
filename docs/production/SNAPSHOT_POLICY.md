@@ -1,7 +1,7 @@
 # Kebijakan Snapshot & Batas Kepercayaan Offline (`GHS-SUP-003`)
 
 - **Proyek:** Lab Maya Smart Greenhouse IoT (`GHS-001`)
-- **Riwayat Versi Schema:** `v3` (`CP03-R1`) → `v4` (`CP04`) → `v5` (`CP05`) → `v6` (`CP05-R1` awal) → `v7` (`CP05-R1 / GHS-SUP-006`) → **`v8` (`CP06`, `app v0.6.0`, revisi kode `43b7b8f` — Zero-Essay S05 + Misi 4 `S14`–`S17` Algorithm/OOP/Sandbox/AUTO)**
+- **Riwayat Versi Schema:** `v3` (`CP03-R1`) → `v4` (`CP04`) → `v5` (`CP05`) → `v6` (`CP05-R1` awal) → `v7` (`CP05-R1 / GHS-SUP-006`) → **`v8` (`CP06`, `app v0.6.0`, revisi kode `98ce38e` — Zero-Essay S05 + Misi 4 `S14`–`S17` Algorithm/OOP/Sandbox/AUTO + Hardening `AUD-CP06-01`)**
 - **Schema Aktif:** `schemaVersion = 8` (`STORAGE_KEY = "ghs_smart_greenhouse_session_v1"`)
 
 ## 1. Kebijakan Schema & Validasi Ketat (`validateSnapshotSchema`)
@@ -20,7 +20,7 @@ Setiap snapshot yang dibaca dari `localStorage` wajib lulus seluruh validasi ket
    - `assessment.autoScoreM1` dihitung ulang penuh hingga `10/10` (`4` praktik manual + `3` observasi + `3` analisis & kebutuhan otomatisasi); `reviewRequiredMaxM1 === 0`.
 5. **Konsistensi M2 (`S06`–`S10`) & M3 (`S11`–`S13`) termasuk Ring-Buffer Rollover:**
    - Seluruh klaim M2 (`autoScoreM2`, wiring 10 jalur, kalibrasi ADC ≥400, isolasi Bed B) diverifikasi ulang terhadap state mentah hardware/wiring/kalibrasi.
-   - Seluruh klaim M3 (`autoScoreM3`, 7-field MQTT, sequence monotonik `+1`, cadence `>= 2s`, wrong-topic 0-delivery → recovery, dashboard provenance `VIRTUAL_MQTT_BROKER`) diverifikasi ulang terhadap `broker.messages` (dan `iotReport.mqttLogSample` apabila telemetri lanjutan M4 mendorong ring-buffer 200 pesan melampaui log M3 awal).
+   - Seluruh klaim M3 (`autoScoreM3`, 7-field MQTT, sequence monotonik `+1`, cadence `>= 2s`, wrong-topic 0-delivery → recovery, dashboard provenance `VIRTUAL_MQTT_BROKER`) diverifikasi ulang menggunakan **satu validator terpadu `validateMqttEnvelopeList`** terhadap **baik `broker.messages` maupun `iotReport.mqttLogSample`** (`AUD-CP06-01`: terikat ke `completedAtSec`, `publishedCount`, dan kesamaan 1:1 pada overlap sequence sehingga arsip rollover >200 pesan memiliki standar anti-forgery identik dengan buffer live).
 6. **Konsistensi M4 (`CP06`: `S14`–`S17` & World State 3 `Automated`):**
    - Pada `S00`–`S16`, `controller.mode` wajib `'NONE'` dan `worldState <= 2`.
    - `worldState === 3` atau `controller.mode === 'STUDENT_OOP_AUTO'` hanya sah pada `S17` setelah M3 `PASSED`, `flowchartValid === true` (diverifikasi ulang terhadap 6 slot `coding.flowchartSlots` pada 10 vektor batas), `oopMappingValid === true` (diverifikasi ulang terhadap 6 jawaban `coding.oopAnswers`), dan `allTestsPassed === true` (`T01`–`T10` `10/10` lulus).

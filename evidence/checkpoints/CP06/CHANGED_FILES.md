@@ -1,6 +1,6 @@
-# Changed Files Inventory — `CP06` (`43b7b8f`, `app v0.6.0`)
+# Changed Files Inventory — `CP06` (`43b7b8f` → `98ce38e`, `app v0.6.0`)
 
-## 1. Kode & Test Aplikasi (`43b7b8f` — 29 file, `+5778 / -204`)
+## 1. Kode & Test Aplikasi (`43b7b8f` + Hardening `98ce38e`)
 
 ### Modul Baru (`app/src/` & `app/tests/`)
 - `app/src/core/coding/flowchartModel.js` — Model 6-blok Flowchart `S14`, evaluator logika siswa nyata, & 10 vektor uji batas histeresis inklusif `[35, 45]`.
@@ -14,7 +14,7 @@
 - `app/tests/e2e/record_cp06_demo.mjs` — Perekam video demo MP4 `CP06_demo_S14_S17.mp4` langsung dari `file://`.
 
 ### Modul Diperbarui (`app/`)
-- `app/src/core/simulation/greenhouseStore.js` — Penghapusan esai tertulis `S05` (M1 otomatis `10/10`), penambahan penuh state/aksi/rubrik M4 (`S14`–`S17`, World State 3 AUTO, `30/30`), validasi snapshot ketat `v8` (termasuk ketahanan ring-buffer MQTT), & scope lock ketat `M5`/`M6` `'LOCKED'`.
+- `app/src/core/simulation/greenhouseStore.js` — Penghapusan esai tertulis `S05` (M1 otomatis `10/10`), penambahan penuh state/aksi/rubrik M4 (`S14`–`S17`, World State 3 AUTO, `30/30`), validasi snapshot ketat `v8` termasuk validator terpadu `validateMqttEnvelopeList` untuk arsip rollover `iotReport.mqttLogSample` (`AUD-CP06-01` di `98ce38e`), & scope lock ketat `M5`/`M6` `'LOCKED'`.
 - `app/src/core/storage/localSession.js` — Kenaikan `SNAPSHOT_SCHEMA_VERSION = 8`.
 - `app/src/core/audio/voiceOverCatalog.js` — Pembaruan teks `DUB-S05` (tanpa esai) & aktivasi cue `DUB-S14`..`DUB-S17` (`36` aktif / `46` register, `0/46` rekaman Owner).
 - `app/src/main.js`, `app/index.html`, `app/src/styles.css` — Integrasi UI `S05` zero-essay, panel & stage `S14`–`S17`, grid telemetri 2 kolom `S17`, topbar single-row 1366px, & Dual SHA-256 CSP.

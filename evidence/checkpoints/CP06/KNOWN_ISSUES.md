@@ -1,4 +1,4 @@
-# Known Issues & Honest Limitations (`CP06`, `43b7b8f`)
+# Known Issues & Honest Limitations (`CP06`, `98ce38e`)
 
 - **Open S0 (Blocker):** `0`
 - **Open S1 (Critical):** `0`

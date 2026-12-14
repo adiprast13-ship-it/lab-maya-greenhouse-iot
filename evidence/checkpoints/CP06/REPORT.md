@@ -3,14 +3,14 @@
 - **Project ID:** `GHS-001` — Lab Maya Smart Greenhouse IoT (*From Manual Farming to Smart Farming*)
 - **Tanggal:** `2026-12-14` (WIB)
 - **Branch:** `pilot/ghs-001`
-- **Code SHA (`app v0.6.0`):** `43b7b8fac73e039eec58a8e2ffe1465d11cc3829` (`43b7b8f`)
+- **Code SHA (`app v0.6.0`):** `98ce38ed5df55526b96106377cf570f5de87a26a` (`98ce38e`; memperkeras `43b7b8f` untuk penutupan `AUD-CP06-01`)
 - **Mandat Acuan:** `MASTER_PRODUCTION_BLUEPRINT_v1.0.md` + `GHS-SUP-005` Bab VIII (§22–§29) + Persetujuan Eksplisit Owner (`2026-12-13 23:57 WIB`: hapus seluruh esai tertulis di `S05` & buka `CP06`)
-- **Status Checkpoint:** **`READY_FOR_INDEPENDENT_CODEX_AUDIT`** *(Menunggu audit independen Codex & persetujuan eksplisit Owner sebelum membuka `CP07`; `CP07`–`CP15` tetap `LOCKED`)*
+- **Status Checkpoint:** **`READY_FOR_INDEPENDENT_CODEX_REAUDIT`** *(Audit awal Codex `50c368e` diarsipkan pada `CODEX_CP06_AUDIT_50c368e.md`; temuan `AUD-CP06-01` dan 2 catatan S3 dokumentasi telah ditutup pada `98ce38e`; `CP07`–`CP15` tetap `LOCKED`)*
 - **Biaya:** **Rp0** (100% offline, nol CDN, nol API berbayar)
 
 ---
 
-## 1. Pekerjaan yang Benar-Benar Selesai (Terverifikasi pada `43b7b8f`)
+## 1. Pekerjaan yang Benar-Benar Selesai (Terverifikasi pada `98ce38e`)
 
 ### A. Penghapusan Seluruh Isian Esai Tertulis pada `S05` (Persetujuan Owner `2026-12-13`)
 - Seluruh elemen `<textarea>` (*Catatan Observasi* dan *Usulan Kebutuhan Otomatisasi*) pada `S05` dihilangkan penuh (`0` `<textarea>` pada `#panel-s05-report`).
@@ -36,32 +36,32 @@
    - Perubahan ambang di kode siswa (`(35, 45)` → `(40, 55)`) terbukti langsung mengubah perilaku kontrol dan tampilan ambang aktif di `S17`.
    - `M5` (`CP07`) dan `M6` (`CP11`) terkunci ketat (`LOCKED`).
 5. **Snapshot `v8` & Pemaketan Offline Mandiri (`file://` Direct Launch):**
-   - `SNAPSHOT_SCHEMA_VERSION = 8` menolak snapshot lama (`v1`..`v7`) dan memverifikasi ulang seluruh evidence `M1`–`M4` (termasuk ketahanan ring-buffer MQTT saat telemetri M4 bergulir >200 pesan).
-   - `Smart_Greenhouse_IoT_Premium_Offline.html` (`2.49 MB`, `2.606.613` B, SHA-256 `d3ad740c60263eca3ff562fe3ef81b5561d5d540f60b3ef2e812dc5fc1214266`) & reproducible `Smart_Greenhouse_IoT_Premium_Offline.zip` (`1.43 MB`, `1.502.426` B, SHA-256 `ba22522531787c9fd48c1d900f50815feea891573c98ede8beb6419373787bf1`) lulus pengujian langsung via protokol `file://` dari `S00` hingga `S17`!
+   - `SNAPSHOT_SCHEMA_VERSION = 8` menolak snapshot lama (`v1`..`v7`) dan memverifikasi ulang seluruh evidence `M1`–`M4` menggunakan validator terpadu `validateMqttEnvelopeList` untuk **baik `broker.messages` maupun arsip rollover `iotReport.mqttLogSample`** (`AUD-CP06-01` CLOSED).
+   - `Smart_Greenhouse_IoT_Premium_Offline.html` (`2.49 MB`, `2.609.614` B, SHA-256 `cff9e4368ab55d703f5ffa5c9b6c157321029c19dff1e3ea7337fdc636b9da97`) & reproducible `Smart_Greenhouse_IoT_Premium_Offline.zip` (`1.43 MB`, `1.503.243` B, SHA-256 `6425afde5cc4c607402e88318da75390914da1cad780331e0396d39e4dadb9d9`) lulus pengujian langsung via protokol `file://` dari `S00` hingga `S17`!
 
 ---
 
 ## 2. Indikator Progres Jujur (Terpisah — `GHS-SUP-005 §74`)
 
-| Indikator | Status Aktual (`43b7b8f`) | Catatan Jujur |
+| Indikator | Status Aktual (`98ce38e`) | Catatan Jujur |
 |---|---|---|
 | **Scene Aktif Terverifikasi** | `18 / 28` (`S00`–`S17` + `18` slide Materi `MAT-01..MAT-18`) | `S18`–`S27` (`CP07`, `CP11`, `CP12`) tetap `LOCKED`. |
 | **Checkpoint Disetujui Owner** | `CP00`–`CP05-R1` (`8` gate termasuk `CP03-R1` & `CP05-R1`) | `CP06` menunggu Audit Codex & Owner Approval; `CP07`–`CP15` `LOCKED`. |
 | **Skor Aktif Rubrik 100 Poin** | `75 / 100` otomatis aktif (`M1:10 + M2:20 + M3:15 + M4:30`) | `25 / 100` (`M5:20 + M6:5`) tetap `LOCKED`. |
 | **Aset Visual Tertanam** | `19` WebP unik (`3` Master Opsi D + `16` Studio 3D Item) | Aset final tambahan `CP09` belum dibuka (`LOCKED`). |
 | **Audio Dubbing Owner (`CP10`)** | `0 / 46` rekaman (`36` cue runtime aktif dengan subtitel) | `PENDING_OWNER_RECORDING` — nol TTS/voice clone. |
-| **Cakupan Uji AGY (`43b7b8f`)** | `13 / 13` log PASS (`35/35` unit, `7/7` E2E, MP4 `87.6 s`) | Uji fisik Windows Core i3 / Linux / Firefox / Safari / Mobile & UAT siswa: `NOT_RUN`. |
+| **Cakupan Uji AGY (`98ce38e`)** | `13 / 13` log PASS (`36/36` unit, `7/7` E2E, MP4 `87.6 s`) | Uji fisik Windows Core i3 / Linux / Firefox / Safari / Mobile & UAT siswa: `NOT_RUN`. |
 
 ---
 
-## 3. Ringkasan Bukti Uji Aktual pada `43b7b8f` (13/13 `exit=0`)
+## 3. Ringkasan Bukti Uji Aktual pada `98ce38e` (13/13 `exit=0`)
 
 | Log | Pengujian | Hasil | Ringkasan Bukti |
 |---|---|---|---|
-| `logs/01_unit_test.log` | `npm run test:unit` | **PASS (`35/35`, `814 ms`)** | Mencakup `S14`, `S15`, `S16` (`ADV-01`..`ADV-07`, `IFRAME_BOOTSTRAP_SHA256`, `T01`–`T10`), `S17` AUTO + bukti edit kode + `v8` snapshot + seluruh regresi M1–M3. |
+| `logs/01_unit_test.log` | `npm run test:unit` | **PASS (`36/36`, `957 ms`)** | Mencakup `S14`, `S15`, `S16` (`ADV-01`..`ADV-07`, `IFRAME_BOOTSTRAP_SHA256`, `T01`–`T10`), `S17` AUTO + bukti edit kode + `v8` snapshot + regresi positif/negatif `AUD-CP06-01` rollover >200 publish + seluruh regresi M1–M3. |
 | `logs/02_build_qa.log` & `03_e2e_qa_hooks.log` | `npm run build:qa` & `test:e2e:qa` | **PASS** | Disposal GPU WebGL `478 geometries / 20 textures → 0 / 0`, `rebuiltOk: true`. |
-| `logs/04_build_prod.log` | `npm run build` | **PASS (`697 ms`, `0` warn)** | `31` modul, CSS `44.88 kB`, JS IIFE `859.03 kB` (`236.21 kB` gzip). |
-| `logs/05_package_offline.log` | `npm run package:offline` (2× run) | **PASS (`PACKAGED_VERIFIED`)** | `REPRODUCIBLE_ZIP_MATCH=EXACT_BYTE_IDENTICAL` (`ba225225...`). |
+| `logs/04_build_prod.log` | `npm run build` | **PASS (`673 ms`, `0` warn)** | `31` modul, CSS `44.88 kB`, JS IIFE `862.04 kB` (`237.05 kB` gzip). |
+| `logs/05_package_offline.log` | `npm run package:offline` (2× run) | **PASS (`PACKAGED_VERIFIED`)** | `REPRODUCIBLE_ZIP_MATCH=EXACT_BYTE_IDENTICAL` (`6425afde...`). |
 | `logs/06_e2e_cp06.log` | `npm run test:e2e:cp06` | **PASS (`0` err, `0` ext)** | Semua 13 demo §29 PASS, nol scroll `1366×768`/`1280×720`/`1920×1080`, mobile `360×800` nol overflow, `7` screenshot disimpan. |
 | `logs/07_e2e_offline_file.log` | `npm run test:e2e:offline-file` | **PASS (`0` err, `0` ext)** | Direct `file://` penuh `S00`–`S17` (null-origin iframe + Blob Worker + World State 3 AUTO + lone copied HTML). |
 | `logs/08`–`11_e2e_*_regression.log` | Regresi `CP05-R1`, `CP05`, `CP04`, `CP03-R1` | **PASS (4/4)** | Nol regresi di seluruh misi & alur sebelumnya; `CP05-R1` 96 cek viewport nol scroll. |

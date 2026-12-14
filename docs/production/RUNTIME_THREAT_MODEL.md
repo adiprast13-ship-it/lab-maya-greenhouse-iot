@@ -2,13 +2,13 @@
 
 - **Mandat Acuan:** `GHS-SUP-005` Bab VIII §26 (*Sandbox runtime — Jangan menganggap Web Worker saja sebagai bukti isolasi yang aman; susun threat model dan uji adversarial*)
 - **Tanggal Pembaruan:** `2026-12-14` (WIB)
-- **Status:** **IMPLEMENTED & VERIFIED (`43b7b8f`, `app v0.6.0`) — `ADV-01`..`ADV-07` PASS (Unit + Browser E2E + Direct `file://`)**
+- **Status:** **IMPLEMENTED & VERIFIED (`98ce38e`, `app v0.6.0`) — `ADV-01`..`ADV-07` PASS (Unit + Browser E2E + Direct `file://`)**
 
 ---
 
 ## 1. Aset yang Dilindungi & Batas Kepercayaan
 
-Saat `CP06` kelak diimplementasikan, siswa akan menulis dan menjalankan kode JavaScript sendiri pada `S16` (Coding Station) dan `S17` (AUTO Integration) secara **100% offline di browser**.
+Pada implementasi aktif `CP06`, siswa menulis dan menjalankan kode JavaScript sendiri pada `S16` (Coding Station) dan `S17` (AUTO Integration) secara **100% offline di browser**.
 
 - **Aset yang Dilindungi:**
   1. DOM aplikasi utama (`window`, `document`, elemen UI, modal, panel nilai).
@@ -32,7 +32,7 @@ Web Worker standar memang tidak memiliki `document` atau `localStorage`, **tetap
 
 ---
 
-## 3. Arsitektur Pertahanan Berlapis (*Defense-in-Depth*) yang Diusulkan untuk `CP06`
+## 3. Arsitektur Pertahanan Berlapis (*Defense-in-Depth*) Aktif pada `CP06`
 
 | Lapisan | Mekanisme Teknis (Rp0, 100% Offline) | Ancaman yang Diredam |
 |---|---|---|
@@ -40,11 +40,11 @@ Web Worker standar memang tidak memiliki `document` atau `localStorage`, **tetap
 | **Lapis 2 — Frozen Capability Membrane & Nonce Protokol** | Sebelum mengeksekusi kode siswa, bootstrap sandbox membekukan prototipe dasar (`Object.freeze`) atau mengisolasi bridge komunikasi dengan *shared per-run cryptographic/random nonce* dan menangkap referensi `postMessage` privat dalam closure sebelum membayangi/menghapus `fetch`, `XMLHttpRequest`, `WebSocket`, `importScripts`, `EventSource`, `BroadcastChannel`, `indexedDB`, `caches`. | Mencegah kode siswa memanggil jaringan, menyisipkan pesan `postMessage` palsu tanpa token sesi host, atau meracuni protokol test runner. |
 | **Lapis 3 — Hard Timeout & Watchdog Terminasi** | Host menjalankan timer keras (mis. `300 ms` per evaluasi tick, `1500 ms` per suite `T01`–`T10`). Bila melampaui batas, host langsung memanggil `worker.terminate()` dan mengganti iframe/worker baru secara otomatis (*clean recovery*). | Infinite loop (`while (true) {}`), rekursi tak terbatas, ReDoS, dan pembekuan UI. |
 | **Lapis 4 — Validasi Pesan & Batas Ukuran I/O Ketat** | Seluruh pesan antara sandbox dan host divalidasi dengan skema allowlist ketat (tipe primitif/JSON datar, panjang log console maks `64` baris × `200` karakter, payload maks `32 KB`, tanpa eksekusi `eval`/`Function` di sisi host). | Memory/message flooding dan prototype pollution di sisi host. |
-| **Lapis 5 — Host-Owned Test Harness & Oracle** | Nilai test tersembunyi (`T07`/`T08`/`T10`) dan penilaian lulus/gagal dihitung **di sisi host** berdasarkan respons aktual dari fungsi siswa — kode siswa tidak pernah menerima kunci jawaban maupun hak menetapkan status `PASSED`. | Pemalsuan hasil Test Runner dari dalam kode siswa. |
+| **Lapis 5 — Host-Owned Test Harness & Oracle** | Nilai test tersembunyi (`T08`/`T10`) dan penilaian lulus/gagal dihitung **di sisi host** berdasarkan respons aktual dari fungsi siswa — kode siswa tidak pernah menerima kunci jawaban maupun hak menetapkan status `PASSED`. | Pemalsuan hasil Test Runner dari dalam kode siswa. |
 
 ---
 
-## 4. Matriks Uji Adversarial Wajib Sebelum Kelulusan Gate `CP06`
+## 4. Matriks Uji Adversarial Terverifikasi pada `CP06` (`ADV-01`..`ADV-07` PASS)
 
 | ID Uji | Vektor Serangan Adversarial | Hasil Wajib Lulus |
 |---|---|---|

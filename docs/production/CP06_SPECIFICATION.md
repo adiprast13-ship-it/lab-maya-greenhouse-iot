@@ -1,7 +1,7 @@
 # Spesifikasi Teknis & Pedagogis `CP06` — Algorithm & OOP Runtime (Misi 4: `S14`–`S17`)
 
 - **Mandat Acuan:** `GHS-SUP-005` Bab VII §21 & Bab VIII §22–§29 + Persetujuan Eksplisit Owner (`2026-12-13 23:57 WIB`)
-- **Status Implementasi:** **`IMPLEMENTED & VERIFIED (READY_FOR_INDEPENDENT_CODEX_AUDIT)` — Revisi Kode `43b7b8f` (`app v0.6.0`)**
+- **Status Implementasi:** **`IMPLEMENTED & VERIFIED (READY_FOR_INDEPENDENT_CODEX_REAUDIT)` — Revisi Kode `98ce38e` (`app v0.6.0`)**
 - **Target Misi:** Misi 4 (`S14`–`S17`) — Bobot **30 poin otomatis** (`S14`: `6`, `S15`: `4`, `S16` `T01`–`T10`: `16`, `S17` AUTO: `4`, selaras penuh `ASSESSMENT_RUBRIC.md`: Flowchart `6`, OOP `8`, Logika `8`, Histeresis/Uji `8`) — Target **World State 3 (`Automated`)**
 - **Runtime Terpilih:** **JavaScript ES Sandbox 5 Lapis 100% offline di browser** (`app/src/core/coding/studentSandbox.js`, Rp0, berjalan pada `http://` maupun langsung via `file://`).
 
@@ -9,7 +9,7 @@
 
 ## 1. Kontrak Aturan Batas Histeresis (Eksplisit — §23)
 
-Untuk mencegah ambiguitas pada nilai tepat di batas (*boundary values*), ditetapkan aturan deterministik kanonis dengan parameter konfigurabel `(lowThreshold, highThreshold)` (syarat `0 < lowThreshold < highThreshold < 100`, contoh materi `35` & `45`, sedangkan kasus uji tersembunyi `T07`/`T10` memakai pasangan nilai berbeda mis. `(28, 42)` dan `(40, 58)`):
+Untuk mencegah ambiguitas pada nilai tepat di batas (*boundary values*), ditetapkan aturan deterministik kanonis dengan parameter konfigurabel `(lowThreshold, highThreshold)` (syarat `0 < lowThreshold < highThreshold < 100`, contoh materi `35` & `45`, sedangkan kasus uji tersembunyi `T08`/`T10` memakai pasangan nilai berbeda mis. `(28, 42)`, `(40, 58)`, `(22, 34)`, dan `(52, 68)`):
 
 | Kondisi Input (`moisture`) | Status Pompa Sebelumnya (`prevPumpOn`) | Keputusan Algoritma Wajib | Alasan Rekayasa |
 |---|---|---|---|
@@ -66,4 +66,4 @@ Untuk mencegah ambiguitas pada nilai tepat di batas (*boundary values*), ditetap
 
 ## 4. Kriteria Kelulusan Gate `CP06` (§29)
 
-Implementasi `CP06` (kelak setelah dibuka oleh Owner) baru boleh diajukan apabila menyerahkan: demo flowchart `S14`, demo OOP `S15`, demo starter code gagal, demo syntax error, demo runtime error, demo penghentian infinite loop, demo perbaikan kode, hasil `10/10` `T01`–`T10`, bukti kode siswa mengendalikan pompa nyata di `S17`, audit keamanan sandbox sesuai `RUNTIME_THREAT_MODEL.md`, screenshot & video, serta regresi `CP03-R1`–`CP05-R1` PASS.
+Implementasi `CP06` pada revisi `app v0.6.0` menyerahkan seluruh bukti wajib §29: demo flowchart `S14`, demo OOP `S15`, demo starter code gagal, demo syntax error, demo runtime error, demo penghentian infinite loop, demo perbaikan kode, hasil `10/10` `T01`–`T10`, bukti kode siswa mengendalikan pompa nyata di `S17`, audit keamanan sandbox sesuai `RUNTIME_THREAT_MODEL.md`, screenshot & video (`evidence/checkpoints/CP06/CP06_demo_S14_S17.mp4`), serta regresi `CP03-R1`–`CP05-R1` PASS untuk audit independen Codex dan persetujuan Gate `CP06` Owner sebelum `CP07`.

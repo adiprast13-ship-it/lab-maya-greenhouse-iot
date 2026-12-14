@@ -6,16 +6,16 @@
   "status": "PACKAGED_VERIFIED",
   "standaloneHtml": {
     "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
-    "bytes": 2606613,
+    "bytes": 2609614,
     "humanSize": "2.49 MB",
-    "sha256": "d3ad740c60263eca3ff562fe3ef81b5561d5d540f60b3ef2e812dc5fc1214266",
-    "cspScriptSha256": "sha256-O4njvW/w7dQYn20OtsokFOPI7oR+NffExoAeSCHojvc="
+    "sha256": "cff9e4368ab55d703f5ffa5c9b6c157321029c19dff1e3ea7337fdc636b9da97",
+    "cspScriptSha256": "sha256-viqu2E/WGXvFKx47+tUTYa9IOBHSj8+wacPPfD9B2W8="
   },
   "offlineZip": {
     "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip",
-    "bytes": 1502426,
+    "bytes": 1503243,
     "humanSize": "1.43 MB",
-    "sha256": "ba22522531787c9fd48c1d900f50815feea891573c98ede8beb6419373787bf1"
+    "sha256": "6425afde5cc4c607402e88318da75390914da1cad780331e0396d39e4dadb9d9"
   },
   "containedFiles": [
     "Smart_Greenhouse_IoT_Premium_Offline.html",
@@ -33,16 +33,16 @@
   "status": "PACKAGED_VERIFIED",
   "standaloneHtml": {
     "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
-    "bytes": 2606613,
+    "bytes": 2609614,
     "humanSize": "2.49 MB",
-    "sha256": "d3ad740c60263eca3ff562fe3ef81b5561d5d540f60b3ef2e812dc5fc1214266",
-    "cspScriptSha256": "sha256-O4njvW/w7dQYn20OtsokFOPI7oR+NffExoAeSCHojvc="
+    "sha256": "cff9e4368ab55d703f5ffa5c9b6c157321029c19dff1e3ea7337fdc636b9da97",
+    "cspScriptSha256": "sha256-viqu2E/WGXvFKx47+tUTYa9IOBHSj8+wacPPfD9B2W8="
   },
   "offlineZip": {
     "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip",
-    "bytes": 1502426,
+    "bytes": 1503243,
     "humanSize": "1.43 MB",
-    "sha256": "ba22522531787c9fd48c1d900f50815feea891573c98ede8beb6419373787bf1"
+    "sha256": "6425afde5cc4c607402e88318da75390914da1cad780331e0396d39e4dadb9d9"
   },
   "containedFiles": [
     "Smart_Greenhouse_IoT_Premium_Offline.html",
