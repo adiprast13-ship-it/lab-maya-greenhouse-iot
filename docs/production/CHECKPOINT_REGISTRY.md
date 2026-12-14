@@ -9,7 +9,8 @@
   - **CP03-R1:** **`APPROVED_CLOSED`** (`2026-12-11 09:58 WIB`).
   - **CP04:** **`APPROVED_CLOSED`** (`2026-12-11 11:06 WIB`).
   - **CP05 & CP05-R1:** **`APPROVED_CLOSED`** (`2026-12-13 23:57 WIB`) + penghapusan seluruh esai tertulis di `S05` & pembukaan `CP06`.
-- **Gate Aktif:** **`CP06` — Algorithm & OOP Runtime (`Misi 4: S14–S17`, kode `5fc3dd0` / audit `2aec1b2`, `app v0.6.0`) berstatus `READY_FOR_OWNER_APPROVAL`** *(AGY 13/13 log PASS + Codex Final Delta Re-Audit **`APPROVE_WITH_NOTES`**, `0` S0–S3, `36/36` unit PASS, `AUD-CP06-01` CLOSED; **STOP Gate Owner** sebelum `CP07`; `CP07`–`CP15` tetap `LOCKED`)*.
+  - **CP06:** **`APPROVED_CLOSED`** (`2026-12-14 10:04 WIB`) + pembukaan `CP07`.
+- **Gate Aktif:** **`CP07` — Fault & Debugging (`Misi 5: S18–S22`, kode `18964d6`, `app v0.7.0`) berstatus `READY_FOR_INDEPENDENT_CODEX_AUDIT`** *(AGY 15/15 log PASS, `40/40` unit PASS, direct `file://` `S00`–`S22` World State 4 PASS, `CP08`–`CP15` tetap `LOCKED`)*.
 
 | ID | Nama Checkpoint (Blueprint v1.0) | Status | Bukti / Artefak | Gate / Persetujuan |
 |---|---|---|---|---|
@@ -21,9 +22,9 @@
 | **CP04** | Virtual Hardware (Misi 2 `S06`–`S10`, `683a190`) | **APPROVED_CLOSED (`2026-12-11 11:06 WIB`)** | `app/src/core/hardware/*`, `evidence/checkpoints/CP04/{REPORT.md,CODEX_CP04_REAUDIT_683a190.md,TEST_RESULTS.json}` | **Disetujui Owner (`2026-12-11 11:06 WIB`)** |
 | **CP05** | IoT and MQTT (Misi 3 `S11`–`S13`, `23836f5`) | **APPROVED_CLOSED (`2026-12-13 23:57 WIB`)** | `app/src/core/iot/*`, `evidence/checkpoints/CP05/{REPORT.md,CODEX_CP05_REAUDIT_23836f5.md,TEST_RESULTS.json}` | **Disetujui Owner (`2026-12-13 23:57 WIB`)** |
 | **CP05-R1** | Product Transformation, 18 Materi + 16 Studio 3D Items & Offline HTML/ZIP (`fb08c40` / `56c52a9` / `cf90a47`) | **APPROVED_CLOSED (`2026-12-13 23:57 WIB`)** | `evidence/checkpoints/CP05-R1/{REPORT.md,TEST_RESULTS.json,CP05-R1_walkthrough_S00_S13.mp4,CODEX_CP05_R1_GHS_SUP_006_AUDIT.md}` | **Disetujui Owner (`2026-12-13 23:57 WIB`)** |
-| **CP06** | Algorithm and OOP Runtime (Misi 4 `S14`–`S17`, 5-Layer Isolated Sandbox, `T01`–`T10`, Mode AUTO World State 3 + Zero-Essay `S05` + `AUD-CP06-01`, `5fc3dd0`) | **READY_FOR_OWNER_APPROVAL (`5fc3dd0` / `2aec1b2`)** | `app/src/core/coding/*`, `app/src/ui/codingStation.js`, `Smart_Greenhouse_IoT_Premium_Offline.{html,zip}`, `evidence/checkpoints/CP06/{REPORT.md,TEST_RESULTS.json,CP06_demo_S14_S17.mp4,CODEX_CP06_AUDIT.md,screenshots/*.png,logs/*}` | AGY 13/13 PASS + Codex Final Delta Re-Audit **`APPROVE_WITH_NOTES`** (`0` S0–S3); **STOP Owner Approval** sebelum `CP07` |
-| **CP07** | Fault and Debugging (Misi 5 `S18`–`S22`, Stale 6 s, Timeout 10 s, Fault Latch) | **LOCKED** | — | Menunggu Persetujuan Gate `CP06` |
-| **CP08** | Vertical Slice Acceptance (Bed A End-to-End) | **LOCKED** | — | Menunggu `CP07` + Persetujuan Owner |
+| **CP06** | Algorithm and OOP Runtime (Misi 4 `S14`–`S17`, 5-Layer Sandbox, `T01`–`T10`, Mode AUTO World State 3 + Zero-Essay `S05` + `AUD-CP06-01`, `5fc3dd0` / `f621900`) | **APPROVED_CLOSED (`2026-12-14 10:04 WIB`)** | `app/src/core/coding/*`, `app/src/ui/codingStation.js`, `evidence/checkpoints/CP06/{REPORT.md,TEST_RESULTS.json,CP06_demo_S14_S17.mp4,CODEX_CP06_AUDIT.md}` | **Disetujui Owner (`2026-12-14 10:04 WIB`)** |
+| **CP07** | Fault and Debugging (Misi 5 `S18`–`S22`, Stale `>6s`, Timeout `10s`, Debugging IDE `F01`–`F06` + `T01`–`T10`, Fault Latch, Commissioning 12 Checks → World State 4, `18964d6`) | **READY_FOR_INDEPENDENT_CODEX_AUDIT (`18964d6`)** | `app/src/core/faults/*`, `app/src/core/coding/faultTestRunner.js`, `app/src/ui/faultStation.js`, `Smart_Greenhouse_IoT_Premium_Offline.{html,zip}`, `evidence/checkpoints/CP07/{REPORT.md,TEST_RESULTS.json,CP07_demo_S18_S22.mp4,screenshots/*.png,logs/*}` | AGY 15/15 PASS; menunggu Audit Independen Codex → Gate Owner sebelum `CP08` |
+| **CP08** | Vertical Slice Acceptance (Bed A End-to-End) | **LOCKED** | — | Menunggu Audit & Persetujuan Gate `CP07` |
 | **CP09** | Final Asset Production (P0/P1 dari Master Terkunci Opsi D) | **LOCKED** | — | Menunggu `CP08` |
 | **CP10** | Audio Integration (`46` cue Dubbing Owner + `15` Audio + Subtitle) | **LOCKED** | — | Menunggu `CP09` & Rekaman Owner |
 | **CP11** | Assessment and Report (Misi 6 Rubrik 100 + Journal + Export) | **LOCKED** | — | Menunggu `CP08`–`CP10` |

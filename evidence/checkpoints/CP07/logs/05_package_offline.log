@@ -1,0 +1,61 @@
+=== 05_package_offline.log | CODE_SHA=18964d6 ===
+
+> greenhouse-iot-sekolah@0.7.0 package:offline
+> node scripts/package_offline.mjs
+
+{
+  "status": "PACKAGED_VERIFIED",
+  "standaloneHtml": {
+    "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
+    "bytes": 2711611,
+    "humanSize": "2.59 MB",
+    "sha256": "bec34a48b6a881fd5b0679d227cfeeaa24010106169fcd5d3c9f2eaeba9609c5",
+    "cspScriptSha256": "sha256-Zn03nvpWHuNe6hAb4YzyHWTVui6DAiY5pjmXd6JJRdc="
+  },
+  "offlineZip": {
+    "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip",
+    "bytes": 1528876,
+    "humanSize": "1.46 MB",
+    "sha256": "50e7ad9c9ff3de238fec83ced79746b5591a855d867312467c1298b2c56ea9e8"
+  },
+  "containedFiles": [
+    "Smart_Greenhouse_IoT_Premium_Offline.html",
+    "BACA_DULU_OFFLINE.txt",
+    "buka_lokal_mac_linux.sh",
+    "buka_lokal_windows.bat",
+    "SHA256SUMS.txt"
+  ]
+}
+
+> greenhouse-iot-sekolah@0.7.0 package:offline
+> node scripts/package_offline.mjs
+
+{
+  "status": "PACKAGED_VERIFIED",
+  "standaloneHtml": {
+    "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
+    "bytes": 2711611,
+    "humanSize": "2.59 MB",
+    "sha256": "bec34a48b6a881fd5b0679d227cfeeaa24010106169fcd5d3c9f2eaeba9609c5",
+    "cspScriptSha256": "sha256-Zn03nvpWHuNe6hAb4YzyHWTVui6DAiY5pjmXd6JJRdc="
+  },
+  "offlineZip": {
+    "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip",
+    "bytes": 1528876,
+    "humanSize": "1.46 MB",
+    "sha256": "50e7ad9c9ff3de238fec83ced79746b5591a855d867312467c1298b2c56ea9e8"
+  },
+  "containedFiles": [
+    "Smart_Greenhouse_IoT_Premium_Offline.html",
+    "BACA_DULU_OFFLINE.txt",
+    "buka_lokal_mac_linux.sh",
+    "buka_lokal_windows.bat",
+    "SHA256SUMS.txt"
+  ]
+}
+HTML_SHA256_RUN1=bec34a48b6a881fd5b0679d227cfeeaa24010106169fcd5d3c9f2eaeba9609c5
+HTML_SHA256_RUN2=bec34a48b6a881fd5b0679d227cfeeaa24010106169fcd5d3c9f2eaeba9609c5
+ZIP_SHA256_RUN1=50e7ad9c9ff3de238fec83ced79746b5591a855d867312467c1298b2c56ea9e8
+ZIP_SHA256_RUN2=50e7ad9c9ff3de238fec83ced79746b5591a855d867312467c1298b2c56ea9e8
+REPRODUCIBLE_ZIP_MATCH=EXACT_BYTE_IDENTICAL
+EXIT_CODE=0

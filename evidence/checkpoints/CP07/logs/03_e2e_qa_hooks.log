@@ -1,0 +1,31 @@
+=== 03_e2e_qa_hooks.log | CODE_SHA=18964d6 | 2026-12-14T10:41:36+07:00 ===
++ env TEST_PORT=4180 npm run test:e2e:qa
+
+> greenhouse-iot-sekolah@0.7.0 test:e2e:qa
+> node tests/e2e/cp03_qa_hooks.test.mjs
+
+{
+  "status": "PASS",
+  "suite": "cp03_qa_hooks",
+  "envInfo": {
+    "os": "darwin 25.6.0 (arm64)",
+    "node": "v26.13.0",
+    "browserVersion": "159.0.8154.58",
+    "browserSource": "playwright-channel:chrome",
+    "gitSha": "18964d6",
+    "port": "4180",
+    "timestampISO": "2026-12-14T03:41:37.903Z"
+  },
+  "disposeMem": {
+    "before": {
+      "geometries": 478,
+      "textures": 20
+    },
+    "after": {
+      "geometries": 0,
+      "textures": 0
+    },
+    "rebuiltOk": true
+  }
+}
+EXIT_CODE=0

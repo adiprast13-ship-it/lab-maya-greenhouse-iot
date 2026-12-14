@@ -1,32 +1,29 @@
 # Kebijakan Snapshot & Batas Kepercayaan Offline (`GHS-SUP-003`)
 
 - **Proyek:** Lab Maya Smart Greenhouse IoT (`GHS-001`)
-- **Riwayat Versi Schema:** `v3` (`CP03-R1`) → `v4` (`CP04`) → `v5` (`CP05`) → `v6` (`CP05-R1` awal) → `v7` (`CP05-R1 / GHS-SUP-006`) → **`v8` (`CP06`, `app v0.6.0`, revisi kode `5fc3dd0` — Zero-Essay S05 + Misi 4 `S14`–`S17` Algorithm/OOP/Sandbox/AUTO + Hardening `AUD-CP06-01`)**
-- **Schema Aktif:** `schemaVersion = 8` (`STORAGE_KEY = "ghs_smart_greenhouse_session_v1"`)
+- **Riwayat Versi Schema:** `v3` (`CP03-R1`) → `v4` (`CP04`) → `v5` (`CP05`) → `v6` (`CP05-R1` awal) → `v7` (`CP05-R1 / GHS-SUP-006`) → `v8` (`CP06`, `5fc3dd0`) → **`v9` (`CP07`, `app v0.7.0`, revisi kode `18964d6` — Misi 5 Fault, Debugging & Commissioning `S18`–`S22` + World State 4 `Reliable Smart`)**
+- **Schema Aktif:** `schemaVersion = 9` (`STORAGE_KEY = "ghs_smart_greenhouse_session_v1"`)
 
 ## 1. Kebijakan Schema & Validasi Ketat (`validateSnapshotSchema`)
 
 Setiap snapshot yang dibaca dari `localStorage` wajib lulus seluruh validasi ketat di `app/src/core/simulation/greenhouseStore.js` sebelum dapat dipulihkan melalui tombol `Lanjutkan Sesi`:
 
-1. **Versi Schema Exact:** Hanya `schemaVersion === 8` (integer ketat) yang diterima. Snapshot lama (`v1`..`v7`) ditolak secara deterministik tanpa migrasi lossy.
+1. **Versi Schema Exact:** Hanya `schemaVersion === 9` (integer ketat) yang diterima. Snapshot lama (`v1`..`v8`) ditolak secara deterministik tanpa migrasi lossy.
 2. **Validasi `learning` (18 Materi Visual Sebelum Praktik):**
    - `learning.materiPage` integer ketat `1..18`, `materiVisited` array unik integer `1..18` yang memuat `materiPage`, `materiCompleted` & `subtitleVisible` boolean murni.
-   - Seluruh scene praktik (`S03`–`S17`) ditolak apabila `learning.materiCompleted !== true` atau `materiVisited.length !== 18`.
+   - Seluruh scene praktik (`S03`–`S22`) ditolak apabila `learning.materiCompleted !== true` atau `materiVisited.length !== 18`.
 3. **Validasi Tipe Ketat (Tanpa Coercion Longgar):**
    - Seluruh field boolean wajib `typeof v === 'boolean'` (string `"false"`/`"true"`, `0`/`1`, `null` ditolak).
    - Seluruh angka fisik wajib `Number.isFinite` dalam rentang legal (`[0, 100]` kelembapan & tangki, integer non-negatif `clock.elapsedSec`, integer `>= 1` `attemptId`).
-4. **Konsistensi M1 Zero-Essay (`S05`, Persetujuan Owner `2026-12-13`):**
-   - `journal.problemReport` wajib berisi pilihan terstruktur sah (`observationChoices` memuat 3 observasi akurat tanpa pilihan salah, `weaknessIds` minimal 2 kelemahan valid, `proposalChoices` memuat 3 usulan otomatisasi akurat tanpa pilihan salah).
-   - `assessment.autoScoreM1` dihitung ulang penuh hingga `10/10` (`4` praktik manual + `3` observasi + `3` analisis & kebutuhan otomatisasi); `reviewRequiredMaxM1 === 0`.
-5. **Konsistensi M2 (`S06`–`S10`) & M3 (`S11`–`S13`) termasuk Ring-Buffer Rollover:**
-   - Seluruh klaim M2 (`autoScoreM2`, wiring 10 jalur, kalibrasi ADC ≥400, isolasi Bed B) diverifikasi ulang terhadap state mentah hardware/wiring/kalibrasi.
-   - Seluruh klaim M3 (`autoScoreM3`, 7-field MQTT, sequence monotonik `+1`, cadence `>= 2s`, wrong-topic 0-delivery → recovery, dashboard provenance `VIRTUAL_MQTT_BROKER`) diverifikasi ulang menggunakan **satu validator terpadu `validateMqttEnvelopeList`** terhadap **baik `broker.messages` maupun `iotReport.mqttLogSample`** (`AUD-CP06-01`: terikat ke `completedAtSec`, `publishedCount`, dan kesamaan 1:1 pada overlap sequence sehingga arsip rollover >200 pesan memiliki standar anti-forgery identik dengan buffer live).
-6. **Konsistensi M4 (`CP06`: `S14`–`S17` & World State 3 `Automated`):**
-   - Pada `S00`–`S16`, `controller.mode` wajib `'NONE'` dan `worldState <= 2`.
-   - `worldState === 3` atau `controller.mode === 'STUDENT_OOP_AUTO'` hanya sah pada `S17` setelah M3 `PASSED`, `flowchartValid === true` (diverifikasi ulang terhadap 6 slot `coding.flowchartSlots` pada 10 vektor batas), `oopMappingValid === true` (diverifikasi ulang terhadap 6 jawaban `coding.oopAnswers`), dan `allTestsPassed === true` (`T01`–`T10` `10/10` lulus).
-   - `M4.autoControlVerified === true` mensyaratkan bukti eksekusi nyata kode siswa (`controller.autoEvaluations >= 1`, `autoTurnedOnCount >= 1`, `autoTurnedOffCount >= 1`, `controller.lastDecision` valid).
-   - `assessment.autoScoreM4` diverifikasi ulang 1:1 terhadap indikator aktual (maksimal `30/30`); total skor otomatis aktif M1–M4 = `75/75`.
-   - **Scope Lock `CP07`–`CP15`:** `missions.M5.status === 'LOCKED'` dan `missions.M6.status === 'LOCKED'` wajib berlaku pada seluruh snapshot `v8`.
+4. **Konsistensi M1 Zero-Essay (`S05`), M2 (`S06`–`S10`), M3 (`S11`–`S13` + `AUD-CP06-01` Rollover), & M4 (`S14`–`S17`):**
+   - Seluruh konsistensi skor otomatis `M1` (`10`), `M2` (`20`), `M3` (`15`, termasuk `validateMqttEnvelopeList` `requireCanonicalTopic: true` pada live & arsip rollover), dan `M4` (`30`, flowchart + OOP + `T01`–`T10` + AUTO World State 3) tetap diverifikasi ulang 1:1.
+5. **Konsistensi M5 (`CP07`: `S18`–`S22`, Deterministic Faults & World State 4 `Reliable Smart`):**
+   - `worldState` valid hanya integer `0..4`; `worldState === 4` hanya sah bila `missions.M5.commissioningPassed === true` dan `missions.M5.status === 'PASSED'`.
+   - `faults` wajib berisi boolean ketat (`networkFaultActive`, `dashboardStale`, `sensorFaultActive`, `sensorTimeoutTriggered`, `faultLatched`) dan umur timer non-negatif; **invarian keras:** `faults.faultLatched === true` dengan `bedA.pump.on === true` WAJIB DITOLAK.
+   - Mid-fault snapshot (misalnya di `S20` pada umur sampel `5s`) mempertahankan `lastValidSampleSec`, `sensorAgeSec`, dan `sensorFaultActive` secara persis sehingga pemulihan sesi melanjutkan countdown hingga tepat `10s`.
+   - `missions.M5.status === 'PASSED'` mensyaratkan seluruh rantai audit trail Engineering Journal `FAILED` (`S20_TIMEOUT_FAILED` / `SENSOR_TIMEOUT`) → `DIAGNOSIS` (`S21_DIAGNOSIS_VERIFIED`) → `REVISION` (`S21_CODE_REVISION_SAVED`) → `RETEST → PASSED` (`S21_RETEST_PASSED`), verifikasi ulang `fluctuationAnalysisValid` & `diagnosisValid`, `faultLatchHoldObserved`, `faultRecoveryConfirmed`, `commissioningPassed`, serta keberadaan `journal.debuggingReport` dan `journal.commissioningCertificate`.
+   - `assessment.autoScoreM5` diverifikasi ulang 1:1 terhadap evidence aktif (maksimal `20/20`); total skor otomatis aktif M1–M5 = `95/95`.
+   - **Scope Lock `CP08`–`CP15`:** `missions.M6.status === 'LOCKED'` wajib berlaku pada seluruh snapshot `v9`.
 
 ## 2. Pembatasan QA Inspection Hook (`window.__GHS_CP03__`)
 
@@ -35,4 +32,4 @@ Setiap snapshot yang dibaca dari `localStorage` wajib lulus seluruh validasi ket
 
 ## 3. Pernyataan Jujur Batas Keamanan Aplikasi Offline
 
-Aplikasi berjalan **100% offline di sisi klien (browser)** tanpa server autentikasi atau tanda tangan kriptografis server-side. Validasi ketat `v8` mencegah kerusakan data, ketidakkonsistenan evidence, manipulasi naif, serta eksekusi kode adversarial di dalam sandbox, tetapi tidak mengklaim anti-cheat absolut terhadap pengguna dengan akses penuh DevTools lokal.
+Aplikasi berjalan **100% offline di sisi klien (browser)** tanpa server autentikasi atau tanda tangan kriptografis server-side. Validasi ketat `v9` mencegah kerusakan data, ketidakkonsistenan evidence, manipulasi naif, serta eksekusi kode adversarial di dalam sandbox, tetapi tidak mengklaim anti-cheat absolut terhadap pengguna dengan akses penuh DevTools lokal.

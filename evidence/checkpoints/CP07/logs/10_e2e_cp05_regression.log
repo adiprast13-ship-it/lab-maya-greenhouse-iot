@@ -1,0 +1,29 @@
+=== 10_e2e_cp05_regression.log | CODE_SHA=18964d6 | 2026-12-14T13:35:06+07:00 ===
++ env TEST_PORT=4184 EVIDENCE_DIR=/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP07/_tmp_reg npm run test:e2e:cp05
+
+> greenhouse-iot-sekolah@0.7.0 test:e2e:cp05
+> node tests/e2e/cp05.test.mjs
+
+{
+  "status": "PASS",
+  "checkpoint": "CP05",
+  "envInfo": {
+    "os": "darwin 25.6.0 (arm64)",
+    "node": "v26.13.0",
+    "browserVersion": "159.0.8154.58",
+    "browserSource": "playwright-channel:chrome",
+    "gitSha": "18964d6",
+    "port": "4184",
+    "timestampISO": "2026-12-14T06:35:07.180Z"
+  },
+  "metrics": {
+    "publishedCountFinal": 14,
+    "dashReceivedFinal": 6,
+    "qa19BrokerOnlyVerified": true,
+    "v5ResumeLiveDeliveryVerified": true
+  },
+  "errorsCount": 0,
+  "externalRequestsCount": 0,
+  "screenshotsDir": "/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP07/_tmp_reg/screenshots"
+}
+EXIT_CODE=0

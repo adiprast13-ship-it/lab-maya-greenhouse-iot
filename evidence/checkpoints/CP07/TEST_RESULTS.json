@@ -1,0 +1,79 @@
+{
+  "checkpoint": "CP07",
+  "title": "Fault, Debugging & Final Commissioning (Misi 5: S18-S22, World State 4 Reliable Smart)",
+  "branch": "pilot/ghs-001",
+  "codeSha": "18964d6",
+  "appVersion": "0.7.0",
+  "snapshotSchemaVersion": 9,
+  "timestampWIB": "2026-12-14T13:50:00+07:00",
+  "costRp": 0,
+  "status": "READY_FOR_INDEPENDENT_CODEX_AUDIT",
+  "builderSelfTest": {
+    "executor": "AGY",
+    "platform": "darwin 25.6.0 (arm64)",
+    "node": "v26.13.0",
+    "browser": "playwright-channel:chrome (159.0.8154.58)",
+    "logsPassed": 15,
+    "logsTotal": 15,
+    "unitTests": { "status": "PASS", "passed": 40, "failed": 0, "durationMs": 1008.12 },
+    "qaHooksGpuDisposal": { "status": "PASS", "log": "evidence/checkpoints/CP07/logs/03_e2e_qa_hooks.log" },
+    "productionBuild": {
+      "status": "PASS",
+      "modules": 34,
+      "durationMs": 713,
+      "cssKb": 51.39,
+      "jsKb": 943.81,
+      "jsGzipKb": 260.18
+    },
+    "offlinePackaging": {
+      "status": "PASS",
+      "reproducibleByteIdentical": true,
+      "htmlBytes": 2711611,
+      "htmlSha256": "bec34a48b6a881fd5b0679d227cfeeaa24010106169fcd5d3c9f2eaeba9609c5",
+      "hostCspScriptSha256": "sha256-Zn03nvpWHuNe6hAb4YzyHWTVui6DAiY5pjmXd6JJRdc=",
+      "sandboxIframeCspScriptSha256": "sha256-uJyBcrso2nZD1mgnMMVMF8WnzUXjOwMMMdkLjXPZgv4=",
+      "zipBytes": 1528876,
+      "zipSha256": "50e7ad9c9ff3de238fec83ced79746b5591a855d867312467c1298b2c56ea9e8"
+    },
+    "e2eSuites": {
+      "cp07": "PASS",
+      "offlineDirectFileS00ToS22": "PASS",
+      "cp06Regression": "PASS",
+      "cp05r1Regression": "PASS",
+      "cp05Regression": "PASS",
+      "cp04Regression": "PASS",
+      "cp03r1Regression": "PASS"
+    },
+    "demoVideo": {
+      "status": "PASS",
+      "path": "evidence/checkpoints/CP07/CP07_demo_S18_S22.mp4",
+      "bytes": 5846850,
+      "durationSec": 109.0,
+      "resolution": "1280x720",
+      "codec": "h264"
+    },
+    "staticAndIntegrity": {
+      "qaHookCount": 0,
+      "executableInnerHtmlCount": 0,
+      "distraktorCount": 0,
+      "unsafeInlineScriptCount": 0,
+      "archiveDirtyCount": 0,
+      "haccpDirtyCount": 0,
+      "starterValidateFixtureAll": "PASS (14/14)"
+    }
+  },
+  "scopeLocks": {
+    "worldStateUnlocked": 4,
+    "activeAutoScoreMax": 95,
+    "m5StatusAfterPass": "PASSED",
+    "m6Status": "LOCKED",
+    "cp08ToCp15": "LOCKED",
+    "ownerVoRecorded": "0/46 (PENDING_OWNER_RECORDING)"
+  },
+  "notRun": [
+    "Windows Intel Core i3 RAM 8 GB physical hardware",
+    "Linux / Firefox / physical Safari macOS/iOS / Android/iPhone",
+    "Real classroom student UAT (scheduled CP08/CP13)",
+    "Independent Codex audit (pending execution next)"
+  ]
+}
