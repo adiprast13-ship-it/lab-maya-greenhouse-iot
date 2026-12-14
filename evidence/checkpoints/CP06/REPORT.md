@@ -5,7 +5,7 @@
 - **Branch:** `pilot/ghs-001`
 - **Code SHA (`app v0.6.0`):** `5fc3dd02bfc0427d6b450e3aa83705859dc7ad75` (`5fc3dd0`; memperkeras `43b7b8f` → `98ce38e` → `5fc3dd0` untuk penutupan penuh `AUD-CP06-01`)
 - **Mandat Acuan:** `MASTER_PRODUCTION_BLUEPRINT_v1.0.md` + `GHS-SUP-005` Bab VIII (§22–§29) + Persetujuan Eksplisit Owner (`2026-12-13 23:57 WIB`: hapus seluruh esai tertulis di `S05` & buka `CP06`)
-- **Status Checkpoint:** **`READY_FOR_INDEPENDENT_CODEX_REAUDIT`** *(Arsip audit Codex `50c368e` & `4d0e3c1` tersimpan verbatim; seluruh temuan `AUD-CP06-01` termasuk topik non-kanonis valid secara sintaksis, binding `IOT_REPORT_GENERATED`, & binding 1:1 `lastBrokerMessage` serta judul H1 `RUNTIME_THREAT_MODEL.md` ditutup penuh pada `5fc3dd0`; `CP07`–`CP15` tetap `LOCKED`)*
+- **Status Checkpoint:** **`READY_FOR_OWNER_APPROVAL`** *(AGY 13/13 log PASS + Codex Final Delta Re-Audit **`APPROVE_WITH_NOTES`** pada `5fc3dd0` / `2aec1b2`, `0` S0, `0` S1, `0` S2, `0` S3, `AUD-CP06-01` CLOSED — laporan verbatim di `CODEX_CP06_AUDIT.md`; STOP Gate Owner sebelum membuka `CP07`; `CP07`–`CP15` tetap `LOCKED`)*
 - **Biaya:** **Rp0** (100% offline, nol CDN, nol API berbayar)
 
 ---

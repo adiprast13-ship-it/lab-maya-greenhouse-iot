@@ -111,7 +111,19 @@
   "independentCodexAudit": {
     "priorAudit50c368e": "HOLD_REWORK_REQUIRED (1 S1 AUD-CP06-01 + 2 S3 doc wording; archived in CODEX_CP06_AUDIT_50c368e.md)",
     "priorReaudit4d0e3c1": "HOLD_REWORK_REQUIRED (residual non-canonical topic bypass & H1 title; archived in CODEX_CP06_REAUDIT_4d0e3c1.md; closed in 5fc3dd0)",
-    "status": "PENDING_FINAL_DELTA_REAUDIT"
+    "status": "APPROVE_WITH_NOTES",
+    "auditedCodeRevision": "5fc3dd0",
+    "auditedHead": "2aec1b2",
+    "openS0": 0,
+    "openS1": 0,
+    "openS2": 0,
+    "openS3": 0,
+    "unitTestsPassed": 36,
+    "reproducibleHtmlZipVerified": true,
+    "dualCspSha256Verified": true,
+    "embeddedWebpVerified19Of19": true,
+    "browserE2EStatus": "NOT_RUN / BLOCKED_SANDBOX_EPERM",
+    "reportPath": "evidence/checkpoints/CP06/CODEX_CP06_AUDIT.md"
   },
   "ownerAcceptance": {
     "status": "PENDING_GATE_CP06_STOP"

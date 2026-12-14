@@ -117,7 +117,7 @@
     {
       "id": "CP06",
       "name": "Algorithm and OOP Runtime (Misi 4: S14-S17, 5-Layer Sandbox, T01-T10, World State 3 AUTO) + Owner Zero-Essay S05",
-      "status": "READY_FOR_INDEPENDENT_CODEX_REAUDIT",
+      "status": "READY_FOR_OWNER_APPROVAL",
       "dependsOn": ["CP05", "CP05-R1"],
       "priorCodeRevisionsShort": ["43b7b8f", "98ce38e"],
       "testedCodeRevision": "5fc3dd02bfc0427d6b450e3aa83705859dc7ad75",
@@ -143,11 +143,12 @@
       "closedAuditFindings": ["AUD-CP06-01"],
       "priorCodexAudit": "evidence/checkpoints/CP06/CODEX_CP06_AUDIT_50c368e.md",
       "priorCodexReaudit": "evidence/checkpoints/CP06/CODEX_CP06_REAUDIT_4d0e3c1.md",
+      "codexAuditReport": "evidence/checkpoints/CP06/CODEX_CP06_AUDIT.md",
       "verificationLayers": {
         "builderSelfTestAGY": "PASS_MACOS_ARM64_13_OF_13_UNIT_36_36_E2E_7_OF_7_FILE_S00_S17_DEMO_MP4",
         "priorCodexAudit50c368e": "HOLD_REWORK_REQUIRED_1_S1_AUD_CP06_01",
         "priorCodexReaudit4d0e3c1": "HOLD_REWORK_REQUIRED_RESIDUAL_NONCANONICAL_TOPIC_AND_H1_TITLE_FIXED",
-        "independentCodexTest": "PENDING_FINAL_DELTA_REAUDIT",
+        "independentCodexTest": "APPROVE_WITH_NOTES_5FC3DD0_2AEC1B2_UNIT_36_36_REPRODUCIBLE_ZIP_EXACT_DUAL_CSP_19_OF_19_WEBP_ZERO_S0_S1_S2_S3_E2E_BLOCKED_SANDBOX_EPERM",
         "ownerAcceptance": "PENDING"
       },
       "evidence": "evidence/checkpoints/CP06/REPORT.md",

@@ -1,8 +1,9 @@
 # Mirror Laporan Checkpoint `CP06` — Algorithm & OOP Runtime (`Misi 4: S14`–`S17`) + Zero-Essay `S05`
 
 - **Code SHA:** `5fc3dd0` (`app v0.6.0`, branch `pilot/ghs-001`; memperkeras `43b7b8f` → `98ce38e` → `5fc3dd0` menutup penuh `AUD-CP06-01`)
-- **Status:** **`READY_FOR_INDEPENDENT_CODEX_REAUDIT`** *(Menunggu Final Delta Re-Audit independen Codex & persetujuan eksplisit Owner; `CP07`–`CP15` tetap `LOCKED`)*
+- **Status:** **`READY_FOR_OWNER_APPROVAL`** *(AGY 13/13 PASS + Codex Final Delta Re-Audit **`APPROVE_WITH_NOTES`**, `0` S0–S3, `AUD-CP06-01` CLOSED; STOP Gate Owner sebelum `CP07`; `CP07`–`CP15` tetap `LOCKED`)*
 - **Laporan Utama:** `evidence/checkpoints/CP06/REPORT.md`
+- **Laporan Audit Final Codex (`5fc3dd0` / `2aec1b2`):** `evidence/checkpoints/CP06/CODEX_CP06_AUDIT.md` (mirror: `CHECKPOINT_REPORTS/CP06-CODEX-AUDIT-2026-12-14.md`)
 - **Arsip Audit Codex Sebelumnya:** `evidence/checkpoints/CP06/CODEX_CP06_AUDIT_50c368e.md` & `evidence/checkpoints/CP06/CODEX_CP06_REAUDIT_4d0e3c1.md`
 - **Hasil Uji Terstruktur:** `evidence/checkpoints/CP06/TEST_RESULTS.json`
 - **Video Demo (`file://`):** `evidence/checkpoints/CP06/CP06_demo_S14_S17.mp4` (`4.04 MB`, `87.60 s`, H.264 `1280×720`)
