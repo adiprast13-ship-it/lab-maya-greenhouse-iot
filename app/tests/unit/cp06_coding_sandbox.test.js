@@ -479,8 +479,40 @@ test('CP06 AUD-CP06-01 Regression: Snapshot v8 M3 ring-buffer rollover (>200 pub
   badBound.journal.iotReport.mqttTopics.publishedCount += 3;
   assert.equal(validateSnapshotSchema(badBound).ok, false, 'Archived sample unbound to report publishedCount MUST be rejected');
 
-  // Negative 8: Forged non-canonical topic inside archived sample MUST FAIL
+  // Negative 8: Forged syntactically invalid topic inside archived sample MUST FAIL
   const badTopic = structuredClone(rolloverSnap);
   badTopic.journal.iotReport.mqttLogSample[0].topic = 'invalid topic with spaces';
   assert.equal(validateSnapshotSchema(badTopic).ok, false, 'Archived sample with invalid topic MUST be rejected');
+
+  // Negative 9 (Codex Delta Probe): Syntactically valid NON-CANONICAL topic on non-overlapping delivered envelope MUST FAIL
+  const liveSeqs = new Set(rolloverSnap.broker.messages.map((m) => m.payload.sequence));
+  const nonOverlapDeliveredIdx = rolloverSnap.journal.iotReport.mqttLogSample.findIndex(
+    (m) => !liveSeqs.has(m.payload.sequence) && m.deliveredCount > 0
+  );
+  assert.ok(nonOverlapDeliveredIdx >= 0, 'Rollover snapshot must have a non-overlapping delivered archived envelope');
+  const badNonCanonicalTopic = structuredClone(rolloverSnap);
+  badNonCanonicalTopic.journal.iotReport.mqttLogSample[nonOverlapDeliveredIdx].topic = 'greenhouse/bed-a/forged-but-valid';
+  assert.equal(
+    validateSnapshotSchema(badNonCanonicalTopic).ok,
+    false,
+    'Archived sample with syntactically valid non-canonical topic MUST be rejected'
+  );
+
+  // Negative 10: Forged iotReport.lastBrokerMessage unbound to archived sample MUST FAIL
+  const badLastMsg = structuredClone(rolloverSnap);
+  badLastMsg.journal.iotReport.lastBrokerMessage.moisture_index = 99.9;
+  assert.equal(
+    validateSnapshotSchema(badLastMsg).ok,
+    false,
+    'Forged iotReport.lastBrokerMessage mismatching mqttLogSample MUST be rejected'
+  );
+
+  // Negative 11: Forged iotReport.completedAtSec unbound to IOT_REPORT_GENERATED journal timestamp MUST FAIL
+  const badCompletedSec = structuredClone(rolloverSnap);
+  badCompletedSec.journal.iotReport.completedAtSec += 2;
+  assert.equal(
+    validateSnapshotSchema(badCompletedSec).ok,
+    false,
+    'Forged iotReport.completedAtSec mismatching IOT_REPORT_GENERATED journal MUST be rejected'
+  );
 });
