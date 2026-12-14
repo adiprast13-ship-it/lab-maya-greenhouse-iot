@@ -1,8 +1,8 @@
-# Runtime Sandbox Threat Model (`CP06` Pre-Implementation Security Spec)
+# Runtime Sandbox Threat Model (`CP06` Security Specification & Verification)
 
 - **Mandat Acuan:** `GHS-SUP-005` Bab VIII §26 (*Sandbox runtime — Jangan menganggap Web Worker saja sebagai bukti isolasi yang aman; susun threat model dan uji adversarial*)
 - **Tanggal Pembaruan:** `2026-12-14` (WIB)
-- **Status:** **IMPLEMENTED & VERIFIED (`98ce38e`, `app v0.6.0`) — `ADV-01`..`ADV-07` PASS (Unit + Browser E2E + Direct `file://`)**
+- **Status:** **IMPLEMENTED & VERIFIED (`5fc3dd0`, `app v0.6.0`) — `ADV-01`..`ADV-07` PASS (Unit + Browser E2E + Direct `file://`)**
 
 ---
 

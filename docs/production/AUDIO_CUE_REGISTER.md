@@ -1,7 +1,7 @@
 # AUDIO CUE REGISTER — GHS-001 (CP05-R1 / GHS-SUP-006 §12)
 
 **Project:** Lab Maya Smart Greenhouse IoT (`GHS-001`)  
-**Code Revision:** `98ce38e` (`app v0.6.0` — `CP06` aktif `S00`–`S17`)  
+**Code Revision:** `5fc3dd0` (`app v0.6.0` — `CP06` aktif `S00`–`S17`)  
 **Audio Governance:** Final dubbing MUST use Owner's original recorded voice (**`CP10`**). **ZERO TTS synthesis or AI voice clone.**  
 **Status Rekaman Owner:** **`0 / 46` direkam (`PENDING_OWNER_RECORDING`)** — seluruh 36 cue runtime aktif (`S00`–`S17` + `MAT-01..MAT-18`) menampilkan subtitel sinkron Bahasa Indonesia + tombol **`↻ Ulangi`**, **`⏭ Lewati`**, **`Suara`**, auto-stop saat ganti scene/slide, dan WebAudio feedback chimes non-intrusif (saat `Suara: Nyala`).
 

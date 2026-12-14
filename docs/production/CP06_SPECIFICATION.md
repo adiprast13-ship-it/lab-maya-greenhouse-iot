@@ -1,7 +1,7 @@
 # Spesifikasi Teknis & Pedagogis `CP06` — Algorithm & OOP Runtime (Misi 4: `S14`–`S17`)
 
 - **Mandat Acuan:** `GHS-SUP-005` Bab VII §21 & Bab VIII §22–§29 + Persetujuan Eksplisit Owner (`2026-12-13 23:57 WIB`)
-- **Status Implementasi:** **`IMPLEMENTED & VERIFIED (READY_FOR_INDEPENDENT_CODEX_REAUDIT)` — Revisi Kode `98ce38e` (`app v0.6.0`)**
+- **Status Implementasi:** **`IMPLEMENTED & VERIFIED (READY_FOR_INDEPENDENT_CODEX_REAUDIT)` — Revisi Kode `5fc3dd0` (`app v0.6.0`)**
 - **Target Misi:** Misi 4 (`S14`–`S17`) — Bobot **30 poin otomatis** (`S14`: `6`, `S15`: `4`, `S16` `T01`–`T10`: `16`, `S17` AUTO: `4`, selaras penuh `ASSESSMENT_RUBRIC.md`: Flowchart `6`, OOP `8`, Logika `8`, Histeresis/Uji `8`) — Target **World State 3 (`Automated`)**
 - **Runtime Terpilih:** **JavaScript ES Sandbox 5 Lapis 100% offline di browser** (`app/src/core/coding/studentSandbox.js`, Rp0, berjalan pada `http://` maupun langsung via `file://`).
 

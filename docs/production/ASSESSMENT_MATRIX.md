@@ -2,14 +2,14 @@
 
 - **Mandat Acuan:** `GHS-SUP-005` Bab XIII §50–§54, rubrik terkunci `CP01` (`ASSESSMENT_RUBRIC.md`), & Persetujuan Eksplisit Owner (`2026-12-13 23:57 WIB`) tentang penghapusan esai tertulis pada `S05` dan pembukaan `CP06`
 - **Tanggal Pembaruan:** `2026-12-14` (WIB)
-- **Revisi Kode Aktif:** `98ce38e` (`app v0.6.0`)
+- **Revisi Kode Aktif:** `5fc3dd0` (`app v0.6.0`)
 - **Prinsip Utama:** Total rubrik terkunci **100 poin** (`10 / 20 / 15 / 30 / 20 / 5`) dipertahankan utuh. Setiap poin bersumber dari bukti tindakan aktual di simulation engine atau sandbox host oracle.
 
 ---
 
 ## 1. Matriks Rubrik 100 Poin & Sumber Bukti (Single Source of Truth)
 
-| Misi | Bobot | Indikator Penilaian | Jenis Penilaian | Sumber Evidence Aktual (Store / Engine) | Status Implementasi (`98ce38e`) |
+| Misi | Bobot | Indikator Penilaian | Jenis Penilaian | Sumber Evidence Aktual (Store / Engine) | Status Implementasi (`5fc3dd0`) |
 |---|---:|---|---|---|---|
 | **M1 — Manual Irrigation** (`S03`–`S05`) | **10** | Praktik manual S04: inspeksi media + siklus `ON→OFF` siswa + perubahan media akibat siswa + skenario pergi + skenario lupa mati (`4`), pilihan observasi terstruktur akurat S05 (`3`), pilihan ≥2 kelemahan + 3 kebutuhan otomatisasi terstruktur S05 (`3`) *(Owner Approval `2026-12-13`: nol esai tertulis di S05)* | **10 Otomatis** | `missions.M1.{studentMediaInspectedS04, studentManualPumpOnDone, studentManualPumpOffAfterOnDone, studentManualWateringChangedMedia, noAttendantScenarioDone, forgotPumpOffScenarioDone}` + `journal.problemReport.{observationChoices, weaknessIds, proposalChoices}` | **ACTIVE & VERIFIED** (`CP03-R1` + `CP06` Zero-Essay S05) |
 | **M2 — Virtual Hardware** (`S06`–`S10`) | **20** | Arsitektur IPO valid (`4`), seleksi 6 komponen wajib bebas spoiler (`2`), instalasi 6 zona snap benar (`3`), wiring 10 jalur tanpa fault (`5`), kalibrasi ADC selisih ≥400 (`3`), uji aktuator via Driver MOSFET dengan isolasi Bed B (`3`) | **20 Otomatis** | `design.ipoSlots`, `hardware.{selectedComponents, placements}`, `wiring.connections`, `calibration.{dryAdc, wetAdc}`, `missions.M2.{driverWateringDelta, bedBBaselineMoisture}`, `journal.hardwareReport` | **ACTIVE & VERIFIED** (`CP04` + `CP05-R1`) |
