@@ -1,0 +1,31 @@
+
+> greenhouse-iot-sekolah@0.6.0 record:cp06
+> node tests/e2e/record_cp06_demo.mjs
+
+{
+  "status": "RECORDED",
+  "sourceUrl": "file:///Volumes/ADI/Lab%20Maya%20Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
+  "mp4Path": "/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP06/CP06_demo_S14_S17.mp4",
+  "mp4Bytes": 4237561
+}
+{
+    "programs": [
+
+    ],
+    "stream_groups": [
+
+    ],
+    "streams": [
+        {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 720,
+            "nb_frames": "2190"
+        }
+    ],
+    "format": {
+        "duration": "87.600000",
+        "size": "4237561"
+    }
+}
+EXIT_CODE=0

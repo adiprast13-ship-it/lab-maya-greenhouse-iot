@@ -1,0 +1,116 @@
+{
+  "checkpoint": "CP06",
+  "title": "Algorithm & OOP Runtime (Misi 4: S14-S17, 5-Layer Isolated Sandbox, T01-T10, World State 3 AUTO) + Owner Zero-Essay S05",
+  "dateWIB": "2026-12-14",
+  "branch": "pilot/ghs-001",
+  "codeRevision": "43b7b8fac73e039eec58a8e2ffe1465d11cc3829",
+  "codeRevisionShort": "43b7b8f",
+  "appVersion": "0.6.0",
+  "snapshotSchemaVersion": 8,
+  "environment": {
+    "os": "darwin 25.6.0 (arm64)",
+    "node": "v26.13.0",
+    "browser": "playwright-channel:chrome 159.0.8154.58"
+  },
+  "standaloneOfflineDeliverables": {
+    "htmlPath": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
+    "htmlBytes": 2606613,
+    "htmlSha256": "d3ad740c60263eca3ff562fe3ef81b5561d5d540f60b3ef2e812dc5fc1214266",
+    "hostCspScriptSha256": "sha256-O4njvW/w7dQYn20OtsokFOPI7oR+NffExoAeSCHojvc=",
+    "sandboxIframeCspScriptSha256": "sha256-uJyBcrso2nZD1mgnMMVMF8WnzUXjOwMMMdkLjXPZgv4=",
+    "zipPath": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip",
+    "zipBytes": 1502426,
+    "zipSha256": "ba22522531787c9fd48c1d900f50815feea891573c98ede8beb6419373787bf1",
+    "zipReproducibleByteIdentical": true
+  },
+  "builderSelfTestAGY": {
+    "status": "PASS",
+    "logsPassed": 13,
+    "logsTotal": 13,
+    "suites": {
+      "unitTests": { "status": "PASS", "passed": 35, "failed": 0, "durationMs": 814.18, "log": "logs/01_unit_test.log" },
+      "qaBuildAndGpuDisposal": { "status": "PASS", "geometriesBefore": 478, "texturesBefore": 20, "geometriesAfter": 0, "texturesAfter": 0, "rebuiltOk": true, "log": "logs/03_e2e_qa_hooks.log" },
+      "prodBuild": { "status": "PASS", "modules": 31, "durationMs": 697, "cssKb": 44.88, "jsKb": 859.03, "jsGzipKb": 236.21, "log": "logs/04_build_prod.log" },
+      "offlinePackagingReproducible": { "status": "PASS", "byteIdenticalTwoRuns": true, "log": "logs/05_package_offline.log" },
+      "cp06E2E": {
+        "status": "PASS",
+        "errorsCount": 0,
+        "externalRequestsCount": 0,
+        "demosVerified": {
+          "flowchartS14": true,
+          "oop3DThumbsS15": true,
+          "starterFail3Of10": true,
+          "syntaxErrorCaught": true,
+          "runtimeErrorCaught": true,
+          "infiniteLoopTerminated": true,
+          "adversarialBrowserBlocked": true,
+          "hardcodeRejectedT08T10": true,
+          "validSolution10Of10": true,
+          "liveAutoWorldState3": true,
+          "codeEditChangesRealThresholds": "< 40% ON / > 55% OFF",
+          "m4Score": "30/30",
+          "m5Status": "LOCKED"
+        },
+        "log": "logs/06_e2e_cp06.log"
+      },
+      "offlineFileProtocolE2E": {
+        "status": "PASS",
+        "launchMode": "DIRECT_SINGLE_FILE_PROTOCOL",
+        "loneStandaloneHtmlVerified": true,
+        "localStorageResumeOverFile": true,
+        "webgl3dActiveOverFile": true,
+        "reachedS17WorldState3": true,
+        "errorsCount": 0,
+        "externalRequestsCount": 0,
+        "log": "logs/07_e2e_offline_file.log"
+      },
+      "cp05R1RegressionE2E": { "status": "PASS", "desktopStepsChecked": 96, "mobileZeroOverflow": true, "log": "logs/08_e2e_cp05_r1_regression.log" },
+      "cp05RegressionE2E": { "status": "PASS", "qa19BrokerOnlyVerified": true, "log": "logs/09_e2e_cp05_regression.log" },
+      "cp04RegressionE2E": { "status": "PASS", "calibrationSpan": 1009, "bedBIsolated": true, "log": "logs/10_e2e_cp04_regression.log" },
+      "cp03RegressionE2E": { "status": "PASS", "productionMutableHookExposed": false, "harnessResilience": "PASS", "log": "logs/11_e2e_cp03_regression.log" },
+      "demoVideoRecording": {
+        "status": "PASS",
+        "mp4Path": "evidence/checkpoints/CP06/CP06_demo_S14_S17.mp4",
+        "mp4Bytes": 4237561,
+        "codec": "h264",
+        "width": 1280,
+        "height": 720,
+        "frames": 2190,
+        "durationSec": 87.6,
+        "log": "logs/12_demo_video.log"
+      },
+      "staticSecurityAndFixture": {
+        "status": "PASS",
+        "qaHookCount": 0,
+        "typeModuleCount": 0,
+        "crossoriginCount": 0,
+        "unsafeInlineInScriptSrc": false,
+        "inlineScriptCount": 1,
+        "hostCspSha256ExactMatch": true,
+        "iframeCspSha256ExactMatch": true,
+        "embeddedWebpRefsCount": 22,
+        "embeddedWebpUniqueCount": 19,
+        "srcExecutableInnerHtmlCount": 0,
+        "srcDistraktorCount": 0,
+        "archiveDirtyCount": 0,
+        "haccpDirtyCount": 0,
+        "fixtureCasesPassed": 14,
+        "log": "logs/13_static_and_integrity.log"
+      }
+    }
+  },
+  "notRunScope": [
+    "Windows physical school laptop (Intel Core i3, 8 GB RAM)",
+    "Linux desktop browser E2E",
+    "Firefox & physical Safari macOS/iOS automated E2E",
+    "Physical Android & iPhone browser testing",
+    "Real classroom student & teacher UAT",
+    "Owner original voice-over recordings (CP10, 0/46 recorded)"
+  ],
+  "independentCodexAudit": {
+    "status": "PENDING_AUDIT"
+  },
+  "ownerAcceptance": {
+    "status": "PENDING_GATE_CP06_STOP"
+  }
+}

@@ -1,8 +1,8 @@
 # Runtime Sandbox Threat Model (`CP06` Pre-Implementation Security Spec)
 
 - **Mandat Acuan:** `GHS-SUP-005` Bab VIII §26 (*Sandbox runtime — Jangan menganggap Web Worker saja sebagai bukti isolasi yang aman; susun threat model dan uji adversarial*)
-- **Tanggal:** `2026-12-13` (WIB)
-- **Status:** **SPECIFICATION READY — CP06 REMAINS `LOCKED`**
+- **Tanggal Pembaruan:** `2026-12-14` (WIB)
+- **Status:** **IMPLEMENTED & VERIFIED (`43b7b8f`, `app v0.6.0`) — `ADV-01`..`ADV-07` PASS (Unit + Browser E2E + Direct `file://`)**
 
 ---
 
@@ -36,7 +36,7 @@ Web Worker standar memang tidak memiliki `document` atau `localStorage`, **tetap
 
 | Lapisan | Mekanisme Teknis (Rp0, 100% Offline) | Ancaman yang Diredam |
 |---|---|---|
-| **Lapis 1 — Null-Origin Sandboxed Iframe + Dedicated Worker** | Eksekusi kode siswa di dalam `<iframe>` ber-atribut ketat `sandbox="allow-scripts"` (TANPA `allow-same-origin`, TANPA `allow-forms`, TANPA `allow-top-navigation`, TANPA `allow-popups`) dengan CSP `default-src 'none'; script-src 'unsafe-inline' blob:; connect-src 'none';` yang memunculkan Worker terisolasi di origin `null`. | Isolasi total dari `window.parent.document`, `localStorage`, `indexedDB`, `BroadcastChannel`, cookie, dan seluruh API jaringan (`connect-src 'none'`). |
+| **Lapis 1 — Null-Origin Sandboxed Iframe + Dedicated Worker** | Eksekusi kode siswa di dalam `<iframe>` ber-atribut ketat `sandbox="allow-scripts"` (TANPA `allow-same-origin`, TANPA `allow-forms`, TANPA `allow-top-navigation`, TANPA `allow-popups`) dengan CSP ketat **tanpa `'unsafe-inline'`** (`default-src 'none'; script-src 'sha256-uJyBcrso2nZD1mgnMMVMF8WnzUXjOwMMMdkLjXPZgv4='; worker-src blob:; connect-src 'none';`) yang memunculkan Dedicated `Blob` Worker terisolasi di origin `null`. | Isolasi total dari `window.parent.document`, `localStorage`, `indexedDB`, `BroadcastChannel`, cookie, dan seluruh API jaringan (`connect-src 'none'`), serta menutup eksekusi skrip inline sembarang bahkan di dalam iframe sandbox. |
 | **Lapis 2 — Frozen Capability Membrane & Nonce Protokol** | Sebelum mengeksekusi kode siswa, bootstrap sandbox membekukan prototipe dasar (`Object.freeze`) atau mengisolasi bridge komunikasi dengan *shared per-run cryptographic/random nonce* dan menangkap referensi `postMessage` privat dalam closure sebelum membayangi/menghapus `fetch`, `XMLHttpRequest`, `WebSocket`, `importScripts`, `EventSource`, `BroadcastChannel`, `indexedDB`, `caches`. | Mencegah kode siswa memanggil jaringan, menyisipkan pesan `postMessage` palsu tanpa token sesi host, atau meracuni protokol test runner. |
 | **Lapis 3 — Hard Timeout & Watchdog Terminasi** | Host menjalankan timer keras (mis. `300 ms` per evaluasi tick, `1500 ms` per suite `T01`–`T10`). Bila melampaui batas, host langsung memanggil `worker.terminate()` dan mengganti iframe/worker baru secara otomatis (*clean recovery*). | Infinite loop (`while (true) {}`), rekursi tak terbatas, ReDoS, dan pembekuan UI. |
 | **Lapis 4 — Validasi Pesan & Batas Ukuran I/O Ketat** | Seluruh pesan antara sandbox dan host divalidasi dengan skema allowlist ketat (tipe primitif/JSON datar, panjang log console maks `64` baris × `200` karakter, payload maks `32 KB`, tanpa eksekusi `eval`/`Function` di sisi host). | Memory/message flooding dan prototype pollution di sisi host. |

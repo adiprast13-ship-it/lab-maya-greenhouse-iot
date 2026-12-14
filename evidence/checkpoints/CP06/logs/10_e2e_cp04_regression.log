@@ -1,0 +1,27 @@
+
+> greenhouse-iot-sekolah@0.6.0 test:e2e:cp04
+> node tests/e2e/cp04.test.mjs
+
+{
+  "status": "PASS",
+  "checkpoint": "CP04",
+  "envInfo": {
+    "os": "darwin 25.6.0 (arm64)",
+    "node": "v26.13.0",
+    "browserVersion": "159.0.8154.58",
+    "browserSource": "playwright-channel:chrome",
+    "gitSha": "43b7b8f",
+    "port": "4175",
+    "timestampISO": "2026-12-13T17:55:09.964Z"
+  },
+  "metrics": {
+    "dryAdcBefore": 2785,
+    "wetAdcAfter": 1776,
+    "calibrationSpan": 1009,
+    "bedBIsolated": true
+  },
+  "errorsCount": 0,
+  "externalRequestsCount": 0,
+  "screenshotsDir": "/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP06/_tmp_reg/screenshots"
+}
+EXIT_CODE=0

@@ -12,7 +12,7 @@
 
 | Misi | Fokus Penilaian | Komponen & Poin | Jenis Penilaian | Subtotal |
 |---|---|---|---|---:|
-| **Misi 1** | Identifikasi Masalah (`S03–S05`) | Praktik manual (`4`), Catatan observasi (`3`), Analisis masalah (`3`) | Otomatis (`4`) + Review Guru (`6`) | **10** |
+| **Misi 1** | Identifikasi Masalah (`S03–S05`) | Praktik manual (`4`), Observasi terstruktur tanpa esai (`3`), Analisis kelemahan & kebutuhan otomatisasi terstruktur (`3`) *(Owner Approval `2026-12-13`: seluruh isian esai tertulis S05 diganti pilihan terstruktur otomatis)* | Otomatis berbasis bukti praktik & pilihan terstruktur (`10`) | **10** |
 | **Misi 2** | Perancangan & Perakitan (`S06–S10`) | Arsitektur (`4`), Pemilihan & pemasangan komponen (`5`), Wiring (`5`), Kalibrasi sensor (`3`), Pengujian perangkat (`3`) | Otomatis berbasis validator hardware/wiring | **20** |
 | **Misi 3** | Konfigurasi IoT (`S11–S13`) | Konfigurasi jaringan (`4`), MQTT publish & subscribe (`5`), Dashboard Builder (`3`), Perbaikan kesalahan topik (`3`) | Otomatis berbasis broker virtual & log MQTT | **15** |
 | **Misi 4** | Algoritma & OOP (`S14–S18`) | Flowchart (`6`), Implementasi OOP 3 kelas (`8`), Logika pengendali (`8`), Histeresis & pengujian `T01–T10` + hidden (`8`) | Otomatis berbasis sandbox JS runtime & test runner | **30** |

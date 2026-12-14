@@ -1,0 +1,33 @@
+
+> greenhouse-iot-sekolah@0.6.0 test:e2e:offline-file
+> node tests/e2e/offline_file_launch.test.mjs
+
+{
+  "status": "PASS",
+  "launchMode": "DIRECT_SINGLE_FILE_PROTOCOL",
+  "fileUrl": "file:///Volumes/ADI/Lab%20Maya%20Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
+  "browserSource": "playwright-channel:chrome",
+  "browserVersion": "159.0.8154.58",
+  "loneStandaloneHtmlVerified": true,
+  "localStorageResumeOverFile": true,
+  "webgl3dActiveOverFile": true,
+  "finalState": {
+    "scene": "S13",
+    "m2Status": "PASSED",
+    "m3Status": "PASSED",
+    "scoreM1": "10",
+    "scoreM2": "20",
+    "scoreM3": "15"
+  },
+  "cp06FileState": {
+    "scene": "S17",
+    "worldState": "3",
+    "controllerMode": "STUDENT_OOP_AUTO",
+    "m4Status": "PASSED",
+    "m5Status": "LOCKED",
+    "scoreM4": "30"
+  },
+  "errorsCount": 0,
+  "externalRequestsCount": 0
+}
+EXIT_CODE=0

@@ -1,9 +1,9 @@
 # Spesifikasi Teknis & Pedagogis `CP06` — Algorithm & OOP Runtime (Misi 4: `S14`–`S17`)
 
-- **Mandat Acuan:** `GHS-SUP-005` Bab VII §21 & Bab VIII §22–§29
-- **Status Implementasi:** **`LOCKED` (DOKUMEN SPESIFIKASI SAJA — DILARANG DIIMPLEMENTASIKAN SEBELUM OWNER APPROVE GATE `CP05-R1` & MEMBUKA `CP06`)**
-- **Target Misi:** Misi 4 (`S14`–`S17`) — Bobot **30 poin otomatis** — Target **World State 3 (`Automated`)**
-- **Keputusan Terkait (`CNF-002`):** Didesain untuk **JavaScript ES Sandbox 100% offline di browser** agar ringan pada laptop sekolah Intel Core i3 RAM 8 GB dan berbiaya Rp0; konfirmasi Owner diminta pada Gate `CP05-R1`.
+- **Mandat Acuan:** `GHS-SUP-005` Bab VII §21 & Bab VIII §22–§29 + Persetujuan Eksplisit Owner (`2026-12-13 23:57 WIB`)
+- **Status Implementasi:** **`IMPLEMENTED & VERIFIED (READY_FOR_INDEPENDENT_CODEX_AUDIT)` — Revisi Kode `43b7b8f` (`app v0.6.0`)**
+- **Target Misi:** Misi 4 (`S14`–`S17`) — Bobot **30 poin otomatis** (`S14`: `6`, `S15`: `4`, `S16` `T01`–`T10`: `16`, `S17` AUTO: `4`, selaras penuh `ASSESSMENT_RUBRIC.md`: Flowchart `6`, OOP `8`, Logika `8`, Histeresis/Uji `8`) — Target **World State 3 (`Automated`)**
+- **Runtime Terpilih:** **JavaScript ES Sandbox 5 Lapis 100% offline di browser** (`app/src/core/coding/studentSandbox.js`, Rp0, berjalan pada `http://` maupun langsung via `file://`).
 
 ---
 
@@ -28,19 +28,19 @@ Untuk mencegah ambiguitas pada nilai tepat di batas (*boundary values*), ditetap
 - **Simulator Uji Flowchart:** Siswa menggeser/menginput berbagai nilai kelembapan (mis. `30%`, `35%`, `40%`, `45%`, `50%`) dengan status pompa sebelumnya `OFF` maupun `ON` untuk melihat alur cabang menyala dan keputusan pompa secara visual.
 - **Anti-Pass Palsu:** Flowchart dengan arah perbandingan terbalik, ambang tertukar, atau tanpa pita tahan histeresis **wajib gagal** saat diuji dengan serangkaian vektor uji batas.
 
-### B. `S15` — OOP Learning (`6` poin)
+### B. `S15` — OOP Learning (`4` poin pemetaan + `4` poin instansiasi `T01`–`T04` di S16 = `8` poin OOP)
 - **Pendekatan Konkret (bukan definisi abstrak semata):** Memetakan langsung 3 perangkat virtual dari greenhouse Bed A menjadi 3 class OOP:
   1. `SoilSensor` — properti: `id`, `zone`, `lastMoisture`, `valid`; method: `readMoisture()`, `isValid()`.
   2. `WaterPump` — properti: `id`, `isOn`, `cycles`; method: `turnOn()`, `turnOff()`, `getState()`.
   3. `IrrigationController` — constructor `(sensor, pump, lowThreshold, highThreshold)`; method: `evaluate()` (menerapkan aturan histeresis).
 - **Visualisasi Interaktif:** Diagram relasi class & objek (*composition*) yang menyorot perangkat 3D/skematik di greenhouse saat siswa menelusuri properti, method, constructor, dan instansiasi (`new IrrigationController(...)`) serta latihan pemetaan komponen OOP.
 
-### C. `S16` — Coding Station (`12` poin)
+### C. `S16` — Coding Station (`16` poin Test Runner `T01`–`T10`: `T01`–`T04` = `4`, `T05`–`T06` = `4`, `T07`–`T10` = `8`)
 - **Fitur Antarmuka:** Editor kode dengan *syntax highlighting* lokal (ringan tanpa CDN), nomor baris, tombol **Run**, **Stop**, **Reset**, panel **Console Output**, penjelas error edukatif (menjelaskan baris & jenis kesalahan tanpa langsung menuliskan jawaban), **Test Runner `T01`–`T10`**, riwayat revisi kode siswa di Engineering Journal, dan bantuan bertahap (3 tingkat petunjuk konseptual).
 - **Starter Code Non-Solusi:** Menyediakan kerangka class `SoilSensor`, `WaterPump`, dan `IrrigationController` dengan `TODO` pada logika `evaluate()` sehingga klik **Run** pertama kali tanpa perubahan **wajib gagal** pada `T05`–`T10`.
 - **Kesalahan Nyata:** Syntax error, runtime exception, dan `while (true) {}` (*infinite loop*) harus benar-benar dapat terjadi, terdeteksi/dihentikan oleh sandbox, ditampilkan ramah kepada siswa, lalu dapat diperbaiki dan diuji ulang.
 
-### D. `S17` — System Integration (`6` poin → World State 3 `Automated`)
+### D. `S17` — System Integration (`4` poin kontrol nyata → total Logika `8` poin & World State 3 `Automated`)
 - **Prasyarat Ketat:** Mode `AUTO` (`controller.mode = 'STUDENT_OOP_AUTO'`) **hanya terbuka** setelah `S14`, `S15`, dan `10/10` Test Runner `T01`–`T10` lulus pada kode aktif siswa.
 - **Eksekusi Nyata Program Siswa:** Pada tiap tick/interval kontrol otomatis, engine memanggil kode terisolasi siswa (`controller.evaluate()`) dengan pembacaan sensor aktual Bed A dan meneruskan perintah hasil program siswa ke Driver MOSFET pompa.
 - **Pemisahan Safety Layer:** Engine menerapkan lapis keselamatan terpisah (mis. tangki kosong `0%`, wiring fault, atau hardware fault menghentikan aliran fisik), tetapi **tidak pernah diam-diam mengganti logika program siswa** agar tampak benar; jika siswa mengubah ambang kode mereka, perilaku pompa di greenhouse berubah sesuai perubahan kode tersebut.

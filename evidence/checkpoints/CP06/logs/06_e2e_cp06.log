@@ -1,0 +1,28 @@
+
+> greenhouse-iot-sekolah@0.6.0 test:e2e:cp06
+> node tests/e2e/cp06.test.mjs
+
+{
+  "status": "PASS",
+  "checkpoint": "CP06",
+  "browserSource": "playwright-channel:chrome",
+  "demosVerified": {
+    "flowchartS14": true,
+    "oop3DThumbsS15": true,
+    "starterFail3Of10": true,
+    "syntaxErrorCaught": true,
+    "runtimeErrorCaught": true,
+    "infiniteLoopTerminated": true,
+    "adversarialBrowserBlocked": true,
+    "hardcodeRejectedT08T10": true,
+    "validSolution10Of10": true,
+    "liveAutoWorldState3": true,
+    "codeEditChangesRealThresholds": "< 40% ON / > 55% OFF",
+    "m4Score": "30/30",
+    "m5Status": "LOCKED"
+  },
+  "errorsCount": 0,
+  "externalRequestsCount": 0,
+  "screenshotsDir": "/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP06/screenshots"
+}
+EXIT_CODE=0

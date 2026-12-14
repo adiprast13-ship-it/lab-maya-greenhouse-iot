@@ -1,0 +1,25 @@
+{
+  "codeSha": "43b7b8f",
+  "standaloneHtmlBytes": 2606613,
+  "standaloneHtmlSha256": "d3ad740c60263eca3ff562fe3ef81b5561d5d540f60b3ef2e812dc5fc1214266",
+  "offlineZipBytes": 1502426,
+  "offlineZipSha256": "ba22522531787c9fd48c1d900f50815feea891573c98ede8beb6419373787bf1",
+  "qaHookCount": 0,
+  "typeModuleCount": 0,
+  "crossoriginCount": 0,
+  "unsafeInlineInScriptSrc": false,
+  "inlineScriptCount": 1,
+  "hostCspSha256ExactMatch": true,
+  "hostCspSha256": "O4njvW/w7dQYn20OtsokFOPI7oR+NffExoAeSCHojvc=",
+  "iframeCspSha256ExactMatch": true,
+  "iframeCspSha256": "uJyBcrso2nZD1mgnMMVMF8WnzUXjOwMMMdkLjXPZgv4=",
+  "embeddedWebpRefsCount": 22,
+  "embeddedWebpUniqueCount": 19,
+  "srcExecutableInnerHtmlCount": 0,
+  "srcDistraktorCount": 0,
+  "archiveDirtyCount": 0,
+  "haccpDirtyCount": 0
+}
+PASS: 14 independent cases + threshold comparison + bed independence + silence/recovery + telemetry snapshots.
+NOT_RUN: application, physical greenhouse, WebGL, browser/device, and classroom acceptance.
+FIXTURE_EXIT=0

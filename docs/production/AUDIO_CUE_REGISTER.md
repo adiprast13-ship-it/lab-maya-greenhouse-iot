@@ -1,9 +1,9 @@
 # AUDIO CUE REGISTER — GHS-001 (CP05-R1 / GHS-SUP-006 §12)
 
 **Project:** Lab Maya Smart Greenhouse IoT (`GHS-001`)  
-**Code Revision:** `fb08c40` (`app v0.5.2`)  
+**Code Revision:** `43b7b8f` (`app v0.6.0` — `CP06` aktif `S00`–`S17`)  
 **Audio Governance:** Final dubbing MUST use Owner's original recorded voice (**`CP10`**). **ZERO TTS synthesis or AI voice clone.**  
-**Status Rekaman Owner:** **`0 / 46` direkam (`PENDING_OWNER_RECORDING`)** — seluruh 32 cue runtime aktif menampilkan subtitel sinkron Bahasa Indonesia + tombol **`↻ Ulangi`**, **`⏭ Lewati`**, **`Suara`**, auto-stop saat ganti scene/slide, dan WebAudio feedback chimes non-intrusif (saat `Suara: Nyala`).
+**Status Rekaman Owner:** **`0 / 46` direkam (`PENDING_OWNER_RECORDING`)** — seluruh 36 cue runtime aktif (`S00`–`S17` + `MAT-01..MAT-18`) menampilkan subtitel sinkron Bahasa Indonesia + tombol **`↻ Ulangi`**, **`⏭ Lewati`**, **`Suara`**, auto-stop saat ganti scene/slide, dan WebAudio feedback chimes non-intrusif (saat `Suara: Nyala`).
 
 ---
 
@@ -12,8 +12,8 @@
 | Metrik | Jumlah | Rincian |
 |---|---:|---|
 | **Total Cue Register (S00–S27 + MAT-01..18)** | **46** | `S00` (1) + `S01` (1) + `MAT-01..MAT-18` (18) + `S03-LOBBY` (1) + `S03..S27` (25) |
-| **Cue Runtime Aktif (`voiceOverCatalog.js`)** | **32** | `S00`, `S01`, `MAT-01..MAT-18` (18), `S03_LOBBY`, `S03_EXPLORE`, `S04..S13` (10) |
-| **Cue Terkunci (`S14..S27`, `CP06`–`CP12`)** | **14** | Terdokumentasi penuh untuk rekaman Owner di CP10; runtime tetap `LOCKED` |
+| **Cue Runtime Aktif (`voiceOverCatalog.js`)** | **36** | `S00`, `S01`, `MAT-01..MAT-18` (18), `S03_LOBBY`, `S03_EXPLORE`, `S04..S17` (14) |
+| **Cue Terkunci (`S18..S27`, `CP07`–`CP12`)** | **10** | Terdokumentasi penuh untuk rekaman Owner di CP10; runtime tetap `LOCKED` |
 | **WebAudio Feedback Cues (`FEEDBACK_AUDIO_CUES`)** | **3** | `FB-SUCCESS`, `FB-ERROR`, `FB-MISSION-COMPLETE` (sintesis nada pendek WebAudio, bukan VO/TTS) |
 | **Rekaman Suara Owner Selesai** | **0 / 46** | Status CP10: `LOCKED` / `PENDING_OWNER_RECORDING` |
 
@@ -45,7 +45,7 @@
 | `DUB-MAT-17` | `S02` / `S02-M17` (`MAT-17`) | `DUB-MAT-17.mp3` | Buka MAT-17 | Ya / Ya / Stop saat pindah | `PENDING_OWNER_RECORDING` |
 | `DUB-MAT-18` | `S02` / `S02-M18` (`MAT-18`) | `DUB-MAT-18.mp3` | Buka MAT-18 | Ya / Ya / Stop saat pindah | `PENDING_OWNER_RECORDING` |
 
-### B. Kategori `INSTRUKSI_PRAKTIK` (21 Cue — 11 Aktif `S01, S03–S12` + 10 Terkunci `S14–S22, S24`)
+### B. Kategori `INSTRUKSI_PRAKTIK` (21 Cue — 15 Aktif `S01, S03–S12, S14–S17` + 6 Terkunci `S18–S22, S24`)
 
 | Cue ID | Scene | Runtime Scope | Nama File CP10 | Pemetaan Naskah Lama (`01_NASKAH_DUBBING_ADI.md`) | Status |
 |---|---|---|---|---|---|
@@ -60,10 +60,10 @@
 | `DUB-S10` | `S10` | Aktif (`CP05-R1`) | `DUB-S10.mp3` | Baru (Kalibrasi & uji pompa) | `PENDING_OWNER_RECORDING` |
 | `DUB-S11` | `S11` | Aktif (`CP05-R1`) | `DUB-S11.mp3` | Baru (Konfigurasi LAN & broker) | `PENDING_OWNER_RECORDING` |
 | `DUB-S12` | `S12` | Aktif (`CP05-R1`) | `DUB-S12.mp3` | Baru (Publish/Subscribe & salah topik) | `PENDING_OWNER_RECORDING` |
-| `DUB-S14` | `S14` | Terkunci (`CP06`) | `DUB-S14.mp3` | `VO_05_aturan.wav` (Histeresis) | `PENDING_OWNER_RECORDING` |
-| `DUB-S15` | `S15` | Terkunci (`CP06`) | `DUB-S15.mp3` | Baru (OOP Learning) | `PENDING_OWNER_RECORDING` |
-| `DUB-S16` | `S16` | Terkunci (`CP06`) | `DUB-S16.mp3` | Baru (Coding Station) | `PENDING_OWNER_RECORDING` |
-| `DUB-S17` | `S17` | Terkunci (`CP06`) | `DUB-S17.mp3` | Baru (System Integration AUTO) | `PENDING_OWNER_RECORDING` |
+| `DUB-S14` | `S14` | Aktif (`CP06`) | `DUB-S14.mp3` | `VO_05_aturan.wav` (Histeresis) | `PENDING_OWNER_RECORDING` |
+| `DUB-S15` | `S15` | Aktif (`CP06`) | `DUB-S15.mp3` | Baru (OOP Learning) | `PENDING_OWNER_RECORDING` |
+| `DUB-S16` | `S16` | Aktif (`CP06`) | `DUB-S16.mp3` | Baru (Coding Station) | `PENDING_OWNER_RECORDING` |
+| `DUB-S17` | `S17` | Aktif (`CP06`) | `DUB-S17.mp3` | Baru (System Integration AUTO) | `PENDING_OWNER_RECORDING` |
 | `DUB-S18` | `S18` | Terkunci (`CP07`) | `DUB-S18.mp3` | Baru (Normal Operation baseline) | `PENDING_OWNER_RECORDING` |
 | `DUB-S19` | `S19` | Terkunci (`CP07`) | `DUB-S19.mp3` | `VO_07B_dasbor.wav` (Gangguan jaringan) | `PENDING_OWNER_RECORDING` |
 | `DUB-S20` | `S20` | Terkunci (`CP07`) | `DUB-S20.mp3` | `VO_07A_sensor.wav` (Gagal sensor) | `PENDING_OWNER_RECORDING` |

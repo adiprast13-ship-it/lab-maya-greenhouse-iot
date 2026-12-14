@@ -1,53 +1,38 @@
 # Kebijakan Snapshot & Batas Kepercayaan Offline (`GHS-SUP-003`)
 
 - **Proyek:** Lab Maya Smart Greenhouse IoT (`GHS-001`)
-- **Berlaku sejak:** CP03-R1 (`v3`) → CP04 (`app v0.4.0`, `683a190`, `v4`) → CP05 (`app v0.5.0`, `23836f5`, `v5`) → CP05-R1 awal (`app v0.5.1`, `4080e0b`, `v6`) → diperluas **CP05-R1 / GHS-SUP-006 (`app v0.5.2`, revisi kode `fb08c40`, `v7` — 18 Slide Materi Visual `MAT-01..MAT-18` & Subtitel Narasi)**
-- **Schema Aktif:** `schemaVersion = 7` (`STORAGE_KEY = "ghs_smart_greenhouse_session_v1"`)
+- **Riwayat Versi Schema:** `v3` (`CP03-R1`) → `v4` (`CP04`) → `v5` (`CP05`) → `v6` (`CP05-R1` awal) → `v7` (`CP05-R1 / GHS-SUP-006`) → **`v8` (`CP06`, `app v0.6.0`, revisi kode `43b7b8f` — Zero-Essay S05 + Misi 4 `S14`–`S17` Algorithm/OOP/Sandbox/AUTO)**
+- **Schema Aktif:** `schemaVersion = 8` (`STORAGE_KEY = "ghs_smart_greenhouse_session_v1"`)
 
 ## 1. Kebijakan Schema & Validasi Ketat (`validateSnapshotSchema`)
 
-Setiap snapshot yang dibaca dari `localStorage` wajib lulus seluruh validasi ketat di `app/src/core/simulation/greenhouseStore.js` sebelum dapat dipulihkan melalui tombol `Lanjutkan Sesi Terakhir`:
+Setiap snapshot yang dibaca dari `localStorage` wajib lulus seluruh validasi ketat di `app/src/core/simulation/greenhouseStore.js` sebelum dapat dipulihkan melalui tombol `Lanjutkan Sesi`:
 
-1. **Versi Schema Exact:** Hanya `schemaVersion === 7` (integer ketat) yang diterima (snapshot lama `v1..v6` ditolak deterministik tanpa migrasi lossy).
-2. **Validasi `learning` (`CP05-R1 / GHS-SUP-006` — 18 Materi Visual Sebelum Praktik):**
-   - `learning` wajib berupa objek dengan `materiPage` integer ketat `1..18`, `materiVisited` array unik integer `1..18` yang memuat `materiPage`, serta `materiCompleted` & `subtitleVisible` boolean murni.
-   - `learning.materiCompleted === true` ditolak bila `materiVisited` belum memuat seluruh 18 slide (`MAT-01..MAT-18`).
-   - Seluruh scene praktik (`S03`–`S13`) ditolak apabila `learning.materiCompleted !== true`.
+1. **Versi Schema Exact:** Hanya `schemaVersion === 8` (integer ketat) yang diterima. Snapshot lama (`v1`..`v7`) ditolak secara deterministik tanpa migrasi lossy.
+2. **Validasi `learning` (18 Materi Visual Sebelum Praktik):**
+   - `learning.materiPage` integer ketat `1..18`, `materiVisited` array unik integer `1..18` yang memuat `materiPage`, `materiCompleted` & `subtitleVisible` boolean murni.
+   - Seluruh scene praktik (`S03`–`S17`) ditolak apabila `learning.materiCompleted !== true` atau `materiVisited.length !== 18`.
 3. **Validasi Tipe Ketat (Tanpa Coercion Longgar):**
-   - Seluruh field boolean (`clock.paused`, `bedA.pump.on`, `bedA.soilInspected`, `bedA.irrigation.hoseConnected`, `bedA.irrigation.isFlowing`, `world.hardwareInstalled`, `world.dashboardActive`, `world.sensorInstalled`, seluruh evidence M1, `journal.entries[].archived`, dll.) wajib bertipe JavaScript `typeof v === 'boolean'`.
-   - String seperti `"false"`, `"true"`, angka `1`/`0`, atau `null` pada field boolean **ditolak keras** dan tidak pernah dikonversi menjadi `true`.
-   - Seluruh angka wajib finite (`Number.isFinite`) dan berada pada rentang fisik legal (`[0, 100]` untuk `moistureIndex` dan `tank.levelPct`, integer non-negatif untuk `clock.elapsedSec`, integer `>= 1` untuk `attemptId`).
-3. **Konsistensi State 0, State 1 (CP04), & State 2 (CP05):**
-   - Pada `S00`–`S07`, wajib `worldState === 0`, `hardware.installed === false`, `bedA.sensor.installed === false`, dan `wiring.valid === false`.
-   - Pada `S00`–`S12`, wajib berlaku `dashboard.active === false` (dashboard baru boleh aktif di `S13` setelah siswa menambahkan widget dan menghubungkan broker).
-   - Pada seluruh cakupan CP05 (`S00`–`S13`), wajib berlaku `controller.mode === 'NONE'` (runtime OOP CP06 tetap dikunci).
-   - Seluruh klaim Misi 2 (`architectureValid`, `inventoryValid`, `installationValid`, `wiringValid`, `calibrationValid`, `actuatorTestPassed`, `autoScoreM2`, `M2.status = PASSED`, `M3.status = AVAILABLE`) diverifikasi ulang langsung terhadap data `design.ipoSlots`, `hardware.selectedComponents`, `hardware.placements`, `wiring.connections`, dan `calibration.{dryAdc, wetAdc}`!
-   - Seluruh klaim Misi 3 (`networkConfigValid`, `publishVerified`, `wrongTopicObservedZeroDelivery`, `wrongTopicRecovered`, `dashboardBuiltValid`, `subscribeVerified`, `autoScoreM3`, `M3.status = PASSED`, `M4.status = AVAILABLE`) diverifikasi ulang langsung terhadap prasyarat M2 `PASSED`, konfigurasi jaringan, validasi penuh setiap entri `broker.messages` (7 field kanonis, sequence monotonik `+1`, cadence `>= 2s`, `publishTimeSec <= clock.nowSec`), bukti jurnal salah-topik + transisi `0-delivery -> deliveredCount >= 1`, serta pencocokan 1:1 seluruh 7 field `dashboard.lastMessage` terhadap envelope `dashboard-monitor` pada `broker.messages`!
-4. **Konsistensi Urutan Evidence Praktik:**
-   - `studentManualPumpOffAfterOnDone === true` ditolak jika `studentManualPumpOnDone !== true`.
-   - `studentManualWateringChangedMedia === true` ditolak jika `studentManualPumpOnDone !== true`.
-   - Setiap entri `journal.entries` wajib memiliki `actor` valid (`STUDENT | SIMULATOR_SCENARIO | SYSTEM`), `attemptId >= 1`, `archived` boolean, dan batas ukuran aman (`<= 200` entri, detail `<= 500` karakter).
-5. **Konsistensi Progres Scene, Skor, dan Laporan:**
-   - `sceneId` selain `S00`/`S01` ditolak jika identitas siswa belum minimal 2 karakter.
-   - `sceneId === 'S04'` ditolak jika 3 zona S03 belum seluruhnya diamati.
-   - `sceneId === 'S05'` ditolak jika evidence wajib M1 (`readyForS05`) belum lengkap.
-   - `assessment.autoScoreM1` wajib persis sama dengan hasil hitung ulang dari evidence aktif (maksimal 4 poin).
-   - `reportSubmitted === true`, `M1.status === 'REVIEW_REQUIRED'`, `assessment.reviewStatus === 'REVIEW_REQUIRED'`, dan `M2.status === 'AVAILABLE'` ditolak jika syarat laporan (`readyForS05`, catatan observasi `>= 10` karakter, usulan otomatisasi `>= 10` karakter, minimal 2 kelemahan valid) tidak terpenuhi.
+   - Seluruh field boolean wajib `typeof v === 'boolean'` (string `"false"`/`"true"`, `0`/`1`, `null` ditolak).
+   - Seluruh angka fisik wajib `Number.isFinite` dalam rentang legal (`[0, 100]` kelembapan & tangki, integer non-negatif `clock.elapsedSec`, integer `>= 1` `attemptId`).
+4. **Konsistensi M1 Zero-Essay (`S05`, Persetujuan Owner `2026-12-13`):**
+   - `journal.problemReport` wajib berisi pilihan terstruktur sah (`observationChoices` memuat 3 observasi akurat tanpa pilihan salah, `weaknessIds` minimal 2 kelemahan valid, `proposalChoices` memuat 3 usulan otomatisasi akurat tanpa pilihan salah).
+   - `assessment.autoScoreM1` dihitung ulang penuh hingga `10/10` (`4` praktik manual + `3` observasi + `3` analisis & kebutuhan otomatisasi); `reviewRequiredMaxM1 === 0`.
+5. **Konsistensi M2 (`S06`–`S10`) & M3 (`S11`–`S13`) termasuk Ring-Buffer Rollover:**
+   - Seluruh klaim M2 (`autoScoreM2`, wiring 10 jalur, kalibrasi ADC ≥400, isolasi Bed B) diverifikasi ulang terhadap state mentah hardware/wiring/kalibrasi.
+   - Seluruh klaim M3 (`autoScoreM3`, 7-field MQTT, sequence monotonik `+1`, cadence `>= 2s`, wrong-topic 0-delivery → recovery, dashboard provenance `VIRTUAL_MQTT_BROKER`) diverifikasi ulang terhadap `broker.messages` (dan `iotReport.mqttLogSample` apabila telemetri lanjutan M4 mendorong ring-buffer 200 pesan melampaui log M3 awal).
+6. **Konsistensi M4 (`CP06`: `S14`–`S17` & World State 3 `Automated`):**
+   - Pada `S00`–`S16`, `controller.mode` wajib `'NONE'` dan `worldState <= 2`.
+   - `worldState === 3` atau `controller.mode === 'STUDENT_OOP_AUTO'` hanya sah pada `S17` setelah M3 `PASSED`, `flowchartValid === true` (diverifikasi ulang terhadap 6 slot `coding.flowchartSlots` pada 10 vektor batas), `oopMappingValid === true` (diverifikasi ulang terhadap 6 jawaban `coding.oopAnswers`), dan `allTestsPassed === true` (`T01`–`T10` `10/10` lulus).
+   - `M4.autoControlVerified === true` mensyaratkan bukti eksekusi nyata kode siswa (`controller.autoEvaluations >= 1`, `autoTurnedOnCount >= 1`, `autoTurnedOffCount >= 1`, `controller.lastDecision` valid).
+   - `assessment.autoScoreM4` diverifikasi ulang 1:1 terhadap indikator aktual (maksimal `30/30`); total skor otomatis aktif M1–M4 = `75/75`.
+   - **Scope Lock `CP07`–`CP15`:** `missions.M5.status === 'LOCKED'` dan `missions.M6.status === 'LOCKED'` wajib berlaku pada seluruh snapshot `v8`.
 
-## 2. Kebijakan Migrasi / Penolakan Snapshot Lama
+## 2. Pembatasan QA Inspection Hook (`window.__GHS_CP03__`)
 
-- **Kebijakan:** **Penolakan deterministik tanpa migrasi lossy** untuk snapshot dengan `schemaVersion < 7` (`v1..v6`) maupun JSON rusak/dimodifikasi secara inkonsisten.
-- **Alasan:** Snapshot v1/v2 tidak menyimpan field provenance terpisah (`studentMediaInspectedS04`, `studentManualPumpOnDone`, `studentManualPumpOffAfterOnDone`, `studentManualWateringChangedMedia`, `actor`, `attemptId`, `archived`), sehingga migrasi otomatis berisiko memberi kredit praktik palsu dari skenario otomatis lama.
-- **Perilaku UI:** Saat snapshot lama/rusak terdeteksi di `S00`, tombol `Lanjutkan Sesi Terakhir` disembunyikan dan panel pemulihan `#corrupt-session-notice` ditampilkan dengan pesan alasan penolakan serta tombol `Hapus Sesi Rusak & Mulai Baru`.
+- **Paket Produksi Siswa (`npm run build`):** `VITE_ENABLE_QA_HOOK` nonaktif; `0` kemunculan `__GHS_CP03__` pada `Smart_Greenhouse_IoT_Premium_Offline.html` dan `typeof window.__GHS_CP03__ === 'undefined'` diverifikasi E2E.
+- **Paket QA Eksplisit (`npm run build:qa`):** Hanya dipakai untuk `npm run test:e2e:qa` (uji disposal GPU `478/20 -> 0/0`).
 
-## 3. Pembatasan QA Inspection Hook (`window.__GHS_CP03__`)
+## 3. Pernyataan Jujur Batas Keamanan Aplikasi Offline
 
-- **Paket Produksi Siswa (`npm run build`):** Variabel `VITE_ENABLE_QA_HOOK` tidak aktif, sehingga Vite menghilangkan seluruh blok pendaftaran `window.__GHS_CP03__` pada saat build (*dead-code elimination*). Hasil audit statis `grep -rn "__GHS_CP03__" app/dist/` = **`0` kecocokan**, dan uji E2E memverifikasi `typeof window.__GHS_CP03__ === 'undefined'`.
-- **Paket QA Eksplisit (`npm run build:qa`):** Menggunakan `VITE_ENABLE_QA_HOOK=true` khusus untuk uji white-box lifecycle GPU disposal (`478/20 -> 0/0`) dan inspeksi internal via `npm run test:e2e:qa`. Paket QA tidak pernah digunakan sebagai artefak rilis siswa.
-
-## 4. Pernyataan Jujur Batas Keamanan Aplikasi Offline
-
-Aplikasi Lab Maya ini berjalan **100% offline di sisi klien (browser)** tanpa server autentikasi, tanda tangan kriptografis sisi server, atau backend database. Oleh karena itu:
-- Validasi schema ketat melindungi integritas alur belajar dari kerusakan data, bug state, manipulasi naif, ketidakkonsistenan evidence, dan paparan global mutable hook di paket produksi siswa.
-- Aplikasi offline **tidak mengklaim anti-cheat absolut**: pengguna dengan akses DevTools penuh secara teoritis tetap dapat menyusun payload JSON v3 yang seluruh field-nya konsisten secara internal di `localStorage`.
-- Mitigasi pedagogis utama tetap bertumpu pada **Engineering Journal** (dengan `attemptId`, provenance `Siswa / Skenario / Sistem`, dan arsip percobaan lama) serta **6 poin review guru (`REVIEW_REQUIRED`)** pada catatan observasi dan usulan otomatisasi siswa.
+Aplikasi berjalan **100% offline di sisi klien (browser)** tanpa server autentikasi atau tanda tangan kriptografis server-side. Validasi ketat `v8` mencegah kerusakan data, ketidakkonsistenan evidence, manipulasi naif, serta eksekusi kode adversarial di dalam sandbox, tetapi tidak mengklaim anti-cheat absolut terhadap pengguna dengan akses penuh DevTools lokal.
