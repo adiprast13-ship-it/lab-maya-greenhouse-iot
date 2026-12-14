@@ -1,9 +1,9 @@
 {
   "name": "greenhouse-iot-sekolah",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
-  "description": "Lab Maya Smart Greenhouse IoT — CP06 Algorithm & OOP Runtime + Standalone Offline Lab (Misi 1–4)",
+  "description": "Lab Maya Smart Greenhouse IoT — CP07 Fault, Debugging & Final Commissioning + Standalone Offline Lab (Misi 1–5)",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173",
     "build": "vite build",
@@ -16,12 +16,14 @@
     "test:e2e:cp05": "node tests/e2e/cp05.test.mjs",
     "test:e2e:cp05r1": "node tests/e2e/cp05_r1.test.mjs",
     "test:e2e:cp06": "node tests/e2e/cp06.test.mjs",
+    "test:e2e:cp07": "node tests/e2e/cp07.test.mjs",
     "test:e2e:offline-file": "node tests/e2e/offline_file_launch.test.mjs",
     "test:e2e:qa": "node tests/e2e/cp03_qa_hooks.test.mjs",
     "record:demo": "node tests/e2e/record_cp03_r1_demo.mjs",
     "record:walkthrough": "node tests/e2e/record_cp05_r1_walkthrough.mjs",
     "record:cp06": "node tests/e2e/record_cp06_demo.mjs",
-    "test": "npm run test:unit && npm run test:e2e && npm run test:e2e:cp04 && npm run test:e2e:cp05 && npm run test:e2e:cp05r1 && npm run test:e2e:cp06"
+    "record:cp07": "node tests/e2e/record_cp07_demo.mjs",
+    "test": "npm run test:unit && npm run test:e2e && npm run test:e2e:cp04 && npm run test:e2e:cp05 && npm run test:e2e:cp05r1 && npm run test:e2e:cp06 && npm run test:e2e:cp07"
   },
   "dependencies": {
     "three": "^0.174.0"

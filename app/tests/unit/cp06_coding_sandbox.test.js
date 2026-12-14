@@ -340,7 +340,7 @@ test('CP06 S17 Live AUTO Integration, Proof of Real Code Control, Safety Layer &
   assert.equal(tickDefaultAt38.desiredPumpOn, false, 'Under (35,45), 38% from OFF holds OFF');
   assert.equal(tickCustomAt38.desiredPumpOn, true, 'Under student-edited (40,55), 38% turns pump ON!');
 
-  // Complete M4 Automation Report -> 30/30, Total M1-M4 = 75/75, M5/M6 strictly LOCKED
+  // Complete M4 Automation Report -> 30/30, Total M1-M4 = 75/75, M5 AVAILABLE (CP07), M6 strictly LOCKED
   const m4Rep = store.completeMission4AutomationReport();
   assert.equal(m4Rep.ok, true);
   assert.equal(store.state.missions.M4.status, 'PASSED');
@@ -352,18 +352,18 @@ test('CP06 S17 Live AUTO Integration, Proof of Real Code Control, Safety Layer &
       store.state.assessment.autoScoreM4,
     75
   );
-  assert.equal(store.state.missions.M5.status, 'LOCKED');
+  assert.equal(store.state.missions.M5.status, 'AVAILABLE');
   assert.equal(store.state.missions.M6.status, 'LOCKED');
 
-  // Snapshot v8 Integrity Checks
+  // Snapshot v9 Integrity Checks
   const validSnap = store.exportSnapshot();
   assert.equal(validSnap.schemaVersion, SNAPSHOT_SCHEMA_VERSION);
   assert.equal(validateSnapshotSchema(validSnap).ok, true);
 
-  // Reject forged M5 unlocked
-  const badM5 = structuredClone(validSnap);
-  badM5.missions.M5.status = 'AVAILABLE';
-  assert.equal(validateSnapshotSchema(badM5).ok, false);
+  // Reject forged M6 unlocked (CP08-CP15 strictly LOCKED!)
+  const badM6 = structuredClone(validSnap);
+  badM6.missions.M6.status = 'AVAILABLE';
+  assert.equal(validateSnapshotSchema(badM6).ok, false);
 
   // Reject forged World State 3 without STUDENT_OOP_AUTO
   const badWs3 = structuredClone(validSnap);

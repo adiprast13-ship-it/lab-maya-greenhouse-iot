@@ -78,21 +78,57 @@ import {
   STARTER_CODE,
 } from '../coding/studentSandbox.js';
 import { TEST_DEFINITIONS } from '../coding/testRunner.js';
+import {
+  DASHBOARD_STALE_AFTER_SEC,
+  DEBUGGING_DIAGNOSIS_IDS,
+  DEBUGGING_DIAGNOSIS_ITEMS,
+  FLUCTUATION_ANALYSIS_OPTIONS,
+  FLUCTUATION_SERIES,
+  SENSOR_TIMEOUT_SEC,
+  computeCodeRevisionDiff,
+  computeDashboardStaleness,
+  computeSensorTimeoutStatus,
+  createEmptyDiagnosisAnswers,
+  createInitialFaultState,
+  evaluateFinalCommissioningChecklist,
+  validateDebuggingDiagnosis,
+  validateFluctuationAnalysis,
+} from '../faults/faultEngine.js';
+import {
+  FAULT_TEST_DEFINITIONS,
+  S21_DEBUGGING_HINTS,
+  S21_FAILSAFE_SCAFFOLD_COMMENT,
+} from '../coding/faultTestRunner.js';
 
 export {
   CANONICAL_DEVICE_ID,
   CANONICAL_TELEMETRY_TOPIC,
   CANONICAL_WIRING_PAIRS,
   CODING_HINTS,
+  DASHBOARD_STALE_AFTER_SEC,
   DASHBOARD_WIDGET_CATALOG,
+  DEBUGGING_DIAGNOSIS_IDS,
+  DEBUGGING_DIAGNOSIS_ITEMS,
   EXPECTED_PLACEMENTS,
+  FAULT_TEST_DEFINITIONS,
   FLOWCHART_SLOTS,
   FLOWCHART_TEST_VECTORS,
+  FLUCTUATION_ANALYSIS_OPTIONS,
+  FLUCTUATION_SERIES,
   INSTALLATION_ZONES,
   IPO_CARDS,
   IPO_SLOTS,
   MATERI_PAGE_COUNT,
   MIN_CALIBRATION_SPAN,
+  S21_DEBUGGING_HINTS,
+  S21_FAILSAFE_SCAFFOLD_COMMENT,
+  SENSOR_TIMEOUT_SEC,
+  computeCodeRevisionDiff,
+  computeDashboardStaleness,
+  computeSensorTimeoutStatus,
+  evaluateFinalCommissioningChecklist,
+  validateDebuggingDiagnosis,
+  validateFluctuationAnalysis,
   OOP_CLASSES,
   OOP_MAPPING_ITEMS,
   REQUIRED_COMPONENT_IDS,
@@ -143,6 +179,11 @@ export const SCENES = Object.freeze({
   S15: 'S15', // Misi 4 (CP06): OOP Learning (SoilSensor, WaterPump, IrrigationController)
   S16: 'S16', // Misi 4 (CP06): Coding Station (Isolated Sandbox Editor & Test Runner T01-T10)
   S17: 'S17', // Misi 4 (CP06): System Integration (Live Student OOP Mode AUTO -> World State 3)
+  S18: 'S18', // Misi 5 (CP07): Normal Operation Baseline & Fluctuation Stability Comparison
+  S19: 'S19', // Misi 5 (CP07): Network Failure (Local AUTO survives, Dashboard Stale >6s, Reconnect)
+  S20: 'S20', // Misi 5 (CP07): Sensor Failure (Startup Protection & 10s SENSOR_TIMEOUT)
+  S21: 'S21', // Misi 5 (CP07): Debugging Station (FAILED->DIAGNOSIS->REVISION->RETEST->PASSED + Fault Latch)
+  S22: 'S22', // Misi 5 (CP07): Final Commissioning (12 Live Checks -> World State 4 Reliable Smart)
 });
 
 export const S03_PHASES = Object.freeze({
@@ -292,8 +333,14 @@ const VALID_M1_STATUSES = new Set(['AVAILABLE', 'IN_PROGRESS', 'PASSED']);
 const VALID_M2_STATUSES = new Set(['LOCKED', 'AVAILABLE', 'IN_PROGRESS', 'PASSED']);
 const VALID_M3_STATUSES = new Set(['LOCKED', 'AVAILABLE', 'IN_PROGRESS', 'PASSED']);
 const VALID_M4_STATUSES = new Set(['LOCKED', 'AVAILABLE', 'IN_PROGRESS', 'PASSED']);
+const VALID_M5_STATUSES = new Set(['LOCKED', 'AVAILABLE', 'IN_PROGRESS', 'PASSED']);
 const VALID_CONTROLLER_MODES = new Set(['NONE', 'STUDENT_OOP_AUTO']);
 const M4_SCENES = new Set([SCENES.S14, SCENES.S15, SCENES.S16, SCENES.S17]);
+const M5_SCENES = new Set([SCENES.S18, SCENES.S19, SCENES.S20, SCENES.S21, SCENES.S22]);
+const VALID_FLUCTUATION_IDS = new Set(FLUCTUATION_ANALYSIS_OPTIONS.map((o) => o.id));
+const VALID_DIAGNOSIS_OPT_MAP = new Map(
+  DEBUGGING_DIAGNOSIS_ITEMS.map((item) => [item.id, new Set(item.options.map((o) => o.id))])
+);
 const VALID_WIDGET_SET = new Set(REQUIRED_WIDGET_IDS);
 const VALID_IPO_CARD_IDS = new Set(IPO_CARDS.map((c) => c.id));
 const VALID_INVENTORY_SET = new Set(VALID_INVENTORY_IDS);
@@ -393,6 +440,30 @@ function computeM4AutoScoreFromRecord(m4) {
   if (m4.t08Passed) score += 2;
   if (m4.t09Passed) score += 2;
   if (m4.t10Passed) score += 2;
+  return score;
+}
+
+/**
+ * Blueprint v1.0 Bab VII Misi 5 Rubric = 20 points total (auto-verified from deterministic fault engine + sandbox):
+ * - Gangguan jaringan S19 (local AUTO + dashboard stale >6s + reconnect): 5
+ * - Penanganan timeout sensor S20-S21 (startup 2 + timeout 10s 2 + F01-F04 patched 3): 7
+ * - Debugging & retest S21 (diagnosis 1 + revision diff 1 + F01-F06 & T01-T10 pass 3): 5
+ * - Pemulihan sistem terkunci & commissioning S18/S21/S22 (fluktuasi + fault latch hold + recovery confirm + 12 checks): 3
+ */
+function computeM5AutoScoreFromRecord(m5) {
+  let score = 0;
+  if (m5.networkFaultTested && m5.localControlDuringNetFault && m5.dashboardStaleObserved && m5.networkRecovered) {
+    score += 5;
+  }
+  if (m5.startupProtectionObserved) score += 2;
+  if (m5.sensorTimeoutObserved) score += 2;
+  if (m5.faultTestsF01ToF04Passed) score += 3;
+  if (m5.diagnosisValid) score += 1;
+  if (m5.codeRevisionRecorded) score += 1;
+  if (m5.faultTestsPassed) score += 3;
+  if (m5.fluctuationAnalysisValid && m5.faultLatchHoldObserved && m5.faultRecoveryConfirmed && m5.commissioningPassed) {
+    score += 3;
+  }
   return score;
 }
 
@@ -547,8 +618,14 @@ export function validateSnapshotSchema(snap) {
   if (!VALID_SCENES.has(snap.sceneId)) {
     return { ok: false, reason: 'sceneId tidak valid.' };
   }
-  if (snap.worldState !== 0 && snap.worldState !== 1 && snap.worldState !== 2 && snap.worldState !== 3) {
-    return { ok: false, reason: 'worldState tidak valid untuk ruang lingkup CP06 (harus 0, 1, 2, atau 3).' };
+  if (
+    snap.worldState !== 0 &&
+    snap.worldState !== 1 &&
+    snap.worldState !== 2 &&
+    snap.worldState !== 3 &&
+    snap.worldState !== 4
+  ) {
+    return { ok: false, reason: 'worldState tidak valid untuk ruang lingkup CP07 (harus 0, 1, 2, 3, atau 4).' };
   }
   if (STATE0_ONLY_SCENES.has(snap.sceneId) && snap.worldState !== 0) {
     return { ok: false, reason: 'Invarian State 0 dilanggar (worldState != 0 pada scene S00–S07).' };
@@ -556,8 +633,11 @@ export function validateSnapshotSchema(snap) {
   if (PRE_IOT_SCENES.has(snap.sceneId) && snap.worldState > 1) {
     return { ok: false, reason: 'Invarian CP05 dilanggar (worldState > 1 sebelum Misi 3).' };
   }
-  if (!M4_SCENES.has(snap.sceneId) && snap.worldState > 2) {
-    return { ok: false, reason: 'Invarian CP06 dilanggar (worldState 3 hanya boleh aktif pada Misi 4 S17).' };
+  if (!M4_SCENES.has(snap.sceneId) && !M5_SCENES.has(snap.sceneId) && snap.worldState > 2) {
+    return { ok: false, reason: 'Invarian CP06/CP07 dilanggar (worldState >= 3 hanya boleh aktif pada Misi 4/5).' };
+  }
+  if (snap.worldState === 4 && snap.sceneId !== SCENES.S22) {
+    return { ok: false, reason: 'Invarian CP07 dilanggar (World State 4 Reliable hanya sah pada S22 setelah Final Commissioning).' };
   }
   if (!VALID_PHASES.has(snap.s03Phase)) {
     return { ok: false, reason: 's03Phase tidak valid.' };
@@ -686,8 +766,8 @@ export function validateSnapshotSchema(snap) {
   ) {
     return { ok: false, reason: 'Struktur controller OOP tidak valid.' };
   }
-  if (!M4_SCENES.has(snap.sceneId) && (snap.controller.mode !== 'NONE' || snap.controller.installed !== false)) {
-    return { ok: false, reason: 'Invarian CP06 dilanggar: OOP controller hanya boleh aktif pada Misi 4 (S17).' };
+  if (!M4_SCENES.has(snap.sceneId) && !M5_SCENES.has(snap.sceneId) && (snap.controller.mode !== 'NONE' || snap.controller.installed !== false)) {
+    return { ok: false, reason: 'Invarian CP06/CP07 dilanggar: OOP controller hanya boleh aktif pada Misi 4 (S17) dan Misi 5 (S18–S22).' };
   }
   if (snap.controller.mode === 'STUDENT_OOP_AUTO' && !snap.controller.installed) {
     return { ok: false, reason: 'Invarian controller dilanggar: mode STUDENT_OOP_AUTO tanpa controller.installed=true.' };
@@ -888,11 +968,95 @@ export function validateSnapshotSchema(snap) {
     return { ok: false, reason: 'ID usulan otomatisasi M1 tidak valid.' };
   }
 
-  // CP06 M4 & Coding state validation (strictly locks M5/M6)
+  // CP06 M4 & CP07 M5 state validation (strictly locks M6 / CP08-CP15!)
   const m5 = snap.missions?.M5;
   const m6 = snap.missions?.M6;
-  if (!m5 || !m6 || m5.status !== 'LOCKED' || m6.status !== 'LOCKED') {
-    return { ok: false, reason: 'Invarian CP06 dilanggar: M5 dan M6 (CP07-CP15) wajib tetap LOCKED.' };
+  if (!m5 || typeof m5 !== 'object' || !m6 || m6.status !== 'LOCKED') {
+    return { ok: false, reason: 'Invarian CP07 dilanggar: M6 (CP11-CP15) wajib tetap LOCKED.' };
+  }
+  if (!VALID_M5_STATUSES.has(m5.status)) {
+    return { ok: false, reason: 'Status M5 tidak valid.' };
+  }
+  const m5BoolFields = [
+    m5.normalBaselineRecorded,
+    m5.fluctuationCompared,
+    m5.fluctuationAnalysisValid,
+    m5.networkFaultTested,
+    m5.localControlDuringNetFault,
+    m5.dashboardStaleObserved,
+    m5.networkRecovered,
+    m5.startupProtectionObserved,
+    m5.sensorTimeoutObserved,
+    m5.diagnosisValid,
+    m5.codeRevisionRecorded,
+    m5.faultTestsF01ToF04Passed,
+    m5.faultTestsPassed,
+    m5.faultLatchHoldObserved,
+    m5.faultRecoveryConfirmed,
+    m5.commissioningPassed,
+    m5.reportGenerated,
+  ];
+  if (!m5BoolFields.every(isStrictBool)) {
+    return { ok: false, reason: 'Seluruh field evidence M5 harus bertipe boolean murni.' };
+  }
+  if (
+    !Array.isArray(m5.selectedFluctuationIds) ||
+    !m5.selectedFluctuationIds.every((id) => isStrictStr(id) && VALID_FLUCTUATION_IDS.has(id))
+  ) {
+    return { ok: false, reason: 'Field selectedFluctuationIds M5 tidak valid.' };
+  }
+  if (!m5.diagnosisAnswers || typeof m5.diagnosisAnswers !== 'object') {
+    return { ok: false, reason: 'Field diagnosisAnswers M5 tidak lengkap.' };
+  }
+  for (const diagId of DEBUGGING_DIAGNOSIS_IDS) {
+    const valDiag = m5.diagnosisAnswers[diagId];
+    if (valDiag !== null && (!isStrictStr(valDiag) || !VALID_DIAGNOSIS_OPT_MAP.get(diagId).has(valDiag))) {
+      return { ok: false, reason: `Pilihan diagnosis S21 tidak valid pada ${diagId}.` };
+    }
+  }
+  const flt = snap.faults;
+  if (
+    !flt ||
+    typeof flt !== 'object' ||
+    !isStrictBool(flt.networkFaultActive) ||
+    !isStrictBool(flt.dashboardStale) ||
+    !isStrictInt(flt.dashboardAgeSec) ||
+    flt.dashboardAgeSec < 0 ||
+    !isStrictBool(flt.sensorFaultActive) ||
+    !isStrictInt(flt.sensorAgeSec) ||
+    flt.sensorAgeSec < 0 ||
+    !isStrictBool(flt.sensorTimeoutTriggered) ||
+    !isStrictBool(flt.faultLatched)
+  ) {
+    return { ok: false, reason: 'Struktur state fault engine CP07 tidak valid.' };
+  }
+  const nullableTimeFields = [
+    flt.networkFaultStartedAtSec,
+    flt.networkRecoveredAtSec,
+    flt.dashboardStaleAtSec,
+    flt.sensorFaultStartedAtSec,
+    flt.lastValidSampleSec,
+    flt.sensorTimeoutAtSec,
+    flt.sensorRestoredAtSec,
+    flt.latchConfirmedAtSec,
+  ];
+  if (!nullableTimeFields.every((t) => t === null || (isStrictInt(t) && t >= 0 && t <= snap.clock.nowSec))) {
+    return { ok: false, reason: 'Timestamp fault engine di luar rentang jam virtual yang sah.' };
+  }
+  if (flt.faultLatched && snap.bedA.pump.on) {
+    return { ok: false, reason: 'Invarian fail-safe dilanggar: pompa tidak boleh ON saat faultLatched=true.' };
+  }
+  if (m5.fluctuationAnalysisValid && !validateFluctuationAnalysis(m5.selectedFluctuationIds).valid) {
+    return { ok: false, reason: 'Evidence M5 palsu: fluctuationAnalysisValid=true padahal pilihan analisis belum akurat.' };
+  }
+  if (m5.diagnosisValid && !validateDebuggingDiagnosis(m5.diagnosisAnswers).valid) {
+    return { ok: false, reason: 'Evidence M5 palsu: diagnosisValid=true padahal 3 jawaban diagnosis S21 belum benar.' };
+  }
+  if (m5.faultTestsPassed && (!m5.faultTestsF01ToF04Passed || !m5.diagnosisValid || !m5.codeRevisionRecorded)) {
+    return { ok: false, reason: 'Evidence M5 palsu: faultTestsPassed=true tanpa diagnosis & revisi kode S21.' };
+  }
+  if (m5.faultRecoveryConfirmed && (!m5.faultLatchHoldObserved || !m5.faultTestsPassed)) {
+    return { ok: false, reason: 'Evidence M5 palsu: faultRecoveryConfirmed=true tanpa observasi fault latch & retest lulus.' };
   }
   const m4BoolFields = [
     m4.flowchartValid,
@@ -962,6 +1126,9 @@ export function validateSnapshotSchema(snap) {
   }
   if (snap.worldState === 3 && (snap.controller.mode !== 'STUDENT_OOP_AUTO' || !m4.autoModeActivated)) {
     return { ok: false, reason: 'Invarian World State 3 dilanggar: Automated membutuhkan mode STUDENT_OOP_AUTO aktif.' };
+  }
+  if (snap.worldState === 4 && (!m5.commissioningPassed || !m5.reportGenerated || snap.controller.mode !== 'STUDENT_OOP_AUTO')) {
+    return { ok: false, reason: 'Invarian World State 4 dilanggar: Reliable membutuhkan Final Commissioning S22 lulus.' };
   }
   if (m4.autoControlVerified && (!m4.autoModeActivated || !coding.autoObservedPumpOn || !coding.autoObservedPumpOffAfterOn || coding.autoEvaluationsCount < 2)) {
     return { ok: false, reason: 'Evidence M4 palsu: autoControlVerified=true tanpa bukti siklus ON dan OFF aktual dari program siswa.' };
@@ -1225,11 +1392,19 @@ export function validateSnapshotSchema(snap) {
     iotReportCompletedAtSec = iotReport.completedAtSec;
   }
 
-  // Re-verify publishVerified directly from validated canonical broker envelopes
+  // Re-verify publishVerified directly from validated canonical broker envelopes (including archived M3 sample during sensor fault)
   const canonicalBrokerMsgs = brk.messages.filter(
     (m) => m.topic === CANONICAL_TELEMETRY_TOPIC && m.payload.device_id === CANONICAL_DEVICE_ID && m.payload.sensor_valid === true
   );
-  if (m3.publishVerified && (tel.publishTopic !== CANONICAL_TELEMETRY_TOPIC || tel.publishedCount < 2 || canonicalBrokerMsgs.length < 2)) {
+  const canonicalArchivedMsgs = validatedArchivedSample.filter(
+    (m) => m.topic === CANONICAL_TELEMETRY_TOPIC && m.payload.device_id === CANONICAL_DEVICE_ID && m.payload.sensor_valid === true
+  );
+  if (
+    m3.publishVerified &&
+    (tel.publishTopic !== CANONICAL_TELEMETRY_TOPIC ||
+      tel.publishedCount < 2 ||
+      (canonicalBrokerMsgs.length < 2 && canonicalArchivedMsgs.length < 2))
+  ) {
     return { ok: false, reason: 'Evidence M3 palsu: publishVerified=true tanpa >=2 paket kanonis sah di broker.messages.' };
   }
 
@@ -1324,6 +1499,7 @@ export function validateSnapshotSchema(snap) {
   const expectedScoreM2 = computeM2AutoScoreFromRecord(m2);
   const expectedScoreM3 = computeM3AutoScoreFromRecord(m3);
   const expectedScoreM4 = computeM4AutoScoreFromRecord(m4);
+  const expectedScoreM5 = computeM5AutoScoreFromRecord(m5);
 
   if (snap.sceneId !== SCENES.S00 && snap.sceneId !== SCENES.S01 && identityClean.length < 2) {
     return { ok: false, reason: 'Progres scene ilegal: identitas siswa belum valid.' };
@@ -1420,6 +1596,58 @@ export function validateSnapshotSchema(snap) {
   if (m4.status === 'PASSED' && !m4.reportGenerated) {
     return { ok: false, reason: 'Status M4 PASSED palsu tanpa Automation Report.' };
   }
+  if (m5.status !== 'LOCKED' && m4.status !== 'PASSED') {
+    return { ok: false, reason: 'Status M5 terbuka palsu sebelum M4 PASSED.' };
+  }
+  if (M5_SCENES.has(snap.sceneId) && m4.status !== 'PASSED') {
+    return { ok: false, reason: 'Progres scene ilegal: masuk Misi 5 sebelum Misi 4 PASSED.' };
+  }
+  if (
+    (snap.sceneId === SCENES.S19 || snap.sceneId === SCENES.S20 || snap.sceneId === SCENES.S21 || snap.sceneId === SCENES.S22) &&
+    (!m5.normalBaselineRecorded || !m5.fluctuationCompared || !m5.fluctuationAnalysisValid)
+  ) {
+    return { ok: false, reason: 'Progres scene ilegal: melompati baseline & uji fluktuasi S18.' };
+  }
+  if (
+    (snap.sceneId === SCENES.S20 || snap.sceneId === SCENES.S21 || snap.sceneId === SCENES.S22) &&
+    (!m5.networkFaultTested || !m5.localControlDuringNetFault || !m5.dashboardStaleObserved || !m5.networkRecovered)
+  ) {
+    return { ok: false, reason: 'Progres scene ilegal: melompati uji gangguan jaringan S19.' };
+  }
+  if (
+    (snap.sceneId === SCENES.S21 || snap.sceneId === SCENES.S22) &&
+    (!m5.startupProtectionObserved || !m5.sensorTimeoutObserved)
+  ) {
+    return { ok: false, reason: 'Progres scene ilegal: melompati uji startup & timeout sensor 10 detik S20.' };
+  }
+  if (
+    snap.sceneId === SCENES.S22 &&
+    (!m5.diagnosisValid || !m5.codeRevisionRecorded || !m5.faultTestsPassed || !m5.faultLatchHoldObserved || !m5.faultRecoveryConfirmed)
+  ) {
+    return { ok: false, reason: 'Progres scene ilegal: masuk Final Commissioning S22 sebelum debugging & pemulihan fault latch S21 lulus.' };
+  }
+  // Verify Debugging Journal audit chain FAILED -> DIAGNOSIS -> REVISION -> RETEST -> PASSED (GHS-SUP-005 §34)
+  if (m5.faultTestsPassed) {
+    const hasFailedEvt = snap.journal.entries.some((e) => e.eventType === 'SENSOR_TIMEOUT' || e.eventType === 'S20_TIMEOUT_FAILED');
+    const hasDiagEvt = snap.journal.entries.some((e) => e.eventType === 'S21_DIAGNOSIS_VERIFIED' && e.actor === ACTORS.STUDENT);
+    const hasRevEvt = snap.journal.entries.some((e) => e.eventType === 'S21_CODE_REVISION_SAVED' && e.actor === ACTORS.STUDENT);
+    const hasPassEvt = snap.journal.entries.some((e) => e.eventType === 'S21_RETEST_PASSED' && e.actor === ACTORS.STUDENT);
+    if (!hasFailedEvt || !hasDiagEvt || !hasRevEvt || !hasPassEvt) {
+      return { ok: false, reason: 'Evidence debugging palsu: rantai jurnal FAILED->DIAGNOSIS->REVISION->RETEST->PASSED tidak lengkap.' };
+    }
+  }
+  if (m5.commissioningPassed) {
+    const commCheck = evaluateFinalCommissioningChecklist(snap);
+    if (!commCheck.allPassed) {
+      return { ok: false, reason: 'Evidence M5 palsu: commissioningPassed=true padahal checklist 12 syarat aktual belum lengkap.' };
+    }
+  }
+  if (m5.reportGenerated && expectedScoreM5 !== 20) {
+    return { ok: false, reason: 'Laporan M5 palsu: syarat 20/20 Misi 5 belum lengkap.' };
+  }
+  if (m5.status === 'PASSED' && (!m5.reportGenerated || !m5.commissioningPassed)) {
+    return { ok: false, reason: 'Status M5 PASSED palsu tanpa Final Commissioning & Debugging Report sah.' };
+  }
   if (
     !snap.assessment ||
     !isStrictInt(snap.assessment.autoScoreM1) ||
@@ -1429,12 +1657,22 @@ export function validateSnapshotSchema(snap) {
     !isStrictInt(snap.assessment.autoScoreM3) ||
     snap.assessment.autoScoreM3 !== expectedScoreM3 ||
     !isStrictInt(snap.assessment.autoScoreM4) ||
-    snap.assessment.autoScoreM4 !== expectedScoreM4
+    snap.assessment.autoScoreM4 !== expectedScoreM4 ||
+    !isStrictInt(snap.assessment.autoScoreM5) ||
+    snap.assessment.autoScoreM5 !== expectedScoreM5
   ) {
-    return { ok: false, reason: 'Skor otomatis M1/M2/M3/M4 tidak konsisten dengan evidence aktif.' };
+    return { ok: false, reason: 'Skor otomatis M1/M2/M3/M4/M5 tidak konsisten dengan evidence aktif.' };
   }
 
-  return { ok: true, validation: val, expectedScore: expectedScoreM1, expectedScoreM2, expectedScoreM3, expectedScoreM4 };
+  return {
+    ok: true,
+    validation: val,
+    expectedScore: expectedScoreM1,
+    expectedScoreM2,
+    expectedScoreM3,
+    expectedScoreM4,
+    expectedScoreM5,
+  };
 }
 
 /**
@@ -1644,9 +1882,36 @@ export function createGreenhouseStore({
           autoControlVerified: false,
           reportGenerated: false,
         },
-        M5: { status: 'LOCKED' },
+        M5: {
+          status: 'LOCKED',
+          normalBaselineRecorded: false,
+          fluctuationCompared: false,
+          fluctuationResult: null,
+          selectedFluctuationIds: [],
+          fluctuationAnalysisValid: false,
+          networkFaultTested: false,
+          localControlDuringNetFault: false,
+          dashboardStaleObserved: false,
+          networkRecovered: false,
+          startupProtectionObserved: false,
+          sensorTimeoutObserved: false,
+          sensorBaselineFailedObserved: false,
+          diagnosisAnswers: createEmptyDiagnosisAnswers(),
+          diagnosisValid: false,
+          codeRevisionRecorded: false,
+          codeBeforePatchS16: null,
+          codeDiffSummary: null,
+          faultTestsF01ToF04Passed: false,
+          faultTestsPassed: false,
+          faultLastRun: null,
+          faultLatchHoldObserved: false,
+          faultRecoveryConfirmed: false,
+          commissioningPassed: false,
+          reportGenerated: false,
+        },
         M6: { status: 'LOCKED' },
       },
+      faults: createInitialFaultState(),
       tests: { records: [] },
       assessment: {
         autoScoreM1: 0,
@@ -1658,7 +1923,9 @@ export function createGreenhouseStore({
         autoMaxM3: 15,
         autoScoreM4: 0,
         autoMaxM4: 30,
-        reviewStatus: 'AUTO_GRADED_M1_M4',
+        autoScoreM5: 0,
+        autoMaxM5: 20,
+        reviewStatus: 'AUTO_GRADED_M1_M5',
       },
       journal: {
         studentIdentity: '',
@@ -1667,6 +1934,8 @@ export function createGreenhouseStore({
         hardwareReport: null,
         iotReport: null,
         automationReport: null,
+        debuggingReport: null,
+        commissioningCertificate: null,
       },
     };
   }
@@ -1744,6 +2013,89 @@ export function createGreenhouseStore({
     state.assessment.autoScoreM4 = computeM4AutoScoreFromRecord(state.missions.M4);
   }
 
+  function recomputeM5AutoScore() {
+    state.assessment.autoScoreM5 = computeM5AutoScoreFromRecord(state.missions.M5);
+  }
+
+  /**
+   * CP07 Deterministic Per-Virtual-Second Fault Engine Tick (GHS-SUP-005 §32, §33, §36):
+   * - Strictly driven by VirtualClock.nowSec (never wall-clock Date.now()).
+   * - Tracks fresh sensor timestamp vs sensor silence (>= 10s -> SENSOR_TIMEOUT + faultLatched).
+   * - Tracks dashboard staleness (> 6s -> STALE DATA LAMA).
+   * - Never skips boundary transitions on accelerated virtual time.
+   */
+  function evaluateFaultTick(nowSec) {
+    const flt = state.faults;
+    const m5 = state.missions.M5;
+
+    // 1. Sensor freshness & 10-second SENSOR_TIMEOUT boundary
+    if (!flt.sensorFaultActive) {
+      if (state.bedA.sensor.installed && state.calibration.valid && state.wiring.valid) {
+        const reading = getVirtualSensorReading();
+        if (reading.powered && reading.signalValid && reading.inRootZone && reading.calibratedPct !== null) {
+          flt.lastValidSampleSec = nowSec;
+          flt.lastValidMoisturePct = reading.calibratedPct;
+          flt.sensorAgeSec = 0;
+        }
+      }
+    } else {
+      const st = computeSensorTimeoutStatus({
+        nowSec,
+        lastValidSampleSec: flt.lastValidSampleSec,
+        sensorFaultActive: true,
+      });
+      flt.sensorAgeSec = st.ageSec ?? 0;
+      if (st.timedOut && !flt.sensorTimeoutTriggered) {
+        flt.sensorTimeoutTriggered = true;
+        flt.sensorTimeoutAtSec = nowSec;
+        flt.faultLatched = true;
+        flt.faultLatchReason = 'SENSOR_TIMEOUT';
+        // Separate physical safety layer cuts pump OFF at 10s timeout & locks fault latch
+        state.bedA.pump.on = false;
+        syncDerivedFlowState();
+        if (state.sceneId === SCENES.S20 || state.sceneId === SCENES.S21) {
+          m5.sensorTimeoutObserved = true;
+        }
+        addJournal(
+          'SENSOR_TIMEOUT',
+          `SENSOR_TIMEOUT terpicu tepat pada umur sampel ${flt.sensorAgeSec} detik (>= ${SENSOR_TIMEOUT_SEC} detik): pompa diputus aman (OFF) & fault latch terkunci sampai perbaikan & konfirmasi siswa.`,
+          ACTORS.SYSTEM
+        );
+      }
+    }
+
+    // Enforce fault latch invariant at all times: pump MUST stay OFF while latched
+    if (flt.faultLatched && state.bedA.pump.on) {
+      state.bedA.pump.on = false;
+      syncDerivedFlowState();
+    }
+
+    // 2. Dashboard staleness (> 6 virtual seconds without fresh broker message)
+    const lastRxSec = state.dashboard.lastMessage?.publish_time_s ?? null;
+    if (state.dashboard.active && lastRxSec !== null) {
+      const stale = computeDashboardStaleness({
+        nowSec,
+        lastMessagePublishSec: lastRxSec,
+        brokerConnected: state.broker.connected,
+      });
+      const wasStale = flt.dashboardStale;
+      flt.dashboardAgeSec = stale.ageSec;
+      flt.dashboardStale = stale.isStale;
+      if (!wasStale && stale.isStale) {
+        flt.dashboardStaleAtSec = nowSec;
+        if (flt.networkFaultActive) {
+          m5.dashboardStaleObserved = true;
+          addJournal(
+            'DASHBOARD_STALE_DETECTED',
+            `Dashboard menandai DATA LAMA (STALE ${stale.ageSec} dtk > ${DASHBOARD_STALE_AFTER_SEC} dtk) karena jaringan MQTT terputus.`,
+            ACTORS.SYSTEM
+          );
+        }
+      }
+    }
+    recomputeM5AutoScore();
+  }
+
   function onMonitorBrokerMessage(envelope) {
     state.telemetry.monitorReceivedCount += 1;
     state.telemetry.monitorLastMessage = envelope;
@@ -1774,6 +2126,26 @@ export function createGreenhouseStore({
       ) {
         state.missions.M3.wrongTopicActive = false;
         state.missions.M3.wrongTopicRecovered = true;
+      }
+      // CP07 S19 Network Failure Recovery: fresh broker envelope clears STALE status!
+      state.faults.dashboardStale = false;
+      state.faults.dashboardAgeSec = 0;
+      if (
+        !state.faults.networkFaultActive &&
+        state.faults.networkRecoveredAtSec !== null &&
+        envelope.publishTimeSec >= state.faults.networkRecoveredAtSec &&
+        state.missions.M5.networkFaultTested &&
+        state.missions.M5.dashboardStaleObserved &&
+        state.missions.M5.localControlDuringNetFault &&
+        !state.missions.M5.networkRecovered
+      ) {
+        state.missions.M5.networkRecovered = true;
+        addJournal(
+          'NETWORK_FAULT_RECOVERED',
+          `Koneksi MQTT pulih & dashboard menerima telemetri segar (seq #${envelope.payload.sequence}) — status STALE dibersihkan.`,
+          ACTORS.STUDENT
+        );
+        recomputeM5AutoScore();
       }
       recomputeM3AutoScore();
     }
@@ -2161,6 +2533,8 @@ export function createGreenhouseStore({
 
     // CP05: Execute virtual ESP32 2s MQTT telemetry publish over internal broker (QA15, QA18, QA19)
     publishTelemetryIfDue(clock.getNowSec());
+    // CP07: Deterministic per-virtual-second fault evaluation (dashboard stale >6s, sensor timeout >=10s, fault latch)
+    evaluateFaultTick(clock.getNowSec());
   }
 
   function advanceVirtualSeconds(seconds, tickActor = ACTORS.STUDENT) {
@@ -2176,6 +2550,8 @@ export function createGreenhouseStore({
     recomputeM1AutoScore();
     recomputeM2AutoScore();
     recomputeM3AutoScore();
+    recomputeM4AutoScore();
+    recomputeM5AutoScore();
     return ticks;
   }
 
@@ -2305,7 +2681,7 @@ export function createGreenhouseStore({
 
     state.missions.M2.status = 'LOCKED';
     state.assessment.autoScoreM1 = 0;
-    state.assessment.reviewStatus = 'AUTO_GRADED_M1_M4';
+    state.assessment.reviewStatus = 'AUTO_GRADED_M1_M5';
     state.journal.problemReport = null;
 
     if (state.sceneId === SCENES.S05) {
@@ -2379,7 +2755,7 @@ export function createGreenhouseStore({
     m.reportSubmitted = true;
     m.status = 'PASSED';
     if (state.missions.M2.status === 'LOCKED') state.missions.M2.status = 'AVAILABLE';
-    state.assessment.reviewStatus = 'AUTO_GRADED_M1_M4';
+    state.assessment.reviewStatus = 'AUTO_GRADED_M1_M5';
     recomputeM1AutoScore();
 
     state.journal.problemReport = {
@@ -2645,12 +3021,22 @@ export function createGreenhouseStore({
 
   function getVirtualSensorReading() {
     const wireDiag = evaluateWiringGraph(state.wiring.connections, state.hardware.placements);
-    return readVirtualSoilSensor({
+    const base = readVirtualSoilSensor({
       bedAMoistureIndex: state.bedA.moistureIndex,
       sensorPlacement: state.hardware.placements.sensor,
       wiringDiag: wireDiag,
       calibration: state.calibration,
     });
+    if (state.faults.sensorFaultActive) {
+      return {
+        ...base,
+        signalValid: false,
+        rawAdc: null,
+        calibratedPct: null,
+        statusText: `FAULT: Sensor terputus / hening (${state.faults.sensorAgeSec} dtk tanpa sampel valid baru)`,
+      };
+    }
+    return base;
   }
 
   function prepareDryMediaSampleS10() {
@@ -3229,6 +3615,7 @@ export function createGreenhouseStore({
   }
 
   function setFlowchartSlot(slotId, optionId) {
+    if (state.missions.M3.status !== 'PASSED') return { ok: false, reason: 'Selesaikan Misi 3 (S13) terlebih dahulu.' };
     if (!FLOWCHART_SLOT_IDS.includes(slotId)) return { ok: false, reason: 'Slot flowchart tidak dikenal.' };
     if (!isValidFlowchartOption(slotId, optionId)) return { ok: false, reason: 'Opsi flowchart tidak dikenal.' };
     state.coding.flowchartSlots[slotId] = optionId;
@@ -3239,6 +3626,9 @@ export function createGreenhouseStore({
   }
 
   function runFlowchartTestSuite() {
+    if (state.missions.M3.status !== 'PASSED') {
+      return { valid: false, message: 'Selesaikan Misi 3 (S13) terlebih dahulu.', passedCount: 0, totalCount: 0 };
+    }
     const res = validateStudentFlowchart(state.coding.flowchartSlots);
     state.coding.flowchartLastResult = res;
     state.missions.M4.flowchartValid = res.valid;
@@ -3252,13 +3642,16 @@ export function createGreenhouseStore({
   }
 
   function proceedToS15() {
-    if (!state.missions.M4.flowchartValid) return false;
+    if (state.missions.M3.status !== 'PASSED' || !state.missions.M4.flowchartValid) return false;
     state.sceneId = SCENES.S15;
     addJournal('ENTER_S15_OOP', 'Flowchart S14 lulus; masuk S15 OOP Learning (3 Class Perangkat).', ACTORS.STUDENT);
     return true;
   }
 
   function setOopMapping(itemId, optionId) {
+    if (state.missions.M3.status !== 'PASSED' || !state.missions.M4.flowchartValid) {
+      return { ok: false, reason: 'Selesaikan S14 terlebih dahulu.' };
+    }
     if (!OOP_MAPPING_IDS.includes(itemId)) return { ok: false, reason: 'Item pemetaan OOP tidak dikenal.' };
     if (!isValidOopOption(itemId, optionId)) return { ok: false, reason: 'Opsi pemetaan OOP tidak dikenal.' };
     state.coding.oopAnswers[itemId] = optionId;
@@ -3269,6 +3662,9 @@ export function createGreenhouseStore({
   }
 
   function validateOopStation() {
+    if (state.missions.M3.status !== 'PASSED' || !state.missions.M4.flowchartValid) {
+      return { valid: false, message: 'Selesaikan S14 terlebih dahulu.', passedCount: 0, totalCount: 0 };
+    }
     const res = validateOopMapping(state.coding.oopAnswers);
     state.coding.oopLastResult = res;
     state.missions.M4.oopMappingValid = res.valid;
@@ -3282,7 +3678,9 @@ export function createGreenhouseStore({
   }
 
   function proceedToS16() {
-    if (!state.missions.M4.oopMappingValid) return false;
+    if (state.missions.M3.status !== 'PASSED' || !state.missions.M4.flowchartValid || !state.missions.M4.oopMappingValid) {
+      return false;
+    }
     state.sceneId = SCENES.S16;
     if (state.controller.mode === 'STUDENT_OOP_AUTO') {
       state.bedA.pump.on = false;
@@ -3391,7 +3789,12 @@ export function createGreenhouseStore({
   }
 
   function proceedToS17() {
-    if (!state.missions.M4.allTestsPassed || !state.missions.M4.flowchartValid || !state.missions.M4.oopMappingValid) {
+    if (
+      state.missions.M3.status !== 'PASSED' ||
+      !state.missions.M4.allTestsPassed ||
+      !state.missions.M4.flowchartValid ||
+      !state.missions.M4.oopMappingValid
+    ) {
       return false;
     }
     state.sceneId = SCENES.S17;
@@ -3472,11 +3875,19 @@ export function createGreenhouseStore({
     timedOut = false,
     error = null,
   }) {
-    if (state.controller.mode !== 'STUDENT_OOP_AUTO' || state.sceneId !== SCENES.S17) {
-      return { ok: false, reason: 'Mode AUTO belum aktif di S17.' };
+    if (state.controller.mode !== 'STUDENT_OOP_AUTO' || (state.sceneId !== SCENES.S17 && !M5_SCENES.has(state.sceneId))) {
+      return { ok: false, reason: 'Mode AUTO belum aktif di S17–S22.' };
     }
     const prevPumpOn = state.bedA.pump.on;
-    const appliedPumpOn = ok && !timedOut && !error ? Boolean(desiredPumpOn) : false;
+    let appliedPumpOn = ok && !timedOut && !error ? Boolean(desiredPumpOn) : false;
+
+    // CP07 Fault Latch hard safety gate: while faultLatched === true, pump MUST stay OFF even if sensor is restored!
+    if (state.faults.faultLatched) {
+      appliedPumpOn = false;
+      if (state.sceneId === SCENES.S21 && !state.faults.sensorFaultActive && state.faults.sensorRestoredAtSec !== null) {
+        state.missions.M5.faultLatchHoldObserved = true;
+      }
+    }
 
     if (appliedPumpOn && !prevPumpOn) {
       state.bedA.irrigation.pumpCycles += 1;
@@ -3485,6 +3896,17 @@ export function createGreenhouseStore({
     state.bedA.pump.mode = 'VIRTUAL_DRIVER';
     state.bedA.pump.source = ACTORS.STUDENT;
     const flow = syncDerivedFlowState();
+
+    // CP07 S19: Credit local AUTO survival during active MQTT network outage!
+    if (state.sceneId === SCENES.S19 && state.faults.networkFaultActive && ok && !timedOut && !error) {
+      state.missions.M5.localControlDuringNetFault = true;
+      addJournal(
+        'LOCAL_AUTO_DURING_NET_FAULT',
+        `Kontrol lokal tetap berjalan saat MQTT offline: kelembapan ${moisturePct ?? '-'}% → Pompa ${appliedPumpOn ? 'ON' : 'OFF'}.`,
+        ACTORS.STUDENT
+      );
+      recomputeM5AutoScore();
+    }
 
     state.coding.autoEvaluationsCount += 1;
     if (ok && !timedOut && !error) {
@@ -3569,8 +3991,10 @@ export function createGreenhouseStore({
 
     m4.reportGenerated = true;
     m4.status = 'PASSED';
-    // CP07-CP15 remain strictly LOCKED at Gate CP06!
-    state.missions.M5.status = 'LOCKED';
+    // CP07 Misi 5 now unlocked (Owner approved 2026-12-14); M6 (CP11-CP15) remains strictly LOCKED!
+    if (state.missions.M5.status === 'LOCKED') {
+      state.missions.M5.status = 'AVAILABLE';
+    }
     state.missions.M6.status = 'LOCKED';
     recomputeM4AutoScore();
 
@@ -3598,10 +4022,474 @@ export function createGreenhouseStore({
 
     addJournal(
       'AUTOMATION_REPORT_GENERATED',
-      `Automation & OOP Report Misi 4 selesai (${state.assessment.autoScoreM4}/${state.assessment.autoMaxM4}) — World State 3 (Automated). Misi 5 (CP07) tetap terkunci menunggu persetujuan Gate CP06.`,
+      `Automation & OOP Report Misi 4 selesai (${state.assessment.autoScoreM4}/${state.assessment.autoMaxM4}) — World State 3 (Automated). Misi 5 (Fault & Debugging) kini terbuka.`,
       ACTORS.STUDENT
     );
     return { ok: true, report: state.journal.automationReport };
+  }
+
+  // ===========================================================================
+  // CP07 — MISI 5: FAULT, DEBUGGING & COMMISSIONING (S18 - S22, 20 Poin, State 4)
+  // ===========================================================================
+
+  function proceedToS18() {
+    if (state.missions.M4.status !== 'PASSED') return false;
+    state.sceneId = SCENES.S18;
+    if (state.missions.M5.status === 'LOCKED' || state.missions.M5.status === 'AVAILABLE') {
+      state.missions.M5.status = 'IN_PROGRESS';
+    }
+    if (state.controller.mode !== 'STUDENT_OOP_AUTO') {
+      state.controller.installed = true;
+      state.controller.mode = 'STUDENT_OOP_AUTO';
+    }
+    if (state.worldState < 3) state.worldState = 3;
+    // Capture fresh valid sample timestamp cleanly on S18 entry
+    evaluateFaultTick(clock.getNowSec());
+    addJournal('ENTER_S18_NORMAL_OP', 'Masuk S18 Normal Operation: Rekam baseline operasi otomatis & uji kestabilan fluktuasi.', ACTORS.STUDENT);
+    return true;
+  }
+
+  function recordNormalOperationBaselineS18() {
+    if (state.sceneId !== SCENES.S18) return { ok: false, reason: 'Hanya tersedia pada S18.' };
+    const reading = getVirtualSensorReading();
+    if (!reading.signalValid || reading.calibratedPct === null) {
+      return { ok: false, reason: 'Sensor harus valid untuk mencatat baseline operasi normal.' };
+    }
+    const baseline = {
+      capturedAtSec: clock.getNowSec(),
+      moisturePct: Number(reading.calibratedPct.toFixed(1)),
+      pumpOn: Boolean(state.bedA.pump.on),
+      tankLevelPct: Number(state.tank.levelPct.toFixed(1)),
+      waterUsedLiters: Number(state.bedA.irrigation.totalWaterLiters.toFixed(2)),
+      telemetrySequence: state.telemetry.sequence,
+      networkConnected: Boolean(state.network.connected && state.broker.connected),
+    };
+    state.faults.normalBaseline = baseline;
+    state.missions.M5.normalBaselineRecorded = true;
+    addJournal(
+      'S18_BASELINE_RECORDED',
+      `Baseline operasi normal dicatat: kelembapan ${baseline.moisturePct}%, pompa ${baseline.pumpOn ? 'ON' : 'OFF'}, tangki ${baseline.tankLevelPct}%, MQTT seq #${baseline.telemetrySequence}.`,
+      ACTORS.STUDENT
+    );
+    return { ok: true, baseline };
+  }
+
+  function recordFluctuationComparisonS18(flucResult) {
+    if (state.sceneId !== SCENES.S18) return { ok: false, reason: 'Hanya tersedia pada S18.' };
+    if (!flucResult || !flucResult.ok || !flucResult.single || !flucResult.dual) {
+      return { ok: false, reason: flucResult?.reason || 'Hasil simulasi fluktuasi tidak valid.' };
+    }
+    state.missions.M5.fluctuationResult = {
+      values: [...flucResult.values],
+      singleTransitions: flucResult.single.transitions,
+      singleStates: [...flucResult.single.states],
+      dualTransitions: flucResult.dual.transitions,
+      dualStates: [...flucResult.dual.states],
+      fewerTransitions: Boolean(flucResult.fewerTransitions),
+    };
+    state.missions.M5.fluctuationCompared = Boolean(flucResult.fewerTransitions);
+    addJournal(
+      'S18_FLUCTUATION_COMPARED',
+      `Uji fluktuasi [${flucResult.values.join(', ')}]: 1 ambang = ${flucResult.single.transitions} transisi pompa vs Histeresis program siswa = ${flucResult.dual.transitions} transisi.`,
+      ACTORS.STUDENT
+    );
+    return { ok: state.missions.M5.fluctuationCompared, result: state.missions.M5.fluctuationResult };
+  }
+
+  function submitFluctuationAnalysisS18(selectedIds) {
+    if (state.sceneId !== SCENES.S18) return { ok: false, reason: 'Hanya tersedia pada S18.' };
+    const clean = Array.isArray(selectedIds) ? [...new Set(selectedIds.filter((id) => VALID_FLUCTUATION_IDS.has(id)))] : [];
+    state.missions.M5.selectedFluctuationIds = clean;
+    const check = validateFluctuationAnalysis(clean);
+    state.missions.M5.fluctuationAnalysisValid = check.valid;
+    if (check.valid) {
+      addJournal('S18_FLUCTUATION_ANALYSIS_PASSED', 'Analisis perbandingan kendali 1 ambang vs histeresis terverifikasi.', ACTORS.STUDENT);
+    }
+    recomputeM5AutoScore();
+    return { ok: check.valid, reason: check.reason };
+  }
+
+  function proceedToS19() {
+    const m5 = state.missions.M5;
+    if (!m5.normalBaselineRecorded || !m5.fluctuationCompared || !m5.fluctuationAnalysisValid) return false;
+    state.sceneId = SCENES.S19;
+    addJournal('ENTER_S19_NETWORK_FAULT', 'Masuk S19 Network Failure: Uji ketahanan kontrol lokal & deteksi dashboard stale > 6 detik.', ACTORS.STUDENT);
+    return true;
+  }
+
+  function injectNetworkFaultS19() {
+    if (state.sceneId !== SCENES.S19) return { ok: false, reason: 'Hanya tersedia pada S19.' };
+    // Ensure fresh packet exists right before outage so stale timer starts cleanly from last broker message
+    publishTelemetryIfDue(clock.getNowSec());
+    state.faults.networkFaultActive = true;
+    state.faults.networkFaultStartedAtSec = clock.getNowSec();
+    state.faults.networkRecoveredAtSec = null;
+    state.network.connected = false;
+    state.broker.connected = false;
+    broker.disconnect('esp32-bed-a');
+    state.missions.M5.networkFaultTested = true;
+    addJournal(
+      'FAULT_NETWORK_INJECTED',
+      'Gangguan jaringan diinjeksi: koneksi MQTT terputus. Kontrol lokal Bed A tetap aktif; amati dashboard menjadi STALE (> 6 detik).',
+      ACTORS.STUDENT
+    );
+    return { ok: true, startedAtSec: state.faults.networkFaultStartedAtSec };
+  }
+
+  function prepareDryMediaS19() {
+    if (state.sceneId !== SCENES.S19) return false;
+    state.bedA.pump.on = false;
+    state.bedA.moistureIndex = 25;
+    state.bedA.visual = classifySoilVisual(25, params);
+    if (state.tank.levelPct < 55) state.tank.levelPct = 88;
+    syncDerivedFlowState();
+    return true;
+  }
+
+  function recoverNetworkFaultS19() {
+    if (state.sceneId !== SCENES.S19) return { ok: false, reason: 'Hanya tersedia pada S19.' };
+    if (!state.faults.networkFaultActive) return { ok: false, reason: 'Jaringan sedang tidak dalam kondisi gangguan.' };
+    state.faults.networkFaultActive = false;
+    state.faults.networkRecoveredAtSec = clock.getNowSec();
+    state.network.connected = true;
+    state.broker.connected = true;
+    broker.connect('esp32-bed-a', {
+      network: state.network.networkName || VALID_VIRTUAL_NETWORK,
+      brokerUrl: state.network.brokerUrl || VALID_BROKER_URL,
+    });
+    addJournal(
+      'FAULT_NETWORK_RECONNECT_TRIGGERED',
+      'Koneksi MQTT dipulihkan — majukan waktu simulasi (>= 2–4 detik) untuk memverifikasi telemetri segar kembali diterima dashboard.',
+      ACTORS.STUDENT
+    );
+    return { ok: true, recoveredAtSec: state.faults.networkRecoveredAtSec };
+  }
+
+  function proceedToS20() {
+    const m5 = state.missions.M5;
+    if (!m5.networkFaultTested || !m5.localControlDuringNetFault || !m5.dashboardStaleObserved || !m5.networkRecovered) {
+      return false;
+    }
+    state.sceneId = SCENES.S20;
+    // Snapshot student's S16 code before debugging patches so S21 can compute authentic v1 -> v2 diff
+    if (!m5.codeBeforePatchS16) {
+      m5.codeBeforePatchS16 = state.coding.studentCode;
+    }
+    addJournal('ENTER_S20_SENSOR_FAULT', 'Masuk S20 Sensor Failure: Uji startup protection & hentikan sampel sensor saat pompa ON.', ACTORS.STUDENT);
+    return true;
+  }
+
+  function verifyStartupProtectionS20(f01Passed) {
+    if (state.sceneId !== SCENES.S20) return { ok: false, reason: 'Hanya tersedia pada S20.' };
+    if (!f01Passed) {
+      addJournal('S20_STARTUP_FAILED', 'Uji startup protection gagal: pompa menyala sebelum sampel valid pertama diterima.', ACTORS.STUDENT);
+      return { ok: false, reason: 'Program gagal startup protection — pompa harus tetap OFF sebelum sampel valid pertama.' };
+    }
+    state.missions.M5.startupProtectionObserved = true;
+    recomputeM5AutoScore();
+    addJournal('S20_STARTUP_PROTECTION_VERIFIED', 'Uji startup protection lulus: sebelum sampel valid pertama (sampledAt === null), pompa tetap OFF.', ACTORS.STUDENT);
+    return { ok: true };
+  }
+
+  function injectSensorFaultS20() {
+    if (state.sceneId !== SCENES.S20) return { ok: false, reason: 'Hanya tersedia pada S20.' };
+    // Set Bed A dry with pump ON so timeout hazard is directly observable
+    state.bedA.moistureIndex = 26;
+    state.bedA.visual = classifySoilVisual(26, params);
+    if (state.tank.levelPct < 55) state.tank.levelPct = 88;
+    const nowSec = clock.getNowSec();
+    const reading = getVirtualSensorReading();
+    state.faults.lastValidSampleSec = nowSec;
+    state.faults.lastValidMoisturePct = reading.calibratedPct ?? 26;
+    state.faults.sensorAgeSec = 0;
+    state.faults.sensorTimeoutTriggered = false;
+    state.faults.sensorTimeoutAtSec = null;
+    state.faults.faultLatched = false;
+    state.faults.faultLatchReason = null;
+    state.bedA.pump.on = true;
+    state.bedA.pump.mode = 'VIRTUAL_DRIVER';
+    state.bedA.pump.source = ACTORS.STUDENT;
+    state.faults.sensorFaultActive = true;
+    state.faults.sensorFaultStartedAtSec = nowSec;
+    syncDerivedFlowState();
+    addJournal(
+      'FAULT_SENSOR_INJECTED',
+      `Gangguan sensor diinjeksi saat pompa ON (sampel valid terakhir t=${nowSec}s). Majukan waktu hingga >= ${SENSOR_TIMEOUT_SEC} detik untuk mengamati SENSOR_TIMEOUT.`,
+      ACTORS.STUDENT
+    );
+    return { ok: true, startedAtSec: nowSec };
+  }
+
+  function recordSensorTimeoutProbeS20(probeResult) {
+    if (state.sceneId !== SCENES.S20) return { ok: false };
+    if (!state.faults.sensorTimeoutTriggered) {
+      return { ok: false, reason: 'Majukan waktu simulasi hingga umur sampel >= 10 detik terlebih dahulu.' };
+    }
+    state.missions.M5.sensorTimeoutObserved = true;
+    state.missions.M5.sensorBaselineFailedObserved = Boolean(!probeResult?.passedTimeoutRule);
+    addJournal(
+      'S20_TIMEOUT_FAILED',
+      probeResult?.passedTimeoutRule
+        ? 'Program siswa sudah memiliki proteksi timeout; dibandingkan dengan baseline tanpa timeout (yang tetap ON pada t=10s) sebelum verifikasi patch S21.'
+        : 'FAILED: Program v1 belum menangani timeout sensor 10 detik & fault latch (pada t=10s pompa versi v1 masih ingin ON). Lanjut ke S21 Debugging Station.',
+      ACTORS.STUDENT
+    );
+    recomputeM5AutoScore();
+    return { ok: true, passedAlready: Boolean(probeResult?.passedTimeoutRule) };
+  }
+
+  function proceedToS21() {
+    const m5 = state.missions.M5;
+    if (!m5.startupProtectionObserved || !m5.sensorTimeoutObserved) return false;
+    state.sceneId = SCENES.S21;
+    if (!m5.codeBeforePatchS16) {
+      m5.codeBeforePatchS16 = state.coding.studentCode;
+    }
+    addJournal('ENTER_S21_DEBUGGING', 'Masuk S21 Debugging Station: Lakukan DIAGNOSIS -> REVISION -> RETEST -> PASSED & uji fault latch.', ACTORS.STUDENT);
+    return true;
+  }
+
+  function setDiagnosisAnswerS21(itemId, optionId) {
+    if (state.sceneId !== SCENES.S21 || state.missions.M4.status !== 'PASSED') return false;
+    if (!DEBUGGING_DIAGNOSIS_IDS.includes(itemId)) return false;
+    if (optionId !== null && !VALID_DIAGNOSIS_OPT_MAP.get(itemId)?.has(optionId)) return false;
+    state.missions.M5.diagnosisAnswers[itemId] = optionId;
+    state.missions.M5.diagnosisValid = false;
+    recomputeM5AutoScore();
+    return true;
+  }
+
+  function validateDebuggingDiagnosisS21() {
+    if (state.sceneId !== SCENES.S21 || state.missions.M4.status !== 'PASSED') {
+      return { valid: false, passedCount: 0, totalCount: DEBUGGING_DIAGNOSIS_ITEMS.length, results: [] };
+    }
+    const check = validateDebuggingDiagnosis(state.missions.M5.diagnosisAnswers);
+    state.missions.M5.diagnosisValid = check.valid;
+    if (check.valid) {
+      addJournal(
+        'S21_DIAGNOSIS_VERIFIED',
+        `DIAGNOSIS: Seluruh ${check.totalCount}/${check.totalCount} akar masalah (timeout 10 detik, startup protection, & fault latch) teridentifikasi tepat.`,
+        ACTORS.STUDENT
+      );
+    }
+    recomputeM5AutoScore();
+    return check;
+  }
+
+  function savePatchedCodeAndRecordRetestS21({ code, tSuiteResult, fSuiteResult }) {
+    if (state.sceneId !== SCENES.S21 || state.missions.M4.status !== 'PASSED') {
+      return { ok: false, reason: 'Hanya tersedia pada S21.' };
+    }
+    const m5 = state.missions.M5;
+    if (!m5.diagnosisValid) {
+      return { ok: false, reason: 'Selesaikan langkah DIAGNOSIS terlebih dahulu sebelum menyimpan revisi patch S21.' };
+    }
+    const cleanCode = String(code || '').slice(0, MAX_STUDENT_CODE_CHARS);
+    state.coding.studentCode = cleanCode;
+    state.coding.codeRevision += 1;
+
+    const beforeCode = m5.codeBeforePatchS16 || STARTER_CODE;
+    const diff = computeCodeRevisionDiff(beforeCode, cleanCode);
+    m5.codeDiffSummary = diff;
+
+    // Record code revision (allow genuine diff OR pre-patched student code that passes F01-F06)
+    const fMap = new Map((fSuiteResult?.results || []).map((r) => [r.id, r.passed]));
+    const f01To04Ok = Boolean(fMap.get('F01') && fMap.get('F02') && fMap.get('F03') && fMap.get('F04'));
+    const fAllOk = Boolean(fSuiteResult?.allPassed);
+    const tAllOk = Boolean(tSuiteResult?.allPassed);
+
+    m5.faultLastRun = {
+      revision: state.coding.codeRevision,
+      passedCount: fSuiteResult?.passedCount || 0,
+      totalCount: fSuiteResult?.totalCount || FAULT_TEST_DEFINITIONS.length,
+      allPassed: fAllOk,
+      tSuiteAllPassed: tAllOk,
+      elapsedMs: Number(fSuiteResult?.elapsedMs || 0),
+      friendlyError: fSuiteResult?.friendlyError || tSuiteResult?.friendlyError || null,
+      results: (fSuiteResult?.results || []).map((r) => ({ id: r.id, title: r.title, passed: Boolean(r.passed), detail: r.detail })),
+    };
+
+    if (diff.changed || fAllOk) {
+      m5.codeRevisionRecorded = true;
+      addJournal(
+        'S21_CODE_REVISION_SAVED',
+        `REVISION v${state.coding.codeRevision}: +${diff.addedCount}/-${diff.removedCount} baris perubahan kode disimpan untuk retest.`,
+        ACTORS.STUDENT
+      );
+    }
+
+    if (f01To04Ok) {
+      m5.faultTestsF01ToF04Passed = true;
+    }
+
+    if (fAllOk && tAllOk) {
+      m5.faultTestsPassed = true;
+      state.missions.M4.allTestsPassed = true;
+      addJournal(
+        'S21_RETEST_PASSED',
+        `RETEST → PASSED: Kode revisi v${state.coding.codeRevision} lulus 6/6 uji keandalan F01–F06 & 10/10 regresi T01–T10!`,
+        ACTORS.STUDENT
+      );
+    } else {
+      m5.faultTestsPassed = false;
+      addJournal(
+        'S21_RETEST_FAILED',
+        `RETEST: F01–F06 ${fSuiteResult?.passedCount || 0}/6, T01–T10 ${tSuiteResult?.passedCount || 0}/10. Perbaiki kode lalu uji ulang.`,
+        ACTORS.STUDENT
+      );
+    }
+
+    state.coding.revisionHistory.push({
+      revision: state.coding.codeRevision,
+      timeSec: clock.getNowSec(),
+      passedCount: tSuiteResult?.passedCount || 0,
+      totalCount: TEST_DEFINITIONS.length,
+      faultPassedCount: fSuiteResult?.passedCount || 0,
+      faultTotalCount: FAULT_TEST_DEFINITIONS.length,
+      allPassed: fAllOk && tAllOk,
+    });
+    if (state.coding.revisionHistory.length > 20) state.coding.revisionHistory.shift();
+
+    recomputeM5AutoScore();
+    return { ok: fAllOk && tAllOk, diff, faultLastRun: m5.faultLastRun };
+  }
+
+  function restoreSensorS21() {
+    if (state.sceneId !== SCENES.S21) return { ok: false, reason: 'Hanya tersedia pada S21.' };
+    if (!state.missions.M5.faultTestsPassed) {
+      return { ok: false, reason: 'Pastikan patch kode lulus 6/6 F01–F06 dan 10/10 T01–T10 sebelum menyambungkan kembali sensor.' };
+    }
+    state.faults.sensorFaultActive = false;
+    state.faults.sensorRestoredAtSec = clock.getNowSec();
+    // Ensure dry media so student clearly sees pump STAYS OFF despite dry valid reading while faultLatched === true!
+    state.bedA.moistureIndex = 26;
+    state.bedA.visual = classifySoilVisual(26, params);
+    const reading = getVirtualSensorReading();
+    state.faults.lastValidSampleSec = clock.getNowSec();
+    state.faults.lastValidMoisturePct = reading.calibratedPct ?? 26;
+    state.faults.sensorAgeSec = 0;
+    // CRITICAL POLICY: faultLatched REMAINS true & pump REMAINS OFF until explicit confirmFaultRecoveryS21!
+    state.bedA.pump.on = false;
+    syncDerivedFlowState();
+    state.missions.M5.faultLatchHoldObserved = true;
+    addJournal(
+      'S21_SENSOR_RESTORED_STILL_LATCHED',
+      `Sensor tersambung kembali (sampel valid ${reading.calibratedPct ?? 26}%), namun pompa tetap TERKUNCI OFF (Fault Latch aktif) hingga dikonfirmasi siswa.`,
+      ACTORS.STUDENT
+    );
+    recomputeM5AutoScore();
+    return { ok: true, faultLatched: state.faults.faultLatched, pumpOn: state.bedA.pump.on };
+  }
+
+  function confirmFaultRecoveryS21() {
+    if (state.sceneId !== SCENES.S21) return { ok: false, reason: 'Hanya tersedia pada S21.' };
+    if (!state.missions.M5.faultTestsPassed) {
+      return { ok: false, reason: 'Patch kode F01–F06 & T01–T10 harus lulus terlebih dahulu.' };
+    }
+    if (state.faults.sensorFaultActive) {
+      return { ok: false, reason: 'Sambungkan kembali sensor terlebih dahulu sebelum mengonfirmasi pemulihan.' };
+    }
+    const reading = getVirtualSensorReading();
+    if (!reading.signalValid || reading.calibratedPct === null) {
+      return { ok: false, reason: 'Sensor belum memberikan sampel valid — pemulihan ditolak (fault tetap terkunci).' };
+    }
+    state.faults.faultLatched = false;
+    state.faults.faultLatchReason = null;
+    state.faults.sensorTimeoutTriggered = false;
+    state.faults.latchConfirmedAtSec = clock.getNowSec();
+    state.missions.M5.faultLatchHoldObserved = true;
+    state.missions.M5.faultRecoveryConfirmed = true;
+    addJournal(
+      'S21_FAULT_LATCH_CONFIRMED_RECOVERED',
+      'Operator mengonfirmasi pemulihan setelah sensor kembali valid: Fault Latch dibuka dan pengendali otomatis siap beroperasi normal.',
+      ACTORS.STUDENT
+    );
+    recomputeM5AutoScore();
+    return { ok: true, faultLatched: false };
+  }
+
+  function proceedToS22() {
+    const m5 = state.missions.M5;
+    if (!m5.diagnosisValid || !m5.codeRevisionRecorded || !m5.faultTestsPassed || !m5.faultLatchHoldObserved || !m5.faultRecoveryConfirmed) {
+      return false;
+    }
+    state.sceneId = SCENES.S22;
+    addJournal('ENTER_S22_COMMISSIONING', 'Masuk S22 Final Commissioning: Verifikasi 12 indikator keandalan sistem aktual.', ACTORS.STUDENT);
+    return true;
+  }
+
+  function getCommissioningChecklistS22() {
+    return evaluateFinalCommissioningChecklist(state);
+  }
+
+  function completeFinalCommissioningS22() {
+    if (state.sceneId !== SCENES.S22) return { ok: false, reason: 'Hanya tersedia pada S22.' };
+    const check = evaluateFinalCommissioningChecklist(state);
+    if (!check.allPassed) {
+      const firstFail = check.items.find((i) => !i.ok);
+      return {
+        ok: false,
+        reason: `Syarat commissioning belum lengkap (${check.passedCount}/${check.totalCount}): ${firstFail?.label || ''}`,
+        checklist: check,
+      };
+    }
+
+    const m5 = state.missions.M5;
+    m5.commissioningPassed = true;
+    m5.reportGenerated = true;
+    m5.status = 'PASSED';
+    state.worldState = 4; // World State 4 — Reliable Smart Greenhouse!
+    // CP08-CP15 (M6 Evaluation & Expansion) remain strictly LOCKED at Gate CP07!
+    state.missions.M6.status = 'LOCKED';
+    recomputeM5AutoScore();
+
+    state.journal.debuggingReport = {
+      studentIdentity: state.journal.studentIdentity,
+      completedAtSec: clock.getNowSec(),
+      autoScoreM5: `${state.assessment.autoScoreM5}/${state.assessment.autoMaxM5}`,
+      normalBaseline: state.faults.normalBaseline,
+      fluctuationComparison: m5.fluctuationResult,
+      networkFaultProof: {
+        localAutoSurvived: m5.localControlDuringNetFault,
+        dashboardStaleThresholdSec: DASHBOARD_STALE_AFTER_SEC,
+        dashboardStaleObserved: m5.dashboardStaleObserved,
+        recovered: m5.networkRecovered,
+      },
+      sensorFaultProof: {
+        startupProtectionVerified: m5.startupProtectionObserved,
+        timeoutThresholdSec: SENSOR_TIMEOUT_SEC,
+        timeoutObservedAtSec: state.faults.sensorTimeoutAtSec,
+        codeRevision: state.coding.codeRevision,
+        codeDiff: m5.codeDiffSummary,
+        faultSuitePassed: `${m5.faultLastRun?.passedCount || 6}/${FAULT_TEST_DEFINITIONS.length}`,
+        faultLatchHeldAndConfirmed: m5.faultLatchHoldObserved && m5.faultRecoveryConfirmed,
+      },
+    };
+
+    state.journal.commissioningCertificate = {
+      certificateType: 'INTERNAL_SIMULATION_ONLY',
+      studentIdentity: state.journal.studentIdentity,
+      issuedAtSec: clock.getNowSec(),
+      worldState: 4,
+      worldStateLabel: 'State 4 — Reliable Smart Greenhouse',
+      checklistSummary: `${check.passedCount}/${check.totalCount} Lulus`,
+      totalScoreM1ToM5: `${state.assessment.autoScoreM1 + state.assessment.autoScoreM2 + state.assessment.autoScoreM3 + state.assessment.autoScoreM4 + state.assessment.autoScoreM5}/95`,
+      disclaimer:
+        'Sertifikat internal ini hanya menyatakan sistem simulasi virtual lulus pengujian Lab Maya, bukan sertifikasi kelayakan instalasi listrik atau perangkat IoT fisik.',
+    };
+
+    addJournal(
+      'FINAL_COMMISSIONING_PASSED',
+      `Final Commissioning S22 LULUS (${check.passedCount}/${check.totalCount}, Skor Misi 5: ${state.assessment.autoScoreM5}/20) — World State 4 (Reliable Smart Greenhouse). Misi 6 tetap terkunci menunggu Gate CP07.`,
+      ACTORS.STUDENT
+    );
+
+    return {
+      ok: true,
+      checklist: check,
+      debuggingReport: state.journal.debuggingReport,
+      certificate: state.journal.commissioningCertificate,
+    };
   }
 
   /**
@@ -3826,6 +4714,57 @@ export function createGreenhouseStore({
     m4.autoControlVerified = rawM4.autoControlVerified;
     m4.reportGenerated = rawM4.reportGenerated;
 
+    // CP07 M5 & Faults restoration
+    const rawM5 = snap.missions.M5;
+    const m5 = fresh.missions.M5;
+    m5.status = rawM5.status;
+    m5.normalBaselineRecorded = rawM5.normalBaselineRecorded;
+    m5.fluctuationCompared = rawM5.fluctuationCompared;
+    m5.fluctuationResult = rawM5.fluctuationResult ? JSON.parse(JSON.stringify(rawM5.fluctuationResult)) : null;
+    m5.selectedFluctuationIds = [...rawM5.selectedFluctuationIds];
+    m5.fluctuationAnalysisValid = rawM5.fluctuationAnalysisValid;
+    m5.networkFaultTested = rawM5.networkFaultTested;
+    m5.localControlDuringNetFault = rawM5.localControlDuringNetFault;
+    m5.dashboardStaleObserved = rawM5.dashboardStaleObserved;
+    m5.networkRecovered = rawM5.networkRecovered;
+    m5.startupProtectionObserved = rawM5.startupProtectionObserved;
+    m5.sensorTimeoutObserved = rawM5.sensorTimeoutObserved;
+    m5.sensorBaselineFailedObserved = Boolean(rawM5.sensorBaselineFailedObserved);
+    m5.diagnosisAnswers = { ...createEmptyDiagnosisAnswers(), ...rawM5.diagnosisAnswers };
+    m5.diagnosisValid = rawM5.diagnosisValid;
+    m5.codeRevisionRecorded = rawM5.codeRevisionRecorded;
+    m5.codeBeforePatchS16 = typeof rawM5.codeBeforePatchS16 === 'string' ? rawM5.codeBeforePatchS16 : null;
+    m5.codeDiffSummary = rawM5.codeDiffSummary ? JSON.parse(JSON.stringify(rawM5.codeDiffSummary)) : null;
+    m5.faultTestsF01ToF04Passed = rawM5.faultTestsF01ToF04Passed;
+    m5.faultTestsPassed = rawM5.faultTestsPassed;
+    m5.faultLastRun = rawM5.faultLastRun ? JSON.parse(JSON.stringify(rawM5.faultLastRun)) : null;
+    m5.faultLatchHoldObserved = rawM5.faultLatchHoldObserved;
+    m5.faultRecoveryConfirmed = rawM5.faultRecoveryConfirmed;
+    m5.commissioningPassed = rawM5.commissioningPassed;
+    m5.reportGenerated = rawM5.reportGenerated;
+
+    fresh.faults = {
+      ...createInitialFaultState(),
+      networkFaultActive: snap.faults.networkFaultActive,
+      networkFaultStartedAtSec: snap.faults.networkFaultStartedAtSec,
+      networkRecoveredAtSec: snap.faults.networkRecoveredAtSec,
+      dashboardStale: snap.faults.dashboardStale,
+      dashboardAgeSec: snap.faults.dashboardAgeSec,
+      dashboardStaleAtSec: snap.faults.dashboardStaleAtSec,
+      sensorFaultActive: snap.faults.sensorFaultActive,
+      sensorFaultStartedAtSec: snap.faults.sensorFaultStartedAtSec,
+      lastValidSampleSec: snap.faults.lastValidSampleSec,
+      lastValidMoisturePct: isStrictNum(snap.faults.lastValidMoisturePct) ? snap.faults.lastValidMoisturePct : null,
+      sensorAgeSec: snap.faults.sensorAgeSec,
+      sensorTimeoutTriggered: snap.faults.sensorTimeoutTriggered,
+      sensorTimeoutAtSec: snap.faults.sensorTimeoutAtSec,
+      faultLatched: snap.faults.faultLatched,
+      faultLatchReason: typeof snap.faults.faultLatchReason === 'string' ? snap.faults.faultLatchReason : null,
+      sensorRestoredAtSec: snap.faults.sensorRestoredAtSec,
+      latchConfirmedAtSec: snap.faults.latchConfirmedAtSec,
+      normalBaseline: snap.faults.normalBaseline ? JSON.parse(JSON.stringify(snap.faults.normalBaseline)) : null,
+    };
+
     fresh.journal.studentIdentity = snap.journal.studentIdentity.trim();
     fresh.journal.entries = snap.journal.entries.map((e) => ({
       timeSec: e.timeSec,
@@ -3865,11 +4804,12 @@ export function createGreenhouseStore({
     recomputeM2AutoScore();
     recomputeM3AutoScore();
     recomputeM4AutoScore();
+    recomputeM5AutoScore();
 
     if (state.missions.M1.reportSubmitted) {
       state.missions.M1.status = 'PASSED';
       if (state.missions.M2.status === 'LOCKED') state.missions.M2.status = 'AVAILABLE';
-      state.assessment.reviewStatus = 'AUTO_GRADED_M1_M4';
+      state.assessment.reviewStatus = 'AUTO_GRADED_M1_M5';
       state.journal.problemReport = {
         studentIdentity: state.journal.studentIdentity,
         attemptId: state.missions.M1.attemptId,
@@ -3976,6 +4916,15 @@ export function createGreenhouseStore({
       };
     }
 
+    if (state.missions.M5.reportGenerated) {
+      state.journal.debuggingReport = snap.journal.debuggingReport
+        ? JSON.parse(JSON.stringify(snap.journal.debuggingReport))
+        : null;
+      state.journal.commissioningCertificate = snap.journal.commissioningCertificate
+        ? JSON.parse(JSON.stringify(snap.journal.commissioningCertificate))
+        : null;
+    }
+
     return true;
   }
 
@@ -4077,6 +5026,28 @@ export function createGreenhouseStore({
     prepareDryConditionS17,
     applyStudentAutoDecision,
     completeMission4AutomationReport,
+    // CP07 Misi 5 Fault Injection, Debugging & Final Commissioning API (S18 - S22)
+    proceedToS18,
+    recordNormalOperationBaselineS18,
+    recordFluctuationComparisonS18,
+    submitFluctuationAnalysisS18,
+    proceedToS19,
+    injectNetworkFaultS19,
+    prepareDryMediaS19,
+    recoverNetworkFaultS19,
+    proceedToS20,
+    verifyStartupProtectionS20,
+    injectSensorFaultS20,
+    recordSensorTimeoutProbeS20,
+    proceedToS21,
+    setDiagnosisAnswerS21,
+    validateDebuggingDiagnosisS21,
+    savePatchedCodeAndRecordRetestS21,
+    restoreSensorS21,
+    confirmFaultRecoveryS21,
+    proceedToS22,
+    getCommissioningChecklistS22,
+    completeFinalCommissioningS22,
     // Shared status & persistence
     getStudentVisibleBedAStatus,
     exportSnapshot,

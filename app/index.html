@@ -65,7 +65,7 @@
             <li class="is-done">Cover</li>
             <li class="is-active">Identitas</li>
             <li>Materi (18)</li>
-            <li>Praktik M1–M3</li>
+            <li>Praktik M1–M5</li>
           </ol>
           <p class="eyebrow">LANGKAH S01 • IDENTITAS SESI LOKAL</p>
           <h2 id="s01-heading" tabindex="-1">Masukkan Nama Peserta</h2>
@@ -100,8 +100,8 @@
               <li class="is-done">Cover</li>
               <li class="is-done">Identitas</li>
               <li class="is-active" id="s02-flow-progress">Materi (1/18)</li>
-              <li>Praktik M1–M3</li>
-              <li class="is-locked">M4–M6 🔒</li>
+              <li>Praktik M1–M5</li>
+              <li class="is-locked">M6 🔒</li>
             </ol>
             <div class="materi-top-actions">
               <span id="s02-visited-pill" class="meta-chip meta-chip-accent">Progres: 1/18</span>
@@ -169,7 +169,8 @@
                 <li data-step="M2">M2 Hardware</li>
                 <li data-step="M3">M3 IoT</li>
                 <li data-step="M4">M4 OOP</li>
-                <li data-step="M5" class="is-locked">M5–M6 🔒</li>
+                <li data-step="M5">M5 Fault</li>
+                <li data-step="M6" class="is-locked">M6 🔒</li>
               </ol>
             </div>
             <h2 id="top-scene-title" class="top-title">S03 • Masuk Greenhouse (State 0 Konvensional)</h2>
@@ -254,6 +255,9 @@
 
             <!-- S14 / S15 / S16 Algorithm Flowchart, OOP Composition & Coding Station Stage Overlay (CP06) -->
             <div id="s14-s16-coding-stage-overlay" class="coding-stage-overlay" hidden></div>
+
+            <!-- S18–S22 Fault Injection, Debugging IDE & Final Commissioning Stage Overlay (CP07) -->
+            <div id="s18-s22-fault-stage-overlay" class="coding-stage-overlay" hidden></div>
 
             <div id="mode-badge" class="mode-badge" hidden></div>
           </div>
@@ -872,10 +876,240 @@
                 <p id="s17-score-summary"></p>
                 <p class="muted-copy">
                   Greenhouse kini berada di <strong>World State 3 (Automated)</strong> yang dikendalikan langsung oleh program OOP milikmu.
-                  Tahap berikutnya (<strong>Misi 5 — Fault &amp; Debugging</strong>) masih terkunci menunggu persetujuan Owner pada Gate CP06.
+                  Tahap berikutnya adalah <strong>Misi 5 — Fault &amp; Debugging (S18–S22)</strong>.
                 </p>
+                <button type="button" id="goto-s18-btn" class="btn-primary full-width">
+                  Lanjut ke Misi 5: Operasi Normal &amp; Uji Gangguan (S18)
+                </button>
                 <button type="button" id="open-journal-from-s17" class="btn-secondary full-width">
                   Lihat Automation Report di Jurnal
+                </button>
+              </div>
+            </div>
+
+            <!-- S18 Normal Operation Baseline & Fluctuation Stability Comparison -->
+            <div id="panel-s18-normal" class="panel-block" hidden>
+              <span class="eyebrow">MISI 5 • S18 NORMAL OPERATION &amp; FLUKTUASI</span>
+              <h3 id="s18-heading" tabindex="-1">Baseline &amp; Uji Kestabilan Histeresis</h3>
+              <p class="panel-copy">
+                Catat kondisi operasi normal sebelum gangguan, lalu uji perilaku program histeresismu terhadap fluktuasi cepat
+                <strong>[34%, 36%, 34%, 36%, 46%]</strong> dibandingkan kendali 1 ambang.
+              </p>
+              <div class="control-group">
+                <span class="group-title">1. Rekam Baseline &amp; Simulasi Fluktuasi</span>
+                <div class="btn-row-2">
+                  <button type="button" id="btn-s18-record-baseline" class="btn-secondary">
+                    Rekam Baseline
+                  </button>
+                  <button type="button" id="btn-s18-run-fluctuation" class="btn-secondary">
+                    Uji Fluktuasi
+                  </button>
+                </div>
+              </div>
+              <div class="control-group">
+                <span class="group-title">2. Pilih 2 Kesimpulan Stabilitas yang Tepat</span>
+                <div id="s18-analysis-options" class="cp07-choice-list"></div>
+                <button type="button" id="btn-s18-submit-analysis" class="pill-btn full-width">
+                  Verifikasi Analisis Fluktuasi
+                </button>
+              </div>
+              <p id="s18-feedback" class="error-banner" role="alert" hidden></p>
+              <div class="panel-sticky-footer">
+                <button type="button" id="goto-s19-btn" class="btn-primary full-width" disabled>
+                  Lanjut ke Uji Gangguan Jaringan (S19)
+                </button>
+              </div>
+            </div>
+
+            <!-- S19 Network Failure (5 Poin) -->
+            <div id="panel-s19-network" class="panel-block" hidden>
+              <span class="eyebrow">MISI 5 • S19 NETWORK FAILURE (5 POIN)</span>
+              <h3 id="s19-heading" tabindex="-1">Uji Ketahanan Lokal &amp; Stale Dashboard</h3>
+              <p class="panel-copy">
+                Putuskan koneksi MQTT virtual, majukan waktu <strong>&gt; 6 detik</strong> agar dashboard menandai
+                <strong>DATA LAMA (STALE)</strong>, buktikan kontrol lokal tetap bekerja saat media kering, lalu pulihkan jaringan.
+              </p>
+              <div class="control-group">
+                <span class="group-title">1. Injeksi &amp; Pemulihan Gangguan Jaringan</span>
+                <div class="btn-row-2">
+                  <button type="button" id="btn-s19-prep-dry" class="pill-btn">Media Kering (25%)</button>
+                  <button type="button" id="btn-s19-pause" class="pill-btn">Jeda</button>
+                </div>
+                <div class="btn-row-2">
+                  <button type="button" id="btn-s19-inject-net" class="btn-secondary">Putuskan MQTT</button>
+                  <button type="button" id="btn-s19-recover-net" class="btn-secondary" disabled>Pulihkan MQTT</button>
+                </div>
+                <div class="btn-row-2">
+                  <button type="button" id="btn-s19-adv-4s" class="pill-btn">Majukan +4 Detik</button>
+                  <button type="button" id="btn-s19-run-local-auto" class="pill-btn">Jalankan AUTO Lokal</button>
+                </div>
+              </div>
+              <p id="s19-feedback" class="error-banner" role="alert" hidden></p>
+              <div class="checklist-box" aria-label="Syarat lulus S19">
+                <div class="check-item" id="chk-s19-inj">☐ Gangguan jaringan MQTT diinjeksi</div>
+                <div class="check-item" id="chk-s19-stale">☐ Dashboard menandai DATA LAMA (STALE &gt; 6 dtk)</div>
+                <div class="check-item" id="chk-s19-local">☐ Kontrol lokal Bed A tetap menyalakan pompa saat offline</div>
+                <div class="check-item" id="chk-s19-rec">☐ Jaringan pulih &amp; telemetri segar kembali diterima</div>
+              </div>
+              <div class="panel-sticky-footer">
+                <button type="button" id="goto-s20-btn" class="btn-primary full-width" disabled>
+                  Lanjut ke Uji Gangguan Sensor (S20)
+                </button>
+              </div>
+            </div>
+
+            <!-- S20 Sensor Failure (Startup Protection + 10s Timeout) -->
+            <div id="panel-s20-sensor" class="panel-block" hidden>
+              <span class="eyebrow">MISI 5 • S20 SENSOR FAILURE (TIMEOUT 10 DETIK)</span>
+              <h3 id="s20-heading" tabindex="-1">Startup Protection &amp; Sensor Timeout</h3>
+              <p class="panel-copy">
+                Uji bahwa tanpa sampel pertama pompa tetap <strong>OFF</strong> (bukan 0%), lalu putuskan sinyal sensor saat
+                pompa menyala dan amati <strong>SENSOR_TIMEOUT</strong> tepat pada umur sampel <strong>≥ 10 detik</strong>.
+              </p>
+              <div class="control-group">
+                <span class="group-title">1. Prosedur Uji Gangguan Sensor</span>
+                <button type="button" id="btn-s20-test-startup" class="btn-secondary full-width">
+                  1. Uji Startup Protection (sampledAt === null)
+                </button>
+                <button type="button" id="btn-s20-inject-sensor" class="btn-secondary full-width">
+                  2. Putuskan Sinyal Sensor Saat Pompa ON
+                </button>
+                <div class="btn-row-2">
+                  <button type="button" id="btn-s20-adv-5s" class="pill-btn" disabled>+5 Detik</button>
+                  <button type="button" id="btn-s20-adv-1s" class="pill-btn" disabled>+1 Detik</button>
+                </div>
+                <div class="btn-row-2">
+                  <button type="button" id="btn-s20-pause" class="pill-btn">Jeda</button>
+                  <button type="button" id="btn-s20-probe-timeout" class="btn-secondary" disabled>3. Evaluasi Program v1</button>
+                </div>
+              </div>
+              <p id="s20-feedback" class="error-banner" role="alert" hidden></p>
+              <div class="checklist-box" aria-label="Syarat lulus S20">
+                <div class="check-item" id="chk-s20-startup">☐ Startup protection lulus (tanpa sampel → Pompa OFF)</div>
+                <div class="check-item" id="chk-s20-timeout">☐ SENSOR_TIMEOUT ≥ 10 dtk diamati &amp; program v1 dievaluasi</div>
+              </div>
+              <div class="panel-sticky-footer">
+                <button type="button" id="goto-s21-btn" class="btn-primary full-width" disabled>
+                  Lanjut ke Debugging Station (S21)
+                </button>
+              </div>
+            </div>
+
+            <!-- S21 Debugging Station (Diagnosis -> Patch -> Retest F01-F06 + T01-T10 -> Fault Latch Recovery) -->
+            <div id="panel-s21-debugging" class="panel-block" hidden>
+              <span class="eyebrow">MISI 5 • S21 DEBUGGING STATION (10 POIN)</span>
+              <h3 id="s21-heading" tabindex="-1">Diagnosis, Patch Kode &amp; Fault Latch</h3>
+              <div class="cp07-tab-strip" role="tablist" aria-label="Tahap Debugging S21">
+                <button type="button" class="cp07-tab-btn is-active" id="s21-tab-diag" data-s21-tab="diag" role="tab" aria-selected="true">
+                  1. Diagnosis
+                </button>
+                <button type="button" class="cp07-tab-btn" id="s21-tab-tests" data-s21-tab="tests" role="tab" aria-selected="false">
+                  2. Uji F01–F06
+                </button>
+                <button type="button" class="cp07-tab-btn" id="s21-tab-latch" data-s21-tab="latch" role="tab" aria-selected="false">
+                  3. Fault Latch
+                </button>
+              </div>
+
+              <div id="s21-pane-diag" class="cp07-tab-pane">
+                <p class="panel-copy">
+                  Tentukan akar masalah timeout 10 detik, aturan startup, dan kebijakan pemulihan fault latch sebelum menulis patch.
+                </p>
+                <div id="s21-diag-controls" class="cp06-form-list"></div>
+                <button type="button" id="btn-s21-validate-diag" class="btn-secondary full-width">
+                  Verifikasi Diagnosis Akar Masalah
+                </button>
+              </div>
+
+              <div id="s21-pane-tests" class="cp07-tab-pane" hidden>
+                <p id="s21-test-summary" class="panel-copy">
+                  Edit kode di IDE kiri untuk menambahkan umur sampel, <code>timeoutSec</code>, dan <code>faultLatched</code>, lalu tekan <strong>Simpan &amp; Uji</strong>.
+                </p>
+                <div id="s21-fault-test-list" class="test-runner-list" aria-live="polite"></div>
+              </div>
+
+              <div id="s21-pane-latch" class="cp07-tab-pane" hidden>
+                <p class="panel-copy">
+                  Buktikan kebijakan <strong>Fault Latch</strong>: setelah sensor tersambung kembali, pompa wajib tetap <strong>OFF</strong> hingga kamu mengonfirmasi pemulihan secara eksplisit.
+                </p>
+                <div class="s17-telemetry-grid">
+                  <div class="s17-metric">
+                    <span>Sinyal Sensor</span>
+                    <strong id="s21-latch-sensor">TERPUTUS</strong>
+                  </div>
+                  <div class="s17-metric">
+                    <span>Fault Latch</span>
+                    <strong id="s21-latch-state">🔒 TERKUNCI</strong>
+                  </div>
+                  <div class="s17-metric">
+                    <span>Status Pompa</span>
+                    <strong id="s21-latch-pump">OFF (Aman)</strong>
+                  </div>
+                  <div class="s17-metric">
+                    <span>Status Pemulihan</span>
+                    <strong id="s21-latch-confirm">Belum Dikonfirmasi</strong>
+                  </div>
+                </div>
+                <div class="control-group">
+                  <button type="button" id="btn-s21-restore-sensor" class="btn-secondary full-width" disabled>
+                    1. Sambungkan Kembali Sensor Bed A
+                  </button>
+                  <button type="button" id="btn-s21-confirm-latch" class="btn-primary full-width" disabled>
+                    2. Konfirmasi Pemulihan Operator (Buka Latch)
+                  </button>
+                </div>
+              </div>
+
+              <p id="s21-feedback" class="error-banner" role="alert" hidden></p>
+
+              <div class="panel-sticky-footer">
+                <button type="button" id="goto-s22-btn" class="btn-primary full-width" disabled>
+                  Lanjut ke Final Commissioning (S22)
+                </button>
+              </div>
+            </div>
+
+            <!-- S22 Final Commissioning -> World State 4 (Reliable Smart) -->
+            <div id="panel-s22-commissioning" class="panel-block" hidden>
+              <span class="eyebrow">MISI 5 • S22 FINAL COMMISSIONING (WORLD STATE 4)</span>
+              <h3 id="s22-heading" tabindex="-1">Pengesahan Sistem Andal (Reliable Smart)</h3>
+              <p class="panel-copy">
+                Seluruh 12 indikator keandalan di panggung kiri dievaluasi langsung dari kondisi aktual engine, hardware virtual,
+                broker MQTT, sandbox OOP, dan verifikasi fault latch.
+              </p>
+              <div class="s17-telemetry-grid">
+                <div class="s17-metric">
+                  <span>Indikator Lulus</span>
+                  <strong id="s22-check-count">0/12</strong>
+                </div>
+                <div class="s17-metric">
+                  <span>World State</span>
+                  <strong id="s22-world-state">State 3</strong>
+                </div>
+                <div class="s17-metric">
+                  <span>Skor Misi 5</span>
+                  <strong id="s22-m5-score">0/20</strong>
+                </div>
+                <div class="s17-metric">
+                  <span>Total M1–M5</span>
+                  <strong id="s22-total-score">0/95</strong>
+                </div>
+              </div>
+              <p id="s22-feedback" class="error-banner" role="alert" hidden></p>
+              <div id="s22-action-footer" class="panel-sticky-footer">
+                <button type="button" id="btn-complete-m5" class="btn-primary full-width" disabled>
+                  Selesaikan Final Commissioning (World State 4)
+                </button>
+              </div>
+              <div id="s22-complete-box" class="complete-box" hidden aria-live="polite">
+                <h4>✓ Misi 5 Selesai — World State 4 (Reliable Smart)!</h4>
+                <p id="s22-score-summary"></p>
+                <p class="muted-copy">
+                  Sistem irigasi otomatis Bed A kini teruji andal terhadap fluktuasi, putus jaringan, dan timeout sensor.
+                  Tahap berikutnya (Evaluasi Akhir &amp; Laporan) masih terkunci menunggu persetujuan Owner.
+                </p>
+                <button type="button" id="open-journal-from-s22" class="btn-secondary full-width">
+                  Lihat Laporan Debugging &amp; Commissioning di Jurnal
                 </button>
               </div>
             </div>

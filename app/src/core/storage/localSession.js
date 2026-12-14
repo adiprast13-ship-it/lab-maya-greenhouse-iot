@@ -11,7 +11,7 @@
  *   this validation enforces structural integrity, strict typing, clamping, and logical evidence consistency.
  */
 export const STORAGE_KEY = 'ghs_smart_greenhouse_session_v1';
-export const SNAPSHOT_SCHEMA_VERSION = 8;
+export const SNAPSHOT_SCHEMA_VERSION = 9;
 
 export function saveLocalSession(snapshot, storage = globalThis.localStorage) {
   if (!storage || !snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) return false;

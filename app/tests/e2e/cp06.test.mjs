@@ -350,12 +350,13 @@ try { postMessage({ allPassed: true }); } catch(e) {}`
     await page.click('#btn-s17-step-auto');
     await page.waitForFunction(() => document.getElementById('app').dataset.pumpOn === 'false', { timeout: 6000 });
 
-    // Complete M4 Automation Report -> 30/30, Total 75/75, M5 strictly LOCKED
+    // Complete M4 Automation Report -> 30/30, Total 75/75, M5 AVAILABLE (CP07 unlocked), M6 strictly LOCKED
     await page.click('#btn-complete-m4');
     assert.equal(await page.isVisible('#s17-complete-box'), true);
     assert.equal(await page.getAttribute('#app', 'data-auto-score-m4'), '30');
     assert.equal(await page.getAttribute('#app', 'data-m4-status'), 'PASSED');
-    assert.equal(await page.getAttribute('#app', 'data-m5-status'), 'LOCKED');
+    assert.equal(await page.getAttribute('#app', 'data-m5-status'), 'AVAILABLE');
+    assert.equal(await page.getAttribute('#app', 'data-m6-status'), 'LOCKED');
     await page.waitForTimeout(150);
     await page.screenshot({ path: path.join(screenshotsDir, 's17_m4_passed_1366x768.png') });
 
@@ -410,7 +411,8 @@ try { postMessage({ allPassed: true }); } catch(e) {}`
             liveAutoWorldState3: true,
             codeEditChangesRealThresholds: thresholdsText,
             m4Score: '30/30',
-            m5Status: 'LOCKED',
+            m5Status: 'AVAILABLE',
+            m6Status: 'LOCKED',
           },
           errorsCount: errors.length,
           externalRequestsCount: externalRequests.length,

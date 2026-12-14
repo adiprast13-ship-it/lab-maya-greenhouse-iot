@@ -418,6 +418,56 @@ export const VOICE_OVER_CUES = Object.freeze({
       'Programmu kini mengendalikan mikrokontroler virtual Bed A. Aktifkan mode AUTO dan amati bagaimana logika kodemu menyalakan dan mematikan pompa secara nyata.',
     audioStatus: 'PENDING_OWNER_RECORDING',
   },
+  S18: {
+    cueId: 'DUB-S18',
+    sceneId: 'S18',
+    category: AUDIO_CATEGORIES.INSTRUKSI_PRAKTIK,
+    trigger: 'Masuk scene S18 Normal Operation & Fluctuation Test',
+    title: 'Misi 5 — Operasi Normal & Uji Kestabilan Fluktuasi',
+    subtitle:
+      'Catat baseline operasi normal terlebih dahulu, lalu uji nilai kelembapan yang berfluktuasi di sekitar ambang batas untuk membuktikan keunggulan histeresis dibanding kendali satu ambang.',
+    audioStatus: 'PENDING_OWNER_RECORDING',
+  },
+  S19: {
+    cueId: 'DUB-S19',
+    sceneId: 'S19',
+    category: AUDIO_CATEGORIES.INSTRUKSI_PRAKTIK,
+    trigger: 'Masuk scene S19 Network Failure',
+    title: 'Misi 5 — Simulasi Gangguan Jaringan MQTT',
+    subtitle:
+      'Putuskan jaringan komunikasi MQTT. Amati apakah kontrol lokal tetap bekerja sementara dashboard menandai data lama setelah enam detik, lalu pulihkan kembali koneksi.',
+    audioStatus: 'PENDING_OWNER_RECORDING',
+  },
+  S20: {
+    cueId: 'DUB-S20',
+    sceneId: 'S20',
+    category: AUDIO_CATEGORIES.INSTRUKSI_PRAKTIK,
+    trigger: 'Masuk scene S20 Sensor Failure',
+    title: 'Misi 5 — Simulasi Gangguan & Timeout Sensor 10 Detik',
+    subtitle:
+      'Uji perlindungan startup dan hentikan sampel sensor ketika pompa sedang menyala. Tanpa data valid selama sepuluh detik, sistem tidak boleh terus menyiram tanpa batas.',
+    audioStatus: 'PENDING_OWNER_RECORDING',
+  },
+  S21: {
+    cueId: 'DUB-S21',
+    sceneId: 'S21',
+    category: AUDIO_CATEGORIES.INSTRUKSI_PRAKTIK,
+    trigger: 'Masuk scene S21 Debugging Station',
+    title: 'Misi 5 — Debugging Station & Kebijakan Fault Latch',
+    subtitle:
+      'Baca log kesalahan, diagnosis penyebabnya, perbaiki kode pengendali agar menerapkan timeout 10 detik dan fault latch, lalu uji ulang dan konfirmasi pemulihan sistem.',
+    audioStatus: 'PENDING_OWNER_RECORDING',
+  },
+  S22: {
+    cueId: 'DUB-S22',
+    sceneId: 'S22',
+    category: AUDIO_CATEGORIES.EVALUASI,
+    trigger: 'Masuk scene S22 Final Commissioning',
+    title: 'Misi 5 — Final Commissioning (World State 4 Reliable)',
+    subtitle:
+      'Periksa seluruh dua belas syarat keandalan dari perangkat keras hingga pemulihan fault latch. Selesaikan commissioning untuk mencapai status Reliable Smart Greenhouse.',
+    audioStatus: 'PENDING_OWNER_RECORDING',
+  },
 });
 
 export const FEEDBACK_AUDIO_CUES = Object.freeze({

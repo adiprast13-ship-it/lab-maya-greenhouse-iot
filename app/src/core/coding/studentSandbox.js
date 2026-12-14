@@ -286,6 +286,8 @@ try {
     scenarios: [],
     multiInstance: [],
     tickResult: null,
+    fluctuationStates: null,
+    faultScenarios: [],
   };
 
   if (__hasSoilSensor && __hasWaterPump && __hasController) {
@@ -297,12 +299,19 @@ try {
 
     // Sensor check
     const __sensorHasMethods = typeof __s.readMoisture === 'function' && typeof __s.isValid === 'function';
-    const __setSample = (sensorObj, moisture, valid) => {
+    const __setSample = (sensorObj, moisture, valid, sampleTimeSec = null) => {
       if (typeof sensorObj.updateSample === 'function') {
-        sensorObj.updateSample(moisture, valid);
+        if (sampleTimeSec !== null && sampleTimeSec !== undefined) {
+          sensorObj.updateSample(moisture, valid, sampleTimeSec);
+        } else {
+          sensorObj.updateSample(moisture, valid);
+        }
       } else {
         sensorObj.valid = Boolean(valid) && typeof moisture === 'number' && Number.isFinite(moisture);
         sensorObj.lastMoisture = sensorObj.valid ? moisture : null;
+        if (sampleTimeSec !== null && sampleTimeSec !== undefined && sensorObj.valid) {
+          sensorObj.lastValidSampleSec = sampleTimeSec;
+        }
       }
     };
     __setSample(__s, 42, true);
@@ -345,7 +354,45 @@ try {
       defaultHigh: typeof __defaultC.highThreshold === 'number' ? __defaultC.highThreshold : null,
     };
 
-    if (__payload.mode === 'tick' && __payload.tick) {
+    if (__payload.mode === 'fluctuation' && Array.isArray(__payload.values)) {
+      const __fs = new __exports.SoilSensor('sensor-fluc', 'Bed A');
+      const __fp = new __exports.WaterPump('pump-fluc');
+      const __fc = new __exports.IrrigationController(__fs, __fp, 35, 45);
+      const __outStates = [];
+      let __simT = 0;
+      for (const __val of __payload.values) {
+        __setSample(__fs, __val, true, __simT);
+        if (typeof __fc.evaluate === 'function') __fc.evaluate(__simT);
+        __outStates.push(typeof __fp.getState === 'function' ? Boolean(__fp.getState()) : false);
+        __simT += 2;
+      }
+      __trace.fluctuationStates = __outStates;
+    } else if (__payload.mode === 'fault_suite' && Array.isArray(__payload.faultScenarios)) {
+      for (const __fsc of __payload.faultScenarios) {
+        const __fs = new __exports.SoilSensor('sensor-' + __fsc.id, 'Bed A');
+        const __fp = new __exports.WaterPump('pump-' + __fsc.id);
+        const __fc = new __exports.IrrigationController(__fs, __fp, __fsc.low, __fsc.high, __fsc.timeoutSec);
+        const __outs = [];
+        for (const __st of __fsc.steps || []) {
+          if (__st.action === 'sample') {
+            __setSample(__fs, __st.moisture, __st.valid, __st.sampleTimeSec);
+          } else if (__st.action === 'confirm') {
+            if (typeof __fc.confirmRecovery === 'function') {
+              __fc.confirmRecovery(__st.nowSec);
+            }
+          } else if (__st.action === 'eval') {
+            const __ret = typeof __fc.evaluate === 'function' ? __fc.evaluate(__st.nowSec) : false;
+            const __pumpOn = typeof __fp.getState === 'function' ? Boolean(__fp.getState()) : Boolean(__ret);
+            const __latched =
+              typeof __fc.isFaultLatched === 'function'
+                ? Boolean(__fc.isFaultLatched())
+                : Boolean(__fc.faultLatched === true);
+            __outs.push({ pumpOn: __pumpOn, latched: __latched });
+          }
+        }
+        __trace.faultScenarios.push({ id: String(__fsc.id), outputs: __outs });
+      }
+    } else if (__payload.mode === 'tick' && __payload.tick) {
       const __t = __payload.tick;
       const __ts = new __exports.SoilSensor('sensor-bed-a', 'Bed A');
       const __tp = new __exports.WaterPump('pump-bed-a');

@@ -8,7 +8,7 @@ import { launchPortableChromium, resolveEvidenceDir } from './harness.mjs';
 const premiumHtmlPath = path.resolve(process.cwd(), '../Smart_Greenhouse_IoT_Premium_Offline.html');
 const distIndexPath = fs.existsSync(premiumHtmlPath) ? premiumHtmlPath : path.resolve(process.cwd(), 'dist/index.html');
 const fileUrl = pathToFileURL(distIndexPath).href;
-const { screenshotsDir } = resolveEvidenceDir('../evidence/checkpoints/CP05-R1');
+const { screenshotsDir } = resolveEvidenceDir('../evidence/checkpoints/CP07');
 
 const CANONICAL_WIRES = [
   ['psu:5V', 'esp32:VIN'],
@@ -295,17 +295,123 @@ class IrrigationController {
       controllerMode: document.getElementById('app').dataset.controllerMode,
       m4Status: document.getElementById('app').dataset.m4Status,
       m5Status: document.getElementById('app').dataset.m5Status,
+      m6Status: document.getElementById('app').dataset.m6Status,
       scoreM4: document.getElementById('app').dataset.autoScoreM4,
     }));
     assert.equal(cp06FileState.scene, 'S17');
     assert.equal(cp06FileState.worldState, '3');
     assert.equal(cp06FileState.controllerMode, 'STUDENT_OOP_AUTO');
     assert.equal(cp06FileState.m4Status, 'PASSED');
-    assert.equal(cp06FileState.m5Status, 'LOCKED');
+    assert.equal(cp06FileState.m5Status, 'AVAILABLE');
+    assert.equal(cp06FileState.m6Status, 'LOCKED');
     assert.equal(cp06FileState.scoreM4, '30');
 
-    fs.mkdirSync(path.join(screenshotsDir, 'after'), { recursive: true });
-    await page.screenshot({ path: path.join(screenshotsDir, 'after', 's17_direct_file_protocol_1366x768.png') });
+    // Misi 5 (CP07: S18 -> S22) directly over file:// proving Fault Engine, Patch Sandbox F01-F06, Fault Latch & World State 4!
+    await page.click('#goto-s18-btn');
+    await page.click('#btn-s18-record-baseline');
+    await page.click('#btn-s18-run-fluctuation');
+    await page.waitForFunction(() => !document.getElementById('btn-s18-run-fluctuation').disabled, { timeout: 8000 });
+    await page.locator('#s18-analysis-options input[value="fluc_hysteresis_reduces_chatter"]').check();
+    await page.locator('#s18-analysis-options input[value="fluc_single_threshold_chatters"]').check();
+    await page.click('#btn-s18-submit-analysis');
+    await page.click('#goto-s19-btn');
+
+    await page.click('#btn-s19-prep-dry');
+    await page.click('#btn-s19-inject-net');
+    await page.click('#btn-s19-adv-4s');
+    await page.click('#btn-s19-adv-4s');
+    assert.equal(await page.getAttribute('#app', 'data-dashboard-stale'), 'true');
+    await page.click('#btn-s19-run-local-auto');
+    await page.waitForFunction(() => document.getElementById('app').dataset.pumpOn === 'true', { timeout: 6000 });
+    await page.click('#btn-s19-recover-net');
+    await page.click('#btn-s19-adv-4s');
+    assert.equal(await page.getAttribute('#app', 'data-dashboard-stale'), 'false');
+    await page.click('#goto-s20-btn');
+
+    await page.click('#btn-s20-test-startup');
+    await page.waitForFunction(() => !document.getElementById('btn-s20-test-startup').disabled, { timeout: 8000 });
+    await page.click('#btn-s20-inject-sensor');
+    await page.click('#btn-s20-adv-5s');
+    await page.click('#btn-s20-adv-5s');
+    assert.equal(await page.getAttribute('#app', 'data-sensor-timeout-triggered'), 'true');
+    assert.equal(await page.getAttribute('#app', 'data-fault-latched'), 'true');
+    await page.click('#btn-s20-probe-timeout');
+    await page.waitForFunction(() => !document.getElementById('goto-s21-btn').disabled, { timeout: 8000 });
+    await page.click('#goto-s21-btn');
+
+    await page.selectOption('#s21-diag-diag_timeout_cause', 'missing_sample_age_timeout');
+    await page.selectOption('#s21-diag-diag_startup_policy', 'keep_pump_off_no_zero');
+    await page.selectOption('#s21-diag-diag_latch_policy', 'hold_off_until_confirmed');
+    await page.click('#btn-s21-validate-diag');
+
+    const patchedCode = `class SoilSensor {
+  constructor(id, zone) { this.id = id; this.zone = zone; this.lastMoisture = null; this.valid = false; this.lastValidSampleSec = null; }
+  updateSample(moisture, valid, sampleTimeSec = null) {
+    const ok = Boolean(valid) && typeof moisture === 'number' && Number.isFinite(moisture) && moisture >= 0 && moisture <= 100;
+    this.valid = ok;
+    this.lastMoisture = ok ? moisture : null;
+    if (ok && typeof sampleTimeSec === 'number' && Number.isFinite(sampleTimeSec) && sampleTimeSec >= 0) this.lastValidSampleSec = sampleTimeSec;
+  }
+  readMoisture() { return this.valid ? this.lastMoisture : null; }
+  isValid() { return this.valid === true; }
+  getSampleAge(nowSec) { return this.lastValidSampleSec === null || typeof nowSec !== 'number' ? null : nowSec - this.lastValidSampleSec; }
+}
+class WaterPump {
+  constructor(id) { this.id = id; this.isOn = false; this.cycles = 0; }
+  turnOn() { if (!this.isOn) { this.isOn = true; this.cycles += 1; } }
+  turnOff() { if (this.isOn) { this.isOn = false; } }
+  getState() { return this.isOn; }
+}
+class IrrigationController {
+  constructor(sensor, pump, lowThreshold = 35, highThreshold = 45, timeoutSec = 10) {
+    this.sensor = sensor; this.pump = pump; this.lowThreshold = lowThreshold; this.highThreshold = highThreshold; this.timeoutSec = timeoutSec; this.faultLatched = false;
+  }
+  isFaultLatched() { return this.faultLatched === true; }
+  confirmRecovery(nowSec = null) {
+    if (!this.sensor.isValid()) return false;
+    if (nowSec !== null && nowSec !== undefined) { const age = this.sensor.getSampleAge(nowSec); if (age === null || age < 0 || age >= this.timeoutSec) return false; }
+    this.faultLatched = false; return true;
+  }
+  evaluate(nowSec = null) {
+    if (this.faultLatched) { this.pump.turnOff(); return false; }
+    const valid = this.sensor.isValid(); const moisture = this.sensor.readMoisture();
+    if (!valid || moisture === null || !Number.isFinite(moisture) || moisture < 0 || moisture > 100) { this.pump.turnOff(); return false; }
+    if (nowSec !== null && nowSec !== undefined) {
+      const age = this.sensor.getSampleAge(nowSec);
+      if (age === null || age < 0) { this.pump.turnOff(); return false; }
+      if (age >= this.timeoutSec) { this.faultLatched = true; this.pump.turnOff(); return false; }
+    }
+    if (moisture < this.lowThreshold) this.pump.turnOn();
+    else if (moisture > this.highThreshold) this.pump.turnOff();
+    return this.pump.getState();
+  }
+}`;
+    await page.fill('#s21-code-editor', patchedCode);
+    await page.click('#s21-run-btn');
+    await page.waitForFunction(() => !document.getElementById('btn-s21-restore-sensor').disabled, { timeout: 10000 });
+    await page.click('#btn-s21-restore-sensor');
+    assert.equal(await page.getAttribute('#app', 'data-fault-latched'), 'true');
+    assert.equal(await page.getAttribute('#app', 'data-pump-on'), 'false');
+    await page.click('#btn-s21-confirm-latch');
+    assert.equal(await page.getAttribute('#app', 'data-fault-latched'), 'false');
+    await page.click('#goto-s22-btn');
+    await page.click('#btn-complete-m5');
+
+    const cp07FileState = await page.evaluate(() => ({
+      scene: document.getElementById('app').dataset.scene,
+      worldState: document.getElementById('app').dataset.worldState,
+      m5Status: document.getElementById('app').dataset.m5Status,
+      m6Status: document.getElementById('app').dataset.m6Status,
+      scoreM5: document.getElementById('app').dataset.autoScoreM5,
+    }));
+    assert.equal(cp07FileState.scene, 'S22');
+    assert.equal(cp07FileState.worldState, '4');
+    assert.equal(cp07FileState.m5Status, 'PASSED');
+    assert.equal(cp07FileState.m6Status, 'LOCKED');
+    assert.equal(cp07FileState.scoreM5, '20');
+
+    fs.mkdirSync(screenshotsDir, { recursive: true });
+    await page.screenshot({ path: path.join(screenshotsDir, 's22_direct_file_protocol_1366x768.png') });
 
     assert.equal(errors.length, 0, `Errors over file://: ${errors.join(' | ')}`);
     assert.equal(externalRequests.length, 0, `External requests over file://: ${externalRequests.join(', ')}`);
@@ -355,6 +461,7 @@ class IrrigationController {
           webgl3dActiveOverFile: stageCheck.hasCanvas,
           finalState,
           cp06FileState,
+          cp07FileState,
           errorsCount: errors.length,
           externalRequestsCount: externalRequests.length,
         },
