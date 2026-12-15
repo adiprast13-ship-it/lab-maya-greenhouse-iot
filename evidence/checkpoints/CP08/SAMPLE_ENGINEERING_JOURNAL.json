@@ -8,7 +8,7 @@
   "muted": true,
   "entryCount": 1,
   "entryElapsedMs": 2400,
-  "actualEntryMs": 2741,
+  "actualEntryMs": 2650,
   "learning": {
     "materiPage": 18,
     "materiVisited": [
@@ -35,11 +35,11 @@
     "subtitleVisible": true
   },
   "clock": {
-    "nowSec": 20202,
+    "nowSec": 20187,
     "paused": false,
     "day": 1,
     "hour": 12,
-    "label": "Hari 1 • 12:36:42 (Siang)",
+    "label": "Hari 1 • 12:36:27 (Siang)",
     "phase": "Siang",
     "sunlightFactor": 1.15
   },
@@ -75,7 +75,7 @@
       "hoseConnected": true,
       "isFlowing": false,
       "flowReason": "PUMP_OFF",
-      "totalWaterLiters": 180.56499999998564,
+      "totalWaterLiters": 179.51499999998575,
       "pumpCycles": 3
     }
   },
@@ -218,7 +218,7 @@
         "envelopeId": 418,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19796,
+        "publishTimeSec": 19781,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -228,8 +228,8 @@
           "moisture_index": 61,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19795,
-          "publish_time_s": 19796,
+          "sample_time_s": 19780,
+          "publish_time_s": 19781,
           "sequence": 418
         }
       },
@@ -237,7 +237,7 @@
         "envelopeId": 419,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19798,
+        "publishTimeSec": 19783,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -247,8 +247,8 @@
           "moisture_index": 61,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19797,
-          "publish_time_s": 19798,
+          "sample_time_s": 19782,
+          "publish_time_s": 19783,
           "sequence": 419
         }
       },
@@ -256,7 +256,7 @@
         "envelopeId": 420,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19800,
+        "publishTimeSec": 19785,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -266,8 +266,8 @@
           "moisture_index": 61,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19799,
-          "publish_time_s": 19800,
+          "sample_time_s": 19784,
+          "publish_time_s": 19785,
           "sequence": 420
         }
       },
@@ -275,7 +275,7 @@
         "envelopeId": 421,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19802,
+        "publishTimeSec": 19787,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -285,8 +285,8 @@
           "moisture_index": 61,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19801,
-          "publish_time_s": 19802,
+          "sample_time_s": 19786,
+          "publish_time_s": 19787,
           "sequence": 421
         }
       },
@@ -294,7 +294,7 @@
         "envelopeId": 422,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19804,
+        "publishTimeSec": 19789,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -304,8 +304,8 @@
           "moisture_index": 61,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19803,
-          "publish_time_s": 19804,
+          "sample_time_s": 19788,
+          "publish_time_s": 19789,
           "sequence": 422
         }
       },
@@ -313,7 +313,7 @@
         "envelopeId": 423,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19806,
+        "publishTimeSec": 19791,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -323,8 +323,8 @@
           "moisture_index": 61,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19805,
-          "publish_time_s": 19806,
+          "sample_time_s": 19790,
+          "publish_time_s": 19791,
           "sequence": 423
         }
       },
@@ -332,7 +332,7 @@
         "envelopeId": 424,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19808,
+        "publishTimeSec": 19793,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -342,8 +342,8 @@
           "moisture_index": 61,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19807,
-          "publish_time_s": 19808,
+          "sample_time_s": 19792,
+          "publish_time_s": 19793,
           "sequence": 424
         }
       },
@@ -351,7 +351,7 @@
         "envelopeId": 425,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19810,
+        "publishTimeSec": 19795,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -361,8 +361,8 @@
           "moisture_index": 61,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19809,
-          "publish_time_s": 19810,
+          "sample_time_s": 19794,
+          "publish_time_s": 19795,
           "sequence": 425
         }
       },
@@ -370,7 +370,7 @@
         "envelopeId": 426,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19812,
+        "publishTimeSec": 19797,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -380,8 +380,8 @@
           "moisture_index": 61,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19811,
-          "publish_time_s": 19812,
+          "sample_time_s": 19796,
+          "publish_time_s": 19797,
           "sequence": 426
         }
       },
@@ -389,7 +389,7 @@
         "envelopeId": 427,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19814,
+        "publishTimeSec": 19799,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -399,8 +399,8 @@
           "moisture_index": 61,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19813,
-          "publish_time_s": 19814,
+          "sample_time_s": 19798,
+          "publish_time_s": 19799,
           "sequence": 427
         }
       },
@@ -408,7 +408,7 @@
         "envelopeId": 428,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19816,
+        "publishTimeSec": 19801,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -418,8 +418,8 @@
           "moisture_index": 61,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19815,
-          "publish_time_s": 19816,
+          "sample_time_s": 19800,
+          "publish_time_s": 19801,
           "sequence": 428
         }
       },
@@ -427,7 +427,7 @@
         "envelopeId": 429,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19818,
+        "publishTimeSec": 19803,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -437,8 +437,8 @@
           "moisture_index": 61,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19817,
-          "publish_time_s": 19818,
+          "sample_time_s": 19802,
+          "publish_time_s": 19803,
           "sequence": 429
         }
       },
@@ -446,7 +446,7 @@
         "envelopeId": 430,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19820,
+        "publishTimeSec": 19805,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -456,8 +456,8 @@
           "moisture_index": 61,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19819,
-          "publish_time_s": 19820,
+          "sample_time_s": 19804,
+          "publish_time_s": 19805,
           "sequence": 430
         }
       },
@@ -465,7 +465,7 @@
         "envelopeId": 431,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19822,
+        "publishTimeSec": 19807,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -475,8 +475,8 @@
           "moisture_index": 61,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19821,
-          "publish_time_s": 19822,
+          "sample_time_s": 19806,
+          "publish_time_s": 19807,
           "sequence": 431
         }
       },
@@ -484,7 +484,7 @@
         "envelopeId": 432,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19824,
+        "publishTimeSec": 19809,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -494,8 +494,8 @@
           "moisture_index": 61,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19823,
-          "publish_time_s": 19824,
+          "sample_time_s": 19808,
+          "publish_time_s": 19809,
           "sequence": 432
         }
       },
@@ -503,7 +503,7 @@
         "envelopeId": 433,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19826,
+        "publishTimeSec": 19811,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -513,8 +513,8 @@
           "moisture_index": 61,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19825,
-          "publish_time_s": 19826,
+          "sample_time_s": 19810,
+          "publish_time_s": 19811,
           "sequence": 433
         }
       },
@@ -522,7 +522,7 @@
         "envelopeId": 434,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19828,
+        "publishTimeSec": 19813,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -532,8 +532,8 @@
           "moisture_index": 61,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19827,
-          "publish_time_s": 19828,
+          "sample_time_s": 19812,
+          "publish_time_s": 19813,
           "sequence": 434
         }
       },
@@ -541,7 +541,7 @@
         "envelopeId": 435,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19830,
+        "publishTimeSec": 19815,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -551,8 +551,8 @@
           "moisture_index": 61,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19829,
-          "publish_time_s": 19830,
+          "sample_time_s": 19814,
+          "publish_time_s": 19815,
           "sequence": 435
         }
       },
@@ -560,7 +560,7 @@
         "envelopeId": 436,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19832,
+        "publishTimeSec": 19817,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -570,8 +570,8 @@
           "moisture_index": 61,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19831,
-          "publish_time_s": 19832,
+          "sample_time_s": 19816,
+          "publish_time_s": 19817,
           "sequence": 436
         }
       },
@@ -579,7 +579,7 @@
         "envelopeId": 437,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19834,
+        "publishTimeSec": 19819,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -589,8 +589,8 @@
           "moisture_index": 61,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19833,
-          "publish_time_s": 19834,
+          "sample_time_s": 19818,
+          "publish_time_s": 19819,
           "sequence": 437
         }
       },
@@ -598,7 +598,7 @@
         "envelopeId": 438,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19836,
+        "publishTimeSec": 19821,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -608,8 +608,8 @@
           "moisture_index": 61,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19835,
-          "publish_time_s": 19836,
+          "sample_time_s": 19820,
+          "publish_time_s": 19821,
           "sequence": 438
         }
       },
@@ -617,7 +617,7 @@
         "envelopeId": 439,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19838,
+        "publishTimeSec": 19823,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -627,8 +627,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19837,
-          "publish_time_s": 19838,
+          "sample_time_s": 19822,
+          "publish_time_s": 19823,
           "sequence": 439
         }
       },
@@ -636,7 +636,7 @@
         "envelopeId": 440,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19840,
+        "publishTimeSec": 19825,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -646,8 +646,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19839,
-          "publish_time_s": 19840,
+          "sample_time_s": 19824,
+          "publish_time_s": 19825,
           "sequence": 440
         }
       },
@@ -655,7 +655,7 @@
         "envelopeId": 441,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19842,
+        "publishTimeSec": 19827,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -665,8 +665,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19841,
-          "publish_time_s": 19842,
+          "sample_time_s": 19826,
+          "publish_time_s": 19827,
           "sequence": 441
         }
       },
@@ -674,7 +674,7 @@
         "envelopeId": 442,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19844,
+        "publishTimeSec": 19829,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -684,8 +684,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19843,
-          "publish_time_s": 19844,
+          "sample_time_s": 19828,
+          "publish_time_s": 19829,
           "sequence": 442
         }
       },
@@ -693,7 +693,7 @@
         "envelopeId": 443,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19846,
+        "publishTimeSec": 19831,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -703,8 +703,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19845,
-          "publish_time_s": 19846,
+          "sample_time_s": 19830,
+          "publish_time_s": 19831,
           "sequence": 443
         }
       },
@@ -712,7 +712,7 @@
         "envelopeId": 444,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19848,
+        "publishTimeSec": 19833,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -722,8 +722,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19847,
-          "publish_time_s": 19848,
+          "sample_time_s": 19832,
+          "publish_time_s": 19833,
           "sequence": 444
         }
       },
@@ -731,7 +731,7 @@
         "envelopeId": 445,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19850,
+        "publishTimeSec": 19835,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -741,8 +741,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19849,
-          "publish_time_s": 19850,
+          "sample_time_s": 19834,
+          "publish_time_s": 19835,
           "sequence": 445
         }
       },
@@ -750,7 +750,7 @@
         "envelopeId": 446,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19852,
+        "publishTimeSec": 19837,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -760,8 +760,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19851,
-          "publish_time_s": 19852,
+          "sample_time_s": 19836,
+          "publish_time_s": 19837,
           "sequence": 446
         }
       },
@@ -769,7 +769,7 @@
         "envelopeId": 447,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19854,
+        "publishTimeSec": 19839,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -779,8 +779,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19853,
-          "publish_time_s": 19854,
+          "sample_time_s": 19838,
+          "publish_time_s": 19839,
           "sequence": 447
         }
       },
@@ -788,7 +788,7 @@
         "envelopeId": 448,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19856,
+        "publishTimeSec": 19841,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -798,8 +798,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19855,
-          "publish_time_s": 19856,
+          "sample_time_s": 19840,
+          "publish_time_s": 19841,
           "sequence": 448
         }
       },
@@ -807,7 +807,7 @@
         "envelopeId": 449,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19858,
+        "publishTimeSec": 19843,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -817,8 +817,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19857,
-          "publish_time_s": 19858,
+          "sample_time_s": 19842,
+          "publish_time_s": 19843,
           "sequence": 449
         }
       },
@@ -826,7 +826,7 @@
         "envelopeId": 450,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19860,
+        "publishTimeSec": 19845,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -836,8 +836,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19859,
-          "publish_time_s": 19860,
+          "sample_time_s": 19844,
+          "publish_time_s": 19845,
           "sequence": 450
         }
       },
@@ -845,7 +845,7 @@
         "envelopeId": 451,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19862,
+        "publishTimeSec": 19847,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -855,8 +855,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19861,
-          "publish_time_s": 19862,
+          "sample_time_s": 19846,
+          "publish_time_s": 19847,
           "sequence": 451
         }
       },
@@ -864,7 +864,7 @@
         "envelopeId": 452,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19864,
+        "publishTimeSec": 19849,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -874,8 +874,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19863,
-          "publish_time_s": 19864,
+          "sample_time_s": 19848,
+          "publish_time_s": 19849,
           "sequence": 452
         }
       },
@@ -883,7 +883,7 @@
         "envelopeId": 453,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19866,
+        "publishTimeSec": 19851,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -893,8 +893,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19865,
-          "publish_time_s": 19866,
+          "sample_time_s": 19850,
+          "publish_time_s": 19851,
           "sequence": 453
         }
       },
@@ -902,7 +902,7 @@
         "envelopeId": 454,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19868,
+        "publishTimeSec": 19853,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -912,8 +912,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19867,
-          "publish_time_s": 19868,
+          "sample_time_s": 19852,
+          "publish_time_s": 19853,
           "sequence": 454
         }
       },
@@ -921,7 +921,7 @@
         "envelopeId": 455,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19870,
+        "publishTimeSec": 19855,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -931,8 +931,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19869,
-          "publish_time_s": 19870,
+          "sample_time_s": 19854,
+          "publish_time_s": 19855,
           "sequence": 455
         }
       },
@@ -940,7 +940,7 @@
         "envelopeId": 456,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19872,
+        "publishTimeSec": 19857,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -950,8 +950,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19871,
-          "publish_time_s": 19872,
+          "sample_time_s": 19856,
+          "publish_time_s": 19857,
           "sequence": 456
         }
       },
@@ -959,7 +959,7 @@
         "envelopeId": 457,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19874,
+        "publishTimeSec": 19859,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -969,8 +969,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19873,
-          "publish_time_s": 19874,
+          "sample_time_s": 19858,
+          "publish_time_s": 19859,
           "sequence": 457
         }
       },
@@ -978,7 +978,7 @@
         "envelopeId": 458,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19876,
+        "publishTimeSec": 19861,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -988,8 +988,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19875,
-          "publish_time_s": 19876,
+          "sample_time_s": 19860,
+          "publish_time_s": 19861,
           "sequence": 458
         }
       },
@@ -997,7 +997,7 @@
         "envelopeId": 459,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19878,
+        "publishTimeSec": 19863,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1007,8 +1007,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19877,
-          "publish_time_s": 19878,
+          "sample_time_s": 19862,
+          "publish_time_s": 19863,
           "sequence": 459
         }
       },
@@ -1016,7 +1016,7 @@
         "envelopeId": 460,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19880,
+        "publishTimeSec": 19865,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1026,8 +1026,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19879,
-          "publish_time_s": 19880,
+          "sample_time_s": 19864,
+          "publish_time_s": 19865,
           "sequence": 460
         }
       },
@@ -1035,7 +1035,7 @@
         "envelopeId": 461,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19882,
+        "publishTimeSec": 19867,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1045,8 +1045,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19881,
-          "publish_time_s": 19882,
+          "sample_time_s": 19866,
+          "publish_time_s": 19867,
           "sequence": 461
         }
       },
@@ -1054,7 +1054,7 @@
         "envelopeId": 462,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19884,
+        "publishTimeSec": 19869,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1064,8 +1064,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19883,
-          "publish_time_s": 19884,
+          "sample_time_s": 19868,
+          "publish_time_s": 19869,
           "sequence": 462
         }
       },
@@ -1073,7 +1073,7 @@
         "envelopeId": 463,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19886,
+        "publishTimeSec": 19871,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1083,8 +1083,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19885,
-          "publish_time_s": 19886,
+          "sample_time_s": 19870,
+          "publish_time_s": 19871,
           "sequence": 463
         }
       },
@@ -1092,7 +1092,7 @@
         "envelopeId": 464,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19888,
+        "publishTimeSec": 19873,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1102,8 +1102,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19887,
-          "publish_time_s": 19888,
+          "sample_time_s": 19872,
+          "publish_time_s": 19873,
           "sequence": 464
         }
       },
@@ -1111,7 +1111,7 @@
         "envelopeId": 465,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19890,
+        "publishTimeSec": 19875,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1121,8 +1121,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19889,
-          "publish_time_s": 19890,
+          "sample_time_s": 19874,
+          "publish_time_s": 19875,
           "sequence": 465
         }
       },
@@ -1130,7 +1130,7 @@
         "envelopeId": 466,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19892,
+        "publishTimeSec": 19877,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1140,8 +1140,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19891,
-          "publish_time_s": 19892,
+          "sample_time_s": 19876,
+          "publish_time_s": 19877,
           "sequence": 466
         }
       },
@@ -1149,7 +1149,7 @@
         "envelopeId": 467,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19894,
+        "publishTimeSec": 19879,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1159,8 +1159,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19893,
-          "publish_time_s": 19894,
+          "sample_time_s": 19878,
+          "publish_time_s": 19879,
           "sequence": 467
         }
       },
@@ -1168,7 +1168,7 @@
         "envelopeId": 468,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19896,
+        "publishTimeSec": 19881,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1178,8 +1178,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19895,
-          "publish_time_s": 19896,
+          "sample_time_s": 19880,
+          "publish_time_s": 19881,
           "sequence": 468
         }
       },
@@ -1187,7 +1187,7 @@
         "envelopeId": 469,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19898,
+        "publishTimeSec": 19883,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1197,8 +1197,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19897,
-          "publish_time_s": 19898,
+          "sample_time_s": 19882,
+          "publish_time_s": 19883,
           "sequence": 469
         }
       },
@@ -1206,7 +1206,7 @@
         "envelopeId": 470,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19900,
+        "publishTimeSec": 19885,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1216,8 +1216,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19899,
-          "publish_time_s": 19900,
+          "sample_time_s": 19884,
+          "publish_time_s": 19885,
           "sequence": 470
         }
       },
@@ -1225,7 +1225,7 @@
         "envelopeId": 471,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19902,
+        "publishTimeSec": 19887,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1235,8 +1235,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19901,
-          "publish_time_s": 19902,
+          "sample_time_s": 19886,
+          "publish_time_s": 19887,
           "sequence": 471
         }
       },
@@ -1244,7 +1244,7 @@
         "envelopeId": 472,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19904,
+        "publishTimeSec": 19889,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1254,8 +1254,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19903,
-          "publish_time_s": 19904,
+          "sample_time_s": 19888,
+          "publish_time_s": 19889,
           "sequence": 472
         }
       },
@@ -1263,7 +1263,7 @@
         "envelopeId": 473,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19906,
+        "publishTimeSec": 19891,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1273,8 +1273,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19905,
-          "publish_time_s": 19906,
+          "sample_time_s": 19890,
+          "publish_time_s": 19891,
           "sequence": 473
         }
       },
@@ -1282,7 +1282,7 @@
         "envelopeId": 474,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19908,
+        "publishTimeSec": 19893,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1292,8 +1292,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19907,
-          "publish_time_s": 19908,
+          "sample_time_s": 19892,
+          "publish_time_s": 19893,
           "sequence": 474
         }
       },
@@ -1301,7 +1301,7 @@
         "envelopeId": 475,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19910,
+        "publishTimeSec": 19895,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1311,8 +1311,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19909,
-          "publish_time_s": 19910,
+          "sample_time_s": 19894,
+          "publish_time_s": 19895,
           "sequence": 475
         }
       },
@@ -1320,7 +1320,7 @@
         "envelopeId": 476,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19912,
+        "publishTimeSec": 19897,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1330,8 +1330,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19911,
-          "publish_time_s": 19912,
+          "sample_time_s": 19896,
+          "publish_time_s": 19897,
           "sequence": 476
         }
       },
@@ -1339,7 +1339,7 @@
         "envelopeId": 477,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19914,
+        "publishTimeSec": 19899,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1349,8 +1349,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19913,
-          "publish_time_s": 19914,
+          "sample_time_s": 19898,
+          "publish_time_s": 19899,
           "sequence": 477
         }
       },
@@ -1358,7 +1358,7 @@
         "envelopeId": 478,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19916,
+        "publishTimeSec": 19901,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1368,8 +1368,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19915,
-          "publish_time_s": 19916,
+          "sample_time_s": 19900,
+          "publish_time_s": 19901,
           "sequence": 478
         }
       },
@@ -1377,7 +1377,7 @@
         "envelopeId": 479,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19918,
+        "publishTimeSec": 19903,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1387,8 +1387,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19917,
-          "publish_time_s": 19918,
+          "sample_time_s": 19902,
+          "publish_time_s": 19903,
           "sequence": 479
         }
       },
@@ -1396,7 +1396,7 @@
         "envelopeId": 480,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19920,
+        "publishTimeSec": 19905,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1406,8 +1406,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19919,
-          "publish_time_s": 19920,
+          "sample_time_s": 19904,
+          "publish_time_s": 19905,
           "sequence": 480
         }
       },
@@ -1415,7 +1415,7 @@
         "envelopeId": 481,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19922,
+        "publishTimeSec": 19907,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1425,8 +1425,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19921,
-          "publish_time_s": 19922,
+          "sample_time_s": 19906,
+          "publish_time_s": 19907,
           "sequence": 481
         }
       },
@@ -1434,7 +1434,7 @@
         "envelopeId": 482,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19924,
+        "publishTimeSec": 19909,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1444,8 +1444,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19923,
-          "publish_time_s": 19924,
+          "sample_time_s": 19908,
+          "publish_time_s": 19909,
           "sequence": 482
         }
       },
@@ -1453,7 +1453,7 @@
         "envelopeId": 483,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19926,
+        "publishTimeSec": 19911,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1463,8 +1463,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19925,
-          "publish_time_s": 19926,
+          "sample_time_s": 19910,
+          "publish_time_s": 19911,
           "sequence": 483
         }
       },
@@ -1472,7 +1472,7 @@
         "envelopeId": 484,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19928,
+        "publishTimeSec": 19913,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1482,8 +1482,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19927,
-          "publish_time_s": 19928,
+          "sample_time_s": 19912,
+          "publish_time_s": 19913,
           "sequence": 484
         }
       },
@@ -1491,7 +1491,7 @@
         "envelopeId": 485,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19930,
+        "publishTimeSec": 19915,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1501,8 +1501,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19929,
-          "publish_time_s": 19930,
+          "sample_time_s": 19914,
+          "publish_time_s": 19915,
           "sequence": 485
         }
       },
@@ -1510,7 +1510,7 @@
         "envelopeId": 486,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19932,
+        "publishTimeSec": 19917,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1520,8 +1520,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19931,
-          "publish_time_s": 19932,
+          "sample_time_s": 19916,
+          "publish_time_s": 19917,
           "sequence": 486
         }
       },
@@ -1529,7 +1529,7 @@
         "envelopeId": 487,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19934,
+        "publishTimeSec": 19919,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1539,8 +1539,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19933,
-          "publish_time_s": 19934,
+          "sample_time_s": 19918,
+          "publish_time_s": 19919,
           "sequence": 487
         }
       },
@@ -1548,7 +1548,7 @@
         "envelopeId": 488,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19936,
+        "publishTimeSec": 19921,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1558,8 +1558,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19935,
-          "publish_time_s": 19936,
+          "sample_time_s": 19920,
+          "publish_time_s": 19921,
           "sequence": 488
         }
       },
@@ -1567,7 +1567,7 @@
         "envelopeId": 489,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19938,
+        "publishTimeSec": 19923,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1577,8 +1577,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19937,
-          "publish_time_s": 19938,
+          "sample_time_s": 19922,
+          "publish_time_s": 19923,
           "sequence": 489
         }
       },
@@ -1586,7 +1586,7 @@
         "envelopeId": 490,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19940,
+        "publishTimeSec": 19925,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1596,8 +1596,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19939,
-          "publish_time_s": 19940,
+          "sample_time_s": 19924,
+          "publish_time_s": 19925,
           "sequence": 490
         }
       },
@@ -1605,7 +1605,7 @@
         "envelopeId": 491,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19942,
+        "publishTimeSec": 19927,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1615,8 +1615,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19941,
-          "publish_time_s": 19942,
+          "sample_time_s": 19926,
+          "publish_time_s": 19927,
           "sequence": 491
         }
       },
@@ -1624,7 +1624,7 @@
         "envelopeId": 492,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19944,
+        "publishTimeSec": 19929,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1634,8 +1634,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19943,
-          "publish_time_s": 19944,
+          "sample_time_s": 19928,
+          "publish_time_s": 19929,
           "sequence": 492
         }
       },
@@ -1643,7 +1643,7 @@
         "envelopeId": 493,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19946,
+        "publishTimeSec": 19931,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1653,8 +1653,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19945,
-          "publish_time_s": 19946,
+          "sample_time_s": 19930,
+          "publish_time_s": 19931,
           "sequence": 493
         }
       },
@@ -1662,7 +1662,7 @@
         "envelopeId": 494,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19948,
+        "publishTimeSec": 19933,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1672,8 +1672,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19947,
-          "publish_time_s": 19948,
+          "sample_time_s": 19932,
+          "publish_time_s": 19933,
           "sequence": 494
         }
       },
@@ -1681,7 +1681,7 @@
         "envelopeId": 495,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19950,
+        "publishTimeSec": 19935,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1691,8 +1691,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19949,
-          "publish_time_s": 19950,
+          "sample_time_s": 19934,
+          "publish_time_s": 19935,
           "sequence": 495
         }
       },
@@ -1700,7 +1700,7 @@
         "envelopeId": 496,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19952,
+        "publishTimeSec": 19937,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1710,8 +1710,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19951,
-          "publish_time_s": 19952,
+          "sample_time_s": 19936,
+          "publish_time_s": 19937,
           "sequence": 496
         }
       },
@@ -1719,7 +1719,7 @@
         "envelopeId": 497,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19954,
+        "publishTimeSec": 19939,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1729,8 +1729,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19953,
-          "publish_time_s": 19954,
+          "sample_time_s": 19938,
+          "publish_time_s": 19939,
           "sequence": 497
         }
       },
@@ -1738,7 +1738,7 @@
         "envelopeId": 498,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19956,
+        "publishTimeSec": 19941,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1748,8 +1748,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19955,
-          "publish_time_s": 19956,
+          "sample_time_s": 19940,
+          "publish_time_s": 19941,
           "sequence": 498
         }
       },
@@ -1757,7 +1757,7 @@
         "envelopeId": 499,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19958,
+        "publishTimeSec": 19943,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1767,8 +1767,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19957,
-          "publish_time_s": 19958,
+          "sample_time_s": 19942,
+          "publish_time_s": 19943,
           "sequence": 499
         }
       },
@@ -1776,7 +1776,7 @@
         "envelopeId": 500,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19960,
+        "publishTimeSec": 19945,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1786,8 +1786,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19959,
-          "publish_time_s": 19960,
+          "sample_time_s": 19944,
+          "publish_time_s": 19945,
           "sequence": 500
         }
       },
@@ -1795,7 +1795,7 @@
         "envelopeId": 501,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19962,
+        "publishTimeSec": 19947,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1805,8 +1805,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19961,
-          "publish_time_s": 19962,
+          "sample_time_s": 19946,
+          "publish_time_s": 19947,
           "sequence": 501
         }
       },
@@ -1814,7 +1814,7 @@
         "envelopeId": 502,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19964,
+        "publishTimeSec": 19949,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1824,8 +1824,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19963,
-          "publish_time_s": 19964,
+          "sample_time_s": 19948,
+          "publish_time_s": 19949,
           "sequence": 502
         }
       },
@@ -1833,7 +1833,7 @@
         "envelopeId": 503,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19966,
+        "publishTimeSec": 19951,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1843,8 +1843,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19965,
-          "publish_time_s": 19966,
+          "sample_time_s": 19950,
+          "publish_time_s": 19951,
           "sequence": 503
         }
       },
@@ -1852,7 +1852,7 @@
         "envelopeId": 504,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19968,
+        "publishTimeSec": 19953,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1862,8 +1862,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19967,
-          "publish_time_s": 19968,
+          "sample_time_s": 19952,
+          "publish_time_s": 19953,
           "sequence": 504
         }
       },
@@ -1871,7 +1871,7 @@
         "envelopeId": 505,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19970,
+        "publishTimeSec": 19955,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1881,8 +1881,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19969,
-          "publish_time_s": 19970,
+          "sample_time_s": 19954,
+          "publish_time_s": 19955,
           "sequence": 505
         }
       },
@@ -1890,7 +1890,7 @@
         "envelopeId": 506,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19972,
+        "publishTimeSec": 19957,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1900,8 +1900,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19971,
-          "publish_time_s": 19972,
+          "sample_time_s": 19956,
+          "publish_time_s": 19957,
           "sequence": 506
         }
       },
@@ -1909,7 +1909,7 @@
         "envelopeId": 507,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19974,
+        "publishTimeSec": 19959,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1919,8 +1919,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19973,
-          "publish_time_s": 19974,
+          "sample_time_s": 19958,
+          "publish_time_s": 19959,
           "sequence": 507
         }
       },
@@ -1928,7 +1928,7 @@
         "envelopeId": 508,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19976,
+        "publishTimeSec": 19961,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1938,8 +1938,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19975,
-          "publish_time_s": 19976,
+          "sample_time_s": 19960,
+          "publish_time_s": 19961,
           "sequence": 508
         }
       },
@@ -1947,7 +1947,7 @@
         "envelopeId": 509,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19978,
+        "publishTimeSec": 19963,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1957,8 +1957,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19977,
-          "publish_time_s": 19978,
+          "sample_time_s": 19962,
+          "publish_time_s": 19963,
           "sequence": 509
         }
       },
@@ -1966,7 +1966,7 @@
         "envelopeId": 510,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19980,
+        "publishTimeSec": 19965,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1976,8 +1976,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19979,
-          "publish_time_s": 19980,
+          "sample_time_s": 19964,
+          "publish_time_s": 19965,
           "sequence": 510
         }
       },
@@ -1985,7 +1985,7 @@
         "envelopeId": 511,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19982,
+        "publishTimeSec": 19967,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -1995,8 +1995,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19981,
-          "publish_time_s": 19982,
+          "sample_time_s": 19966,
+          "publish_time_s": 19967,
           "sequence": 511
         }
       },
@@ -2004,7 +2004,7 @@
         "envelopeId": 512,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19984,
+        "publishTimeSec": 19969,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2014,8 +2014,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19983,
-          "publish_time_s": 19984,
+          "sample_time_s": 19968,
+          "publish_time_s": 19969,
           "sequence": 512
         }
       },
@@ -2023,7 +2023,7 @@
         "envelopeId": 513,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19986,
+        "publishTimeSec": 19971,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2033,8 +2033,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19985,
-          "publish_time_s": 19986,
+          "sample_time_s": 19970,
+          "publish_time_s": 19971,
           "sequence": 513
         }
       },
@@ -2042,7 +2042,7 @@
         "envelopeId": 514,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19988,
+        "publishTimeSec": 19973,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2052,8 +2052,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19987,
-          "publish_time_s": 19988,
+          "sample_time_s": 19972,
+          "publish_time_s": 19973,
           "sequence": 514
         }
       },
@@ -2061,7 +2061,7 @@
         "envelopeId": 515,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19990,
+        "publishTimeSec": 19975,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2071,8 +2071,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19989,
-          "publish_time_s": 19990,
+          "sample_time_s": 19974,
+          "publish_time_s": 19975,
           "sequence": 515
         }
       },
@@ -2080,7 +2080,7 @@
         "envelopeId": 516,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19992,
+        "publishTimeSec": 19977,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2090,8 +2090,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19991,
-          "publish_time_s": 19992,
+          "sample_time_s": 19976,
+          "publish_time_s": 19977,
           "sequence": 516
         }
       },
@@ -2099,7 +2099,7 @@
         "envelopeId": 517,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19994,
+        "publishTimeSec": 19979,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2109,8 +2109,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19993,
-          "publish_time_s": 19994,
+          "sample_time_s": 19978,
+          "publish_time_s": 19979,
           "sequence": 517
         }
       },
@@ -2118,7 +2118,7 @@
         "envelopeId": 518,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19996,
+        "publishTimeSec": 19981,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2128,8 +2128,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19995,
-          "publish_time_s": 19996,
+          "sample_time_s": 19980,
+          "publish_time_s": 19981,
           "sequence": 518
         }
       },
@@ -2137,7 +2137,7 @@
         "envelopeId": 519,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 19998,
+        "publishTimeSec": 19983,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2147,8 +2147,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19997,
-          "publish_time_s": 19998,
+          "sample_time_s": 19982,
+          "publish_time_s": 19983,
           "sequence": 519
         }
       },
@@ -2156,7 +2156,7 @@
         "envelopeId": 520,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20000,
+        "publishTimeSec": 19985,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2166,8 +2166,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 19999,
-          "publish_time_s": 20000,
+          "sample_time_s": 19984,
+          "publish_time_s": 19985,
           "sequence": 520
         }
       },
@@ -2175,7 +2175,7 @@
         "envelopeId": 521,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20002,
+        "publishTimeSec": 19987,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2185,8 +2185,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20001,
-          "publish_time_s": 20002,
+          "sample_time_s": 19986,
+          "publish_time_s": 19987,
           "sequence": 521
         }
       },
@@ -2194,7 +2194,7 @@
         "envelopeId": 522,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20004,
+        "publishTimeSec": 19989,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2204,8 +2204,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20003,
-          "publish_time_s": 20004,
+          "sample_time_s": 19988,
+          "publish_time_s": 19989,
           "sequence": 522
         }
       },
@@ -2213,7 +2213,7 @@
         "envelopeId": 523,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20006,
+        "publishTimeSec": 19991,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2223,8 +2223,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20005,
-          "publish_time_s": 20006,
+          "sample_time_s": 19990,
+          "publish_time_s": 19991,
           "sequence": 523
         }
       },
@@ -2232,7 +2232,7 @@
         "envelopeId": 524,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20008,
+        "publishTimeSec": 19993,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2242,8 +2242,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20007,
-          "publish_time_s": 20008,
+          "sample_time_s": 19992,
+          "publish_time_s": 19993,
           "sequence": 524
         }
       },
@@ -2251,7 +2251,7 @@
         "envelopeId": 525,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20010,
+        "publishTimeSec": 19995,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2261,8 +2261,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20009,
-          "publish_time_s": 20010,
+          "sample_time_s": 19994,
+          "publish_time_s": 19995,
           "sequence": 525
         }
       },
@@ -2270,7 +2270,7 @@
         "envelopeId": 526,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20012,
+        "publishTimeSec": 19997,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2280,8 +2280,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20011,
-          "publish_time_s": 20012,
+          "sample_time_s": 19996,
+          "publish_time_s": 19997,
           "sequence": 526
         }
       },
@@ -2289,7 +2289,7 @@
         "envelopeId": 527,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20014,
+        "publishTimeSec": 19999,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2299,8 +2299,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20013,
-          "publish_time_s": 20014,
+          "sample_time_s": 19998,
+          "publish_time_s": 19999,
           "sequence": 527
         }
       },
@@ -2308,7 +2308,7 @@
         "envelopeId": 528,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20016,
+        "publishTimeSec": 20001,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2318,8 +2318,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20015,
-          "publish_time_s": 20016,
+          "sample_time_s": 20000,
+          "publish_time_s": 20001,
           "sequence": 528
         }
       },
@@ -2327,7 +2327,7 @@
         "envelopeId": 529,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20018,
+        "publishTimeSec": 20003,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2337,8 +2337,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20017,
-          "publish_time_s": 20018,
+          "sample_time_s": 20002,
+          "publish_time_s": 20003,
           "sequence": 529
         }
       },
@@ -2346,7 +2346,7 @@
         "envelopeId": 530,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20020,
+        "publishTimeSec": 20005,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2356,8 +2356,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20019,
-          "publish_time_s": 20020,
+          "sample_time_s": 20004,
+          "publish_time_s": 20005,
           "sequence": 530
         }
       },
@@ -2365,7 +2365,7 @@
         "envelopeId": 531,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20022,
+        "publishTimeSec": 20007,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2375,8 +2375,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20021,
-          "publish_time_s": 20022,
+          "sample_time_s": 20006,
+          "publish_time_s": 20007,
           "sequence": 531
         }
       },
@@ -2384,7 +2384,7 @@
         "envelopeId": 532,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20024,
+        "publishTimeSec": 20009,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2394,8 +2394,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20023,
-          "publish_time_s": 20024,
+          "sample_time_s": 20008,
+          "publish_time_s": 20009,
           "sequence": 532
         }
       },
@@ -2403,7 +2403,7 @@
         "envelopeId": 533,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20026,
+        "publishTimeSec": 20011,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2413,8 +2413,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20025,
-          "publish_time_s": 20026,
+          "sample_time_s": 20010,
+          "publish_time_s": 20011,
           "sequence": 533
         }
       },
@@ -2422,7 +2422,7 @@
         "envelopeId": 534,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20028,
+        "publishTimeSec": 20013,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2432,8 +2432,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20027,
-          "publish_time_s": 20028,
+          "sample_time_s": 20012,
+          "publish_time_s": 20013,
           "sequence": 534
         }
       },
@@ -2441,7 +2441,7 @@
         "envelopeId": 535,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20030,
+        "publishTimeSec": 20015,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2451,8 +2451,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20029,
-          "publish_time_s": 20030,
+          "sample_time_s": 20014,
+          "publish_time_s": 20015,
           "sequence": 535
         }
       },
@@ -2460,7 +2460,7 @@
         "envelopeId": 536,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20032,
+        "publishTimeSec": 20017,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2470,8 +2470,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20031,
-          "publish_time_s": 20032,
+          "sample_time_s": 20016,
+          "publish_time_s": 20017,
           "sequence": 536
         }
       },
@@ -2479,7 +2479,7 @@
         "envelopeId": 537,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20034,
+        "publishTimeSec": 20019,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2489,8 +2489,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20033,
-          "publish_time_s": 20034,
+          "sample_time_s": 20018,
+          "publish_time_s": 20019,
           "sequence": 537
         }
       },
@@ -2498,7 +2498,7 @@
         "envelopeId": 538,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20036,
+        "publishTimeSec": 20021,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2508,8 +2508,8 @@
           "moisture_index": 60,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20035,
-          "publish_time_s": 20036,
+          "sample_time_s": 20020,
+          "publish_time_s": 20021,
           "sequence": 538
         }
       },
@@ -2517,7 +2517,7 @@
         "envelopeId": 539,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20038,
+        "publishTimeSec": 20023,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2527,8 +2527,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20037,
-          "publish_time_s": 20038,
+          "sample_time_s": 20022,
+          "publish_time_s": 20023,
           "sequence": 539
         }
       },
@@ -2536,7 +2536,7 @@
         "envelopeId": 540,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20040,
+        "publishTimeSec": 20025,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2546,8 +2546,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20039,
-          "publish_time_s": 20040,
+          "sample_time_s": 20024,
+          "publish_time_s": 20025,
           "sequence": 540
         }
       },
@@ -2555,7 +2555,7 @@
         "envelopeId": 541,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20042,
+        "publishTimeSec": 20027,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2565,8 +2565,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20041,
-          "publish_time_s": 20042,
+          "sample_time_s": 20026,
+          "publish_time_s": 20027,
           "sequence": 541
         }
       },
@@ -2574,7 +2574,7 @@
         "envelopeId": 542,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20044,
+        "publishTimeSec": 20029,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2584,8 +2584,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20043,
-          "publish_time_s": 20044,
+          "sample_time_s": 20028,
+          "publish_time_s": 20029,
           "sequence": 542
         }
       },
@@ -2593,7 +2593,7 @@
         "envelopeId": 543,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20046,
+        "publishTimeSec": 20031,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2603,8 +2603,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20045,
-          "publish_time_s": 20046,
+          "sample_time_s": 20030,
+          "publish_time_s": 20031,
           "sequence": 543
         }
       },
@@ -2612,7 +2612,7 @@
         "envelopeId": 544,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20048,
+        "publishTimeSec": 20033,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2622,8 +2622,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20047,
-          "publish_time_s": 20048,
+          "sample_time_s": 20032,
+          "publish_time_s": 20033,
           "sequence": 544
         }
       },
@@ -2631,7 +2631,7 @@
         "envelopeId": 545,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20050,
+        "publishTimeSec": 20035,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2641,8 +2641,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20049,
-          "publish_time_s": 20050,
+          "sample_time_s": 20034,
+          "publish_time_s": 20035,
           "sequence": 545
         }
       },
@@ -2650,7 +2650,7 @@
         "envelopeId": 546,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20052,
+        "publishTimeSec": 20037,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2660,8 +2660,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20051,
-          "publish_time_s": 20052,
+          "sample_time_s": 20036,
+          "publish_time_s": 20037,
           "sequence": 546
         }
       },
@@ -2669,7 +2669,7 @@
         "envelopeId": 547,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20054,
+        "publishTimeSec": 20039,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2679,8 +2679,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20053,
-          "publish_time_s": 20054,
+          "sample_time_s": 20038,
+          "publish_time_s": 20039,
           "sequence": 547
         }
       },
@@ -2688,7 +2688,7 @@
         "envelopeId": 548,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20056,
+        "publishTimeSec": 20041,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2698,8 +2698,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20055,
-          "publish_time_s": 20056,
+          "sample_time_s": 20040,
+          "publish_time_s": 20041,
           "sequence": 548
         }
       },
@@ -2707,7 +2707,7 @@
         "envelopeId": 549,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20058,
+        "publishTimeSec": 20043,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2717,8 +2717,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20057,
-          "publish_time_s": 20058,
+          "sample_time_s": 20042,
+          "publish_time_s": 20043,
           "sequence": 549
         }
       },
@@ -2726,7 +2726,7 @@
         "envelopeId": 550,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20060,
+        "publishTimeSec": 20045,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2736,8 +2736,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20059,
-          "publish_time_s": 20060,
+          "sample_time_s": 20044,
+          "publish_time_s": 20045,
           "sequence": 550
         }
       },
@@ -2745,7 +2745,7 @@
         "envelopeId": 551,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20062,
+        "publishTimeSec": 20047,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2755,8 +2755,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20061,
-          "publish_time_s": 20062,
+          "sample_time_s": 20046,
+          "publish_time_s": 20047,
           "sequence": 551
         }
       },
@@ -2764,7 +2764,7 @@
         "envelopeId": 552,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20064,
+        "publishTimeSec": 20049,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2774,8 +2774,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20063,
-          "publish_time_s": 20064,
+          "sample_time_s": 20048,
+          "publish_time_s": 20049,
           "sequence": 552
         }
       },
@@ -2783,7 +2783,7 @@
         "envelopeId": 553,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20066,
+        "publishTimeSec": 20051,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2793,8 +2793,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20065,
-          "publish_time_s": 20066,
+          "sample_time_s": 20050,
+          "publish_time_s": 20051,
           "sequence": 553
         }
       },
@@ -2802,7 +2802,7 @@
         "envelopeId": 554,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20068,
+        "publishTimeSec": 20053,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2812,8 +2812,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20067,
-          "publish_time_s": 20068,
+          "sample_time_s": 20052,
+          "publish_time_s": 20053,
           "sequence": 554
         }
       },
@@ -2821,7 +2821,7 @@
         "envelopeId": 555,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20070,
+        "publishTimeSec": 20055,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2831,8 +2831,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20069,
-          "publish_time_s": 20070,
+          "sample_time_s": 20054,
+          "publish_time_s": 20055,
           "sequence": 555
         }
       },
@@ -2840,7 +2840,7 @@
         "envelopeId": 556,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20072,
+        "publishTimeSec": 20057,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2850,8 +2850,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20071,
-          "publish_time_s": 20072,
+          "sample_time_s": 20056,
+          "publish_time_s": 20057,
           "sequence": 556
         }
       },
@@ -2859,7 +2859,7 @@
         "envelopeId": 557,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20074,
+        "publishTimeSec": 20059,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2869,8 +2869,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20073,
-          "publish_time_s": 20074,
+          "sample_time_s": 20058,
+          "publish_time_s": 20059,
           "sequence": 557
         }
       },
@@ -2878,7 +2878,7 @@
         "envelopeId": 558,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20076,
+        "publishTimeSec": 20061,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2888,8 +2888,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20075,
-          "publish_time_s": 20076,
+          "sample_time_s": 20060,
+          "publish_time_s": 20061,
           "sequence": 558
         }
       },
@@ -2897,7 +2897,7 @@
         "envelopeId": 559,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20078,
+        "publishTimeSec": 20063,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2907,8 +2907,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20077,
-          "publish_time_s": 20078,
+          "sample_time_s": 20062,
+          "publish_time_s": 20063,
           "sequence": 559
         }
       },
@@ -2916,7 +2916,7 @@
         "envelopeId": 560,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20080,
+        "publishTimeSec": 20065,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2926,8 +2926,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20079,
-          "publish_time_s": 20080,
+          "sample_time_s": 20064,
+          "publish_time_s": 20065,
           "sequence": 560
         }
       },
@@ -2935,7 +2935,7 @@
         "envelopeId": 561,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20082,
+        "publishTimeSec": 20067,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2945,8 +2945,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20081,
-          "publish_time_s": 20082,
+          "sample_time_s": 20066,
+          "publish_time_s": 20067,
           "sequence": 561
         }
       },
@@ -2954,7 +2954,7 @@
         "envelopeId": 562,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20084,
+        "publishTimeSec": 20069,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2964,8 +2964,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20083,
-          "publish_time_s": 20084,
+          "sample_time_s": 20068,
+          "publish_time_s": 20069,
           "sequence": 562
         }
       },
@@ -2973,7 +2973,7 @@
         "envelopeId": 563,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20086,
+        "publishTimeSec": 20071,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -2983,8 +2983,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20085,
-          "publish_time_s": 20086,
+          "sample_time_s": 20070,
+          "publish_time_s": 20071,
           "sequence": 563
         }
       },
@@ -2992,7 +2992,7 @@
         "envelopeId": 564,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20088,
+        "publishTimeSec": 20073,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3002,8 +3002,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20087,
-          "publish_time_s": 20088,
+          "sample_time_s": 20072,
+          "publish_time_s": 20073,
           "sequence": 564
         }
       },
@@ -3011,7 +3011,7 @@
         "envelopeId": 565,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20090,
+        "publishTimeSec": 20075,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3021,8 +3021,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20089,
-          "publish_time_s": 20090,
+          "sample_time_s": 20074,
+          "publish_time_s": 20075,
           "sequence": 565
         }
       },
@@ -3030,7 +3030,7 @@
         "envelopeId": 566,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20092,
+        "publishTimeSec": 20077,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3040,8 +3040,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20091,
-          "publish_time_s": 20092,
+          "sample_time_s": 20076,
+          "publish_time_s": 20077,
           "sequence": 566
         }
       },
@@ -3049,7 +3049,7 @@
         "envelopeId": 567,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20094,
+        "publishTimeSec": 20079,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3059,8 +3059,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20093,
-          "publish_time_s": 20094,
+          "sample_time_s": 20078,
+          "publish_time_s": 20079,
           "sequence": 567
         }
       },
@@ -3068,7 +3068,7 @@
         "envelopeId": 568,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20096,
+        "publishTimeSec": 20081,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3078,8 +3078,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20095,
-          "publish_time_s": 20096,
+          "sample_time_s": 20080,
+          "publish_time_s": 20081,
           "sequence": 568
         }
       },
@@ -3087,7 +3087,7 @@
         "envelopeId": 569,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20098,
+        "publishTimeSec": 20083,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3097,8 +3097,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20097,
-          "publish_time_s": 20098,
+          "sample_time_s": 20082,
+          "publish_time_s": 20083,
           "sequence": 569
         }
       },
@@ -3106,7 +3106,7 @@
         "envelopeId": 570,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20100,
+        "publishTimeSec": 20085,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3116,8 +3116,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20099,
-          "publish_time_s": 20100,
+          "sample_time_s": 20084,
+          "publish_time_s": 20085,
           "sequence": 570
         }
       },
@@ -3125,7 +3125,7 @@
         "envelopeId": 571,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20102,
+        "publishTimeSec": 20087,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3135,8 +3135,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20101,
-          "publish_time_s": 20102,
+          "sample_time_s": 20086,
+          "publish_time_s": 20087,
           "sequence": 571
         }
       },
@@ -3144,7 +3144,7 @@
         "envelopeId": 572,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20104,
+        "publishTimeSec": 20089,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3154,8 +3154,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20103,
-          "publish_time_s": 20104,
+          "sample_time_s": 20088,
+          "publish_time_s": 20089,
           "sequence": 572
         }
       },
@@ -3163,7 +3163,7 @@
         "envelopeId": 573,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20106,
+        "publishTimeSec": 20091,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3173,8 +3173,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20105,
-          "publish_time_s": 20106,
+          "sample_time_s": 20090,
+          "publish_time_s": 20091,
           "sequence": 573
         }
       },
@@ -3182,7 +3182,7 @@
         "envelopeId": 574,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20108,
+        "publishTimeSec": 20093,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3192,8 +3192,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20107,
-          "publish_time_s": 20108,
+          "sample_time_s": 20092,
+          "publish_time_s": 20093,
           "sequence": 574
         }
       },
@@ -3201,7 +3201,7 @@
         "envelopeId": 575,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20110,
+        "publishTimeSec": 20095,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3211,8 +3211,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20109,
-          "publish_time_s": 20110,
+          "sample_time_s": 20094,
+          "publish_time_s": 20095,
           "sequence": 575
         }
       },
@@ -3220,7 +3220,7 @@
         "envelopeId": 576,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20112,
+        "publishTimeSec": 20097,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3230,8 +3230,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20111,
-          "publish_time_s": 20112,
+          "sample_time_s": 20096,
+          "publish_time_s": 20097,
           "sequence": 576
         }
       },
@@ -3239,7 +3239,7 @@
         "envelopeId": 577,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20114,
+        "publishTimeSec": 20099,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3249,8 +3249,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20113,
-          "publish_time_s": 20114,
+          "sample_time_s": 20098,
+          "publish_time_s": 20099,
           "sequence": 577
         }
       },
@@ -3258,7 +3258,7 @@
         "envelopeId": 578,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20116,
+        "publishTimeSec": 20101,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3268,8 +3268,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20115,
-          "publish_time_s": 20116,
+          "sample_time_s": 20100,
+          "publish_time_s": 20101,
           "sequence": 578
         }
       },
@@ -3277,7 +3277,7 @@
         "envelopeId": 579,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20118,
+        "publishTimeSec": 20103,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3287,8 +3287,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20117,
-          "publish_time_s": 20118,
+          "sample_time_s": 20102,
+          "publish_time_s": 20103,
           "sequence": 579
         }
       },
@@ -3296,7 +3296,7 @@
         "envelopeId": 580,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20120,
+        "publishTimeSec": 20105,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3306,8 +3306,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20119,
-          "publish_time_s": 20120,
+          "sample_time_s": 20104,
+          "publish_time_s": 20105,
           "sequence": 580
         }
       },
@@ -3315,7 +3315,7 @@
         "envelopeId": 581,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20122,
+        "publishTimeSec": 20107,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3325,8 +3325,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20121,
-          "publish_time_s": 20122,
+          "sample_time_s": 20106,
+          "publish_time_s": 20107,
           "sequence": 581
         }
       },
@@ -3334,7 +3334,7 @@
         "envelopeId": 582,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20124,
+        "publishTimeSec": 20109,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3344,8 +3344,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20123,
-          "publish_time_s": 20124,
+          "sample_time_s": 20108,
+          "publish_time_s": 20109,
           "sequence": 582
         }
       },
@@ -3353,7 +3353,7 @@
         "envelopeId": 583,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20126,
+        "publishTimeSec": 20111,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3363,8 +3363,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20125,
-          "publish_time_s": 20126,
+          "sample_time_s": 20110,
+          "publish_time_s": 20111,
           "sequence": 583
         }
       },
@@ -3372,7 +3372,7 @@
         "envelopeId": 584,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20128,
+        "publishTimeSec": 20113,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3382,8 +3382,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20127,
-          "publish_time_s": 20128,
+          "sample_time_s": 20112,
+          "publish_time_s": 20113,
           "sequence": 584
         }
       },
@@ -3391,7 +3391,7 @@
         "envelopeId": 585,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20130,
+        "publishTimeSec": 20115,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3401,8 +3401,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20129,
-          "publish_time_s": 20130,
+          "sample_time_s": 20114,
+          "publish_time_s": 20115,
           "sequence": 585
         }
       },
@@ -3410,7 +3410,7 @@
         "envelopeId": 586,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20132,
+        "publishTimeSec": 20117,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3420,8 +3420,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20131,
-          "publish_time_s": 20132,
+          "sample_time_s": 20116,
+          "publish_time_s": 20117,
           "sequence": 586
         }
       },
@@ -3429,7 +3429,7 @@
         "envelopeId": 587,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20134,
+        "publishTimeSec": 20119,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3439,8 +3439,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20133,
-          "publish_time_s": 20134,
+          "sample_time_s": 20118,
+          "publish_time_s": 20119,
           "sequence": 587
         }
       },
@@ -3448,7 +3448,7 @@
         "envelopeId": 588,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20136,
+        "publishTimeSec": 20121,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3458,8 +3458,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20135,
-          "publish_time_s": 20136,
+          "sample_time_s": 20120,
+          "publish_time_s": 20121,
           "sequence": 588
         }
       },
@@ -3467,7 +3467,7 @@
         "envelopeId": 589,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20138,
+        "publishTimeSec": 20123,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3477,8 +3477,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20137,
-          "publish_time_s": 20138,
+          "sample_time_s": 20122,
+          "publish_time_s": 20123,
           "sequence": 589
         }
       },
@@ -3486,7 +3486,7 @@
         "envelopeId": 590,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20140,
+        "publishTimeSec": 20125,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3496,8 +3496,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20139,
-          "publish_time_s": 20140,
+          "sample_time_s": 20124,
+          "publish_time_s": 20125,
           "sequence": 590
         }
       },
@@ -3505,7 +3505,7 @@
         "envelopeId": 591,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20142,
+        "publishTimeSec": 20127,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3515,8 +3515,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20141,
-          "publish_time_s": 20142,
+          "sample_time_s": 20126,
+          "publish_time_s": 20127,
           "sequence": 591
         }
       },
@@ -3524,7 +3524,7 @@
         "envelopeId": 592,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20144,
+        "publishTimeSec": 20129,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3534,8 +3534,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20143,
-          "publish_time_s": 20144,
+          "sample_time_s": 20128,
+          "publish_time_s": 20129,
           "sequence": 592
         }
       },
@@ -3543,7 +3543,7 @@
         "envelopeId": 593,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20146,
+        "publishTimeSec": 20131,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3553,8 +3553,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20145,
-          "publish_time_s": 20146,
+          "sample_time_s": 20130,
+          "publish_time_s": 20131,
           "sequence": 593
         }
       },
@@ -3562,7 +3562,7 @@
         "envelopeId": 594,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20148,
+        "publishTimeSec": 20133,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3572,8 +3572,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20147,
-          "publish_time_s": 20148,
+          "sample_time_s": 20132,
+          "publish_time_s": 20133,
           "sequence": 594
         }
       },
@@ -3581,7 +3581,7 @@
         "envelopeId": 595,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20150,
+        "publishTimeSec": 20135,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3591,8 +3591,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20149,
-          "publish_time_s": 20150,
+          "sample_time_s": 20134,
+          "publish_time_s": 20135,
           "sequence": 595
         }
       },
@@ -3600,7 +3600,7 @@
         "envelopeId": 596,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20152,
+        "publishTimeSec": 20137,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3610,8 +3610,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20151,
-          "publish_time_s": 20152,
+          "sample_time_s": 20136,
+          "publish_time_s": 20137,
           "sequence": 596
         }
       },
@@ -3619,7 +3619,7 @@
         "envelopeId": 597,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20154,
+        "publishTimeSec": 20139,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3629,8 +3629,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20153,
-          "publish_time_s": 20154,
+          "sample_time_s": 20138,
+          "publish_time_s": 20139,
           "sequence": 597
         }
       },
@@ -3638,7 +3638,7 @@
         "envelopeId": 598,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20156,
+        "publishTimeSec": 20141,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3648,8 +3648,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20155,
-          "publish_time_s": 20156,
+          "sample_time_s": 20140,
+          "publish_time_s": 20141,
           "sequence": 598
         }
       },
@@ -3657,7 +3657,7 @@
         "envelopeId": 599,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20158,
+        "publishTimeSec": 20143,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3667,8 +3667,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20157,
-          "publish_time_s": 20158,
+          "sample_time_s": 20142,
+          "publish_time_s": 20143,
           "sequence": 599
         }
       },
@@ -3676,7 +3676,7 @@
         "envelopeId": 600,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20160,
+        "publishTimeSec": 20145,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3686,8 +3686,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20159,
-          "publish_time_s": 20160,
+          "sample_time_s": 20144,
+          "publish_time_s": 20145,
           "sequence": 600
         }
       },
@@ -3695,7 +3695,7 @@
         "envelopeId": 601,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20162,
+        "publishTimeSec": 20147,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3705,8 +3705,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20161,
-          "publish_time_s": 20162,
+          "sample_time_s": 20146,
+          "publish_time_s": 20147,
           "sequence": 601
         }
       },
@@ -3714,7 +3714,7 @@
         "envelopeId": 602,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20164,
+        "publishTimeSec": 20149,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3724,8 +3724,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20163,
-          "publish_time_s": 20164,
+          "sample_time_s": 20148,
+          "publish_time_s": 20149,
           "sequence": 602
         }
       },
@@ -3733,7 +3733,7 @@
         "envelopeId": 603,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20166,
+        "publishTimeSec": 20151,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3743,8 +3743,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20165,
-          "publish_time_s": 20166,
+          "sample_time_s": 20150,
+          "publish_time_s": 20151,
           "sequence": 603
         }
       },
@@ -3752,7 +3752,7 @@
         "envelopeId": 604,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20168,
+        "publishTimeSec": 20153,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3762,8 +3762,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20167,
-          "publish_time_s": 20168,
+          "sample_time_s": 20152,
+          "publish_time_s": 20153,
           "sequence": 604
         }
       },
@@ -3771,7 +3771,7 @@
         "envelopeId": 605,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20170,
+        "publishTimeSec": 20155,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3781,8 +3781,8 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20169,
-          "publish_time_s": 20170,
+          "sample_time_s": 20154,
+          "publish_time_s": 20155,
           "sequence": 605
         }
       },
@@ -3790,7 +3790,7 @@
         "envelopeId": 606,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20172,
+        "publishTimeSec": 20157,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3800,13 +3800,89 @@
           "moisture_index": 59,
           "pump": "OFF",
           "sensor_valid": true,
-          "sample_time_s": 20171,
-          "publish_time_s": 20172,
+          "sample_time_s": 20156,
+          "publish_time_s": 20157,
           "sequence": 606
         }
       },
       {
         "envelopeId": 607,
+        "topic": "greenhouse/bed-a/telemetry",
+        "publisherId": "esp32-bed-a",
+        "publishTimeSec": 20159,
+        "deliveredTo": [
+          "dashboard-monitor"
+        ],
+        "deliveredCount": 1,
+        "payload": {
+          "device_id": "bed-a",
+          "moisture_index": 59,
+          "pump": "OFF",
+          "sensor_valid": true,
+          "sample_time_s": 20158,
+          "publish_time_s": 20159,
+          "sequence": 607
+        }
+      },
+      {
+        "envelopeId": 608,
+        "topic": "greenhouse/bed-a/telemetry",
+        "publisherId": "esp32-bed-a",
+        "publishTimeSec": 20161,
+        "deliveredTo": [
+          "dashboard-monitor"
+        ],
+        "deliveredCount": 1,
+        "payload": {
+          "device_id": "bed-a",
+          "moisture_index": 59,
+          "pump": "OFF",
+          "sensor_valid": true,
+          "sample_time_s": 20160,
+          "publish_time_s": 20161,
+          "sequence": 608
+        }
+      },
+      {
+        "envelopeId": 609,
+        "topic": "greenhouse/bed-a/telemetry",
+        "publisherId": "esp32-bed-a",
+        "publishTimeSec": 20163,
+        "deliveredTo": [
+          "dashboard-monitor"
+        ],
+        "deliveredCount": 1,
+        "payload": {
+          "device_id": "bed-a",
+          "moisture_index": 59,
+          "pump": "OFF",
+          "sensor_valid": true,
+          "sample_time_s": 20162,
+          "publish_time_s": 20163,
+          "sequence": 609
+        }
+      },
+      {
+        "envelopeId": 610,
+        "topic": "greenhouse/bed-a/telemetry",
+        "publisherId": "esp32-bed-a",
+        "publishTimeSec": 20165,
+        "deliveredTo": [
+          "dashboard-monitor"
+        ],
+        "deliveredCount": 1,
+        "payload": {
+          "device_id": "bed-a",
+          "moisture_index": 59,
+          "pump": "OFF",
+          "sensor_valid": true,
+          "sample_time_s": 20164,
+          "publish_time_s": 20165,
+          "sequence": 610
+        }
+      },
+      {
+        "envelopeId": 611,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
         "publishTimeSec": 20174,
@@ -3816,16 +3892,16 @@
         "deliveredCount": 1,
         "payload": {
           "device_id": "bed-a",
-          "moisture_index": 59,
-          "pump": "OFF",
+          "moisture_index": 10,
+          "pump": "ON",
           "sensor_valid": true,
           "sample_time_s": 20173,
           "publish_time_s": 20174,
-          "sequence": 607
+          "sequence": 611
         }
       },
       {
-        "envelopeId": 608,
+        "envelopeId": 612,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
         "publishTimeSec": 20176,
@@ -3835,16 +3911,16 @@
         "deliveredCount": 1,
         "payload": {
           "device_id": "bed-a",
-          "moisture_index": 59,
-          "pump": "OFF",
+          "moisture_index": 10,
+          "pump": "ON",
           "sensor_valid": true,
           "sample_time_s": 20175,
           "publish_time_s": 20176,
-          "sequence": 608
+          "sequence": 612
         }
       },
       {
-        "envelopeId": 609,
+        "envelopeId": 613,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
         "publishTimeSec": 20178,
@@ -3854,16 +3930,16 @@
         "deliveredCount": 1,
         "payload": {
           "device_id": "bed-a",
-          "moisture_index": 59,
-          "pump": "OFF",
-          "sensor_valid": true,
+          "moisture_index": null,
+          "pump": "ON",
+          "sensor_valid": false,
           "sample_time_s": 20177,
           "publish_time_s": 20178,
-          "sequence": 609
+          "sequence": 613
         }
       },
       {
-        "envelopeId": 610,
+        "envelopeId": 614,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
         "publishTimeSec": 20180,
@@ -3873,87 +3949,11 @@
         "deliveredCount": 1,
         "payload": {
           "device_id": "bed-a",
-          "moisture_index": 59,
-          "pump": "OFF",
-          "sensor_valid": true,
+          "moisture_index": null,
+          "pump": "ON",
+          "sensor_valid": false,
           "sample_time_s": 20179,
           "publish_time_s": 20180,
-          "sequence": 610
-        }
-      },
-      {
-        "envelopeId": 611,
-        "topic": "greenhouse/bed-a/telemetry",
-        "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20189,
-        "deliveredTo": [
-          "dashboard-monitor"
-        ],
-        "deliveredCount": 1,
-        "payload": {
-          "device_id": "bed-a",
-          "moisture_index": 10,
-          "pump": "ON",
-          "sensor_valid": true,
-          "sample_time_s": 20188,
-          "publish_time_s": 20189,
-          "sequence": 611
-        }
-      },
-      {
-        "envelopeId": 612,
-        "topic": "greenhouse/bed-a/telemetry",
-        "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20191,
-        "deliveredTo": [
-          "dashboard-monitor"
-        ],
-        "deliveredCount": 1,
-        "payload": {
-          "device_id": "bed-a",
-          "moisture_index": 10,
-          "pump": "ON",
-          "sensor_valid": true,
-          "sample_time_s": 20190,
-          "publish_time_s": 20191,
-          "sequence": 612
-        }
-      },
-      {
-        "envelopeId": 613,
-        "topic": "greenhouse/bed-a/telemetry",
-        "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20193,
-        "deliveredTo": [
-          "dashboard-monitor"
-        ],
-        "deliveredCount": 1,
-        "payload": {
-          "device_id": "bed-a",
-          "moisture_index": null,
-          "pump": "ON",
-          "sensor_valid": false,
-          "sample_time_s": 20192,
-          "publish_time_s": 20193,
-          "sequence": 613
-        }
-      },
-      {
-        "envelopeId": 614,
-        "topic": "greenhouse/bed-a/telemetry",
-        "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20195,
-        "deliveredTo": [
-          "dashboard-monitor"
-        ],
-        "deliveredCount": 1,
-        "payload": {
-          "device_id": "bed-a",
-          "moisture_index": null,
-          "pump": "ON",
-          "sensor_valid": false,
-          "sample_time_s": 20194,
-          "publish_time_s": 20195,
           "sequence": 614
         }
       },
@@ -3961,7 +3961,7 @@
         "envelopeId": 615,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20197,
+        "publishTimeSec": 20182,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3971,8 +3971,8 @@
           "moisture_index": null,
           "pump": "ON",
           "sensor_valid": false,
-          "sample_time_s": 20196,
-          "publish_time_s": 20197,
+          "sample_time_s": 20181,
+          "publish_time_s": 20182,
           "sequence": 615
         }
       },
@@ -3980,7 +3980,7 @@
         "envelopeId": 616,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20199,
+        "publishTimeSec": 20184,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -3990,8 +3990,8 @@
           "moisture_index": null,
           "pump": "ON",
           "sensor_valid": false,
-          "sample_time_s": 20198,
-          "publish_time_s": 20199,
+          "sample_time_s": 20183,
+          "publish_time_s": 20184,
           "sequence": 616
         }
       },
@@ -3999,7 +3999,7 @@
         "envelopeId": 617,
         "topic": "greenhouse/bed-a/telemetry",
         "publisherId": "esp32-bed-a",
-        "publishTimeSec": 20201,
+        "publishTimeSec": 20186,
         "deliveredTo": [
           "dashboard-monitor"
         ],
@@ -4009,8 +4009,8 @@
           "moisture_index": null,
           "pump": "ON",
           "sensor_valid": false,
-          "sample_time_s": 20200,
-          "publish_time_s": 20201,
+          "sample_time_s": 20185,
+          "publish_time_s": 20186,
           "sequence": 617
         }
       }
@@ -4026,28 +4026,28 @@
       "brokerUrl": "mqtt://lab-broker",
       "publisherId": "esp32-bed-a",
       "topic": "greenhouse/bed-a/telemetry",
-      "publishTimeSec": 18972,
+      "publishTimeSec": 18957,
       "payload": {
         "device_id": "bed-a",
         "moisture_index": 100,
         "pump": "OFF",
         "sensor_valid": true,
-        "sample_time_s": 18971,
-        "publish_time_s": 18972,
+        "sample_time_s": 18956,
+        "publish_time_s": 18957,
         "sequence": 6
       }
     },
     "sequence": 617,
     "publishedCount": 617,
-    "lastPublishTimeSec": 20201,
-    "lastSampleTimeSec": 20202,
+    "lastPublishTimeSec": 20186,
+    "lastSampleTimeSec": 20187,
     "lastPayload": {
       "device_id": "bed-a",
       "moisture_index": null,
       "pump": "ON",
       "sensor_valid": false,
-      "sample_time_s": 20200,
-      "publish_time_s": 20201,
+      "sample_time_s": 20185,
+      "publish_time_s": 20186,
       "sequence": 617
     }
   },
@@ -4065,14 +4065,14 @@
     "receivedCount": 609,
     "lastEnvelopeId": 617,
     "lastReceivedTopic": "greenhouse/bed-a/telemetry",
-    "lastReceivedAtSec": 20201,
+    "lastReceivedAtSec": 20186,
     "lastMessage": {
       "device_id": "bed-a",
       "moisture_index": null,
       "pump": "ON",
       "sensor_valid": false,
-      "sample_time_s": 20200,
-      "publish_time_s": 20201,
+      "sample_time_s": 20185,
+      "publish_time_s": 20186,
       "sequence": 617,
       "provenance": "VIRTUAL_MQTT_BROKER",
       "envelopeId": 617,
@@ -4226,7 +4226,7 @@
     "hintsUnlocked": 0,
     "lastRun": {
       "revision": 4,
-      "timeSec": 18980,
+      "timeSec": 18965,
       "passedCount": 10,
       "totalCount": 10,
       "allPassed": true,
@@ -4245,7 +4245,7 @@
       "timedOut": false,
       "errorType": null,
       "friendlyError": null,
-      "elapsedMs": 216,
+      "elapsedMs": 154,
       "defaultThresholds": {
         "low": 35,
         "high": 45
@@ -4318,47 +4318,47 @@
     "revisionHistory": [
       {
         "revision": 1,
-        "timeSec": 18980,
+        "timeSec": 18965,
         "passedCount": 3,
         "totalCount": 10,
         "allPassed": false,
         "errorType": null,
         "timedOut": false,
-        "elapsedMs": 134
+        "elapsedMs": 138
       },
       {
         "revision": 2,
-        "timeSec": 18980,
+        "timeSec": 18965,
         "passedCount": 0,
         "totalCount": 10,
         "allPassed": false,
         "errorType": "SyntaxError",
         "timedOut": false,
-        "elapsedMs": 8
+        "elapsedMs": 6
       },
       {
         "revision": 3,
-        "timeSec": 18980,
+        "timeSec": 18965,
         "passedCount": 0,
         "totalCount": 10,
         "allPassed": false,
         "errorType": "TimeoutError",
         "timedOut": true,
-        "elapsedMs": 1510
+        "elapsedMs": 1508
       },
       {
         "revision": 4,
-        "timeSec": 18980,
+        "timeSec": 18965,
         "passedCount": 10,
         "totalCount": 10,
         "allPassed": true,
         "errorType": null,
         "timedOut": false,
-        "elapsedMs": 216
+        "elapsedMs": 154
       },
       {
         "revision": 5,
-        "timeSec": 20202,
+        "timeSec": 20187,
         "passedCount": 10,
         "totalCount": 10,
         "faultPassedCount": 6,
@@ -4371,7 +4371,7 @@
     "autoObservedPumpOffAfterOn": true,
     "autoObservedBandHold": false,
     "lastAutoDecision": {
-      "timeSec": 20188,
+      "timeSec": 20173,
       "moisturePct": 10,
       "sensorValid": true,
       "prevPumpOn": false,
@@ -4379,7 +4379,7 @@
       "flowReason": "FLOWING",
       "effectiveLow": 35,
       "effectiveHigh": 45,
-      "elapsedMs": 5,
+      "elapsedMs": 6,
       "error": null
     }
   },
@@ -4588,28 +4588,28 @@
   },
   "faults": {
     "networkFaultActive": false,
-    "networkFaultStartedAtSec": 20180,
-    "networkRecoveredAtSec": 20188,
+    "networkFaultStartedAtSec": 20165,
+    "networkRecoveredAtSec": 20173,
     "dashboardStale": false,
     "dashboardAgeSec": 1,
-    "dashboardStaleAtSec": 20187,
+    "dashboardStaleAtSec": 20172,
     "sensorFaultActive": false,
-    "sensorFaultStartedAtSec": 20192,
-    "lastValidSampleSec": 20202,
+    "sensorFaultStartedAtSec": 20177,
+    "lastValidSampleSec": 20187,
     "lastValidMoisturePct": 12,
     "sensorAgeSec": 0,
     "sensorTimeoutTriggered": false,
-    "sensorTimeoutAtSec": 20202,
+    "sensorTimeoutAtSec": 20187,
     "faultLatched": false,
     "faultLatchReason": null,
-    "sensorRestoredAtSec": 20202,
-    "latchConfirmedAtSec": 20202,
+    "sensorRestoredAtSec": 20187,
+    "latchConfirmedAtSec": 20187,
     "normalBaseline": {
-      "capturedAtSec": 20180,
+      "capturedAtSec": 20165,
       "moisturePct": 59,
       "pumpOn": false,
       "tankLevelPct": 80.2,
-      "waterUsedLiters": 180.07,
+      "waterUsedLiters": 179.02,
       "telemetrySequence": 610,
       "networkConnected": true
     }
@@ -4785,8 +4785,8 @@
         "detail": "Siswa menyalakan sakelar pompa manual (ON)."
       },
       {
-        "timeSec": 630,
-        "clockLabel": "Hari 1 • 07:10:30 (Pagi)",
+        "timeSec": 615,
+        "clockLabel": "Hari 1 • 07:10:15 (Pagi)",
         "sceneId": "S04",
         "eventType": "MANUAL_PUMP_OFF",
         "actor": "STUDENT",
@@ -4795,8 +4795,8 @@
         "detail": "Siswa mematikan sakelar pompa manual (OFF)."
       },
       {
-        "timeSec": 15030,
-        "clockLabel": "Hari 1 • 11:10:30 (Siang)",
+        "timeSec": 15015,
+        "clockLabel": "Hari 1 • 11:10:15 (Siang)",
         "sceneId": "S04",
         "eventType": "SCENARIO_NO_ATTENDANT",
         "actor": "SIMULATOR_SCENARIO",
@@ -4815,8 +4815,8 @@
         "detail": "[Skenario Simulator] Pompa lupa dimatikan 45 menit (pompa ON otomatis) → kondisi media menjadi: Terlalu Basah."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S05",
         "eventType": "ENTER_S05_PROBLEM_ID",
         "actor": "STUDENT",
@@ -4825,8 +4825,8 @@
         "detail": "Seluruh praktik manual & skenario S04 tuntas; masuk S05 Identifikasi Masalah."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S05",
         "eventType": "PROBLEM_REPORT_SUBMITTED",
         "actor": "STUDENT",
@@ -4835,8 +4835,8 @@
         "detail": "Problem Identification Report Misi 1 lulus verifikasi otomatis (10/10)."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S06",
         "eventType": "ENTER_S06_DESIGN",
         "actor": "STUDENT",
@@ -4845,8 +4845,8 @@
         "detail": "Masuk Misi 2 (S06): Merancang arsitektur Input-Process-Output."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S06",
         "eventType": "IPO_SLOT_ASSIGNED",
         "actor": "STUDENT",
@@ -4855,8 +4855,8 @@
         "detail": "Slot INPUT diisi: Sensor Kelembapan Kapasitif."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S06",
         "eventType": "IPO_SLOT_ASSIGNED",
         "actor": "STUDENT",
@@ -4865,8 +4865,8 @@
         "detail": "Slot PROCESS diisi: Mikrokontroler ESP32."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S06",
         "eventType": "IPO_SLOT_ASSIGNED",
         "actor": "STUDENT",
@@ -4875,8 +4875,8 @@
         "detail": "Slot OUTPUT diisi: Driver MOSFET + Pompa Air DC."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S07",
         "eventType": "ENTER_S07_WORKSHOP",
         "actor": "STUDENT",
@@ -4885,8 +4885,8 @@
         "detail": "Masuk S07 Engineering Workshop: Memilih komponen perangkat virtual."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S08",
         "eventType": "ENTER_S08_INSTALLATION",
         "actor": "STUDENT",
@@ -4895,8 +4895,8 @@
         "detail": "Masuk S08 Installation: Memasang komponen ke zona snap greenhouse."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S08",
         "eventType": "HARDWARE_MISPLACED",
         "actor": "STUDENT",
@@ -4905,8 +4905,8 @@
         "detail": "Siswa memasang sensor pada zona Lantai Lorong Kering (Luar Zona Akar) (posisi salah — menimbulkan konsekuensi fungsional)."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S08",
         "eventType": "HARDWARE_MISPLACED",
         "actor": "STUDENT",
@@ -4915,8 +4915,8 @@
         "detail": "Siswa memasang hose pada zona Jalur Selang → Bed B (Zona Salah) (posisi salah — menimbulkan konsekuensi fungsional)."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S08",
         "eventType": "INSTALLATION_VALIDATION_FAILED",
         "actor": "STUDENT",
@@ -4925,8 +4925,8 @@
         "detail": "Instalasi gagal: Konsekuensi Fungsional: Sensor dipasang di luar zona akar Bed A! Pembacaan sensor akan mentok kering dan tidak merespons penyiraman Bed A."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S08",
         "eventType": "HARDWARE_PLACED",
         "actor": "STUDENT",
@@ -4935,8 +4935,8 @@
         "detail": "Siswa memasang sensor pada zona Zona Akar Bed A (Tanah Melon)."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S08",
         "eventType": "HARDWARE_PLACED",
         "actor": "STUDENT",
@@ -4945,8 +4945,8 @@
         "detail": "Siswa memasang esp32 pada zona Kotak Kontrol — Slot Mikrokontroler."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S08",
         "eventType": "HARDWARE_PLACED",
         "actor": "STUDENT",
@@ -4955,8 +4955,8 @@
         "detail": "Siswa memasang mosfet pada zona Kotak Kontrol — Slot Driver Daya."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S08",
         "eventType": "HARDWARE_PLACED",
         "actor": "STUDENT",
@@ -4965,8 +4965,8 @@
         "detail": "Siswa memasang psu pada zona Kotak Kontrol — Slot Power Supply."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S08",
         "eventType": "HARDWARE_PLACED",
         "actor": "STUDENT",
@@ -4975,8 +4975,8 @@
         "detail": "Siswa memasang pump pada zona Dudukan Pompa Stasiun Air."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S08",
         "eventType": "HARDWARE_PLACED",
         "actor": "STUDENT",
@@ -4985,8 +4985,8 @@
         "detail": "Siswa memasang hose pada zona Jalur Selang → Bed A (Target Utama)."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S08",
         "eventType": "INSTALLATION_VALIDATED",
         "actor": "STUDENT",
@@ -4995,8 +4995,8 @@
         "detail": "Seluruh 6 perangkat virtual terpasang pada posisi valid (World State 1)."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S08",
         "eventType": "INSTALLATION_VALIDATED",
         "actor": "STUDENT",
@@ -5005,8 +5005,8 @@
         "detail": "Seluruh 6 perangkat virtual terpasang pada posisi valid (World State 1)."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S09",
         "eventType": "ENTER_S09_WIRING",
         "actor": "STUDENT",
@@ -5015,8 +5015,8 @@
         "detail": "Masuk S09 Wiring Station: Merangkai kabel terminal ESP32, Sensor, MOSFET, PSU, & Pompa."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S09",
         "eventType": "WIRING_FAULT_DETECTED",
         "actor": "STUDENT",
@@ -5025,8 +5025,8 @@
         "detail": "Kabel tersambung: esp32:GPIO26 ↔ pump:PUMP+ [FAULT: DIRECT_GPIO_OVERCURRENT]."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S09",
         "eventType": "WIRING_VALIDATION_FAILED",
         "actor": "STUDENT",
@@ -5035,8 +5035,8 @@
         "detail": "Validasi wiring gagal: PROTEKSI OVERCURRENT: Pompa air DC dicoba dihubungkan langsung ke pin GPIO ESP32! Pompa diblokir — wajib lewat Driver MOSFET."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S09",
         "eventType": "WIRES_CLEARED",
         "actor": "STUDENT",
@@ -5045,8 +5045,8 @@
         "detail": "Seluruh kabel wiring dibersihkan oleh siswa."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S09",
         "eventType": "WIRE_CONNECTED",
         "actor": "STUDENT",
@@ -5055,8 +5055,8 @@
         "detail": "Kabel tersambung: esp32:VIN ↔ psu:5V."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S09",
         "eventType": "WIRE_CONNECTED",
         "actor": "STUDENT",
@@ -5065,8 +5065,8 @@
         "detail": "Kabel tersambung: esp32:GND ↔ psu:GND."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S09",
         "eventType": "WIRE_CONNECTED",
         "actor": "STUDENT",
@@ -5075,8 +5075,8 @@
         "detail": "Kabel tersambung: esp32:3V3 ↔ sensor:VCC."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S09",
         "eventType": "WIRE_CONNECTED",
         "actor": "STUDENT",
@@ -5085,8 +5085,8 @@
         "detail": "Kabel tersambung: esp32:GND ↔ sensor:GND."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S09",
         "eventType": "WIRE_CONNECTED",
         "actor": "STUDENT",
@@ -5095,8 +5095,8 @@
         "detail": "Kabel tersambung: esp32:GPIO34 ↔ sensor:AOUT."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S09",
         "eventType": "WIRE_CONNECTED",
         "actor": "STUDENT",
@@ -5105,8 +5105,8 @@
         "detail": "Kabel tersambung: esp32:GPIO26 ↔ mosfet:IN."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S09",
         "eventType": "WIRE_CONNECTED",
         "actor": "STUDENT",
@@ -5115,8 +5115,8 @@
         "detail": "Kabel tersambung: mosfet:GND ↔ psu:GND."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S09",
         "eventType": "WIRE_CONNECTED",
         "actor": "STUDENT",
@@ -5125,8 +5125,8 @@
         "detail": "Kabel tersambung: mosfet:V+ ↔ psu:12V."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S09",
         "eventType": "WIRE_CONNECTED",
         "actor": "STUDENT",
@@ -5135,8 +5135,8 @@
         "detail": "Kabel tersambung: mosfet:OUT+ ↔ pump:PUMP+."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S09",
         "eventType": "WIRE_CONNECTED",
         "actor": "STUDENT",
@@ -5145,8 +5145,8 @@
         "detail": "Kabel tersambung: mosfet:OUT- ↔ pump:PUMP-."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S09",
         "eventType": "WIRING_VALIDATED",
         "actor": "STUDENT",
@@ -5155,8 +5155,8 @@
         "detail": "Topologi rangkaian valid (10 kabel; GPIO34 ADC, GPIO26→MOSFET, Common GND)."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S09",
         "eventType": "WIRING_VALIDATED",
         "actor": "STUDENT",
@@ -5165,8 +5165,8 @@
         "detail": "Topologi rangkaian valid (10 kabel; GPIO34 ADC, GPIO26→MOSFET, Common GND)."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S10",
         "eventType": "ENTER_S10_HARDWARE_TEST",
         "actor": "STUDENT",
@@ -5175,8 +5175,8 @@
         "detail": "Masuk S10 Hardware Testing: Kalibrasi sensor kapasitif & uji pompa via Driver MOSFET."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S10",
         "eventType": "PREPARE_DRY_SAMPLE",
         "actor": "STUDENT",
@@ -5185,8 +5185,8 @@
         "detail": "Siswa menyiapkan kondisi media kering Bed A untuk referensi kalibrasi kering."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S10",
         "eventType": "CALIBRATION_DRY_CAPTURED",
         "actor": "STUDENT",
@@ -5195,8 +5195,8 @@
         "detail": "Referensi ADC Kering diambil: 2864."
       },
       {
-        "timeSec": 17760,
-        "clockLabel": "Hari 1 • 11:56:00 (Siang)",
+        "timeSec": 17745,
+        "clockLabel": "Hari 1 • 11:55:45 (Siang)",
         "sceneId": "S10",
         "eventType": "VIRTUAL_DRIVER_PUMP_ON",
         "actor": "STUDENT",
@@ -5205,8 +5205,8 @@
         "detail": "Siswa mengirim sinyal HIGH ke GPIO26 → Driver MOSFET aktif (aliran: FLOWING)."
       },
       {
-        "timeSec": 18960,
-        "clockLabel": "Hari 1 • 12:16:00 (Siang)",
+        "timeSec": 18945,
+        "clockLabel": "Hari 1 • 12:15:45 (Siang)",
         "sceneId": "S10",
         "eventType": "VIRTUAL_DRIVER_PUMP_OFF",
         "actor": "STUDENT",
@@ -5215,8 +5215,8 @@
         "detail": "Siswa mengirim sinyal LOW ke GPIO26 → Driver MOSFET memutus pompa."
       },
       {
-        "timeSec": 18960,
-        "clockLabel": "Hari 1 • 12:16:00 (Siang)",
+        "timeSec": 18945,
+        "clockLabel": "Hari 1 • 12:15:45 (Siang)",
         "sceneId": "S10",
         "eventType": "CALIBRATION_WET_CAPTURED",
         "actor": "STUDENT",
@@ -5225,8 +5225,8 @@
         "detail": "Referensi ADC Basah diambil: 1855."
       },
       {
-        "timeSec": 18960,
-        "clockLabel": "Hari 1 • 12:16:00 (Siang)",
+        "timeSec": 18945,
+        "clockLabel": "Hari 1 • 12:15:45 (Siang)",
         "sceneId": "S10",
         "eventType": "CALIBRATION_APPLIED",
         "actor": "STUDENT",
@@ -5235,8 +5235,8 @@
         "detail": "Kalibrasi valid (ADC Kering=2864, ADC Basah=1855, rentang=1009)."
       },
       {
-        "timeSec": 18960,
-        "clockLabel": "Hari 1 • 12:16:00 (Siang)",
+        "timeSec": 18945,
+        "clockLabel": "Hari 1 • 12:15:45 (Siang)",
         "sceneId": "S10",
         "eventType": "HARDWARE_REPORT_GENERATED",
         "actor": "STUDENT",
@@ -5245,8 +5245,8 @@
         "detail": "Hardware Installation Report & Wiring Diagram Misi 2 selesai (20/20). Misi 3 (CP05) siap dibuka pada tahap berikutnya."
       },
       {
-        "timeSec": 18960,
-        "clockLabel": "Hari 1 • 12:16:00 (Siang)",
+        "timeSec": 18945,
+        "clockLabel": "Hari 1 • 12:15:45 (Siang)",
         "sceneId": "S11",
         "eventType": "ENTER_S11_NETWORK",
         "actor": "STUDENT",
@@ -5255,8 +5255,8 @@
         "detail": "Masuk Misi 3 (S11): Konfigurasi perangkat ESP32, jaringan virtual, dan broker MQTT."
       },
       {
-        "timeSec": 18960,
-        "clockLabel": "Hari 1 • 12:16:00 (Siang)",
+        "timeSec": 18945,
+        "clockLabel": "Hari 1 • 12:15:45 (Siang)",
         "sceneId": "S11",
         "eventType": "NETWORK_CONFIG_FAILED",
         "actor": "STUDENT",
@@ -5265,8 +5265,8 @@
         "detail": "Koneksi gagal: Jaringan \"Guest-School\" tidak dapat menjangkau broker lokal. Pilih \"Greenhouse-Lab\"."
       },
       {
-        "timeSec": 18960,
-        "clockLabel": "Hari 1 • 12:16:00 (Siang)",
+        "timeSec": 18945,
+        "clockLabel": "Hari 1 • 12:15:45 (Siang)",
         "sceneId": "S11",
         "eventType": "DEVICE_BROKER_CONNECTED",
         "actor": "STUDENT",
@@ -5275,8 +5275,8 @@
         "detail": "Perangkat \"bed-a\" terhubung ke jaringan Greenhouse-Lab dan broker virtual mqtt://lab-broker (interval 2s)."
       },
       {
-        "timeSec": 18960,
-        "clockLabel": "Hari 1 • 12:16:00 (Siang)",
+        "timeSec": 18945,
+        "clockLabel": "Hari 1 • 12:15:45 (Siang)",
         "sceneId": "S12",
         "eventType": "ENTER_S12_MQTT",
         "actor": "STUDENT",
@@ -5285,8 +5285,8 @@
         "detail": "Masuk S12 MQTT Communication (World State 2): Atur publish/subscribe topic & uji skenario salah topik."
       },
       {
-        "timeSec": 18960,
-        "clockLabel": "Hari 1 • 12:16:00 (Siang)",
+        "timeSec": 18945,
+        "clockLabel": "Hari 1 • 12:15:45 (Siang)",
         "sceneId": "S12",
         "eventType": "MQTT_PUBLISH_TOPIC_SET",
         "actor": "STUDENT",
@@ -5295,8 +5295,8 @@
         "detail": "Siswa mengatur publish topic perangkat: greenhouse/bed-a/telemetry"
       },
       {
-        "timeSec": 18960,
-        "clockLabel": "Hari 1 • 12:16:00 (Siang)",
+        "timeSec": 18945,
+        "clockLabel": "Hari 1 • 12:15:45 (Siang)",
         "sceneId": "S12",
         "eventType": "MQTT_MONITOR_SUBSCRIBED",
         "actor": "STUDENT",
@@ -5305,8 +5305,8 @@
         "detail": "Subscriber monitor berlangganan topik: greenhouse/bed-a/telemetry"
       },
       {
-        "timeSec": 18964,
-        "clockLabel": "Hari 1 • 12:16:04 (Siang)",
+        "timeSec": 18949,
+        "clockLabel": "Hari 1 • 12:15:49 (Siang)",
         "sceneId": "S12",
         "eventType": "MQTT_WRONG_TOPIC_SUBSCRIBED",
         "actor": "STUDENT",
@@ -5315,8 +5315,8 @@
         "detail": "Subscriber monitor berlangganan topik salah (greenhouse/bed-b/telemetry ≠ greenhouse/bed-a/telemetry) — broker terhubung namun pesan tidak akan diterima."
       },
       {
-        "timeSec": 18968,
-        "clockLabel": "Hari 1 • 12:16:08 (Siang)",
+        "timeSec": 18953,
+        "clockLabel": "Hari 1 • 12:15:53 (Siang)",
         "sceneId": "S12",
         "eventType": "MQTT_MONITOR_SUBSCRIBED",
         "actor": "STUDENT",
@@ -5325,8 +5325,8 @@
         "detail": "Subscriber monitor berlangganan topik: greenhouse/bed-a/telemetry"
       },
       {
-        "timeSec": 18972,
-        "clockLabel": "Hari 1 • 12:16:12 (Siang)",
+        "timeSec": 18957,
+        "clockLabel": "Hari 1 • 12:15:57 (Siang)",
         "sceneId": "S13",
         "eventType": "ENTER_S13_DASHBOARD",
         "actor": "STUDENT",
@@ -5335,8 +5335,8 @@
         "detail": "Masuk S13 Dashboard Builder: Susun 4 widget pada dashboard kosong & hubungkan melalui subscribe MQTT."
       },
       {
-        "timeSec": 18972,
-        "clockLabel": "Hari 1 • 12:16:12 (Siang)",
+        "timeSec": 18957,
+        "clockLabel": "Hari 1 • 12:15:57 (Siang)",
         "sceneId": "S13",
         "eventType": "DASHBOARD_WIDGET_ADDED",
         "actor": "STUDENT",
@@ -5345,8 +5345,8 @@
         "detail": "Widget dashboard moisture ditambahkan (total 1/4)."
       },
       {
-        "timeSec": 18972,
-        "clockLabel": "Hari 1 • 12:16:12 (Siang)",
+        "timeSec": 18957,
+        "clockLabel": "Hari 1 • 12:15:57 (Siang)",
         "sceneId": "S13",
         "eventType": "DASHBOARD_WIDGET_ADDED",
         "actor": "STUDENT",
@@ -5355,8 +5355,8 @@
         "detail": "Widget dashboard pump ditambahkan (total 2/4)."
       },
       {
-        "timeSec": 18972,
-        "clockLabel": "Hari 1 • 12:16:12 (Siang)",
+        "timeSec": 18957,
+        "clockLabel": "Hari 1 • 12:15:57 (Siang)",
         "sceneId": "S13",
         "eventType": "DASHBOARD_WIDGET_ADDED",
         "actor": "STUDENT",
@@ -5365,8 +5365,8 @@
         "detail": "Widget dashboard connection ditambahkan (total 3/4)."
       },
       {
-        "timeSec": 18972,
-        "clockLabel": "Hari 1 • 12:16:12 (Siang)",
+        "timeSec": 18957,
+        "clockLabel": "Hari 1 • 12:15:57 (Siang)",
         "sceneId": "S13",
         "eventType": "DASHBOARD_WIDGET_ADDED",
         "actor": "STUDENT",
@@ -5375,8 +5375,8 @@
         "detail": "Widget dashboard timestamp ditambahkan (total 4/4)."
       },
       {
-        "timeSec": 18972,
-        "clockLabel": "Hari 1 • 12:16:12 (Siang)",
+        "timeSec": 18957,
+        "clockLabel": "Hari 1 • 12:15:57 (Siang)",
         "sceneId": "S13",
         "eventType": "DASHBOARD_SUBSCRIBED",
         "actor": "STUDENT",
@@ -5385,8 +5385,8 @@
         "detail": "Dashboard terhubung ke mqtt://lab-broker dan subscribe ke topik: greenhouse/bed-b/telemetry (topik tidak cocok dengan publish topic!)."
       },
       {
-        "timeSec": 18976,
-        "clockLabel": "Hari 1 • 12:16:16 (Siang)",
+        "timeSec": 18961,
+        "clockLabel": "Hari 1 • 12:16:01 (Siang)",
         "sceneId": "S13",
         "eventType": "DASHBOARD_SUBSCRIBED",
         "actor": "STUDENT",
@@ -5395,8 +5395,8 @@
         "detail": "Dashboard terhubung ke mqtt://lab-broker dan subscribe ke topik: greenhouse/bed-a/telemetry."
       },
       {
-        "timeSec": 18980,
-        "clockLabel": "Hari 1 • 12:16:20 (Siang)",
+        "timeSec": 18965,
+        "clockLabel": "Hari 1 • 12:16:05 (Siang)",
         "sceneId": "S13",
         "eventType": "IOT_REPORT_GENERATED",
         "actor": "STUDENT",
@@ -5405,8 +5405,8 @@
         "detail": "IoT Configuration Report & MQTT Communication Log Misi 3 selesai (15/15). Misi 4 (CP06 — Algorithm & OOP Runtime) kini terbuka."
       },
       {
-        "timeSec": 18980,
-        "clockLabel": "Hari 1 • 12:16:20 (Siang)",
+        "timeSec": 18965,
+        "clockLabel": "Hari 1 • 12:16:05 (Siang)",
         "sceneId": "S14",
         "eventType": "ENTER_S14_ALGORITHM",
         "actor": "STUDENT",
@@ -5415,8 +5415,8 @@
         "detail": "Masuk Misi 4 (S14): Menyusun Flowchart Algoritma Histeresis."
       },
       {
-        "timeSec": 18980,
-        "clockLabel": "Hari 1 • 12:16:20 (Siang)",
+        "timeSec": 18965,
+        "clockLabel": "Hari 1 • 12:16:05 (Siang)",
         "sceneId": "S14",
         "eventType": "FLOWCHART_VALIDATED",
         "actor": "STUDENT",
@@ -5425,8 +5425,8 @@
         "detail": "Flowchart terverifikasi penuh (10/10 uji batas & histeresis lulus). Siap lanjut ke S15 OOP Learning!"
       },
       {
-        "timeSec": 18980,
-        "clockLabel": "Hari 1 • 12:16:20 (Siang)",
+        "timeSec": 18965,
+        "clockLabel": "Hari 1 • 12:16:05 (Siang)",
         "sceneId": "S15",
         "eventType": "ENTER_S15_OOP",
         "actor": "STUDENT",
@@ -5435,8 +5435,8 @@
         "detail": "Flowchart S14 lulus; masuk S15 OOP Learning (3 Class Perangkat)."
       },
       {
-        "timeSec": 18980,
-        "clockLabel": "Hari 1 • 12:16:20 (Siang)",
+        "timeSec": 18965,
+        "clockLabel": "Hari 1 • 12:16:05 (Siang)",
         "sceneId": "S15",
         "eventType": "OOP_MAPPING_VALIDATED",
         "actor": "STUDENT",
@@ -5445,8 +5445,8 @@
         "detail": "Pemetaan OOP terverifikasi (6/6). Kamu siap menulis 3 class nyata di Coding Station (S16)!"
       },
       {
-        "timeSec": 18980,
-        "clockLabel": "Hari 1 • 12:16:20 (Siang)",
+        "timeSec": 18965,
+        "clockLabel": "Hari 1 • 12:16:05 (Siang)",
         "sceneId": "S16",
         "eventType": "ENTER_S16_CODING",
         "actor": "STUDENT",
@@ -5455,8 +5455,8 @@
         "detail": "Pemetaan OOP S15 lulus; masuk S16 Coding Station (Sandbox Terisolasi)."
       },
       {
-        "timeSec": 18980,
-        "clockLabel": "Hari 1 • 12:16:20 (Siang)",
+        "timeSec": 18965,
+        "clockLabel": "Hari 1 • 12:16:05 (Siang)",
         "sceneId": "S16",
         "eventType": "CODE_TESTS_FAILED",
         "actor": "STUDENT",
@@ -5465,8 +5465,8 @@
         "detail": "Revisi #1: 3/10 uji lulus."
       },
       {
-        "timeSec": 18980,
-        "clockLabel": "Hari 1 • 12:16:20 (Siang)",
+        "timeSec": 18965,
+        "clockLabel": "Hari 1 • 12:16:05 (Siang)",
         "sceneId": "S16",
         "eventType": "CODE_TESTS_FAILED",
         "actor": "STUDENT",
@@ -5475,8 +5475,8 @@
         "detail": "Revisi #2: 0/10 uji lulus (SyntaxError)."
       },
       {
-        "timeSec": 18980,
-        "clockLabel": "Hari 1 • 12:16:20 (Siang)",
+        "timeSec": 18965,
+        "clockLabel": "Hari 1 • 12:16:05 (Siang)",
         "sceneId": "S16",
         "eventType": "CODE_RUN_TIMEOUT",
         "actor": "STUDENT",
@@ -5485,18 +5485,18 @@
         "detail": "Revisi #3: 0/10 uji lulus (TimeoutError)."
       },
       {
-        "timeSec": 18980,
-        "clockLabel": "Hari 1 • 12:16:20 (Siang)",
+        "timeSec": 18965,
+        "clockLabel": "Hari 1 • 12:16:05 (Siang)",
         "sceneId": "S16",
         "eventType": "CODE_TESTS_PASSED",
         "actor": "STUDENT",
         "attemptId": 2,
         "archived": false,
-        "detail": "Revisi #4: Seluruh 10/10 uji T01–T10 LULUS (216 ms). Mode AUTO S17 kini terbuka!"
+        "detail": "Revisi #4: Seluruh 10/10 uji T01–T10 LULUS (154 ms). Mode AUTO S17 kini terbuka!"
       },
       {
-        "timeSec": 18980,
-        "clockLabel": "Hari 1 • 12:16:20 (Siang)",
+        "timeSec": 18965,
+        "clockLabel": "Hari 1 • 12:16:05 (Siang)",
         "sceneId": "S17",
         "eventType": "ENTER_S17_INTEGRATION",
         "actor": "STUDENT",
@@ -5505,8 +5505,8 @@
         "detail": "10/10 uji T01–T10 lulus; masuk S17 System Integration (Mode AUTO)."
       },
       {
-        "timeSec": 18980,
-        "clockLabel": "Hari 1 • 12:16:20 (Siang)",
+        "timeSec": 18965,
+        "clockLabel": "Hari 1 • 12:16:05 (Siang)",
         "sceneId": "S17",
         "eventType": "S17_PREPARE_DRY_MEDIA",
         "actor": "STUDENT",
@@ -5515,8 +5515,8 @@
         "detail": "Kondisi Bed A disiapkan kering (26%) untuk menguji respons otomatis program siswa."
       },
       {
-        "timeSec": 18980,
-        "clockLabel": "Hari 1 • 12:16:20 (Siang)",
+        "timeSec": 18965,
+        "clockLabel": "Hari 1 • 12:16:05 (Siang)",
         "sceneId": "S17",
         "eventType": "AUTO_MODE_ACTIVATED",
         "actor": "STUDENT",
@@ -5525,8 +5525,8 @@
         "detail": "Mode AUTO (Program OOP Siswa) aktif pada ESP32 virtual Bed A — World State meningkat ke State 3 (Automated)."
       },
       {
-        "timeSec": 18980,
-        "clockLabel": "Hari 1 • 12:16:20 (Siang)",
+        "timeSec": 18965,
+        "clockLabel": "Hari 1 • 12:16:05 (Siang)",
         "sceneId": "S17",
         "eventType": "AUTO_PUMP_ON",
         "actor": "STUDENT",
@@ -5535,8 +5535,8 @@
         "detail": "[Program Siswa AUTO] Kelembapan 12% (batas 35–45%) → Pompa ON (flow: FLOWING)."
       },
       {
-        "timeSec": 19580,
-        "clockLabel": "Hari 1 • 12:26:20 (Siang)",
+        "timeSec": 19565,
+        "clockLabel": "Hari 1 • 12:26:05 (Siang)",
         "sceneId": "S17",
         "eventType": "AUTO_PUMP_OFF",
         "actor": "STUDENT",
@@ -5545,8 +5545,8 @@
         "detail": "[Program Siswa AUTO] Kelembapan 62% (batas 35–45%) → Pompa OFF (flow: PUMP_OFF)."
       },
       {
-        "timeSec": 20180,
-        "clockLabel": "Hari 1 • 12:36:20 (Siang)",
+        "timeSec": 20165,
+        "clockLabel": "Hari 1 • 12:36:05 (Siang)",
         "sceneId": "S17",
         "eventType": "AUTOMATION_REPORT_GENERATED",
         "actor": "STUDENT",
@@ -5555,8 +5555,8 @@
         "detail": "Automation & OOP Report Misi 4 selesai (30/30) — World State 3 (Automated). Misi 5 (Fault & Debugging) kini terbuka."
       },
       {
-        "timeSec": 20180,
-        "clockLabel": "Hari 1 • 12:36:20 (Siang)",
+        "timeSec": 20165,
+        "clockLabel": "Hari 1 • 12:36:05 (Siang)",
         "sceneId": "S18",
         "eventType": "ENTER_S18_NORMAL_OP",
         "actor": "STUDENT",
@@ -5565,8 +5565,8 @@
         "detail": "Masuk S18 Normal Operation: Rekam baseline operasi otomatis & uji kestabilan fluktuasi."
       },
       {
-        "timeSec": 20180,
-        "clockLabel": "Hari 1 • 12:36:20 (Siang)",
+        "timeSec": 20165,
+        "clockLabel": "Hari 1 • 12:36:05 (Siang)",
         "sceneId": "S18",
         "eventType": "S18_BASELINE_RECORDED",
         "actor": "STUDENT",
@@ -5575,8 +5575,8 @@
         "detail": "Baseline operasi normal dicatat: kelembapan 59%, pompa OFF, tangki 80.2%, MQTT seq #610."
       },
       {
-        "timeSec": 20180,
-        "clockLabel": "Hari 1 • 12:36:20 (Siang)",
+        "timeSec": 20165,
+        "clockLabel": "Hari 1 • 12:36:05 (Siang)",
         "sceneId": "S18",
         "eventType": "S18_FLUCTUATION_COMPARED",
         "actor": "STUDENT",
@@ -5585,8 +5585,8 @@
         "detail": "Uji fluktuasi [34, 36, 34, 36, 46]: 1 ambang = 4 transisi pompa vs Histeresis program siswa = 2 transisi."
       },
       {
-        "timeSec": 20180,
-        "clockLabel": "Hari 1 • 12:36:20 (Siang)",
+        "timeSec": 20165,
+        "clockLabel": "Hari 1 • 12:36:05 (Siang)",
         "sceneId": "S18",
         "eventType": "S18_FLUCTUATION_ANALYSIS_PASSED",
         "actor": "STUDENT",
@@ -5595,8 +5595,8 @@
         "detail": "Analisis perbandingan kendali 1 ambang vs histeresis terverifikasi."
       },
       {
-        "timeSec": 20180,
-        "clockLabel": "Hari 1 • 12:36:20 (Siang)",
+        "timeSec": 20165,
+        "clockLabel": "Hari 1 • 12:36:05 (Siang)",
         "sceneId": "S19",
         "eventType": "ENTER_S19_NETWORK_FAULT",
         "actor": "STUDENT",
@@ -5605,8 +5605,8 @@
         "detail": "Masuk S19 Network Failure: Uji ketahanan kontrol lokal & deteksi dashboard stale > 6 detik."
       },
       {
-        "timeSec": 20180,
-        "clockLabel": "Hari 1 • 12:36:20 (Siang)",
+        "timeSec": 20165,
+        "clockLabel": "Hari 1 • 12:36:05 (Siang)",
         "sceneId": "S19",
         "eventType": "FAULT_NETWORK_INJECTED",
         "actor": "STUDENT",
@@ -5615,8 +5615,8 @@
         "detail": "Gangguan jaringan diinjeksi: koneksi MQTT terputus. Kontrol lokal Bed A tetap aktif; amati dashboard menjadi STALE (> 6 detik)."
       },
       {
-        "timeSec": 20187,
-        "clockLabel": "Hari 1 • 12:36:27 (Siang)",
+        "timeSec": 20172,
+        "clockLabel": "Hari 1 • 12:36:12 (Siang)",
         "sceneId": "S19",
         "eventType": "DASHBOARD_STALE_DETECTED",
         "actor": "SYSTEM",
@@ -5625,8 +5625,8 @@
         "detail": "Dashboard menandai DATA LAMA (STALE 7 dtk > 6 dtk) karena jaringan MQTT terputus."
       },
       {
-        "timeSec": 20188,
-        "clockLabel": "Hari 1 • 12:36:28 (Siang)",
+        "timeSec": 20173,
+        "clockLabel": "Hari 1 • 12:36:13 (Siang)",
         "sceneId": "S19",
         "eventType": "LOCAL_AUTO_DURING_NET_FAULT",
         "actor": "STUDENT",
@@ -5635,8 +5635,8 @@
         "detail": "Kontrol lokal tetap berjalan saat MQTT offline: kelembapan 10% → Pompa ON."
       },
       {
-        "timeSec": 20188,
-        "clockLabel": "Hari 1 • 12:36:28 (Siang)",
+        "timeSec": 20173,
+        "clockLabel": "Hari 1 • 12:36:13 (Siang)",
         "sceneId": "S19",
         "eventType": "AUTO_PUMP_ON",
         "actor": "STUDENT",
@@ -5645,8 +5645,8 @@
         "detail": "[Program Siswa AUTO] Kelembapan 10% (batas 35–45%) → Pompa ON (flow: FLOWING)."
       },
       {
-        "timeSec": 20188,
-        "clockLabel": "Hari 1 • 12:36:28 (Siang)",
+        "timeSec": 20173,
+        "clockLabel": "Hari 1 • 12:36:13 (Siang)",
         "sceneId": "S19",
         "eventType": "FAULT_NETWORK_RECONNECT_TRIGGERED",
         "actor": "STUDENT",
@@ -5655,8 +5655,8 @@
         "detail": "Koneksi MQTT dipulihkan — majukan waktu simulasi (>= 2–4 detik) untuk memverifikasi telemetri segar kembali diterima dashboard."
       },
       {
-        "timeSec": 20189,
-        "clockLabel": "Hari 1 • 12:36:29 (Siang)",
+        "timeSec": 20174,
+        "clockLabel": "Hari 1 • 12:36:14 (Siang)",
         "sceneId": "S19",
         "eventType": "NETWORK_FAULT_RECOVERED",
         "actor": "STUDENT",
@@ -5665,8 +5665,8 @@
         "detail": "Koneksi MQTT pulih & dashboard menerima telemetri segar (seq #611) — status STALE dibersihkan."
       },
       {
-        "timeSec": 20192,
-        "clockLabel": "Hari 1 • 12:36:32 (Siang)",
+        "timeSec": 20177,
+        "clockLabel": "Hari 1 • 12:36:17 (Siang)",
         "sceneId": "S20",
         "eventType": "ENTER_S20_SENSOR_FAULT",
         "actor": "STUDENT",
@@ -5675,8 +5675,8 @@
         "detail": "Masuk S20 Sensor Failure: Uji startup protection & hentikan sampel sensor saat pompa ON."
       },
       {
-        "timeSec": 20192,
-        "clockLabel": "Hari 1 • 12:36:32 (Siang)",
+        "timeSec": 20177,
+        "clockLabel": "Hari 1 • 12:36:17 (Siang)",
         "sceneId": "S20",
         "eventType": "S20_STARTUP_PROTECTION_VERIFIED",
         "actor": "STUDENT",
@@ -5685,18 +5685,18 @@
         "detail": "Uji startup protection lulus: sebelum sampel valid pertama (sampledAt === null), pompa tetap OFF."
       },
       {
-        "timeSec": 20192,
-        "clockLabel": "Hari 1 • 12:36:32 (Siang)",
+        "timeSec": 20177,
+        "clockLabel": "Hari 1 • 12:36:17 (Siang)",
         "sceneId": "S20",
         "eventType": "FAULT_SENSOR_INJECTED",
         "actor": "STUDENT",
         "attemptId": 2,
         "archived": false,
-        "detail": "Gangguan sensor diinjeksi saat pompa ON (sampel valid terakhir t=20192s). Majukan waktu hingga >= 10 detik untuk mengamati SENSOR_TIMEOUT."
+        "detail": "Gangguan sensor diinjeksi saat pompa ON (sampel valid terakhir t=20177s). Majukan waktu hingga >= 10 detik untuk mengamati SENSOR_TIMEOUT."
       },
       {
-        "timeSec": 20202,
-        "clockLabel": "Hari 1 • 12:36:42 (Siang)",
+        "timeSec": 20187,
+        "clockLabel": "Hari 1 • 12:36:27 (Siang)",
         "sceneId": "S20",
         "eventType": "SENSOR_TIMEOUT",
         "actor": "SYSTEM",
@@ -5705,8 +5705,8 @@
         "detail": "SENSOR_TIMEOUT terpicu tepat pada umur sampel 10 detik (>= 10 detik): pompa diputus aman (OFF) & fault latch terkunci sampai perbaikan & konfirmasi siswa."
       },
       {
-        "timeSec": 20202,
-        "clockLabel": "Hari 1 • 12:36:42 (Siang)",
+        "timeSec": 20187,
+        "clockLabel": "Hari 1 • 12:36:27 (Siang)",
         "sceneId": "S20",
         "eventType": "S20_TIMEOUT_FAILED",
         "actor": "STUDENT",
@@ -5715,8 +5715,8 @@
         "detail": "FAILED: Program v1 belum menangani timeout sensor 10 detik & fault latch (pada t=10s pompa versi v1 masih ingin ON). Lanjut ke S21 Debugging Station."
       },
       {
-        "timeSec": 20202,
-        "clockLabel": "Hari 1 • 12:36:42 (Siang)",
+        "timeSec": 20187,
+        "clockLabel": "Hari 1 • 12:36:27 (Siang)",
         "sceneId": "S21",
         "eventType": "ENTER_S21_DEBUGGING",
         "actor": "STUDENT",
@@ -5725,8 +5725,8 @@
         "detail": "Masuk S21 Debugging Station: Lakukan DIAGNOSIS -> REVISION -> RETEST -> PASSED & uji fault latch."
       },
       {
-        "timeSec": 20202,
-        "clockLabel": "Hari 1 • 12:36:42 (Siang)",
+        "timeSec": 20187,
+        "clockLabel": "Hari 1 • 12:36:27 (Siang)",
         "sceneId": "S21",
         "eventType": "S21_DIAGNOSIS_VERIFIED",
         "actor": "STUDENT",
@@ -5735,8 +5735,8 @@
         "detail": "DIAGNOSIS: Seluruh 3/3 akar masalah (timeout 10 detik, startup protection, & fault latch) teridentifikasi tepat."
       },
       {
-        "timeSec": 20202,
-        "clockLabel": "Hari 1 • 12:36:42 (Siang)",
+        "timeSec": 20187,
+        "clockLabel": "Hari 1 • 12:36:27 (Siang)",
         "sceneId": "S21",
         "eventType": "S21_CODE_REVISION_SAVED",
         "actor": "STUDENT",
@@ -5745,8 +5745,8 @@
         "detail": "REVISION v5: +29/-6 baris perubahan kode disimpan untuk retest."
       },
       {
-        "timeSec": 20202,
-        "clockLabel": "Hari 1 • 12:36:42 (Siang)",
+        "timeSec": 20187,
+        "clockLabel": "Hari 1 • 12:36:27 (Siang)",
         "sceneId": "S21",
         "eventType": "S21_RETEST_PASSED",
         "actor": "STUDENT",
@@ -5755,8 +5755,8 @@
         "detail": "RETEST → PASSED: Kode revisi v5 lulus 6/6 uji keandalan F01–F06 & 10/10 regresi T01–T10!"
       },
       {
-        "timeSec": 20202,
-        "clockLabel": "Hari 1 • 12:36:42 (Siang)",
+        "timeSec": 20187,
+        "clockLabel": "Hari 1 • 12:36:27 (Siang)",
         "sceneId": "S21",
         "eventType": "S21_SENSOR_RESTORED_STILL_LATCHED",
         "actor": "STUDENT",
@@ -5765,8 +5765,8 @@
         "detail": "Sensor tersambung kembali (sampel valid 12%), namun pompa tetap TERKUNCI OFF (Fault Latch aktif) hingga dikonfirmasi siswa."
       },
       {
-        "timeSec": 20202,
-        "clockLabel": "Hari 1 • 12:36:42 (Siang)",
+        "timeSec": 20187,
+        "clockLabel": "Hari 1 • 12:36:27 (Siang)",
         "sceneId": "S21",
         "eventType": "S21_FAULT_LATCH_CONFIRMED_RECOVERED",
         "actor": "STUDENT",
@@ -5775,8 +5775,8 @@
         "detail": "Operator mengonfirmasi pemulihan setelah sensor kembali valid: Fault Latch dibuka dan pengendali otomatis siap beroperasi normal."
       },
       {
-        "timeSec": 20202,
-        "clockLabel": "Hari 1 • 12:36:42 (Siang)",
+        "timeSec": 20187,
+        "clockLabel": "Hari 1 • 12:36:27 (Siang)",
         "sceneId": "S22",
         "eventType": "ENTER_S22_COMMISSIONING",
         "actor": "STUDENT",
@@ -5785,8 +5785,8 @@
         "detail": "Masuk S22 Final Commissioning: Verifikasi 12 indikator keandalan sistem aktual."
       },
       {
-        "timeSec": 20202,
-        "clockLabel": "Hari 1 • 12:36:42 (Siang)",
+        "timeSec": 20187,
+        "clockLabel": "Hari 1 • 12:36:27 (Siang)",
         "sceneId": "S22",
         "eventType": "FINAL_COMMISSIONING_PASSED",
         "actor": "STUDENT",
@@ -5798,7 +5798,7 @@
     "problemReport": {
       "studentIdentity": "Raka Pratama (Siswa Uji Bed A)",
       "attemptId": 2,
-      "submittedAtSec": 17760,
+      "submittedAtSec": 17745,
       "autoScoreM1": "10/10",
       "selectedObservations": [
         "Menyalakan sakelar manual mengalirkan air ke Bed A dan menurunkan level air tangki",
@@ -5818,7 +5818,7 @@
     },
     "hardwareReport": {
       "studentIdentity": "Raka Pratama (Siswa Uji Bed A)",
-      "completedAtSec": 18960,
+      "completedAtSec": 18945,
       "autoScoreM2": "20/20",
       "architectureIPO": {
         "input": "capacitive-sensor",
@@ -5868,7 +5868,7 @@
     },
     "iotReport": {
       "studentIdentity": "Raka Pratama (Siswa Uji Bed A)",
-      "completedAtSec": 18980,
+      "completedAtSec": 18965,
       "autoScoreM3": "15/15",
       "networkProfile": {
         "deviceId": "bed-a",
@@ -5894,8 +5894,8 @@
         "moisture_index": 100,
         "pump": "OFF",
         "sensor_valid": true,
-        "sample_time_s": 18979,
-        "publish_time_s": 18980,
+        "sample_time_s": 18964,
+        "publish_time_s": 18965,
         "sequence": 10,
         "provenance": "VIRTUAL_MQTT_BROKER",
         "envelopeId": 10,
@@ -5906,7 +5906,7 @@
           "envelopeId": 1,
           "topic": "greenhouse/bed-a/telemetry",
           "publisherId": "esp32-bed-a",
-          "publishTimeSec": 18962,
+          "publishTimeSec": 18947,
           "deliveredTo": [
             "s12-monitor"
           ],
@@ -5916,8 +5916,8 @@
             "moisture_index": 100,
             "pump": "OFF",
             "sensor_valid": true,
-            "sample_time_s": 18961,
-            "publish_time_s": 18962,
+            "sample_time_s": 18946,
+            "publish_time_s": 18947,
             "sequence": 1
           }
         },
@@ -5925,7 +5925,7 @@
           "envelopeId": 2,
           "topic": "greenhouse/bed-a/telemetry",
           "publisherId": "esp32-bed-a",
-          "publishTimeSec": 18964,
+          "publishTimeSec": 18949,
           "deliveredTo": [
             "s12-monitor"
           ],
@@ -5935,8 +5935,8 @@
             "moisture_index": 100,
             "pump": "OFF",
             "sensor_valid": true,
-            "sample_time_s": 18963,
-            "publish_time_s": 18964,
+            "sample_time_s": 18948,
+            "publish_time_s": 18949,
             "sequence": 2
           }
         },
@@ -5944,7 +5944,7 @@
           "envelopeId": 3,
           "topic": "greenhouse/bed-a/telemetry",
           "publisherId": "esp32-bed-a",
-          "publishTimeSec": 18966,
+          "publishTimeSec": 18951,
           "deliveredTo": [],
           "deliveredCount": 0,
           "payload": {
@@ -5952,8 +5952,8 @@
             "moisture_index": 100,
             "pump": "OFF",
             "sensor_valid": true,
-            "sample_time_s": 18965,
-            "publish_time_s": 18966,
+            "sample_time_s": 18950,
+            "publish_time_s": 18951,
             "sequence": 3
           }
         },
@@ -5961,7 +5961,7 @@
           "envelopeId": 4,
           "topic": "greenhouse/bed-a/telemetry",
           "publisherId": "esp32-bed-a",
-          "publishTimeSec": 18968,
+          "publishTimeSec": 18953,
           "deliveredTo": [],
           "deliveredCount": 0,
           "payload": {
@@ -5969,8 +5969,8 @@
             "moisture_index": 100,
             "pump": "OFF",
             "sensor_valid": true,
-            "sample_time_s": 18967,
-            "publish_time_s": 18968,
+            "sample_time_s": 18952,
+            "publish_time_s": 18953,
             "sequence": 4
           }
         },
@@ -5978,7 +5978,7 @@
           "envelopeId": 5,
           "topic": "greenhouse/bed-a/telemetry",
           "publisherId": "esp32-bed-a",
-          "publishTimeSec": 18970,
+          "publishTimeSec": 18955,
           "deliveredTo": [
             "s12-monitor"
           ],
@@ -5988,8 +5988,8 @@
             "moisture_index": 100,
             "pump": "OFF",
             "sensor_valid": true,
-            "sample_time_s": 18969,
-            "publish_time_s": 18970,
+            "sample_time_s": 18954,
+            "publish_time_s": 18955,
             "sequence": 5
           }
         },
@@ -5997,7 +5997,7 @@
           "envelopeId": 6,
           "topic": "greenhouse/bed-a/telemetry",
           "publisherId": "esp32-bed-a",
-          "publishTimeSec": 18972,
+          "publishTimeSec": 18957,
           "deliveredTo": [
             "s12-monitor"
           ],
@@ -6007,8 +6007,8 @@
             "moisture_index": 100,
             "pump": "OFF",
             "sensor_valid": true,
-            "sample_time_s": 18971,
-            "publish_time_s": 18972,
+            "sample_time_s": 18956,
+            "publish_time_s": 18957,
             "sequence": 6
           }
         },
@@ -6016,7 +6016,7 @@
           "envelopeId": 7,
           "topic": "greenhouse/bed-a/telemetry",
           "publisherId": "esp32-bed-a",
-          "publishTimeSec": 18974,
+          "publishTimeSec": 18959,
           "deliveredTo": [],
           "deliveredCount": 0,
           "payload": {
@@ -6024,8 +6024,8 @@
             "moisture_index": 100,
             "pump": "OFF",
             "sensor_valid": true,
-            "sample_time_s": 18973,
-            "publish_time_s": 18974,
+            "sample_time_s": 18958,
+            "publish_time_s": 18959,
             "sequence": 7
           }
         },
@@ -6033,7 +6033,7 @@
           "envelopeId": 8,
           "topic": "greenhouse/bed-a/telemetry",
           "publisherId": "esp32-bed-a",
-          "publishTimeSec": 18976,
+          "publishTimeSec": 18961,
           "deliveredTo": [],
           "deliveredCount": 0,
           "payload": {
@@ -6041,8 +6041,8 @@
             "moisture_index": 100,
             "pump": "OFF",
             "sensor_valid": true,
-            "sample_time_s": 18975,
-            "publish_time_s": 18976,
+            "sample_time_s": 18960,
+            "publish_time_s": 18961,
             "sequence": 8
           }
         },
@@ -6050,7 +6050,7 @@
           "envelopeId": 9,
           "topic": "greenhouse/bed-a/telemetry",
           "publisherId": "esp32-bed-a",
-          "publishTimeSec": 18978,
+          "publishTimeSec": 18963,
           "deliveredTo": [
             "dashboard-monitor"
           ],
@@ -6060,8 +6060,8 @@
             "moisture_index": 100,
             "pump": "OFF",
             "sensor_valid": true,
-            "sample_time_s": 18977,
-            "publish_time_s": 18978,
+            "sample_time_s": 18962,
+            "publish_time_s": 18963,
             "sequence": 9
           }
         },
@@ -6069,7 +6069,7 @@
           "envelopeId": 10,
           "topic": "greenhouse/bed-a/telemetry",
           "publisherId": "esp32-bed-a",
-          "publishTimeSec": 18980,
+          "publishTimeSec": 18965,
           "deliveredTo": [
             "dashboard-monitor"
           ],
@@ -6079,8 +6079,8 @@
             "moisture_index": 100,
             "pump": "OFF",
             "sensor_valid": true,
-            "sample_time_s": 18979,
-            "publish_time_s": 18980,
+            "sample_time_s": 18964,
+            "publish_time_s": 18965,
             "sequence": 10
           }
         }
@@ -6089,7 +6089,7 @@
     },
     "automationReport": {
       "studentIdentity": "Raka Pratama (Siswa Uji Bed A)",
-      "completedAtSec": 20180,
+      "completedAtSec": 20165,
       "autoScoreM4": "30/30",
       "worldState": 3,
       "controllerMode": "STUDENT_OOP_AUTO",
@@ -6103,14 +6103,14 @@
     },
     "debuggingReport": {
       "studentIdentity": "Raka Pratama (Siswa Uji Bed A)",
-      "completedAtSec": 20202,
+      "completedAtSec": 20187,
       "autoScoreM5": "20/20",
       "normalBaseline": {
-        "capturedAtSec": 20180,
+        "capturedAtSec": 20165,
         "moisturePct": 59,
         "pumpOn": false,
         "tankLevelPct": 80.2,
-        "waterUsedLiters": 180.07,
+        "waterUsedLiters": 179.02,
         "telemetrySequence": 610,
         "networkConnected": true
       },
@@ -6149,7 +6149,7 @@
       "sensorFaultProof": {
         "startupProtectionVerified": true,
         "timeoutThresholdSec": 10,
-        "timeoutObservedAtSec": 20202,
+        "timeoutObservedAtSec": 20187,
         "codeRevision": 5,
         "codeDiff": {
           "changed": true,
@@ -6183,7 +6183,7 @@
     "commissioningCertificate": {
       "certificateType": "INTERNAL_SIMULATION_ONLY",
       "studentIdentity": "Raka Pratama (Siswa Uji Bed A)",
-      "issuedAtSec": 20202,
+      "issuedAtSec": 20187,
       "worldState": 4,
       "worldStateLabel": "State 4 — Reliable Smart Greenhouse",
       "checklistSummary": "12/12 Lulus",

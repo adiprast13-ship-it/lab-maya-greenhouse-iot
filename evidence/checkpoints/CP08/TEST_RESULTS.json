@@ -1,10 +1,11 @@
 {
   "checkpoint": "CP08",
   "name": "Vertical Slice Acceptance (Bed A End-to-End S00-S22)",
-  "generatedAtWIB": "2026-12-15T14:35:00+07:00",
+  "generatedAtWIB": "2026-12-15T15:35:00+07:00",
   "branch": "pilot/ghs-001",
-  "codeSha": "d0a07a44362f4e47012a7a3785bc1ef0a0d3f2e3",
-  "codeShaShort": "d0a07a4",
+  "priorCodeRevisionsShort": ["d0a07a4"],
+  "codeSha": "1b2af99a1c7650411cea83174401b47cea2819e1",
+  "codeShaShort": "1b2af99",
   "appVersion": "0.8.0",
   "snapshotSchemaVersion": 9,
   "worldStateVerified": 4,
@@ -28,38 +29,38 @@
   },
   "buildProduction": {
     "status": "PASS",
-    "modulesTransformed": 34,
-    "buildDurationMs": 692,
+    "modulesTransformed": 35,
+    "buildDurationMs": 720,
     "indexHtmlKb": 67.72,
     "indexHtmlGzipKb": 14.28,
     "cssKb": 51.45,
     "cssGzipKb": 10.51,
-    "jsIifeKb": 948.58,
-    "jsIifeGzipKb": 261.48,
+    "jsIifeKb": 950.54,
+    "jsIifeGzipKb": 262.15,
     "log": "evidence/checkpoints/CP08/logs/04_build_prod.log"
   },
   "offlinePackaging": {
     "status": "PACKAGED_VERIFIED",
     "reproducibleMatch": "EXACT_BYTE_IDENTICAL",
     "standaloneHtmlPath": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
-    "standaloneHtmlBytes": 2716360,
+    "standaloneHtmlBytes": 2718317,
     "standaloneHtmlHumanSize": "2.59 MB",
-    "standaloneHtmlSha256": "aade43a402741713908238e6d7cccc87397284c11b22de701c1faddbcbc6af50",
-    "hostCspScriptSha256": "sha256-9AFohR6vsF16jRYb4qwR8SngifDQI5u8dlirTJmSfac=",
+    "standaloneHtmlSha256": "bcbf79d2c408ae615e8c8545a64792de5f7a2209691744bb460747152d389496",
+    "hostCspScriptSha256": "sha256-KaPo6d1QTK0UIwaolZlM9NFMEEMDsTcz0jX2bOPtX1s=",
     "sandboxIframeCspScriptSha256": "sha256-uJyBcrso2nZD1mgnMMVMF8WnzUXjOwMMMdkLjXPZgv4=",
     "offlineZipPath": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip",
-    "offlineZipBytes": 1530988,
+    "offlineZipBytes": 1531790,
     "offlineZipHumanSize": "1.46 MB",
-    "offlineZipSha256": "d50efcbea66155b4f86ffa60594cafcef3cd6797feb34988f269280f04c3fece",
+    "offlineZipSha256": "ffe9c12e0fd0f87a083854dcbce013660813cacf35255259c873fcd3b07cce8a",
     "log": "evidence/checkpoints/CP08/logs/05_package_offline.log"
   },
   "suites": {
     "unit": {
       "status": "PASS",
-      "total": 40,
-      "passed": 40,
+      "total": 43,
+      "passed": 43,
       "failed": 0,
-      "durationMs": 1005.96,
+      "durationMs": 1018.13,
       "log": "evidence/checkpoints/CP08/logs/01_unit_test.log"
     },
     "qaHooksAndGpuDisposal": {
@@ -81,7 +82,7 @@
         "VS-04_codeErrorsAndLiveAuto": true,
         "VS-05_faultsAndCommissioning": true,
         "VS-06_midJourneyAndFinalResume": true,
-        "VS-07_resetSimAndFullSessionClean": true,
+        "VS-07_resetSimAndFull2ndStudentPlusInFlightReset": true,
         "VS-08_authenticJournalExtracted": true,
         "VS-09_multiViewportAndA11y": true
       },
@@ -112,7 +113,7 @@
     },
     "cp03Regression": {
       "status": "PASS",
-      "actualEntryMs": 2784,
+      "actualEntryMs": 2820,
       "reducedMotionEntryMs": 161,
       "doorBadCrossings": 0,
       "minDoorDegAtCrossing": 95,
@@ -129,9 +130,9 @@
       "width": 1280,
       "height": 720,
       "fps": 25,
-      "durationSec": 94.24,
-      "bytes": 5701101,
-      "humanSize": "5.44 MB",
+      "durationSec": 90.68,
+      "bytes": 5695870,
+      "humanSize": "5.43 MB",
       "log": "evidence/checkpoints/CP08/logs/10_vertical_slice_video.log"
     },
     "staticAndIntegrity": {
@@ -154,11 +155,14 @@
       "log": "evidence/checkpoints/CP08/logs/11_static_and_integrity.log"
     }
   },
-  "bugsFixedInCP08": [
-    "BUG-CP08-01 (S2 — Full Reset Sesi UI cache & form input cleanup)",
+  "bugsAndAuditFindingsClosedInCP08": [
+    "BUG-CP08-01 + AUD-CP08-S2-01 (S2 — Full Reset Sesi UI/DOM cleanup + genuine 2nd-student S01-S21 & 3rd-student E2E)",
+    "AUD-CP08-S2-02 (S2 — Session-generation async isolation guard sessionGuard.js for S16-S21 + 3 unit tests + live in-flight reset E2E)",
     "BUG-CP08-02 (S3 — Mid-S21 Reload Resume tab & IDE sync)",
-    "BUG-CP08-03 (S3 — S09 Wiring Station header subtitle clipping at 1366x768)"
+    "BUG-CP08-03 (S3 — S09 Wiring Station header subtitle clipping at 1366x768)",
+    "AUD-CP08-S3-01 & S3-02 (S3 — Removed premature Codex statement & distinguished Builder VS PASS from CP08 gate closure)"
   ],
+  "priorCodexAudit": "evidence/checkpoints/CP08/CODEX_CP08_AUDIT_d0a07a4.md",
   "notRunHonestDisclosures": {
     "windowsCoreI3SchoolDevice": "NOT_RUN",
     "linuxDesktop": "NOT_RUN",

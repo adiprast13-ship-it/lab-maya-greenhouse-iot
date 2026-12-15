@@ -7,16 +7,16 @@
   "status": "PACKAGED_VERIFIED",
   "standaloneHtml": {
     "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
-    "bytes": 2716360,
+    "bytes": 2718317,
     "humanSize": "2.59 MB",
-    "sha256": "aade43a402741713908238e6d7cccc87397284c11b22de701c1faddbcbc6af50",
-    "cspScriptSha256": "sha256-9AFohR6vsF16jRYb4qwR8SngifDQI5u8dlirTJmSfac="
+    "sha256": "bcbf79d2c408ae615e8c8545a64792de5f7a2209691744bb460747152d389496",
+    "cspScriptSha256": "sha256-KaPo6d1QTK0UIwaolZlM9NFMEEMDsTcz0jX2bOPtX1s="
   },
   "offlineZip": {
     "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip",
-    "bytes": 1530988,
+    "bytes": 1531790,
     "humanSize": "1.46 MB",
-    "sha256": "d50efcbea66155b4f86ffa60594cafcef3cd6797feb34988f269280f04c3fece"
+    "sha256": "ffe9c12e0fd0f87a083854dcbce013660813cacf35255259c873fcd3b07cce8a"
   },
   "containedFiles": [
     "Smart_Greenhouse_IoT_Premium_Offline.html",
@@ -35,16 +35,16 @@
   "status": "PACKAGED_VERIFIED",
   "standaloneHtml": {
     "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
-    "bytes": 2716360,
+    "bytes": 2718317,
     "humanSize": "2.59 MB",
-    "sha256": "aade43a402741713908238e6d7cccc87397284c11b22de701c1faddbcbc6af50",
-    "cspScriptSha256": "sha256-9AFohR6vsF16jRYb4qwR8SngifDQI5u8dlirTJmSfac="
+    "sha256": "bcbf79d2c408ae615e8c8545a64792de5f7a2209691744bb460747152d389496",
+    "cspScriptSha256": "sha256-KaPo6d1QTK0UIwaolZlM9NFMEEMDsTcz0jX2bOPtX1s="
   },
   "offlineZip": {
     "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip",
-    "bytes": 1530988,
+    "bytes": 1531790,
     "humanSize": "1.46 MB",
-    "sha256": "d50efcbea66155b4f86ffa60594cafcef3cd6797feb34988f269280f04c3fece"
+    "sha256": "ffe9c12e0fd0f87a083854dcbce013660813cacf35255259c873fcd3b07cce8a"
   },
   "containedFiles": [
     "Smart_Greenhouse_IoT_Premium_Offline.html",
@@ -54,9 +54,9 @@
     "SHA256SUMS.txt"
   ]
 }
-HTML_SHA_1=aade43a402741713908238e6d7cccc87397284c11b22de701c1faddbcbc6af50
-HTML_SHA_2=aade43a402741713908238e6d7cccc87397284c11b22de701c1faddbcbc6af50
-ZIP_SHA_1=d50efcbea66155b4f86ffa60594cafcef3cd6797feb34988f269280f04c3fece
-ZIP_SHA_2=d50efcbea66155b4f86ffa60594cafcef3cd6797feb34988f269280f04c3fece
+HTML_SHA_1=bcbf79d2c408ae615e8c8545a64792de5f7a2209691744bb460747152d389496
+HTML_SHA_2=bcbf79d2c408ae615e8c8545a64792de5f7a2209691744bb460747152d389496
+ZIP_SHA_1=ffe9c12e0fd0f87a083854dcbce013660813cacf35255259c873fcd3b07cce8a
+ZIP_SHA_2=ffe9c12e0fd0f87a083854dcbce013660813cacf35255259c873fcd3b07cce8a
 REPRODUCIBLE_ZIP_MATCH=EXACT_BYTE_IDENTICAL
 EXIT_05=0

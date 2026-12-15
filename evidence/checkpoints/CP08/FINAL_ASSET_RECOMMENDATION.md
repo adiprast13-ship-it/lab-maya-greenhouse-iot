@@ -1,6 +1,6 @@
 # Rekomendasi Produksi Aset Final (`CP09`) — Pasca Vertical Slice Bed A (`CP08`)
 
-- **Checkpoint Asal:** `CP08` — Vertical Slice Acceptance (`d0a07a4`, `app v0.8.0`)
+- **Checkpoint Asal:** `CP08` — Vertical Slice Acceptance (`1b2af99`, `app v0.8.0`)
 - **Mandat Acuan:** `GHS-SUP-005` Bab X §40 & Bab XI §41–§44; Blueprint v1.0 Bab IX & Bab XIV (`CP09`)
 - **Master Visual Terkunci:** **Opsi D — Bright School Practical Greenhouse** (`CP02 APPROVED_LOCKED 2026-12-08`)
 - **Batasan Biaya:** **Rp0** (100% alat lokal: Three.js PBR renderer, Canvas/SVG prosedural, ImageMagick/Sharp/WebP, lisensi Original/CC0 terverifikasi)
@@ -8,15 +8,15 @@
 
 ---
 
-## 1. Inventaris Aset Aktif Saat Ini (`app/public/assets/` pada `d0a07a4`)
+## 1. Inventaris Aset Aktif Saat Ini (`app/public/assets/` pada `1b2af99`)
 
-Dari hasil audit berkas aktual pada `d0a07a4`, aplikasi standalone `Smart_Greenhouse_IoT_Premium_Offline.html` saat ini berukuran **`2.59 MB`** (`Smart_Greenhouse_IoT_Premium_Offline.zip = 1.46 MB`) dengan komposisi aset:
+Dari hasil audit berkas aktual pada `1b2af99`, aplikasi standalone `Smart_Greenhouse_IoT_Premium_Offline.html` saat ini berukuran **`2.59 MB`** (`Smart_Greenhouse_IoT_Premium_Offline.zip = 1.46 MB`) dengan komposisi aset:
 
 | Kelompok Aset | Jumlah Berkas | Total Ukuran Disk | Kondisi Aktual di Vertical Slice (`CP08`) | Penilaian Kualitas Visual |
 |---|---:|---:|---|---|
 | **Master Visual 3D/2D Opsi D (`bg_*_v002.webp`)** | `3` | `507 KB` | Aktif tertanam (Cover `S00`, Fallback 2D exterior/interior/closeup) | **BAIK — PERTAHANKAN** (sudah selaras Master Lock Opsi D) |
 | **Aset Item Studio 3D PBR (`items/item_*.webp`)** | `16` | `283 KB` | Aktif tertanam (Materi `MAT-01..MAT-18`, `S03`, `S06`, `S07`, `S08`, `S15`) | **BAIK — PERTAHANKAN & SEMPURNAKAN MINOR** (jernih, konsisten pencahayaan studio PBR, 0 placeholder) |
-| **Dunia 3D Interaktif Three.js (`GreenhouseScene.js`)** | Prosedural | Bagian JS (`261 KB` gzip) | Aktif di `S03`, `S04`, `S05`, `S08`, `S10`, `S17` (Bed A/B, 6 tanaman melon, pintu kaca pivot, tangki, pompa, selang, sensor, panel kontrol) | **BAIK — LAYAK DIPOLES DETAIL P0/P1** (tanaman, daun, tekstur media kering/lembap/basah, efek tetesan drip emitter & LED indikator) |
+| **Dunia 3D Interaktif Three.js (`GreenhouseScene.js`)** | Prosedural | Bagian JS (`262.15 kB` gzip) | Aktif di `S03`, `S04`, `S05`, `S08`, `S10`, `S17` (Bed A/B, 6 tanaman melon, pintu kaca pivot, tangki, pompa, selang, sensor, panel kontrol) | **BAIK — LAYAK DIPOLES DETAIL P0/P1** (tanaman, daun, tekstur media kering/lembap/basah, efek tetesan drip emitter & LED indikator) |
 | **Audio CC0 (`click`, `warp`, `bgm`)** | `3` | `1.37 MB` (`68 KB` tertanam di HTML) | 2 SFX tertanam base64; BGM hanya di mode HTTP (`CP10` masih terkunci) | **PERTAHANKAN** (ekspansi SFX & 46 VO Owner masuk `CP10`, bukan `CP09`) |
 
 ---
@@ -50,7 +50,7 @@ Berdasarkan perbandingan hasil inspeksi visual seluruh 21 tangkapan layar `CP08`
 
 Agar aplikasi tetap ringan dibuka langsung via USB/offline pada laptop/PC lab sekolah kelas **Intel Core i3 RAM 8 GB** (target `GHS-SUP-005` §43 & §62):
 
-| Metrik Anggaran | Kondisi Aktual `CP08` (`d0a07a4`) | Batas Maksimum Rekomendasi `CP09` | Strategi Optimasi |
+| Metrik Anggaran | Kondisi Aktual `CP08` (`1b2af99`) | Batas Maksimum Rekomendasi `CP09` | Strategi Optimasi |
 |---|---:|---:|---|
 | **Ukuran `Smart_Greenhouse_IoT_Premium_Offline.html`** | `2.59 MB` | **≤ `4.0 MB`** (ideal ≤ `3.5 MB`) | Semua gambar baru wajib `WebP` (`quality 78–82`), resolusi tepat guna (`512–1280 px`), deduplikasi 1× per aset |
 | **Ukuran `Smart_Greenhouse_IoT_Premium_Offline.zip`** | `1.46 MB` | **≤ `2.5 MB`** | Tetap 100% user-only clean bundle (tanpa `node_modules`, tanpa aset legacy) |

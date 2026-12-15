@@ -2,14 +2,14 @@
 
 - **Mandat Acuan:** `GHS-SUP-005` Bab XV §60 (*Pertahankan registry QA01–QA50; tambahkan pengujian bila dibutuhkan tanpa menghapus atau menimpa ID yang telah digunakan*)
 - **Tanggal Pembaruan:** `2026-12-15` (WIB)
-- **Revisi Kode Teruji:** `d0a07a4` (`app v0.8.0` — `CP08` Vertical Slice Acceptance Bed A `S00`–`S22`, World State 4, Schema `v9`)
+- **Revisi Kode Teruji:** `1b2af99` (`app v0.8.0` — `CP08` Vertical Slice Acceptance Bed A `S00`–`S22`, World State 4, Schema `v9`)
 - **Prinsip Kejujuran (§71):** Status `NOT_RUN` atau `LOCKED` tidak pernah diubah menjadi `PASS`.
 
 ---
 
 ## 1. Registry Kanonis `QA01`–`QA50` (Blueprint v1.0 Bab XVI)
 
-| Rentang / ID | Deskripsi Uji | Checkpoint Target | Status Aktual (`d0a07a4`) | Bukti / Catatan Jujur |
+| Rentang / ID | Deskripsi Uji | Checkpoint Target | Status Aktual (`1b2af99`) | Bukti / Catatan Jujur |
 |---|---|---|---|---|
 | `QA01` | Cover tampil Opsi D, offline, tombol BUKA LAB & Panduan bekerja | `CP03-R1` / `CP05-R1` | **PASS (AGY)** | `cp03.test.mjs`, `cp05_r1.test.mjs` (`0` scroll di 3 desktop) |
 | `QA02` | Validasi identitas siswa lokal (`>= 2` char) & sanitasi bebas XSS | `CP03-R1` | **PASS (AGY + Codex Unit)** | `cp03.test.mjs`, `GHS-REV-001` |
@@ -45,11 +45,11 @@
 
 ## 2. Tambahan Kasus Uji `CP05-R1`–`CP08` (`QA51`–`QA56`, Tanpa Menimpa `QA01`–`QA50`)
 
-| ID Uji | Deskripsi Uji (`CP05-R1`–`CP08`) | Status Aktual (`d0a07a4`) | Bukti |
+| ID Uji | Deskripsi Uji (`CP05-R1`–`CP08`) | Status Aktual (`1b2af99`) | Bukti |
 |---|---|---|---|
 | `QA51` | Materi Sebelum Praktik (`MAT-01..MAT-18`): tombol mulai praktik & `acceptBriefing()` terkunci sebelum 18/18 slide selesai + tinjau ulang via dock `Materi` tanpa reset | **PASS (AGY + Codex Unit)** | `cp05_r1_learning.test.js`, `cp05_r1.test.mjs`, `cp08_vertical_slice.test.mjs` |
 | `QA52` | Zero Answer Spoilers pada `S07` (`0` kata `distraktor` di `src/` & UI) + 16 aset studio 3D PBR nyata (`item_*.webp`) | **PASS (AGY + Codex)** | `DISTRAKTOR_COUNT=0`, `19/19` WebP tertanam |
 | `QA53` | Sinkronisasi bilah narasi subtitel (`#vo-subtitle-bar`) di seluruh transisi `MAT-01..18` & `S03`–`S22` (`41/46` cue aktif) tanpa tumpang tindih + toggle `#dock-vo-btn` | **PASS (AGY)** | `voiceOverCatalog.js`, `cp05_r1.test.mjs`, `cp07.test.mjs`, `cp08_vertical_slice.test.mjs` |
 | `QA54` | Nol scroll vertikal halaman utama (`scrollHeight <= innerHeight`) & nol overflow horizontal pada `1920×1080`, `1366×768`, `1280×720` across `S00`–`S22` + `0` overflow horizontal mobile `360×800` | **PASS (AGY)** | `cp05_r1.test.mjs`, `cp06.test.mjs`, `cp07.test.mjs`, `cp08_vertical_slice.test.mjs` |
 | `QA55` | Snapshot Schema **`v9`** menolak snapshot lama `v1`–`v8`, pemalsuan `materiCompleted`, lompatan scene, pemalsuan `fluctuationResult`, `debuggingReport`, `commissioningCertificate`, `faultLatched+pumpOn`, & pembukaan `M6` | **PASS (AGY + Codex Unit)** | `cp05_r1_learning.test.js`, `cp06_coding_sandbox.test.js`, `cp07_fault_debugging.test.js`, `SAMPLE_ENGINEERING_JOURNAL.json` |
-| `QA56` | Vertical Slice Acceptance Bed A (`VS-01`–`VS-09`): perjalanan penuh `S00`–`S22`, kesalahan→perbaikan di M2/M3/M4/M5, reload resume 4 titik (termasuk mid-fault `S20` `5s→10s`), `Reset Simulasi` vs `Reset Sesi` bebas kebocoran UI (`BUG-CP08-01`) | **PASS (AGY)** | `cp08_vertical_slice.test.mjs`, `evidence/checkpoints/CP08/CP08_vertical_slice_S00_S22.mp4` |
+| `QA56` | Vertical Slice Acceptance Bed A (`VS-01`–`VS-09`): perjalanan penuh `S00`–`S22`, kesalahan→perbaikan di M2/M3/M4/M5, reload resume 4 titik (termasuk mid-fault `S20` `5s→10s`), `Reset Simulasi` vs `Reset Sesi` + sesi siswa #2 penuh `S01`→`S21` + reset *in-flight* `S16`–`S21` (`sessionGuard.js`, `BUG-CP08-01..03`, `AUD-CP08-S2-01..02`) | **PASS (AGY; Codex Re-Audit Pending)** | `cp08_reset_isolation.test.js`, `cp08_vertical_slice.test.mjs`, `evidence/checkpoints/CP08/CP08_vertical_slice_S00_S22.mp4` |

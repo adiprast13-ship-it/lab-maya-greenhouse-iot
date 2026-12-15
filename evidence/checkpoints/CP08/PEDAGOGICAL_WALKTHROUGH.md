@@ -2,7 +2,7 @@
 
 - **Checkpoint:** `CP08` — Vertical Slice Acceptance (Bed A End-to-End `S00`–`S22`)
 - **Mandat Acuan:** `GHS-SUP-005` Bab X §39 (*Pengujian Pedagogis dari Perspektif Siswa Pemula*)
-- **Revisi Kode Diuji:** `d0a07a4` (`app v0.8.0`) — dijalankan pada build produksi bersih (`Smart_Greenhouse_IoT_Premium_Offline.html`, `0` QA hook, `0` developer shortcut)
+- **Revisi Kode Diuji:** `1b2af99` (`app v0.8.0`, memperkeras `d0a07a4`) — dijalankan pada build produksi bersih (`Smart_Greenhouse_IoT_Premium_Offline.html`, `0` QA hook, `0` developer shortcut)
 - **Tanggal:** `2026-12-15` (WIB)
 
 > **PERNYATAAN KEJUJURAN WAJIB (`GHS-SUP-005` §39 & §75):**
@@ -62,4 +62,4 @@
 
 ## 3. Kesimpulan Kesiapan Pedagogis Vertical Slice Bed A
 
-Alur pembelajaran Bed A dari `S00` sampai `S22` telah memenuhi visi **From Manual Farming to Smart Farming** secara utuh, logis, jujur secara simulasi, dan bebas jalan pintas. Seluruh temuan minor yang muncul selama walkthrough (`BUG-CP08-01` Reset Sesi, `BUG-CP08-02` Resume S21, `BUG-CP08-03` header Wiring `S09`) telah ditutup pada revisi `d0a07a4`. Tahap berikutnya yang direkomendasikan setelah persetujuan Owner adalah pemolesan aset visual final (`CP09`), integrasi dubbing suara asli Owner (`CP10`), dan Misi 6 Evaluasi + Ekspor Laporan (`CP11`).
+Alur pembelajaran Bed A dari `S00` sampai `S22` telah memenuhi visi **From Manual Farming to Smart Farming** secara utuh, logis, jujur secara simulasi, dan bebas jalan pintas. Seluruh temuan yang muncul selama walkthrough dan audit (`BUG-CP08-01..03`, `AUD-CP08-S2-01..02`) telah ditutup pada revisi `1b2af99`. Tahap berikutnya yang direkomendasikan setelah persetujuan Owner adalah pemolesan aset visual final (`CP09`), integrasi dubbing suara asli Owner (`CP10`), dan Misi 6 Evaluasi + Ekspor Laporan (`CP11`).

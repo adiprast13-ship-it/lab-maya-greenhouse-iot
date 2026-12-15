@@ -1,4 +1,4 @@
-=== 11_static_and_integrity.log | CODE_SHA=d0a07a4 ===
+=== 11_static_and_integrity.log | CODE_SHA=1b2af99 ===
 PRODUCTION_HTML_QA_HOOK_COUNT=0
 SOURCE_GUARDED_QA_HOOK_COUNT=1 (strictly behind VITE_ENABLE_QA_HOOK===true, tree-shaken in production)
 INNERHTML_EXEC=0

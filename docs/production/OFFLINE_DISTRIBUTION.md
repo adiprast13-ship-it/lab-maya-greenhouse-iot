@@ -2,7 +2,7 @@
 
 - **Mandat Acuan:** `GHS-SUP-005` §63–§66 & `GHS-SUP-006` §14–§15, §18
 - **Tanggal Pembaruan:** `2026-12-15` (WIB)
-- **Revisi Kode Terverifikasi:** `d0a07a4` (`app v0.8.0` — `CP08` Vertical Slice Acceptance Bed A `S00`–`S22`, World State 4 `Reliable Smart`, Schema `v9`, `BUG-CP08-01..03` closed)
+- **Revisi Kode Terverifikasi:** `1b2af99` (`app v0.8.0` — `CP08` Vertical Slice Acceptance Bed A `S00`–`S22`, World State 4 `Reliable Smart`, Schema `v9`, `BUG-CP08-01..03` & `AUD-CP08-S2-01..02` closed)
 - **Status Distribusi Final (`CP14`):** **`LOCKED`** — namun preview build offline mandiri **`Smart_Greenhouse_IoT_Premium_Offline.html`** dan paket alternatif **`Smart_Greenhouse_IoT_Premium_Offline.zip`** untuk Vertical Slice Bed A (`S00`–`S22`, Misi 1–5) telah dibangun, diverifikasi byte-reproducible (`EXACT_BYTE_IDENTICAL`), dan diuji penuh langsung via protokol `file://` dari `S00` hingga `S22` (`World State 4`, `95/95`).
 
 ---
@@ -11,8 +11,8 @@
 
 | Komponen | Metode Pemaketan (`app/vite.config.js` + `app/scripts/package_offline.mjs`) | Status |
 |---|---|---|
-| JavaScript Bundle + Three.js (`0.174.0`) + Virtual MQTT + Coding & Fault Engine | Classic IIFE (`format: 'iife'`, `inlineDynamicImports: true`, `948.58 kB` / `261.48 kB` gzip) di-inline ke 1 `<script>` tanpa `type="module"` atau `crossorigin` | **VERIFIED** |
-| Kebijakan Keamanan CSP (Host & Sandbox Iframe) | Dual exact SHA-256 hash tanpa `'unsafe-inline'` di `script-src`: host `'sha256-9AFohR6vsF16jRYb4qwR8SngifDQI5u8dlirTJmSfac='` + sandbox iframe `'sha256-uJyBcrso2nZD1mgnMMVMF8WnzUXjOwMMMdkLjXPZgv4='` + `worker-src 'self' blob:` | **VERIFIED** |
+| JavaScript Bundle + Three.js (`0.174.0`) + Virtual MQTT + Coding & Fault Engine | Classic IIFE (`format: 'iife'`, `inlineDynamicImports: true`, `950.54 kB` / `262.15 kB` gzip) di-inline ke 1 `<script>` tanpa `type="module"` atau `crossorigin` | **VERIFIED** |
+| Kebijakan Keamanan CSP (Host & Sandbox Iframe) | Dual exact SHA-256 hash tanpa `'unsafe-inline'` di `script-src`: host `'sha256-KaPo6d1QTK0UIwaolZlM9NFMEEMDsTcz0jX2bOPtX1s='` + sandbox iframe `'sha256-uJyBcrso2nZD1mgnMMVMF8WnzUXjOwMMMdkLjXPZgv4='` + `worker-src 'self' blob:` | **VERIFIED** |
 | Runtime Kode Siswa (`S16`–`S21`: `T01`–`T10`, `F01`–`F06`, Fluktuasi & AUTO) | Null-origin `<iframe sandbox="allow-scripts">` + Dedicated `Blob` Worker + frozen prototypes + watchdog timeout `1500 ms` / `300 ms` — berjalan 100% offline langsung via `file://` | **VERIFIED (`file://` E2E PASS S00–S22)** |
 | CSS (`51.45 kB` / `10.51 kB` gzip) & Font Sistem | Di-inline ke `<style>`, `0` font CDN eksternal | **VERIFIED** |
 | 3 Master Visual Opsi D + **16 Aset Item Studio 3D PBR (`item_*.webp`)** | `19/19` aset WebP (`3` master + `16` item studio) tertanam base64 | **VERIFIED** |
@@ -21,18 +21,18 @@
 
 ---
 
-## 2. Lokasi Absolut, Ukuran & SHA-256 Deliverable Offline (`d0a07a4`)
+## 2. Lokasi Absolut, Ukuran & SHA-256 Deliverable Offline (`1b2af99`)
 
 1. **File HTML Mandiri (Klik Ganda Langsung):**
    - Path absolut: `/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html`
-   - Ukuran aktual: **`2.59 MB`** (`2.716.360` byte)
-   - SHA-256: `aade43a402741713908238e6d7cccc87397284c11b22de701c1faddbcbc6af50`
-   - Host CSP Script SHA-256: `sha256-9AFohR6vsF16jRYb4qwR8SngifDQI5u8dlirTJmSfac=`
+   - Ukuran aktual: **`2.59 MB`** (`2.718.317` byte)
+   - SHA-256: `bcbf79d2c408ae615e8c8545a64792de5f7a2209691744bb460747152d389496`
+   - Host CSP Script SHA-256: `sha256-KaPo6d1QTK0UIwaolZlM9NFMEEMDsTcz0jX2bOPtX1s=`
    - Sandbox Iframe CSP Script SHA-256: `sha256-uJyBcrso2nZD1mgnMMVMF8WnzUXjOwMMMdkLjXPZgv4=`
 2. **Paket ZIP Offline Alternatif (User-Only Clean Bundle — Reproducible Byte-Identical):**
    - Path absolut: `/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip`
-   - Ukuran aktual: **`1.46 MB`** (`1.530.988` byte)
-   - SHA-256 (deterministik via `TZ=UTC`, normalized `mtime`, `zip -X`, diverifikasi 2× run beruntun `EXACT_BYTE_IDENTICAL`): `d50efcbea66155b4f86ffa60594cafcef3cd6797feb34988f269280f04c3fece`
+   - Ukuran aktual: **`1.46 MB`** (`1.531.790` byte)
+   - SHA-256 (deterministik via `TZ=UTC`, normalized `mtime`, `zip -X`, diverifikasi 2× run beruntun `EXACT_BYTE_IDENTICAL`): `ffe9c12e0fd0f87a083854dcbce013660813cacf35255259c873fcd3b07cce8a`
    - Isi paket ZIP (**0 `node_modules`, 0 `.git`, 0 `.DS_Store`, 0 `__GHS_CP03__`, 0 kredensial, 0 aset legacy**):
      - `Smart_Greenhouse_IoT_Premium_Offline.html`
      - `BACA_DULU_OFFLINE.txt`

@@ -1,7 +1,7 @@
 # Daftar Keterbatasan Aktual — `CP08` Vertical Slice Acceptance (Bed A `S00`–`S22`)
 
 - **Checkpoint:** `CP08` — Vertical Slice Acceptance (Bed A End-to-End `S00`–`S22`)
-- **Revisi Kode Teruji:** `d0a07a4` (`app v0.8.0`)
+- **Revisi Kode Teruji:** `1b2af99` (`app v0.8.0`)
 - **Tanggal:** `2026-12-15` (WIB)
 - **Prinsip Kejujuran (`GHS-SUP-005` §75):** Seluruh keterbatasan lingkungan, pengujian yang belum dijalankan, batas keamanan offline, serta fitur tahap berikutnya yang masih terkunci dicatat secara eksplisit tanpa klaim berlebihan.
 
@@ -12,8 +12,8 @@
 1. **Pengujian Browser & OS Lintas Perangkat (`NOT_RUN`):**
    - Seluruh E2E otomatis AGY pada `CP08` (`VS-01`–`VS-09`, `offline-file`, regresi `CP07`/`CP03-R1`, `qa`) dieksekusi pada **macOS arm64** menggunakan **Google Chrome via Playwright**.
    - Pengujian pada perangkat fisik **Windows sekolah kelas Intel Core i3 RAM 8 GB**, **Linux desktop**, **Mozilla Firefox**, **Safari fisik macOS/iOS**, serta perangkat **Android / iPhone fisik** berstatus **`NOT_RUN`** (pengecekan `360×800` pada `VS-09` adalah emulasi viewport browser desktop, bukan pengujian perangkat ponsel fisik).
-2. **Keterbatasan Sandbox Auditor Independen Codex (`BLOCKED_SANDBOX_EPERM`):**
-   - Pada lingkungan sandbox Codex lokal, peluncuran proses Chromium/HTTP bind ditolak OS (`EPERM`), sehingga audit independen Codex memverifikasi penuh lapisan unit test (`40/40`), build produksi, paket HTML/ZIP byte-reproducible, integritas snapshot `v9` (termasuk `SAMPLE_ENGINEERING_JOURNAL.json`), keamanan sandbox, dan fixture (`14/14`), sementara browser E2E pada runner Codex dicatat jujur sebagai **`NOT_RUN / BLOCKED_SANDBOX_EPERM`**.
+2. **Keterbatasan Sandbox Lingkungan Auditor Independen (`BLOCKED_SANDBOX_EPERM` yang Diantisipasi):**
+   - Berdasarkan riwayat lingkungan sandbox Codex CLI pada tahap sebelumnya (`CP03-R1`–`CP07`), peluncuran proses Chromium/HTTP bind di dalam sandbox OS kerap ditolak dengan galat `EPERM`. Pengujian browser/Playwright pada lingkungan non-sandbox dijalankan oleh Builder (AGY) dan dicatat pada log `06`–`10`, sementara status aktual setiap pengujian yang dijalankan Auditor Independen Codex dicatat secara eksklusif dan jujur pada laporan audit independen Codex (`CODEX_CP08_AUDIT.md`) setelah audit dilaksanakan.
 3. **Uji Pengguna Nyata Kelas Sekolah (`NOT_RUN`):**
    - Evaluasi pedagogis pada [`PEDAGOGICAL_WALKTHROUGH.md`](./PEDAGOGICAL_WALKTHROUGH.md) adalah **walkthrough sistematis oleh Builder/AI** berdasarkan pengujian aktual aplikasi (`S00`–`S22`), **BUKAN** uji coba pengguna (*user testing*) dengan siswa SMA/MA atau guru KKA nyata di kelas. Uji coba terbatas dengan siswa dan guru sesungguhnya berstatus **`NOT_RUN`**.
 

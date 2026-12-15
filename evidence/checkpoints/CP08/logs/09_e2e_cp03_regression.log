@@ -10,9 +10,9 @@
     "node": "v26.13.0",
     "browserVersion": "159.0.8154.59",
     "browserSource": "playwright-channel:chrome",
-    "gitSha": "d0a07a4",
+    "gitSha": "1b2af99",
     "port": "4190",
-    "timestampISO": "2026-12-15T07:29:35.884Z"
+    "timestampISO": "2026-12-15T08:29:59.335Z"
   },
   "metrics": {
     "productionMutableHookExposed": false,
@@ -25,7 +25,7 @@
       "entryCameraSpanZ": 13.4,
       "entryMinRenderedZ": -2.4,
       "entryStageModeOk": true,
-      "actualEntryMs": 2784
+      "actualEntryMs": 2820
     },
     "reducedMotionEntryMs": 161
   },

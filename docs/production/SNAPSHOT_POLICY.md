@@ -1,7 +1,7 @@
 # Kebijakan Snapshot & Batas Kepercayaan Offline (`GHS-SUP-003`)
 
 - **Proyek:** Lab Maya Smart Greenhouse IoT (`GHS-001`)
-- **Riwayat Versi Schema:** `v3` (`CP03-R1`) → `v4` (`CP04`) → `v5` (`CP05`) → `v6` (`CP05-R1` awal) → `v7` (`CP05-R1 / GHS-SUP-006`) → `v8` (`CP06`, `5fc3dd0`) → **`v9` (`CP07` `9a2d69d` APPROVED_CLOSED → `CP08` Vertical Slice `d0a07a4`, `app v0.8.0` — Bed A End-to-End `S00`–`S22`, World State 4 `Reliable Smart`, plus hardening `BUG-CP08-01` full-session UI reset & `BUG-CP08-02` mid-S21 resume sync)**
+- **Riwayat Versi Schema:** `v3` (`CP03-R1`) → `v4` (`CP04`) → `v5` (`CP05`) → `v6` (`CP05-R1` awal) → `v7` (`CP05-R1 / GHS-SUP-006`) → `v8` (`CP06`, `5fc3dd0`) → **`v9` (`CP07` `9a2d69d` APPROVED_CLOSED → `CP08` Vertical Slice `1b2af99`, `app v0.8.0` — Bed A End-to-End `S00`–`S22`, World State 4 `Reliable Smart`, plus `BUG-CP08-01..03` & `AUD-CP08-S2-01..02` session-generation async isolation guard)**
 - **Schema Aktif:** `schemaVersion = 9` (`STORAGE_KEY = "ghs_smart_greenhouse_session_v1"`)
 
 ## 1. Kebijakan Schema & Validasi Ketat (`validateSnapshotSchema`)

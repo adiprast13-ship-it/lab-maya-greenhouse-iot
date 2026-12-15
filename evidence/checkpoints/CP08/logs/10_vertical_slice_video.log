@@ -2,7 +2,7 @@
 > greenhouse-iot-sekolah@0.8.0 record:cp08
 > node tests/e2e/record_cp08_vertical_slice.mjs
 
-{"status":"RECORDED","mp4Out":"/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP08/CP08_vertical_slice_S00_S22.mp4","bytes":5701101}
+{"status":"RECORDED","mp4Out":"/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP08/CP08_vertical_slice_S00_S22.mp4","bytes":5695870}
 {
     "programs": [
 
@@ -19,8 +19,8 @@
         }
     ],
     "format": {
-        "duration": "94.240000",
-        "size": "5701101"
+        "duration": "90.680000",
+        "size": "5695870"
     }
 }
 EXIT_10=0
