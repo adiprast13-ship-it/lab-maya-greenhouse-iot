@@ -5,3 +5,11 @@ app/dist/
 app/test-results/
 Smart_Greenhouse_IoT_Premium_Offline.html
 releases/
+owner_voice_recordings/*.wav
+owner_voice_recordings/*.m4a
+owner_voice_recordings/*.mp3
+owner_voice_recordings/*.ogg
+owner_voice_recordings/*.webm
+owner_voice_recordings/*.aac
+owner_voice_recordings/*.flac
+owner_voice_recordings/*.zip

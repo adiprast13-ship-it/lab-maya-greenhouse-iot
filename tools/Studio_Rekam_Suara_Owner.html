@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Rekam Suara Asli Owner — Lab Maya Smart Greenhouse IoT</title>
+  <style>
+    :root {
+      --bg: #071512;
+      --surface: #0e221d;
+      --surface-2: #132e27;
+      --border: rgba(110, 231, 183, 0.28);
+      --accent: #10b981;
+      --accent-blue: #38bdf8;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --text: #ecfdf5;
+      --muted: #9ec5ba;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 15px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(7, 21, 18, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+    }
+    .head-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .title-block h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: #ffffff;
+    }
+    .title-block p {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .head-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .progress-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #a7f3d0;
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+    button, .file-label {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font: 700 0.86rem/1.2 system-ui, sans-serif;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    button:hover, .file-label:hover {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.18);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: #0d7a58;
+      border-color: #34d399;
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #0f946b;
+    }
+    .btn-rec {
+      background: #991b1b;
+      border-color: #f87171;
+      color: #ffffff;
+    }
+    .btn-rec.is-recording {
+      background: #dc2626;
+      box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.35);
+      animation: pulseRec 1s infinite;
+    }
+    @keyframes pulseRec {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 20px 64px;
+    }
+    .guide-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(125, 211, 252, 0.38);
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      color: #e0f2fe;
+    }
+    .guide-box ol {
+      margin: 6px 0 0;
+      padding-left: 20px;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .filter-btn.is-active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent-blue);
+      color: #ffffff;
+    }
+    .cue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .cue-card {
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cue-card.is-done {
+      border-color: #34d399;
+      background: rgba(6, 78, 59, 0.22);
+    }
+    .cue-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cue-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      color: #e0f2fe;
+    }
+    .badge-batch {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border);
+      color: var(--muted);
+    }
+    .badge-done {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: #34d399;
+      color: #a7f3d0;
+    }
+    .cue-title {
+      margin: 0;
+      font-size: 1rem;
+      color: #ffffff;
+    }
+    .cue-brief {
+      margin: 0;
+      font-size: 0.84rem;
+      color: #fde68a;
+    }
+    .teleprompter {
+      margin: 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #06100d;
+      border: 1px solid rgba(110, 231, 183, 0.35);
+      font-size: 1.18rem;
+      line-height: 1.55;
+      font-weight: 600;
+      color: #ffffff;
+    }
+    .cue-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .meter-wrap {
+      flex: 0 0 120px;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      display: none;
+    }
+    .meter-wrap.is-active {
+      display: block;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #fbbf24, #ef4444);
+      transition: width 60ms linear;
+    }
+    audio {
+      height: 40px;
+      max-width: 280px;
+    }
+    input[type="file"] {
+      display: none;
+    }
+    .status-line {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .status-line.is-err {
+      color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="head-inner">
+      <div class="title-block">
+        <h1>Studio Rekam Suara Asli Owner — Lab Maya Smart Greenhouse IoT</h1>
+        <p>100% Offline • Tanpa Suara AI/TTS • 46 Kalimat Singkat (~8–15 detik per kalimat)</p>
+      </div>
+      <div class="head-actions">
+        <span id="progress-pill" class="progress-pill">Terekam: 0 / 46</span>
+        <button type="button" id="download-zip-btn" class="btn-primary" disabled>
+          📦 Unduh Semua sebagai ZIP
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="guide-box">
+      <strong>Cara Cepat Merekam & Memasang Suara Asli (100% Offline):</strong>
+      <ol>
+        <li>Baca teks putih besar dengan gaya santai seperti mendampingi siswa praktik di greenhouse (tidak perlu membaca kode nomor atau judul).</li>
+        <li>Klik <strong>🎙️ Rekam Langsung</strong> memakai mikrofon MacBook (bisa diulang kapan saja), <strong>ATAU</strong> klik <strong>📁 Pilih File</strong> bila sudah merekam lewat Voice Memos iPhone/Mac (<code>.m4a</code> / <code>.wav</code> / <code>.mp3</code>).</li>
+        <li>Setelah selesai (boleh bertahap per bagian atau sekaligus 46 kalimat), klik <strong>📦 Unduh Semua sebagai ZIP</strong>, ekstrak isinya ke folder <code>owner_voice_recordings/</code> di dalam folder proyek, lalu beri tahu AGY untuk memproses audio dan memasangnya otomatis ke aplikasi.</li>
+      </ol>
+    </section>
+
+    <div id="filter-bar" class="filter-bar" role="tablist" aria-label="Filter bagian rekaman"></div>
+    <div id="cue-list" class="cue-list"></div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+      const CUES = [{"index":1,"cueId":"DUB-S00","sceneId":"S00","subsceneId":null,"batch":"Bagian 1 • Sampul & Identitas","category":"MATERI","activeInRuntime":true,"expectedFile":"DUB-S00.mp3","title":"Sampul Lab Maya Smart Greenhouse IoT","brief":"Hangat, bersemangat, mengajak siswa memulai perjalanan membangun sistem nyata.","text":"Selamat datang di Lab Maya Smart Greenhouse IoT. Dari pertanian manual menuju pertanian cerdas—mari bangun sistem irigasi otomatis langkah demi langkah."},{"index":2,"cueId":"DUB-S01","sceneId":"S01","subsceneId":null,"batch":"Bagian 1 • Sampul & Identitas","category":"INSTRUKSI_PRAKTIK","activeInRuntime":true,"expectedFile":"DUB-S01.mp3","title":"Identitas Sesi Lokal","brief":"Ramah dan ringkas, menegaskan data tersimpan lokal tanpa akun luar.","text":"Masukkan nama siswa atau kelompokmu. Data tersimpan lokal di perangkat ini untuk mencatat Engineering Journal praktikum tanpa login server luar."},{"index":3,"cueId":"DUB-MAT-01","sceneId":"S02","subsceneId":"S02-M1","batch":"Bagian 2 • 18 Materi Visual","category":"MATERI","activeInRuntime":true,"expectedFile":"DUB-MAT-01.mp3","title":"MAT-01 — Pengenalan Smart Greenhouse","brief":"Menjelaskan dengan tenang, tempo sedang.","text":"Di Lab Maya ini kamu memulai dari greenhouse melon konvensional State 0, lalu secara bertahap membangunnya menjadi sistem IoT otomatis yang andal."},{"index":4,"cueId":"DUB-MAT-02","sceneId":"S02","subsceneId":"S02-M2","batch":"Bagian 2 • 18 Materi Visual","category":"MATERI","activeInRuntime":true,"expectedFile":"DUB-MAT-02.mp3","title":"MAT-02 — Permasalahan Pengairan Konvensional","brief":"Tekankan dua masalah utama: media kering dan boros air.","text":"Saat pengairan bergantung pada sakelar manual, petugas pergi terlalu lama membuat media kering, sedangkan lupa mematikan pompa membuat boros air."},{"index":5,"cueId":"DUB-MAT-03","sceneId":"S02","subsceneId":"S02-M3","batch":"Bagian 2 • 18 Materi Visual","category":"MATERI","activeInRuntime":true,"expectedFile":"DUB-MAT-03.mp3","title":"MAT-03 — Input, Process, Output & Feedback","brief":"Jelas dan terstruktur mengikuti urutan siklus.","text":"Sistem kendali bekerja dalam siklus Input membaca sensor, Process mengambil keputusan di ESP32, Output menggerakkan pompa, dan Feedback membaca hasil siram."},{"index":6,"cueId":"DUB-MAT-04","sceneId":"S02","subsceneId":"S02-M4","batch":"Bagian 2 • 18 Materi Visual","category":"MATERI","activeInRuntime":true,"expectedFile":"DUB-MAT-04.mp3","title":"MAT-04 — Sensor Kelembapan Media Tanam","brief":"Jelas pada angka 35 persen dan 65 persen.","text":"Sensor kapasitif harus dipasang tepat di zona akar Bed A agar pembacaan Kering di bawah 35 persen, Ideal 35 sampai 65 persen, dan Basah di atas 65 persen akurat."},{"index":7,"cueId":"DUB-MAT-05","sceneId":"S02","subsceneId":"S02-M5","batch":"Bagian 2 • 18 Materi Visual","category":"MATERI","activeInRuntime":true,"expectedFile":"DUB-MAT-05.mp3","title":"MAT-05 — Aktuator & Pompa Air DC 12V","brief":"Tekankan 3 syarat aliran dan isolasi Bed B.","text":"Pompa DC 12 volt mengalirkan air dari tangki ke selang Bed A hanya jika pompa aktif, tangki berisi air, dan jalur selang terpasang—sementara Bed B tetap terisolasi."},{"index":8,"cueId":"DUB-MAT-06","sceneId":"S02","subsceneId":"S02-M6","batch":"Bagian 2 • 18 Materi Visual","category":"MATERI","activeInRuntime":true,"expectedFile":"DUB-MAT-06.mp3","title":"MAT-06 — ESP32 & Driver MOSFET","brief":"Tekankan keselamatan perangkat keras: jangan sambung langsung pompa ke GPIO.","text":"Pin GPIO ESP32 hanya memberi sinyal kecil 3,3 volt. Gunakan Driver MOSFET dan dioda flyback sebagai perantara aman—jangan sambungkan pompa 12 volt langsung ke GPIO."},{"index":9,"cueId":"DUB-MAT-07","sceneId":"S02","subsceneId":"S02-M7","batch":"Bagian 2 • 18 Materi Visual","category":"MATERI","activeInRuntime":true,"expectedFile":"DUB-MAT-07.mp3","title":"MAT-07 — Instalasi & Wiring Aman","brief":"Jelas pada 10 kabel wajib dan Common Ground.","text":"Rangkaian aman terdiri dari 10 kabel wajib: jalur daya 5V, 12V, dan 3V3, sinyal GPIO34 dan GPIO26, keluaran MOSFET ke pompa, serta Common Ground bersama."},{"index":10,"cueId":"DUB-MAT-08","sceneId":"S02","subsceneId":"S02-M8","batch":"Bagian 2 • 18 Materi Visual","category":"MATERI","activeInRuntime":true,"expectedFile":"DUB-MAT-08.mp3","title":"MAT-08 — Kalibrasi Perangkat Sensor","brief":"Santai dan mudah diikuti untuk konsep ADC ke persen.","text":"ESP32 membaca sensor sebagai angka mentah ADC. Kalibrasi titik kering dan basah dengan rentang minimal 400 mengubah ADC mentah menjadi persen kelembapan."},{"index":11,"cueId":"DUB-MAT-09","sceneId":"S02","subsceneId":"S02-M9","batch":"Bagian 2 • 18 Materi Visual","category":"MATERI","activeInRuntime":true,"expectedFile":"DUB-MAT-09.mp3","title":"MAT-09 — Jaringan Lokal & IoT","brief":"Ucapkan bed-a, Greenhouse-Lab, dan 2 detik dengan jelas.","text":"Setiap perangkat IoT membutuhkan identitas unik bed-a, segmen jaringan lokal Greenhouse-Lab, alamat broker internal, dan interval telemetri 2 detik."},{"index":12,"cueId":"DUB-MAT-10","sceneId":"S02","subsceneId":"S02-M10","batch":"Bagian 2 • 18 Materi Visual","category":"MATERI","activeInRuntime":true,"expectedFile":"DUB-MAT-10.mp3","title":"MAT-10 — Publish, Subscribe & MQTT Broker","brief":"Tekankan bahwa topik publish dan subscribe harus persis cocok.","text":"Pada protokol MQTT, perangkat mempublish paket JSON ke broker pada topik greenhouse/bed-a/telemetry. Subscriber hanya menerima pesan jika topiknya persis cocok."},{"index":13,"cueId":"DUB-MAT-11","sceneId":"S02","subsceneId":"S02-M11","batch":"Bagian 2 • 18 Materi Visual","category":"MATERI","activeInRuntime":true,"expectedFile":"DUB-MAT-11.mp3","title":"MAT-11 — Dashboard Monitoring Berbasis Broker","brief":"Tekankan dashboard dimulai kosong dan mengambil data asli dari broker.","text":"Dashboard dimulai kosong. Kamu menyusun empat widget pemantauan lalu menghubungkannya melalui subscribe topic agar seluruh nilai berasal asli dari broker."},{"index":14,"cueId":"DUB-MAT-12","sceneId":"S02","subsceneId":"S02-M12","batch":"Bagian 2 • 18 Materi Visual","category":"MATERI","activeInRuntime":true,"expectedFile":"DUB-MAT-12.mp3","title":"MAT-12 — Algoritma Otomatisasi","brief":"Jelas dan logis saat menyebut flowchart.","text":"Algoritma mengubah aturan penyiraman menjadi langkah keputusan flowchart yang jelas—memeriksa kelembapan dan validitas sensor sebelum menyalakan atau mematikan pompa."},{"index":15,"cueId":"DUB-MAT-13","sceneId":"S02","subsceneId":"S02-M13","batch":"Bagian 2 • 18 Materi Visual","category":"MATERI","activeInRuntime":true,"expectedFile":"DUB-MAT-13.mp3","title":"MAT-13 — Histeresis Pengendali Pompa","brief":"Ajak siswa mencoba menggeser simulator interaktif.","text":"Histeresis memakai dua ambang, 35 dan 45 persen, agar pompa tidak hidup-mati cepat di satu angka. Coba geser simulator interaktif untuk melihat zona tahannya."},{"index":16,"cueId":"DUB-MAT-14","sceneId":"S02","subsceneId":"S02-M14","batch":"Bagian 2 • 18 Materi Visual","category":"MATERI","activeInRuntime":true,"expectedFile":"DUB-MAT-14.mp3","title":"MAT-14 — Class & Object pada Greenhouse","brief":"Hubungkan konsep OOP dengan benda nyata di Bed A.","text":"Dalam pemrograman berorientasi objek, Class adalah cetak biru perangkat seperti SoilSensor dan WaterPump, sedangkan Object adalah perangkat nyata yang bekerja di Bed A."},{"index":17,"cueId":"DUB-MAT-15","sceneId":"S02","subsceneId":"S02-M15","batch":"Bagian 2 • 18 Materi Visual","category":"MATERI","activeInRuntime":true,"expectedFile":"DUB-MAT-15.mp3","title":"MAT-15 — Property, Method & Constructor","brief":"Ritme jelas pada tiga istilah: Constructor, Property, Method.","text":"Constructor menyiapkan konfigurasi awal objek, Property menyimpan data statusnya, dan Method menjalankan aksi seperti membaca kelembapan atau menyalakan pompa."},{"index":18,"cueId":"DUB-MAT-16","sceneId":"S02","subsceneId":"S02-M16","batch":"Bagian 2 • 18 Materi Visual","category":"MATERI","activeInRuntime":true,"expectedFile":"DUB-MAT-16.mp3","title":"MAT-16 — Komposisi Program OOP","brief":"Tekankan hanya kode yang lulus uji yang boleh menjalankan mode otomatis.","text":"Class IrrigationController menyatukan sensor dan pompa untuk diuji pada Test Runner T01 hingga T10 di Coding Station—hanya kode lulus uji yang boleh mengendalikan mode AUTO."},{"index":19,"cueId":"DUB-MAT-17","sceneId":"S02","subsceneId":"S02-M17","batch":"Bagian 2 • 18 Materi Visual","category":"MATERI","activeInRuntime":true,"expectedFile":"DUB-MAT-17.mp3","title":"MAT-17 — Fault, Debugging & Fail-Safe","brief":"Tekankan angka 6 detik stale dan 10 detik aman.","text":"Sistem andal menandai data jaringan putus lebih dari 6 detik sebagai stale dan mematikan pompa secara aman jika sensor gagal selama 10 detik."},{"index":20,"cueId":"DUB-MAT-18","sceneId":"S02","subsceneId":"S02-M18","batch":"Bagian 2 • 18 Materi Visual","category":"MATERI","activeInRuntime":true,"expectedFile":"DUB-MAT-18.mp3","title":"MAT-18 — Evaluasi, Skalabilitas & Penugasan Misi 1","brief":"Antusias dan memberi semangat sebelum siswa masuk ke greenhouse.","text":"Materi pengantar tuntas! Arsitektur OOP kelak memudahkan ekspansi ke Bed B. Sekarang terima tugasmu dan mari melangkah masuk ke greenhouse State 0."},{"index":21,"cueId":"DUB-S03-LOBBY","sceneId":"S03","subsceneId":"LOBBY","batch":"Bagian 3 • Praktik Pengairan Manual, Hardware & IoT","category":"INSTRUKSI_PRAKTIK","activeInRuntime":true,"expectedFile":"DUB-S03-LOBBY.mp3","title":"Lobi Greenhouse State 0","brief":"Mengajak siswa mengamati tampak luar lalu menekan START merah.","text":"Hari ini kamu menjaga greenhouse melon sekolah. Amati dua bedeng di balik kaca, lalu tekan tombol START merah untuk membuka pintu dan masuk."},{"index":22,"cueId":"DUB-S03","sceneId":"S03","subsceneId":"EXPLORE","batch":"Bagian 3 • Praktik Pengairan Manual, Hardware & IoT","category":"INSTRUKSI_PRAKTIK","activeInRuntime":true,"expectedFile":"DUB-S03.mp3","title":"Eksplorasi Greenhouse Konvensional","brief":"Instruktif dan jelas menyebutkan 3 zona.","text":"Kita sudah di dalam State 0 Konvensional—belum ada sensor digital maupun dashboard. Periksa ketiga zona: Bed A, Tangki Air, serta Pompa dan Sakelar Manual."},{"index":23,"cueId":"DUB-S04","sceneId":"S04","subsceneId":null,"batch":"Bagian 3 • Praktik Pengairan Manual, Hardware & IoT","category":"INSTRUKSI_PRAKTIK","activeInRuntime":true,"expectedFile":"DUB-S04.mp3","title":"Praktik Penyiraman Manual","brief":"Jelas mengarahkan urutan praktik manual dan dua skenario uji.","text":"Inspeksi media Bed A, nyalakan lalu matikan sakelar pompa manual setelah media berubah, kemudian uji skenario petugas pergi 4 jam dan pompa lupa dimatikan."},{"index":24,"cueId":"DUB-S05","sceneId":"S05","subsceneId":null,"batch":"Bagian 3 • Praktik Pengairan Manual, Hardware & IoT","category":"EVALUASI","activeInRuntime":true,"expectedFile":"DUB-S05.mp3","title":"Identifikasi Masalah Manual","brief":"Tenang, mengajak siswa menyimpulkan temuan praktiknya.","text":"Pilih temuan observasimu, minimal dua kelemahan pengairan manual, dan kebutuhan otomatisasi yang tepat untuk melengkapi Problem Identification Report."},{"index":25,"cueId":"DUB-S06","sceneId":"S06","subsceneId":null,"batch":"Bagian 3 • Praktik Pengairan Manual, Hardware & IoT","category":"INSTRUKSI_PRAKTIK","activeInRuntime":true,"expectedFile":"DUB-S06.mp3","title":"Misi 2 — Arsitektur IPO","brief":"Tekankan keamanan arus pin GPIO.","text":"Susun rancangan solusi dengan menempatkan komponen tepat ke slot Input, Process, dan Output. Ingat batas aman arus pin GPIO terhadap beban pompa."},{"index":26,"cueId":"DUB-S07","sceneId":"S07","subsceneId":null,"batch":"Bagian 3 • Praktik Pengairan Manual, Hardware & IoT","category":"INSTRUKSI_PRAKTIK","activeInRuntime":true,"expectedFile":"DUB-S07.mp3","title":"Misi 2 — Engineering Workshop","brief":"Ajak siswa teliti membandingkan spesifikasi 6 komponen wajib.","text":"Bandingkan spesifikasi teknis setiap perangkat di meja kerja. Pilih tepat enam komponen wajib yang benar-benar diperlukan sistem irigasi Bed A."},{"index":27,"cueId":"DUB-S08","sceneId":"S08","subsceneId":null,"batch":"Bagian 3 • Praktik Pengairan Manual, Hardware & IoT","category":"INSTRUKSI_PRAKTIK","activeInRuntime":true,"expectedFile":"DUB-S08.mp3","title":"Misi 2 — Instalasi Perangkat","brief":"Tekankan penempatan sensor di zona akar Bed A dan selang ke Bed A.","text":"Pasang keenam perangkat ke zona snap yang tepat. Pastikan sensor berada di zona akar Bed A, modul kontrol di kotak panel, dan selang mengarah ke Bed A."},{"index":28,"cueId":"DUB-S09","sceneId":"S09","subsceneId":null,"batch":"Bagian 3 • Praktik Pengairan Manual, Hardware & IoT","category":"INSTRUKSI_PRAKTIK","activeInRuntime":true,"expectedFile":"DUB-S09.mp3","title":"Misi 2 — Wiring Station","brief":"Tempo agak pelan saat menyebut pin GPIO34, GPIO26, dan Common Ground.","text":"Rangkai 10 kabel wajib: Sensor ke GPIO34, kendali GPIO26 ke Driver MOSFET lalu Pompa 12V, daya 5V/12V/3V3, serta Common Ground bersama."},{"index":29,"cueId":"DUB-S10","sceneId":"S10","subsceneId":null,"batch":"Bagian 3 • Praktik Pengairan Manual, Hardware & IoT","category":"INSTRUKSI_PRAKTIK","activeInRuntime":true,"expectedFile":"DUB-S10.mp3","title":"Misi 2 — Kalibrasi & Uji Aktuator","brief":"Jelas mengarahkan kalibrasi kering-basah dan uji pompa.","text":"Ambil referensi ADC kering dan basah untuk mengkalibrasi sensor, lalu uji pompa lewat Driver MOSFET dan pastikan hanya Bed A yang terairi."},{"index":30,"cueId":"DUB-S11","sceneId":"S11","subsceneId":null,"batch":"Bagian 3 • Praktik Pengairan Manual, Hardware & IoT","category":"INSTRUKSI_PRAKTIK","activeInRuntime":true,"expectedFile":"DUB-S11.mp3","title":"Misi 3 — Konfigurasi Jaringan","brief":"Ucapkan nama jaringan dan alamat broker dengan pelafalan jelas.","text":"Hubungkan perangkat bed-a ke jaringan lokal Greenhouse-Lab dan broker mqtt://lab-broker dengan interval pengiriman telemetri 2 detik."},{"index":31,"cueId":"DUB-S12","sceneId":"S12","subsceneId":null,"batch":"Bagian 3 • Praktik Pengairan Manual, Hardware & IoT","category":"INSTRUKSI_PRAKTIK","activeInRuntime":true,"expectedFile":"DUB-S12.mp3","title":"Misi 3 — Komunikasi MQTT & Uji Salah Topik","brief":"Ajak siswa mengamati paket JSON dan mencoba uji salah topik.","text":"Atur publish topic greenhouse/bed-a/telemetry, amati paket JSON tiap 2 detik, lalu uji skenario salah topik hingga kamu bisa memperbaikinya kembali."},{"index":32,"cueId":"DUB-S13","sceneId":"S13","subsceneId":null,"batch":"Bagian 3 • Praktik Pengairan Manual, Hardware & IoT","category":"EVALUASI","activeInRuntime":true,"expectedFile":"DUB-S13.mp3","title":"Misi 3 — Dashboard Builder","brief":"Instruktif membangun 4 widget dari nol dan memverifikasi data live.","text":"Tambahkan empat widget pada dashboard kosong, hubungkan ke broker melalui subscribe topic yang tepat, dan verifikasi data live masuk lewat MQTT."},{"index":33,"cueId":"DUB-S14","sceneId":"S14","subsceneId":null,"batch":"Bagian 4 • Algoritma, Pemrograman OOP & Debugging","category":"INSTRUKSI_PRAKTIK","activeInRuntime":true,"expectedFile":"DUB-S14.mp3","title":"Misi 4 — Perancangan Algoritma & Flowchart","brief":"Tekankan bahwa terhubung belum tentu otomatis; fokus ambang 35% hingga 45%.","text":"Sistem yang terhubung belum tentu otomatis. Susun blok flowchart pengendali histeresis dan uji langsung pada nilai ambang 35% hingga 45%."},{"index":34,"cueId":"DUB-S15","sceneId":"S15","subsceneId":null,"batch":"Bagian 4 • Algoritma, Pemrograman OOP & Debugging","category":"MATERI","activeInRuntime":true,"expectedFile":"DUB-S15.mp3","title":"Misi 4 — Pemrograman Berorientasi Objek (OOP)","brief":"Ucapkan tiga nama class dengan jelas.","text":"Petakan perangkat virtual greenhouse menjadi tiga class nyata: SoilSensor, WaterPump, dan IrrigationController lengkap dengan property, method, dan constructor."},{"index":35,"cueId":"DUB-S16","sceneId":"S16","subsceneId":null,"batch":"Bagian 4 • Algoritma, Pemrograman OOP & Debugging","category":"INSTRUKSI_PRAKTIK","activeInRuntime":true,"expectedFile":"DUB-S16.mp3","title":"Misi 4 — Coding Station & Sandbox Test Runner","brief":"Menyemangati siswa menulis kode, memperbaiki error, dan menuntaskan T01–T10.","text":"Lengkapi starter code IrrigationController.evaluate(), jalankan pada sandbox terisolasi, perbaiki error bila muncul, dan tuntaskan seluruh uji T01 hingga T10."},{"index":36,"cueId":"DUB-S17","sceneId":"S17","subsceneId":null,"batch":"Bagian 4 • Algoritma, Pemrograman OOP & Debugging","category":"EVALUASI","activeInRuntime":true,"expectedFile":"DUB-S17.mp3","title":"Misi 4 — Integrasi Sistem & Mode AUTO","brief":"Antusias karena kode siswa kini mengendalikan greenhouse secara langsung.","text":"Programmu kini mengendalikan mikrokontroler virtual Bed A. Aktifkan mode AUTO dan amati bagaimana logika kodemu menyalakan dan mematikan pompa secara nyata."},{"index":37,"cueId":"DUB-S18","sceneId":"S18","subsceneId":null,"batch":"Bagian 4 • Algoritma, Pemrograman OOP & Debugging","category":"INSTRUKSI_PRAKTIK","activeInRuntime":true,"expectedFile":"DUB-S18.mp3","title":"Misi 5 — Operasi Normal & Uji Kestabilan Fluktuasi","brief":"Ajak siswa mengamati keunggulan histeresis dibanding kendali satu ambang.","text":"Catat baseline operasi normal terlebih dahulu, lalu uji nilai kelembapan yang berfluktuasi di sekitar ambang batas untuk membuktikan keunggulan histeresis dibanding kendali satu ambang."},{"index":38,"cueId":"DUB-S19","sceneId":"S19","subsceneId":null,"batch":"Bagian 4 • Algoritma, Pemrograman OOP & Debugging","category":"INSTRUKSI_PRAKTIK","activeInRuntime":true,"expectedFile":"DUB-S19.mp3","title":"Misi 5 — Simulasi Gangguan Jaringan MQTT","brief":"Tenang dan analitis, ajak siswa melihat perbedaan kontrol lokal dan dashboard.","text":"Putuskan jaringan komunikasi MQTT. Amati apakah kontrol lokal tetap bekerja sementara dashboard menandai data lama setelah enam detik, lalu pulihkan kembali koneksi."},{"index":39,"cueId":"DUB-S20","sceneId":"S20","subsceneId":null,"batch":"Bagian 4 • Algoritma, Pemrograman OOP & Debugging","category":"INSTRUKSI_PRAKTIK","activeInRuntime":true,"expectedFile":"DUB-S20.mp3","title":"Misi 5 — Simulasi Gangguan & Timeout Sensor 10 Detik","brief":"Sedikit serius menekankan keselamatan pengairan saat sensor gagal.","text":"Uji perlindungan startup dan hentikan sampel sensor ketika pompa sedang menyala. Tanpa data valid selama sepuluh detik, sistem tidak boleh terus menyiram tanpa batas."},{"index":40,"cueId":"DUB-S21","sceneId":"S21","subsceneId":null,"batch":"Bagian 4 • Algoritma, Pemrograman OOP & Debugging","category":"INSTRUKSI_PRAKTIK","activeInRuntime":true,"expectedFile":"DUB-S21.mp3","title":"Misi 5 — Debugging Station & Kebijakan Fault Latch","brief":"Mengarahkan siklus diagnosis, perbaikan, uji ulang, dan konfirmasi pemulihan.","text":"Baca log kesalahan, diagnosis penyebabnya, perbaiki kode pengendali agar menerapkan timeout 10 detik dan fault latch, lalu uji ulang dan konfirmasi pemulihan sistem."},{"index":41,"cueId":"DUB-S22","sceneId":"S22","subsceneId":null,"batch":"Bagian 4 • Algoritma, Pemrograman OOP & Debugging","category":"EVALUASI","activeInRuntime":true,"expectedFile":"DUB-S22.mp3","title":"Misi 5 — Final Commissioning (World State 4 Reliable)","brief":"Seperti pembina melakukan pemeriksaan akhir sistem yang andal.","text":"Periksa seluruh dua belas syarat keandalan dari perangkat keras hingga pemulihan fault latch. Selesaikan commissioning untuk mencapai status Reliable Smart Greenhouse."},{"index":42,"cueId":"DUB-S23","sceneId":"S23","subsceneId":null,"batch":"Bagian 5 • Evaluasi Akhir, Bedeng B & Penutup","category":"EVALUASI","activeInRuntime":false,"expectedFile":"DUB-S23.mp3","title":"Evaluasi Data Manual vs Otomatis","brief":"Ajak siswa membandingkan hasil eksperimennya sendiri secara objektif.","text":"Bandingkan data pengairan manual dan otomatis milikmu sendiri: penggunaan air, jumlah siklus pompa, serta kestabilan kelembapan Bed A."},{"index":43,"cueId":"DUB-S24","sceneId":"S24","subsceneId":null,"batch":"Bagian 5 • Evaluasi Akhir, Bedeng B & Penutup","category":"INSTRUKSI_PRAKTIK","activeInRuntime":false,"expectedFile":"DUB-S24.mp3","title":"Skalabilitas — Perluasan ke Bedeng B","brief":"Tekankan penggunaan ulang class OOP tanpa mengganggu Bed A.","text":"Sekarang perluas sistem ke Bed B dengan menginstansiasi ulang class dan topik MQTT unik tanpa mengubah operasi Bed A."},{"index":44,"cueId":"DUB-S25","sceneId":"S25","subsceneId":null,"batch":"Bagian 5 • Evaluasi Akhir, Bedeng B & Penutup","category":"EVALUASI","activeInRuntime":false,"expectedFile":"DUB-S25.mp3","title":"Ekspor Engineering Report","brief":"Jelas mengarahkan pemeriksaan dan penyimpanan laporan offline.","text":"Periksa kelengkapan Engineering Report dan ekspor laporan hasil pengembanganmu dalam format PDF, HTML, atau JSON secara offline."},{"index":45,"cueId":"DUB-S26","sceneId":"S26","subsceneId":null,"batch":"Bagian 5 • Evaluasi Akhir, Bedeng B & Penutup","category":"EVALUASI","activeInRuntime":false,"expectedFile":"DUB-S26.mp3","title":"Ringkasan Pembelajaran & Refleksi","brief":"Hangat dan reflektif.","text":"Simak ringkasan perjalananmu dari pengairan manual hingga sistem IoT otomatis yang andal, lalu lengkapi refleksi pembelajaranmu."},{"index":46,"cueId":"DUB-S27","sceneId":"S27","subsceneId":null,"batch":"Bagian 5 • Evaluasi Akhir, Bedeng B & Penutup","category":"EVALUASI","activeInRuntime":false,"expectedFile":"DUB-S27.mp3","title":"Penutup & Reset Sesi","brief":"Positif, bangga, dan mengingatkan untuk menyimpan laporan sebelum Reset Sesi.","text":"Selamat! Kamu telah menuntaskan seluruh rangkaian Lab Maya Smart Greenhouse IoT. Pastikan laporan sudah disimpan sebelum menekan Reset Sesi."}];
+      const recorded = new Map(); // cueId -> { blob, ext, url, durationSec, name }
+      let activeFilter = 'ALL';
+      let activeRec = null;
+
+      const progressPill = document.getElementById('progress-pill');
+      const downloadZipBtn = document.getElementById('download-zip-btn');
+      const filterBar = document.getElementById('filter-bar');
+      const cueList = document.getElementById('cue-list');
+
+      function el(tag, attrs, children) {
+        const node = document.createElement(tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            if (k === 'className') node.className = v;
+            else if (k === 'text') node.textContent = v;
+            else node.setAttribute(k, v);
+          }
+        }
+        if (children) {
+          for (const ch of children) if (ch) node.appendChild(ch);
+        }
+        return node;
+      }
+
+      function encodeMonoWav(floatSamples, sampleRate) {
+        const len = floatSamples.length;
+        const buf = new ArrayBuffer(44 + len * 2);
+        const view = new DataView(buf);
+        const writeStr = (off, str) => {
+          for (let i = 0; i < str.length; i += 1) view.setUint8(off + i, str.charCodeAt(i));
+        };
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + len * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, len * 2, true);
+        let offset = 44;
+        for (let i = 0; i < len; i += 1) {
+          const s = Math.max(-1, Math.min(1, floatSamples[i]));
+          view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+          offset += 2;
+        }
+        return new Blob([buf], { type: 'audio/wav' });
+      }
+
+      // Minimal zero-dependency Store-ZIP generator (CRC32 + local/central headers)
+      const crcTable = (() => {
+        const tbl = new Uint32Array(256);
+        for (let i = 0; i < 256; i += 1) {
+          let c = i;
+          for (let k = 0; k < 8; k += 1) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          tbl[i] = c >>> 0;
+        }
+        return tbl;
+      })();
+
+      function crc32(bytes) {
+        let crc = 0xffffffff;
+        for (let i = 0; i < bytes.length; i += 1) {
+          crc = crcTable[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      async function buildStoreZip(entries) {
+        const enc = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        for (const entry of entries) {
+          const nameBytes = enc.encode(entry.filename);
+          const dataBytes = new Uint8Array(await entry.blob.arrayBuffer());
+          const crc = crc32(dataBytes);
+          const size = dataBytes.length;
+
+          const lh = new ArrayBuffer(30);
+          const lv = new DataView(lh);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0, true);
+          lv.setUint16(8, 0, true); // store (no compression)
+          lv.setUint16(10, 0, true);
+          lv.setUint16(12, 0x5990, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, size, true);
+          lv.setUint32(22, size, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lv.setUint16(28, 0, true);
+          localParts.push(new Uint8Array(lh), nameBytes, dataBytes);
+
+          const ch = new ArrayBuffer(46);
+          const cv = new DataView(ch);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint16(12, 0, true);
+          cv.setUint16(14, 0x5990, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, size, true);
+          cv.setUint32(24, size, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint16(30, 0, true);
+          cv.setUint16(32, 0, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, 0, true);
+          cv.setUint32(38, 0, true);
+          cv.setUint32(42, offset, true);
+          centralParts.push(new Uint8Array(ch), nameBytes);
+
+          offset += 30 + nameBytes.length + size;
+        }
+
+        const centralSize = centralParts.reduce((acc, p) => acc + p.length, 0);
+        const eocd = new ArrayBuffer(22);
+        const ev = new DataView(eocd);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, entries.length, true);
+        ev.setUint16(10, entries.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+        ev.setUint16(20, 0, true);
+
+        return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: 'application/zip' });
+      }
+
+      async function startRecording(cueId, recBtn, meterWrap, meterFill, statusNode) {
+        if (activeRec) {
+          if (activeRec.cueId === cueId) {
+            stopActiveRecording();
+            return;
+          }
+          stopActiveRecording();
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+          });
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new Ctx();
+          const src = ctx.createMediaStreamSource(stream);
+          const proc = ctx.createScriptProcessor(4096, 1, 1);
+          const chunks = [];
+          const startedAt = Date.now();
+
+          proc.onaudioprocess = (ev) => {
+            const ch = ev.inputBuffer.getChannelData(0);
+            chunks.push(new Float32Array(ch));
+            let peak = 0;
+            for (let i = 0; i < ch.length; i += 1) {
+              const a = Math.abs(ch[i]);
+              if (a > peak) peak = a;
+            }
+            meterFill.style.width = Math.min(100, Math.round(peak * 130)) + '%';
+            const sec = ((Date.now() - startedAt) / 1000).toFixed(1);
+            statusNode.textContent = 'Merekam... ' + sec + ' detik (klik lagi untuk berhenti)';
+          };
+
+          src.connect(proc);
+          proc.connect(ctx.destination);
+
+          recBtn.classList.add('is-recording');
+          recBtn.textContent = '⏹ Hentikan Rekam';
+          meterWrap.classList.add('is-active');
+          statusNode.classList.remove('is-err');
+
+          activeRec = {
+            cueId,
+            stop: () => {
+              proc.disconnect();
+              src.disconnect();
+              stream.getTracks().forEach((t) => t.stop());
+              const sampleRate = ctx.sampleRate || 48000;
+              ctx.close().catch(() => {});
+
+              const totalLen = chunks.reduce((acc, c) => acc + c.length, 0);
+              const merged = new Float32Array(totalLen);
+              let pos = 0;
+              for (const c of chunks) {
+                merged.set(c, pos);
+                pos += c.length;
+              }
+              const blob = encodeMonoWav(merged, sampleRate);
+              const dur = totalLen / sampleRate;
+              saveRecordedBlob(cueId, blob, 'wav', dur, cueId + '.wav');
+            },
+          };
+        } catch (err) {
+          statusNode.classList.add('is-err');
+          statusNode.textContent =
+            'Mikrofon belum diizinkan browser (' +
+            (err && err.message ? err.message : 'izin ditolak') +
+            '). Anda tetap bisa memilih rekaman .m4a/.wav dari Voice Memos lewat tombol Pilih File.';
+        }
+      }
+
+      function stopActiveRecording() {
+        if (!activeRec) return;
+        const current = activeRec;
+        activeRec = null;
+        current.stop();
+        renderAll();
+      }
+
+      function saveRecordedBlob(cueId, blob, ext, durationSec, name) {
+        const prev = recorded.get(cueId);
+        if (prev && prev.url) URL.revokeObjectURL(prev.url);
+        const url = URL.createObjectURL(blob);
+        recorded.set(cueId, { blob, ext, url, durationSec, name });
+        updateHeader();
+      }
+
+      function updateHeader() {
+        progressPill.textContent = 'Terekam: ' + recorded.size + ' / ' + CUES.length;
+        downloadZipBtn.disabled = recorded.size === 0;
+        downloadZipBtn.textContent =
+          recorded.size > 0
+            ? '📦 Unduh ' + recorded.size + ' Rekaman sebagai ZIP'
+            : '📦 Unduh Semua sebagai ZIP';
+      }
+
+      downloadZipBtn.addEventListener('click', async () => {
+        if (recorded.size === 0) return;
+        downloadZipBtn.disabled = true;
+        downloadZipBtn.textContent = 'Menyiapkan ZIP...';
+        try {
+          const entries = [];
+          for (const cue of CUES) {
+            const rec = recorded.get(cue.cueId);
+            if (!rec) continue;
+            const num = String(cue.index).padStart(2, '0');
+            entries.push({ filename: num + '_' + cue.cueId + '.' + rec.ext, blob: rec.blob });
+          }
+          const zipBlob = await buildStoreZip(entries);
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(zipBlob);
+          a.download = 'rekaman_suara_owner.zip';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        } finally {
+          updateHeader();
+        }
+      });
+
+      function renderFilters() {
+        const batches = ['ALL', 'UNRECORDED', ...new Set(CUES.map((c) => c.batch))];
+        filterBar.replaceChildren();
+        for (const b of batches) {
+          let label = b;
+          if (b === 'ALL') label = 'Semua (' + CUES.length + ')';
+          else if (b === 'UNRECORDED') label = 'Belum Direkam (' + (CUES.length - recorded.size) + ')';
+          const btn = el('button', {
+            type: 'button',
+            className: 'filter-btn' + (activeFilter === b ? ' is-active' : ''),
+            text: label,
+          });
+          btn.addEventListener('click', () => {
+            activeFilter = b;
+            renderAll();
+          });
+          filterBar.appendChild(btn);
+        }
+      }
+
+      function renderCards() {
+        cueList.replaceChildren();
+        const visible = CUES.filter((cue) => {
+          if (activeFilter === 'ALL') return true;
+          if (activeFilter === 'UNRECORDED') return !recorded.has(cue.cueId);
+          return cue.batch === activeFilter;
+        });
+
+        for (const cue of visible) {
+          const rec = recorded.get(cue.cueId);
+          const card = el('article', { className: 'cue-card' + (rec ? ' is-done' : '') });
+          const numStr = String(cue.index).padStart(2, '0');
+
+          const badges = el('div', { className: 'cue-badges' }, [
+            el('span', { className: 'badge', text: '#' + numStr + ' • ' + cue.cueId }),
+            el('span', { className: 'badge badge-batch', text: cue.batch }),
+            rec ? el('span', { className: 'badge badge-done', text: '✓ Siap (' + rec.name + ')' }) : null,
+          ]);
+
+          const head = el('div', { className: 'cue-head' }, [
+            badges,
+            el('span', { className: 'status-line', text: 'Target file: ' + cue.expectedFile }),
+          ]);
+
+          const title = el('h2', { className: 'cue-title', text: cue.title });
+          const brief = el('p', { className: 'cue-brief', text: 'Gaya bicara: ' + cue.brief });
+          const prompter = el('p', { className: 'teleprompter', text: '“' + cue.text + '”' });
+
+          const statusNode = el('span', {
+            className: 'status-line',
+            text: rec
+              ? 'Terekam' + (rec.durationSec ? ' (' + rec.durationSec.toFixed(1) + ' detik)' : '') + ' — siap diunduh.'
+              : 'Belum ada rekaman untuk kalimat ini.',
+          });
+
+          const meterFill = el('div', { className: 'meter-fill' });
+          const meterWrap = el('div', { className: 'meter-wrap' }, [meterFill]);
+
+          const recBtn = el('button', {
+            type: 'button',
+            className: 'btn-rec',
+            text: rec ? '🎙️ Rekam Ulang' : '🎙️ Rekam Langsung',
+          });
+          recBtn.addEventListener('click', () => startRecording(cue.cueId, recBtn, meterWrap, meterFill, statusNode));
+
+          const fileInput = el('input', {
+            type: 'file',
+            id: 'file-' + cue.cueId,
+            accept: '.wav,.m4a,.mp3,.ogg,.webm,.aac,.flac',
+          });
+          fileInput.addEventListener('change', () => {
+            const f = fileInput.files && fileInput.files[0];
+            if (!f) return;
+            const ext = (f.name.split('.').pop() || 'm4a').toLowerCase();
+            saveRecordedBlob(cue.cueId, f, ext, null, f.name);
+            renderAll();
+          });
+          const fileLabel = el('label', { className: 'file-label', for: 'file-' + cue.cueId, text: '📁 Pilih File' });
+
+          const controls = el('div', { className: 'cue-controls' }, [recBtn, fileLabel, fileInput, meterWrap]);
+
+          if (rec) {
+            const player = el('audio', { controls: '', preload: 'metadata', src: rec.url });
+            const dlBtn = el('button', { type: 'button', text: '⬇ Unduh File Ini' });
+            dlBtn.addEventListener('click', () => {
+              const a = document.createElement('a');
+              a.href = rec.url;
+              a.download = numStr + '_' + cue.cueId + '.' + rec.ext;
+              a.click();
+            });
+            const delBtn = el('button', { type: 'button', text: '✕ Hapus' });
+            delBtn.addEventListener('click', () => {
+              URL.revokeObjectURL(rec.url);
+              recorded.delete(cue.cueId);
+              updateHeader();
+              renderAll();
+            });
+            controls.append(player, dlBtn, delBtn);
+          }
+
+          card.append(head, title, brief, prompter, controls, statusNode);
+          cueList.appendChild(card);
+        }
+      }
+
+      function renderAll() {
+        updateHeader();
+        renderFilters();
+        renderCards();
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

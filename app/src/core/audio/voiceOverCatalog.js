@@ -4,9 +4,9 @@
  * Audio Governance Policy (§12):
  * - Final voice-over MUST use Owner's original recorded voice (CP10).
  * - ZERO TTS synthesis or AI voice cloning is used.
- * - Active runtime covers 32 scene/subscene cues:
- *   S00 (1) + S01 (1) + MAT-01..MAT-18 (18) + S03_LOBBY (1) + S03_EXPLORE (1) + S04..S13 (10) = 32.
- * - Full reconciled register (including S14..S27 locked for CP06–CP12) = 46 cues in docs/production/AUDIO_CUE_REGISTER.md.
+ * - Active runtime covers 41 scene/subscene cues:
+ *   S00 (1) + S01 (1) + MAT-01..MAT-18 (18) + S03_LOBBY (1) + S03_EXPLORE (1) + S04..S22 (19) = 41.
+ * - Full reconciled register (including S23..S27 locked for CP11–CP12) = 46 cues in docs/production/AUDIO_CUE_REGISTER.md & ownerDubbingManifest.js.
  * - Categorized strictly into: MATERI | INSTRUKSI_PRAKTIK | FEEDBACK | EVALUASI.
  */
 
@@ -229,7 +229,7 @@ export const VOICE_OVER_CUES = Object.freeze({
     trigger: 'Buka MAT-16',
     title: 'MAT-16 — Komposisi Program OOP',
     subtitle:
-      'Class IrrigationController menyatukan sensor dan pompa untuk diuji pada Test Runner T01 hingga T10 di CP06—hanya kode lulus uji yang boleh mengendalikan mode AUTO.',
+      'Class IrrigationController menyatukan sensor dan pompa untuk diuji pada Test Runner T01 hingga T10 di Coding Station—hanya kode lulus uji yang boleh mengendalikan mode AUTO.',
     audioStatus: 'PENDING_OWNER_RECORDING',
   },
   'S02-M17': {

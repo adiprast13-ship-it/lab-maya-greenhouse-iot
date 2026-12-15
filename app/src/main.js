@@ -118,6 +118,8 @@ const s02VoCueId = el('s02-vo-cue-id');
 const s02VoSubtitle = el('s02-vo-subtitle');
 const s02VoReplayBtn = el('s02-vo-replay-btn');
 const s02VoSkipBtn = el('s02-vo-skip-btn');
+const s02VoVolumeBtn = el('s02-vo-volume-btn');
+const s02VoStatusPill = el('s02-vo-status-pill');
 const s02MateriPrev = el('s02-materi-prev');
 const s02SlideCounter = el('s02-slide-counter');
 const s02MateriNext = el('s02-materi-next');
@@ -186,6 +188,8 @@ const voCueBadge = el('vo-cue-badge');
 const voSubtitleText = el('vo-subtitle-text');
 const voReplayBtn = el('vo-replay-btn');
 const voSkipBtn = el('vo-skip-btn');
+const voVolumeBtn = el('vo-volume-btn');
+const voStatusPill = el('vo-status-pill');
 const dockMateriBtn = el('dock-materi-btn');
 const dockMapBtn = el('dock-map-btn');
 const dockJournalBtn = el('dock-journal-btn');
@@ -607,9 +611,139 @@ function syncAudioAndFullscreenButtons(s) {
   });
 }
 
+function syncVoStatusPills() {
+  const activeCue = getActiveVoiceOverCue(store.state);
+  const info = audio.getCuePlaybackStatus(activeCue.cueId);
+  const summary = audio.getAudioSettings().ownerDubbing;
+  appEl.dataset.audioOwnerRecorded = String(summary.recordedCount);
+  appEl.dataset.audioOwnerTotal = String(summary.totalCues);
+  appEl.dataset.audioVoStatus = info.status;
+  [s02VoStatusPill, voStatusPill].forEach((pill) => {
+    if (!pill) return;
+    pill.textContent = info.badgeText;
+    pill.classList.toggle('is-ready', info.hasRecording && !info.playing);
+    pill.classList.toggle('is-playing', info.playing);
+  });
+}
+
+function showAudioSettingsModal() {
+  const cfg = audio.getAudioSettings();
+  const dub = cfg.ownerDubbing;
+  const wrap = createEl('div', { className: 'audio-mixer-modal' });
+
+  const statusText =
+    dub.recordedCount === 0
+      ? `Rekaman suara asli Owner: 0 / ${dub.totalCues} terpasang (Menunggu Rekaman Owner — tanpa suara AI/TTS). Subtitel sinkron dan efek suara tetap siap dipakai.`
+      : `Rekaman suara asli Owner: ${dub.recordedCount} / ${dub.totalCues} aktif. Musik suasana otomatis mengecil (30%) saat narasi berbunyi.`;
+  wrap.appendChild(
+    createEl('div', {
+      className: `audio-mixer-status${dub.recordedCount > 0 ? ' is-ready' : ''}`,
+      attrs: { id: 'audio-mixer-status-box' },
+      text: statusText,
+    })
+  );
+
+  const makeSlider = (id, label, initialVal, hint, onChange) => {
+    const pct = Math.round(initialVal * 100);
+    const out = createEl('output', { attrs: { for: id }, text: `${pct}%` });
+    const input = createEl('input', {
+      attrs: {
+        id,
+        type: 'range',
+        min: '0',
+        max: '100',
+        step: '5',
+        value: String(pct),
+        'aria-label': label,
+      },
+    });
+    input.addEventListener('input', () => {
+      const val = Number(input.value);
+      out.textContent = `${val}%`;
+      onChange(val / 100);
+    });
+    return createEl('div', { className: 'audio-mixer-row' }, [
+      createEl('label', { attrs: { for: id }, text: label }),
+      out,
+      input,
+      createEl('p', { className: 'audio-mixer-hint', text: hint }),
+    ]);
+  };
+
+  wrap.appendChild(
+    makeSlider(
+      'audio-vo-range',
+      'Volume Narasi Suara Asli (Voice-Over)',
+      cfg.voVolume,
+      'Mengatur kenyaringan rekaman narasi Pembina saat diputar atau diulang.',
+      (v) => audio.setChannelVolumes({ voVolume: v })
+    )
+  );
+  wrap.appendChild(
+    makeSlider(
+      'audio-sfx-range',
+      'Volume Efek Suara & Nada Umpan Balik (SFX)',
+      cfg.sfxVolume,
+      'Mengatur suara klik tombol, pintu masuk greenhouse, dan nada umpan balik benar/salah.',
+      (v) => audio.setChannelVolumes({ sfxVolume: v })
+    )
+  );
+  wrap.appendChild(
+    makeSlider(
+      'audio-ambience-range',
+      'Volume Suasana / Ambience (Auto-Ducking 30%)',
+      cfg.ambienceVolume,
+      'Otomatis mengecil saat narasi Owner berbunyi dan kembali normal saat narasi selesai.',
+      (v) => audio.setChannelVolumes({ ambienceVolume: v })
+    )
+  );
+
+  const autoChk = createEl('input', {
+    attrs: { id: 'audio-autoplay-scene-chk', type: 'checkbox' },
+  });
+  autoChk.checked = cfg.autoPlayOnSceneChange;
+  autoChk.addEventListener('change', () => audio.setAutoPlayOnSceneChange(autoChk.checked));
+  wrap.appendChild(
+    createEl('label', { className: 'audio-mixer-toggle', attrs: { for: 'audio-autoplay-scene-chk' } }, [
+      autoChk,
+      createEl('span', { text: 'Putar narasi suara Owner otomatis saat berpindah layar (jika Suara: Nyala)' }),
+    ])
+  );
+
+  const muteBtn = createEl('button', {
+    className: 'btn-secondary',
+    attrs: { type: 'button', id: 'audio-modal-mute-btn' },
+    text: store.state.muted ? 'Nyalakan Suara' : 'Bisukan Semua Suara',
+  });
+  muteBtn.addEventListener('click', () => {
+    toggleGlobalMute();
+    muteBtn.textContent = store.state.muted ? 'Nyalakan Suara' : 'Bisukan Semua Suara';
+  });
+
+  const testChimeBtn = createEl('button', {
+    className: 'btn-primary',
+    attrs: { type: 'button', id: 'audio-test-chime-btn' },
+    text: 'Uji Nada Suara',
+  });
+  testChimeBtn.addEventListener('click', () => {
+    if (store.state.muted) {
+      toggleGlobalMute();
+      muteBtn.textContent = 'Bisukan Semua Suara';
+    }
+    audio.playChime('success');
+  });
+
+  wrap.appendChild(createEl('div', { className: 'audio-mixer-actions' }, [muteBtn, testChimeBtn]));
+
+  openModal('Pengaturan Audio & Kanal Suara', wrap, [
+    { label: 'Selesai', className: 'btn-primary', onClick: () => closeModal() },
+  ]);
+}
+
 function triggerReplayVo(stripNode) {
   const cue = getActiveVoiceOverCue(store.state);
   audio.replayVO(cue.cueId);
+  syncVoStatusPills();
   if (stripNode) {
     stripNode.classList.remove('is-replaying');
     void stripNode.offsetWidth;
@@ -617,6 +751,10 @@ function triggerReplayVo(stripNode) {
     setTimeout(() => stripNode.classList.remove('is-replaying'), 900);
   }
 }
+
+audio.onStateChange(() => {
+  syncVoStatusPills();
+});
 
 function showMateriReviewModal(initialPage = 1) {
   let reviewPage = Math.max(1, Math.min(MATERI_PAGE_COUNT, initialPage));
@@ -1120,6 +1258,7 @@ function render() {
 
   const activeCue = getActiveVoiceOverCue(s);
   audio.setSceneCue(activeCue.cueId);
+  syncVoStatusPills();
 
   appEl.dataset.scene = s.sceneId;
   appEl.dataset.s03Phase = s.s03Phase;
@@ -1695,6 +1834,7 @@ s02AudioBtn.addEventListener('click', toggleGlobalMute);
 s02FullscreenBtn.addEventListener('click', toggleFullscreenMode);
 s02VoReplayBtn.addEventListener('click', () => triggerReplayVo(s02VoStrip));
 s02VoSkipBtn.addEventListener('click', () => audio.skipVO());
+if (s02VoVolumeBtn) s02VoVolumeBtn.addEventListener('click', showAudioSettingsModal);
 voReplayBtn.addEventListener('click', () => triggerReplayVo(voSubtitleBar));
 voSkipBtn.addEventListener('click', () => {
   audio.skipVO();
@@ -1703,6 +1843,7 @@ voSkipBtn.addEventListener('click', () => {
     render();
   }
 });
+if (voVolumeBtn) voVolumeBtn.addEventListener('click', showAudioSettingsModal);
 
 s01BackBtn.addEventListener('click', () => {
   store.state.sceneId = SCENES.S00;

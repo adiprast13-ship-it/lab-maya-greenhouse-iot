@@ -28,7 +28,8 @@ function offlineSingleFilePlugin() {
       const indexPath = path.join(distDir, 'index.html');
       if (!fs.existsSync(indexPath)) return;
 
-      // Dynamically include all studio item, supervisor character, & station backdrop WebP assets so lone HTML has 0 broken images!
+      // Dynamically include all studio item, supervisor character, & station backdrop WebP assets
+      // plus any Owner-recorded mastered CP10 voice-over MP3 files so lone HTML stays 100% offline!
       const inlineAssets = [...baseInlineAssets];
       for (const subdir of ['items', 'characters', 'backdrops']) {
         const subPath = path.join(distDir, 'assets', subdir);
@@ -37,6 +38,14 @@ function offlineSingleFilePlugin() {
             if (fname.endsWith('.webp')) {
               inlineAssets.push({ ref: `./assets/${subdir}/${fname}`, mime: 'image/webp' });
             }
+          }
+        }
+      }
+      const dubbingDir = path.join(distDir, 'assets', 'audio', 'dubbing');
+      if (fs.existsSync(dubbingDir)) {
+        for (const fname of fs.readdirSync(dubbingDir).sort()) {
+          if (fname.endsWith('.mp3')) {
+            inlineAssets.push({ ref: `./assets/audio/dubbing/${fname}`, mime: 'audio/mpeg' });
           }
         }
       }
