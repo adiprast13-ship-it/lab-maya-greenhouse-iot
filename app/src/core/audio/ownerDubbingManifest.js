@@ -624,21 +624,439 @@ export const ALL_46_DUBBING_CUES = Object.freeze([
 
 export const OWNER_DUBBING_MANIFEST = Object.freeze({
   "schemaVersion": 1,
-  "status": "PENDING_OWNER_RECORDING",
-  "recordedCount": 0,
+  "status": "OWNER_DUBBING_COMPLETE",
+  "recordedCount": 46,
   "totalCues": 46,
-  "generatedAt": null,
-  "masteringProfile": "mono-44.1kHz-mp3-96k-loudnorm-16LUFS-TP-1.5dB",
-  "cues": {}
+  "generatedAt": "2026-12-15T23:53:31.258Z",
+  "masteringProfile": "mono-44.1kHz-mp3-64k-loudnorm-16LUFS-TP-1.5dB",
+  "voiceSource": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE",
+  "cues": {
+    "DUB-S00": {
+      "src": "./assets/audio/dubbing/DUB-S00.mp3",
+      "volume": 1,
+      "durationSec": 10.162,
+      "bytes": 81337,
+      "sha256": "1a61365b039ea57790f4858c6d2c6c79397e27608dbca836f0228a810ab83558",
+      "maxVolumeDb": -1.7,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S01": {
+      "src": "./assets/audio/dubbing/DUB-S01.mp3",
+      "volume": 1,
+      "durationSec": 9.639,
+      "bytes": 77157,
+      "sha256": "6710f5f42bb7bb10c215f4f14a103de8b88a5f02ab80750975a0a7e53c00a64d",
+      "maxVolumeDb": -1.7,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-MAT-01": {
+      "src": "./assets/audio/dubbing/DUB-MAT-01.mp3",
+      "volume": 1,
+      "durationSec": 10.344,
+      "bytes": 82799,
+      "sha256": "1892afd4e01d6ddd8455778528ef3dc64b20e7faa5675bb6c290e48507ccb5b9",
+      "maxVolumeDb": -1.7,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-MAT-02": {
+      "src": "./assets/audio/dubbing/DUB-MAT-02.mp3",
+      "volume": 1,
+      "durationSec": 9.639,
+      "bytes": 77157,
+      "sha256": "ce8a83ffa3a285868c40ec24d0f8c19a1e18efae98771310eb2bd202a85a7fdb",
+      "maxVolumeDb": -1.6,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-MAT-03": {
+      "src": "./assets/audio/dubbing/DUB-MAT-03.mp3",
+      "volume": 1,
+      "durationSec": 10.893,
+      "bytes": 87188,
+      "sha256": "c212c59846a1ff4d6110124a5aaa55bd4018e558929a4276afe7ed29b6a1367d",
+      "maxVolumeDb": -1.8,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-MAT-04": {
+      "src": "./assets/audio/dubbing/DUB-MAT-04.mp3",
+      "volume": 1,
+      "durationSec": 14.419,
+      "bytes": 115400,
+      "sha256": "9babcf324b3a0584347558258614e3c4385c878ee540611d973bcb2b2861db31",
+      "maxVolumeDb": -1.7,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-MAT-05": {
+      "src": "./assets/audio/dubbing/DUB-MAT-05.mp3",
+      "volume": 1,
+      "durationSec": 11.154,
+      "bytes": 89278,
+      "sha256": "bd429563baab022e4f3921c44500e942dbeadd1a0541f87f6fea4ddb4f9615ea",
+      "maxVolumeDb": -1.7,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-MAT-06": {
+      "src": "./assets/audio/dubbing/DUB-MAT-06.mp3",
+      "volume": 1,
+      "durationSec": 14.289,
+      "bytes": 114355,
+      "sha256": "a2195c1e2080149970ec269ccbfb770c059e181cd5b87c4bacaaa417fdef4a57",
+      "maxVolumeDb": -1.8,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-MAT-07": {
+      "src": "./assets/audio/dubbing/DUB-MAT-07.mp3",
+      "volume": 1,
+      "durationSec": 15.621,
+      "bytes": 125013,
+      "sha256": "4115a3428d2b8a7a7826a57cbb69de86620281c9f6879ec6e72ca0a2a400dd07",
+      "maxVolumeDb": -1.6,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-MAT-08": {
+      "src": "./assets/audio/dubbing/DUB-MAT-08.mp3",
+      "volume": 1,
+      "durationSec": 12.277,
+      "bytes": 98264,
+      "sha256": "1cdeb31b18d565033423f8383daec43fc58bfd0392987f4f204c5ef9f329f2b6",
+      "maxVolumeDb": -1.6,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-MAT-09": {
+      "src": "./assets/audio/dubbing/DUB-MAT-09.mp3",
+      "volume": 1,
+      "durationSec": 10.24,
+      "bytes": 81964,
+      "sha256": "843e4aae004189c6a4b21b3a0a7b7a69f3437044665fc81bf944033587c2befa",
+      "maxVolumeDb": -1.5,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-MAT-10": {
+      "src": "./assets/audio/dubbing/DUB-MAT-10.mp3",
+      "volume": 1,
+      "durationSec": 12.617,
+      "bytes": 100981,
+      "sha256": "7d51361fae392198bfdf51e8d0d476a52737361fe303343f3092abe206eff3b3",
+      "maxVolumeDb": -1.7,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-MAT-11": {
+      "src": "./assets/audio/dubbing/DUB-MAT-11.mp3",
+      "volume": 1,
+      "durationSec": 10.632,
+      "bytes": 85098,
+      "sha256": "accd5978f3702222cc1a642511f9644b318e982b4b2522bab8784d6aa2d7adf4",
+      "maxVolumeDb": -1.8,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-MAT-12": {
+      "src": "./assets/audio/dubbing/DUB-MAT-12.mp3",
+      "volume": 1,
+      "durationSec": 11.99,
+      "bytes": 95965,
+      "sha256": "0ef5b460717e1b03fcebb7299d45554771b9cd10b205e95fee65ad25f25fc9ad",
+      "maxVolumeDb": -1.6,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-MAT-13": {
+      "src": "./assets/audio/dubbing/DUB-MAT-13.mp3",
+      "volume": 1,
+      "durationSec": 12.748,
+      "bytes": 102026,
+      "sha256": "952314405d75ee4826abfe0903701e11208da7c2d70b3d99060b2a80c0505a32",
+      "maxVolumeDb": -1.5,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-MAT-14": {
+      "src": "./assets/audio/dubbing/DUB-MAT-14.mp3",
+      "volume": 1,
+      "durationSec": 11.05,
+      "bytes": 88442,
+      "sha256": "26577cbaf24c196a0427d4e1f98a09cbe77ac244c9a0c00ce0f2d413f6f92596",
+      "maxVolumeDb": -1.7,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-MAT-15": {
+      "src": "./assets/audio/dubbing/DUB-MAT-15.mp3",
+      "volume": 1,
+      "durationSec": 11.024,
+      "bytes": 88233,
+      "sha256": "97bd31092993a82607f325e9d8f13aba6380e331b1620b60362ffb32f8c8e188",
+      "maxVolumeDb": -1.6,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-MAT-16": {
+      "src": "./assets/audio/dubbing/DUB-MAT-16.mp3",
+      "volume": 1,
+      "durationSec": 13.61,
+      "bytes": 108922,
+      "sha256": "37b7b1b00a8402bffd7f649ba41ebb3c083b37336d8f790520f511522225fb44",
+      "maxVolumeDb": -1.5,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-MAT-17": {
+      "src": "./assets/audio/dubbing/DUB-MAT-17.mp3",
+      "volume": 1,
+      "durationSec": 9.326,
+      "bytes": 74649,
+      "sha256": "a38c66d4a47fd607ae5079d9eebcbe99cd33186cbf9d9a08811da09d14858248",
+      "maxVolumeDb": -1.6,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-MAT-18": {
+      "src": "./assets/audio/dubbing/DUB-MAT-18.mp3",
+      "volume": 1,
+      "durationSec": 10.005,
+      "bytes": 80083,
+      "sha256": "e70cc1ff83192113eea39970705b46de763caf362debf75f6c01f5ff48921454",
+      "maxVolumeDb": -1.6,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S03-LOBBY": {
+      "src": "./assets/audio/dubbing/DUB-S03-LOBBY.mp3",
+      "volume": 1,
+      "durationSec": 8.96,
+      "bytes": 71724,
+      "sha256": "96af810a0e00ca8972e5e83a2bcda66340697b90c2ac0cd7398d28eb4e38af1d",
+      "maxVolumeDb": -1.7,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S03": {
+      "src": "./assets/audio/dubbing/DUB-S03.mp3",
+      "volume": 1,
+      "durationSec": 10.684,
+      "bytes": 85516,
+      "sha256": "2439b55b111ef21a57feb2e6df1263839bd5b62ae5cceac326448fd6d4a5c52c",
+      "maxVolumeDb": -1.7,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S04": {
+      "src": "./assets/audio/dubbing/DUB-S04.mp3",
+      "volume": 1,
+      "durationSec": 11.102,
+      "bytes": 88860,
+      "sha256": "e59e227653888a705ffb2f85d3be1942b4386606db00f973d260a524186e39c4",
+      "maxVolumeDb": -1.6,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S05": {
+      "src": "./assets/audio/dubbing/DUB-S05.mp3",
+      "volume": 1,
+      "durationSec": 9.796,
+      "bytes": 78411,
+      "sha256": "3c279515daa3d489e3f65891f89f4bba7901525e4d808d56df96ffd9f597695e",
+      "maxVolumeDb": -1.9,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S06": {
+      "src": "./assets/audio/dubbing/DUB-S06.mp3",
+      "volume": 1,
+      "durationSec": 10.162,
+      "bytes": 81337,
+      "sha256": "5c48099e68f1db38be2ffa9f290fa3a63d20711a6f8a519788d16e531172ed83",
+      "maxVolumeDb": -1.7,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S07": {
+      "src": "./assets/audio/dubbing/DUB-S07.mp3",
+      "volume": 1,
+      "durationSec": 9.482,
+      "bytes": 75903,
+      "sha256": "25d6c69c5ca35e7905caf75adc37a83c970a9d4f00448a3de69d03d82c03c2c2",
+      "maxVolumeDb": -1.6,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S08": {
+      "src": "./assets/audio/dubbing/DUB-S08.mp3",
+      "volume": 1,
+      "durationSec": 9.535,
+      "bytes": 76321,
+      "sha256": "203cf95651e3c44b5be82284a8bdd233b1377e46478b491c008e2cace384941f",
+      "maxVolumeDb": -1.9,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S09": {
+      "src": "./assets/audio/dubbing/DUB-S09.mp3",
+      "volume": 1,
+      "durationSec": 15.83,
+      "bytes": 126685,
+      "sha256": "7b280adc7be622e379d618f62306b11ac21fc5239cef36e4496979fd3d40ce07",
+      "maxVolumeDb": -1.4,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S10": {
+      "src": "./assets/audio/dubbing/DUB-S10.mp3",
+      "volume": 1,
+      "durationSec": 8.908,
+      "bytes": 71306,
+      "sha256": "b32694ada33938881a5ba539aa6e40a1f1478fafe44be8c8493e3174117953f4",
+      "maxVolumeDb": -1.9,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S11": {
+      "src": "./assets/audio/dubbing/DUB-S11.mp3",
+      "volume": 1,
+      "durationSec": 8.516,
+      "bytes": 68171,
+      "sha256": "82f2c1009d39fb6689eb256386be8828ec8f4f788466d3c3690093cc8b9cd72a",
+      "maxVolumeDb": -1.6,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S12": {
+      "src": "./assets/audio/dubbing/DUB-S12.mp3",
+      "volume": 1,
+      "durationSec": 12.173,
+      "bytes": 97428,
+      "sha256": "a61d6226793911e1257384947003129bac078a22e95a90624b95fc1a82cd0a54",
+      "maxVolumeDb": -1.6,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S13": {
+      "src": "./assets/audio/dubbing/DUB-S13.mp3",
+      "volume": 1,
+      "durationSec": 9.508,
+      "bytes": 76112,
+      "sha256": "c034b7c2aca38aa32c18bb6c4f5f91724783ae37e5446d4e43e844126d605a76",
+      "maxVolumeDb": -1.8,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S14": {
+      "src": "./assets/audio/dubbing/DUB-S14.mp3",
+      "volume": 1,
+      "durationSec": 9.535,
+      "bytes": 76321,
+      "sha256": "9bfca0dbef320eaf655ca2f64506d01b8d89fbd5f97b5b389ff78d73553a875e",
+      "maxVolumeDb": -1.7,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S15": {
+      "src": "./assets/audio/dubbing/DUB-S15.mp3",
+      "volume": 1,
+      "durationSec": 11.65,
+      "bytes": 93248,
+      "sha256": "cfd0e9666034e9d4affae76c614dbbdd9e5a1aed1b789d886ac518950b0f0f6c",
+      "maxVolumeDb": -1.6,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S16": {
+      "src": "./assets/audio/dubbing/DUB-S16.mp3",
+      "volume": 1,
+      "durationSec": 11.311,
+      "bytes": 90532,
+      "sha256": "6ad14cb439cf8c0ee5c4f083d657d3a30cdf2784da4cbc2fda655170d83d55a4",
+      "maxVolumeDb": -1.8,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S17": {
+      "src": "./assets/audio/dubbing/DUB-S17.mp3",
+      "volume": 1,
+      "durationSec": 10.998,
+      "bytes": 88024,
+      "sha256": "964a9c387a805eca5927c9f84d2cd8843a38a6b8ff5f86b1303acea2c3dfca9c",
+      "maxVolumeDb": -1.6,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S18": {
+      "src": "./assets/audio/dubbing/DUB-S18.mp3",
+      "volume": 1,
+      "durationSec": 13.218,
+      "bytes": 105787,
+      "sha256": "819f498a835df9a1c9ee8964092193ec47d2459b9d3608b1bce894d560a788cb",
+      "maxVolumeDb": -1.8,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S19": {
+      "src": "./assets/audio/dubbing/DUB-S19.mp3",
+      "volume": 1,
+      "durationSec": 10.998,
+      "bytes": 88024,
+      "sha256": "b1b79865fa4a3dfc295be1f53c82f3144f7e44f49fb9dbed8432d3565a4408bb",
+      "maxVolumeDb": -1.3,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S20": {
+      "src": "./assets/audio/dubbing/DUB-S20.mp3",
+      "volume": 1,
+      "durationSec": 11.598,
+      "bytes": 92830,
+      "sha256": "04c43d60c9f765d80f88e457228ceec959e37eee2b2eb9634d03c35bee6c73ef",
+      "maxVolumeDb": -1.6,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S21": {
+      "src": "./assets/audio/dubbing/DUB-S21.mp3",
+      "volume": 1,
+      "durationSec": 11.546,
+      "bytes": 92412,
+      "sha256": "6e75669567f59bb95570d60797a9f92e14b81937fdec7ff3233b551134b3c32c",
+      "maxVolumeDb": -1.6,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S22": {
+      "src": "./assets/audio/dubbing/DUB-S22.mp3",
+      "volume": 1,
+      "durationSec": 10.606,
+      "bytes": 84889,
+      "sha256": "2fafdac3d4acc1ffd2243ee9d4a3df51b86d099e61f45e5e2342c294e882fc01",
+      "maxVolumeDb": -1.7,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S23": {
+      "src": "./assets/audio/dubbing/DUB-S23.mp3",
+      "volume": 1,
+      "durationSec": 9.508,
+      "bytes": 76112,
+      "sha256": "7e1aa494ebea34b66327c96aab48db1199ea7fd74d68fc8f95e7f750b3688da3",
+      "maxVolumeDb": -1.5,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S24": {
+      "src": "./assets/audio/dubbing/DUB-S24.mp3",
+      "volume": 1,
+      "durationSec": 8.176,
+      "bytes": 65454,
+      "sha256": "b6b6ee7901b76866a73739a28437aff99008d318506c89bd63b4259222e904ce",
+      "maxVolumeDb": -1.7,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S25": {
+      "src": "./assets/audio/dubbing/DUB-S25.mp3",
+      "volume": 1,
+      "durationSec": 8.855,
+      "bytes": 70888,
+      "sha256": "87fccd30e774549972d583f8c3bfe56775ece522a115acb88318d73aa7f9b68e",
+      "maxVolumeDb": -1.8,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S26": {
+      "src": "./assets/audio/dubbing/DUB-S26.mp3",
+      "volume": 1,
+      "durationSec": 8.803,
+      "bytes": 70470,
+      "sha256": "e493a83f427b868efaa75c2763da3051ae389287beec3e37ff602a9ac5f60d4d",
+      "maxVolumeDb": -1.8,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    },
+    "DUB-S27": {
+      "src": "./assets/audio/dubbing/DUB-S27.mp3",
+      "volume": 1,
+      "durationSec": 9.195,
+      "bytes": 73604,
+      "sha256": "54a5ba2f63453caa8108c42f3f2296d5f522a7c9297f110e04194aecb4d274f4",
+      "maxVolumeDb": -1.9,
+      "status": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"
+    }
+  }
 });
 
 export function getOwnerDubbingEntry(cueId) {
   if (!cueId) return null;
-  const manifestEntry = OWNER_DUBBING_MANIFEST.cues[String(cueId)] || null;
-  if (manifestEntry) return manifestEntry;
+  const key = String(cueId);
   const runtimeRegistry =
     typeof globalThis.window !== 'undefined' ? globalThis.window.GHS_OWNER_DUBBING?.records : null;
-  return runtimeRegistry ? runtimeRegistry[String(cueId)] || null : null;
+  if (runtimeRegistry && Object.prototype.hasOwnProperty.call(runtimeRegistry, key)) {
+    return runtimeRegistry[key];
+  }
+  return OWNER_DUBBING_MANIFEST.cues[key] || null;
 }
 
 export function getOwnerDubbingSummary() {
@@ -653,6 +1071,7 @@ export function getOwnerDubbingSummary() {
         : recordedCount >= OWNER_DUBBING_TOTAL_CUES
           ? 'OWNER_DUBBING_COMPLETE'
           : 'PARTIAL_OWNER_RECORDING',
+    voiceSource: OWNER_DUBBING_MANIFEST.voiceSource || 'NONE',
     generatedAt: OWNER_DUBBING_MANIFEST.generatedAt,
   };
 }

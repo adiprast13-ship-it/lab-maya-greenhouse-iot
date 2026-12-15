@@ -238,6 +238,7 @@ export function runMasteringPipeline({
   writeManifest = true,
   writeReport = true,
   bitrate = '96k',
+  voiceSource = 'OWNER_RECORDING_VERIFIED',
 } = {}) {
   const candidates = fs.existsSync(inputDir)
     ? fs
@@ -288,7 +289,7 @@ export function runMasteringPipeline({
       bytes: meta.bytes,
       sha256: meta.sha256,
       maxVolumeDb: meta.maxVolumeDb,
-      status: 'OWNER_RECORDING_VERIFIED',
+      status: voiceSource,
     };
     processedDetails.push({
       cueId: item.cueId,
@@ -324,6 +325,7 @@ export function runMasteringPipeline({
         totalCues: OWNER_DUBBING_TOTAL_CUES,
         generatedAt,
         masteringProfile: `mono-44.1kHz-mp3-${bitrate}-loudnorm-16LUFS-TP-1.5dB`,
+        voiceSource: recordedCount === 0 ? 'NONE' : voiceSource,
         cues: cuesManifest,
       },
       null,
@@ -352,6 +354,7 @@ export function runMasteringPipeline({
     totalOutputBytes: totalBytes,
     totalOutputMB: Number((totalBytes / (1024 * 1024)).toFixed(2)),
     masteringProfile: `mono-44.1kHz-mp3-${bitrate}-loudnorm-16LUFS-TP-1.5dB`,
+    voiceSource: recordedCount === 0 ? 'NONE' : voiceSource,
     processedDetails,
   };
 
@@ -378,6 +381,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     writeManifest: !args.noManifestWrite,
     writeReport: !args.noReportWrite,
     bitrate: typeof args.bitrate === 'string' ? args.bitrate : '96k',
+    voiceSource: typeof args.voiceSource === 'string' ? args.voiceSource : 'OWNER_RECORDING_VERIFIED',
   });
   console.log(JSON.stringify(report, null, 2));
 }

@@ -634,7 +634,9 @@ function showAudioSettingsModal() {
   const statusText =
     dub.recordedCount === 0
       ? `Rekaman suara asli Owner: 0 / ${dub.totalCues} terpasang (Menunggu Rekaman Owner — tanpa suara AI/TTS). Subtitel sinkron dan efek suara tetap siap dipakai.`
-      : `Rekaman suara asli Owner: ${dub.recordedCount} / ${dub.totalCues} aktif. Musik suasana otomatis mengecil (30%) saat narasi berbunyi.`;
+      : dub.voiceSource === 'OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE'
+        ? `Narasi suara (berbasis sampel suara asli Owner, izin Owner 16 Des 2026): ${dub.recordedCount} / ${dub.totalCues} aktif. Musik suasana otomatis mengecil (30%) saat narasi berbunyi.`
+        : `Rekaman suara asli Owner: ${dub.recordedCount} / ${dub.totalCues} aktif. Musik suasana otomatis mengecil (30%) saat narasi berbunyi.`;
   wrap.appendChild(
     createEl('div', {
       className: `audio-mixer-status${dub.recordedCount > 0 ? ' is-ready' : ''}`,

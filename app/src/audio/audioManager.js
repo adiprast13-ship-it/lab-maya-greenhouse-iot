@@ -164,7 +164,7 @@ export class AudioManager {
       playing: isPlayingThisCue,
       durationSec: entry.durationSec,
       status: isPlayingThisCue ? 'PLAYING_OWNER_VO' : 'OWNER_VO_READY',
-      badgeText: isPlayingThisCue ? '🔊 Memutar Suara Owner...' : `🎙️ Suara Asli Owner${durLabel}`,
+      badgeText: isPlayingThisCue ? '🔊 Memutar Narasi Suara...' : `🎙️ Narasi Suara Siap${durLabel}`,
     };
   }
 

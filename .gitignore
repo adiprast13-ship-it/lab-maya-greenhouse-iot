@@ -13,3 +13,4 @@ owner_voice_recordings/*.webm
 owner_voice_recordings/*.aac
 owner_voice_recordings/*.flac
 owner_voice_recordings/*.zip
+app/public/assets/audio/dubbing/*.mp3

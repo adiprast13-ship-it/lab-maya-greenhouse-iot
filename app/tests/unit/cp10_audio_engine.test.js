@@ -14,7 +14,7 @@ import {
 import { VOICE_OVER_CUES } from '../../src/core/audio/voiceOverCatalog.js';
 import { resolveCueIdFromFilename, runMasteringPipeline } from '../../scripts/process_owner_dubbing.mjs';
 
-test('CP10 Catalog: All 46 cues match active subtitles 1:1, zero internal code leaks, honest 0/46 default status', () => {
+test('CP10 Catalog: All 46 cues match active subtitles 1:1, zero internal code leaks, and manifest integrity holds', () => {
   assert.equal(OWNER_DUBBING_TOTAL_CUES, 46);
   assert.equal(ALL_46_DUBBING_CUES.length, 46);
 
@@ -38,8 +38,20 @@ test('CP10 Catalog: All 46 cues match active subtitles 1:1, zero internal code l
   const summary = getOwnerDubbingSummary();
   assert.equal(summary.totalCues, 46);
   assert.equal(summary.recordedCount, Object.keys(OWNER_DUBBING_MANIFEST.cues).length);
-  if (summary.recordedCount === 0) {
-    assert.equal(summary.status, 'PENDING_OWNER_RECORDING');
+  assert.equal(summary.recordedCount, 46, 'CP10 mastered manifest must contain all 46 cues');
+  assert.equal(summary.status, 'OWNER_DUBBING_COMPLETE');
+
+  const dubDir = path.resolve(process.cwd(), 'public', 'assets', 'audio', 'dubbing');
+  for (const cue of ALL_46_DUBBING_CUES) {
+    const entry = OWNER_DUBBING_MANIFEST.cues[cue.cueId];
+    assert.ok(entry, `Manifest entry missing for ${cue.cueId}`);
+    assert.equal(isSafeDubbingSrc(entry.src), true, `Unsafe src for ${cue.cueId}`);
+    assert.ok(entry.durationSec >= 3 && entry.durationSec <= 25, `Duration outlier for ${cue.cueId}: ${entry.durationSec}`);
+    assert.ok(entry.maxVolumeDb <= -0.5, `Clipping detected in ${cue.cueId}: ${entry.maxVolumeDb} dB`);
+    const diskPath = path.join(dubDir, `${cue.cueId}.mp3`);
+    if (fs.existsSync(diskPath)) {
+      assert.equal(fs.statSync(diskPath).size, entry.bytes, `Byte mismatch for ${cue.cueId}`);
+    }
   }
 });
 
@@ -120,8 +132,8 @@ test('CP10 AudioManager: 3 independent channel volumes, 30% ambience ducking, ze
     assert.equal(badRes.played, false);
     assert.equal(badRes.status, 'PENDING_OWNER_RECORDING');
 
-    // Unrecorded cue never fakes playback
-    const missingRes = mgr.replayVO('DUB-S04');
+    // Unrecorded unknown cue never fakes playback
+    const missingRes = mgr.replayVO('DUB-NONEXISTENT');
     assert.equal(missingRes.played, false);
     assert.equal(missingRes.status, 'PENDING_OWNER_RECORDING');
 

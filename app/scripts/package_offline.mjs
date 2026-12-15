@@ -116,8 +116,11 @@ CAKUPAN AKTIF SAAT INI (BEDENG A S00–S22 + ASET FINAL + MESIN AUDIO MULTI-KANA
 
 CATATAN KEAMANAN & AUDIO:
 - Tidak membutuhkan akun, internet, CDN, atau layanan berbayar (Rp0).
-- Voice-over menggunakan suara asli Owner (tanpa suara AI/TTS). Bila rekaman Owner belum
-  terpasang, seluruh subtitel sinkron dan kontrol volume multi-kanal tetap berfungsi penuh.
+- ${
+    hasEmbeddedOwnerVo
+      ? '46 narasi suara (berbasis sampel suara asli Owner atas izin eksplisit Owner) telah tertanam 100% offline dengan kontrol volume 3 kanal dan auto-ducking 30%.'
+      : 'Voice-over menggunakan subtitel sinkron sambil menunggu rekaman suara asli Owner (CP10).'
+  }
 `;
 
 const macLauncher = `#!/usr/bin/env bash

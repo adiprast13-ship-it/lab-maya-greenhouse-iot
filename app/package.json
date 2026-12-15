@@ -1,14 +1,15 @@
 {
   "name": "greenhouse-iot-sekolah",
-  "version": "0.10.0-alpha.1",
+  "version": "0.10.0",
   "private": true,
   "type": "module",
-  "description": "Lab Maya Smart Greenhouse IoT — CP10 Audio Integration Pipeline & Multi-Channel Engine (Pending Owner Voice Recordings)",
+  "description": "Lab Maya Smart Greenhouse IoT — CP10 Audio Integration (46-Cue Owner-Sample Voice Dubbing & Multi-Channel Engine)",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173",
     "build": "vite build",
     "build:qa": "VITE_ENABLE_QA_HOOK=true vite build",
     "package:offline": "node scripts/package_offline.mjs",
+    "audio:generate-clone": "node scripts/generate_cp10_owner_cloned_vo.mjs",
     "audio:master": "node scripts/process_owner_dubbing.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "test:unit": "node --test tests/unit/*.test.js",
