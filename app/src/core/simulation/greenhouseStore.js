@@ -91,6 +91,7 @@ import {
   createEmptyDiagnosisAnswers,
   createInitialFaultState,
   evaluateFinalCommissioningChecklist,
+  evaluateSingleThresholdSeries,
   validateDebuggingDiagnosis,
   validateFluctuationAnalysis,
 } from '../faults/faultEngine.js';
@@ -1049,6 +1050,43 @@ export function validateSnapshotSchema(snap) {
   if (m5.fluctuationAnalysisValid && !validateFluctuationAnalysis(m5.selectedFluctuationIds).valid) {
     return { ok: false, reason: 'Evidence M5 palsu: fluctuationAnalysisValid=true padahal pilihan analisis belum akurat.' };
   }
+  // AUD-CP07-02: Strict structural & provenance validation of missions.M5.fluctuationResult
+  const canonicalSingleFluc = evaluateSingleThresholdSeries(FLUCTUATION_SERIES);
+  const validateFluctuationObj = (obj) => {
+    if (!obj || typeof obj !== 'object') return false;
+    if (!Array.isArray(obj.values) || obj.values.length !== FLUCTUATION_SERIES.length) return false;
+    for (let i = 0; i < FLUCTUATION_SERIES.length; i += 1) {
+      if (obj.values[i] !== FLUCTUATION_SERIES[i]) return false;
+    }
+    if (!Array.isArray(obj.singleStates) || obj.singleStates.length !== canonicalSingleFluc.states.length) return false;
+    for (let i = 0; i < canonicalSingleFluc.states.length; i += 1) {
+      if (!isStrictBool(obj.singleStates[i]) || obj.singleStates[i] !== canonicalSingleFluc.states[i]) return false;
+    }
+    if (!isStrictInt(obj.singleTransitions) || obj.singleTransitions !== canonicalSingleFluc.transitions) return false;
+    if (!Array.isArray(obj.dualStates) || obj.dualStates.length !== FLUCTUATION_SERIES.length) return false;
+    if (!obj.dualStates.every(isStrictBool)) return false;
+    let countedDualTrans = 0;
+    let prev = false;
+    for (const st of obj.dualStates) {
+      if (st !== prev) countedDualTrans += 1;
+      prev = st;
+    }
+    if (!isStrictInt(obj.dualTransitions) || obj.dualTransitions !== countedDualTrans) return false;
+    if (!isStrictBool(obj.fewerTransitions) || obj.fewerTransitions !== (countedDualTrans < canonicalSingleFluc.transitions)) {
+      return false;
+    }
+    return true;
+  };
+  if (m5.fluctuationResult !== null && m5.fluctuationResult !== undefined) {
+    if (!validateFluctuationObj(m5.fluctuationResult)) {
+      return { ok: false, reason: 'Evidence M5 palsu: struktur atau hasil fluctuationResult tidak konsisten.' };
+    }
+  }
+  if (m5.fluctuationCompared) {
+    if (!m5.fluctuationResult || !validateFluctuationObj(m5.fluctuationResult) || !m5.fluctuationResult.fewerTransitions) {
+      return { ok: false, reason: 'Evidence M5 palsu: fluctuationCompared=true tanpa hasil perbandingan histeresis yang sah.' };
+    }
+  }
   if (m5.diagnosisValid && !validateDebuggingDiagnosis(m5.diagnosisAnswers).valid) {
     return { ok: false, reason: 'Evidence M5 palsu: diagnosisValid=true padahal 3 jawaban diagnosis S21 belum benar.' };
   }
@@ -1647,6 +1685,64 @@ export function validateSnapshotSchema(snap) {
   }
   if (m5.status === 'PASSED' && (!m5.reportGenerated || !m5.commissioningPassed)) {
     return { ok: false, reason: 'Status M5 PASSED palsu tanpa Final Commissioning & Debugging Report sah.' };
+  }
+
+  // AUD-CP07-02: Strict schema & provenance validation of journal.debuggingReport & journal.commissioningCertificate
+  const dbgRep = snap.journal.debuggingReport ?? null;
+  const commCert = snap.journal.commissioningCertificate ?? null;
+  const expectM5Reports = Boolean(m5.commissioningPassed || m5.reportGenerated || m5.status === 'PASSED' || snap.worldState === 4);
+  if (!expectM5Reports) {
+    if (dbgRep !== null || commCert !== null) {
+      return { ok: false, reason: 'Laporan M5 palsu: debuggingReport atau commissioningCertificate tidak boleh ada sebelum commissioning lulus.' };
+    }
+  } else {
+    if (!dbgRep || typeof dbgRep !== 'object' || !commCert || typeof commCert !== 'object') {
+      return { ok: false, reason: 'Laporan M5 tidak lengkap: debuggingReport & commissioningCertificate wajib ada saat commissioning lulus.' };
+    }
+    const expectedTotalM1ToM5 = expectedScoreM1 + expectedScoreM2 + expectedScoreM3 + expectedScoreM4 + expectedScoreM5;
+    const hasCommEvt = snap.journal.entries.some(
+      (e) => e.eventType === 'FINAL_COMMISSIONING_PASSED' && e.actor === ACTORS.STUDENT && e.timeSec === dbgRep.completedAtSec
+    );
+    const nf = dbgRep.networkFaultProof;
+    const sf = dbgRep.sensorFaultProof;
+    if (
+      dbgRep.studentIdentity !== snap.journal.studentIdentity ||
+      !isStrictInt(dbgRep.completedAtSec) ||
+      dbgRep.completedAtSec < 0 ||
+      dbgRep.completedAtSec > snap.clock.nowSec ||
+      !hasCommEvt ||
+      dbgRep.autoScoreM5 !== `${expectedScoreM5}/20` ||
+      !validateFluctuationObj(dbgRep.fluctuationComparison) ||
+      JSON.stringify(dbgRep.fluctuationComparison) !== JSON.stringify(m5.fluctuationResult) ||
+      !nf ||
+      typeof nf !== 'object' ||
+      nf.localAutoSurvived !== true ||
+      nf.dashboardStaleThresholdSec !== DASHBOARD_STALE_AFTER_SEC ||
+      nf.dashboardStaleObserved !== true ||
+      nf.recovered !== true ||
+      !sf ||
+      typeof sf !== 'object' ||
+      sf.startupProtectionVerified !== true ||
+      sf.timeoutThresholdSec !== SENSOR_TIMEOUT_SEC ||
+      sf.codeRevision !== snap.coding.codeRevision ||
+      sf.faultSuitePassed !== `${FAULT_TEST_DEFINITIONS.length}/${FAULT_TEST_DEFINITIONS.length}` ||
+      sf.faultLatchHeldAndConfirmed !== true
+    ) {
+      return { ok: false, reason: 'Laporan M5 palsu: isi atau provenance journal.debuggingReport tidak cocok dengan evidence aktual.' };
+    }
+    if (
+      commCert.certificateType !== 'INTERNAL_SIMULATION_ONLY' ||
+      commCert.studentIdentity !== snap.journal.studentIdentity ||
+      commCert.issuedAtSec !== dbgRep.completedAtSec ||
+      commCert.worldState !== 4 ||
+      commCert.worldStateLabel !== 'State 4 — Reliable Smart Greenhouse' ||
+      commCert.checklistSummary !== '12/12 Lulus' ||
+      commCert.totalScoreM1ToM5 !== `${expectedTotalM1ToM5}/95` ||
+      !isStrictStr(commCert.disclaimer) ||
+      commCert.disclaimer.trim().length < 20
+    ) {
+      return { ok: false, reason: 'Sertifikat M5 palsu: isi atau provenance journal.commissioningCertificate tidak sah.' };
+    }
   }
   if (
     !snap.assessment ||

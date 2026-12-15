@@ -85,7 +85,10 @@ function buildFaultScenarioPayload() {
         ],
       },
       // F03 + F04 + F05 + F06: Canonical silence at t=0 -> t=9 (still ON) -> t=10 (TIMEOUT OFF + LATCHED)
-      // -> sensor returns at t=12 (STILL OFF while latched!) -> confirmRecovery at t=12 -> resumes AUTO ON at t=12!
+      // -> NEGATIVE confirmRecovery while stale (t=11) MUST return false & keep latched=true!
+      // -> NEGATIVE confirmRecovery while sensor invalid (valid=false, t=11) MUST return false & keep latched=true!
+      // -> sensor returns fresh valid dry reading (28% at t=12) -> MUST STILL HOLD OFF because latched! (F05)
+      // -> explicit confirmRecovery(12) with fresh valid sensor -> returns true, clears latch -> resumes AUTO ON! (F06)
       {
         id: 'f03_f06_canonical_lifecycle',
         low: 35,
@@ -93,24 +96,28 @@ function buildFaultScenarioPayload() {
         timeoutSec: 10,
         steps: [
           { action: 'sample', moisture: 28, valid: true, sampleTimeSec: 0 },
-          { action: 'eval', nowSec: 0 }, // [0] ON
+          { action: 'eval', nowSec: 0 }, // [0] eval: ON, latched=false
           // Sensor goes silent (no new sample arrives!)
-          { action: 'eval', nowSec: 9 }, // [1] age=9 < 10 -> STILL ON (F03)
-          { action: 'eval', nowSec: 10 }, // [2] age=10 >= 10 -> TIMEOUT OFF + faultLatched=true (F04)
-          // Attempt invalid confirmRecovery while sensor still timed out -> MUST stay latched!
-          { action: 'confirm', nowSec: 11 },
-          { action: 'eval', nowSec: 11 }, // [3] STILL OFF & faultLatched=true
+          { action: 'eval', nowSec: 9 }, // [1] eval: age=9 < 10 -> STILL ON, latched=false (F03)
+          { action: 'eval', nowSec: 10 }, // [2] eval: age=10 >= 10 -> TIMEOUT OFF + faultLatched=true (F04)
+          // AUD-CP07-01 Negative Probe A: confirmRecovery while sensor still stale (age=11 >= 10) -> MUST reject!
+          { action: 'confirm', nowSec: 11 }, // [3] confirm: confirmReturned=false, latched=true
+          { action: 'eval', nowSec: 11 }, // [4] eval: OFF, latched=true
+          // AUD-CP07-01 Negative Probe B: confirmRecovery while sensor explicitly invalid (valid=false) -> MUST reject!
+          { action: 'sample', moisture: null, valid: false, sampleTimeSec: 11 },
+          { action: 'confirm', nowSec: 11 }, // [5] confirm: confirmReturned=false, latched=true
+          { action: 'eval', nowSec: 11 }, // [6] eval: OFF, latched=true
           // Sensor returns valid fresh dry reading (28% at t=12) -> MUST STILL HOLD OFF because latched! (F05)
           { action: 'sample', moisture: 28, valid: true, sampleTimeSec: 12 },
-          { action: 'eval', nowSec: 12 }, // [4] STILL OFF & faultLatched=true (F05)
+          { action: 'eval', nowSec: 12 }, // [7] eval: STILL OFF & faultLatched=true (F05)
           // Operator explicitly confirms recovery with fresh valid sensor -> clears latch -> resumes AUTO! (F06)
-          { action: 'confirm', nowSec: 12 },
-          { action: 'eval', nowSec: 12 }, // [5] ON & faultLatched=false (F06)
+          { action: 'confirm', nowSec: 12 }, // [8] confirm: confirmReturned=true, latched=false
+          { action: 'eval', nowSec: 12 }, // [9] eval: ON & faultLatched=false (F06)
           { action: 'sample', moisture: 50, valid: true, sampleTimeSec: 14 },
-          { action: 'eval', nowSec: 14 }, // [6] OFF (>45)
+          { action: 'eval', nowSec: 14 }, // [10] eval: OFF (>45)
         ],
       },
-      // F06 Hidden parameters (anti-hardcode timeoutSec=8, low=28, high=42)
+      // F06 Hidden parameters (anti-hardcode timeoutSec=8, low=28, high=42 — including confirmRecovery at age=9 < 10!)
       {
         id: 'f06_hidden_timeout_thresholds',
         low: 28,
@@ -118,15 +125,20 @@ function buildFaultScenarioPayload() {
         timeoutSec: 8,
         steps: [
           { action: 'sample', moisture: 24, valid: true, sampleTimeSec: 100 },
-          { action: 'eval', nowSec: 100 }, // [0] ON (<28)
-          { action: 'eval', nowSec: 107 }, // [1] age=7 < 8 -> STILL ON
-          { action: 'eval', nowSec: 108 }, // [2] age=8 >= 8 -> TIMEOUT OFF & latched!
+          { action: 'eval', nowSec: 100 }, // [0] eval: ON (<28)
+          { action: 'eval', nowSec: 107 }, // [1] eval: age=7 < 8 -> STILL ON
+          { action: 'eval', nowSec: 108 }, // [2] eval: age=8 >= 8 -> TIMEOUT OFF & latched!
+          // Negative confirmRecovery at age=9 (stale for timeoutSec=8, yet < 10 to catch hardcoded 10 in confirmRecovery!)
+          { action: 'confirm', nowSec: 109 }, // [3] confirm: confirmReturned=false, latched=true
+          // Negative confirmRecovery when sensor invalid
+          { action: 'sample', moisture: null, valid: false, sampleTimeSec: 109 },
+          { action: 'confirm', nowSec: 109 }, // [4] confirm: confirmReturned=false, latched=true
           { action: 'sample', moisture: 24, valid: true, sampleTimeSec: 110 },
-          { action: 'eval', nowSec: 110 }, // [3] STILL OFF (latched)
-          { action: 'confirm', nowSec: 110 },
-          { action: 'eval', nowSec: 110 }, // [4] ON (recovered)
+          { action: 'eval', nowSec: 110 }, // [5] eval: STILL OFF (latched)
+          { action: 'confirm', nowSec: 110 }, // [6] confirm: confirmReturned=true, latched=false
+          { action: 'eval', nowSec: 110 }, // [7] eval: ON (recovered)
           { action: 'sample', moisture: 43, valid: true, sampleTimeSec: 112 },
-          { action: 'eval', nowSec: 112 }, // [5] OFF (>42)
+          { action: 'eval', nowSec: 112 }, // [8] eval: OFF (>42)
         ],
       },
     ],
@@ -192,30 +204,55 @@ export async function runFaultReliabilitySuite(sandboxRunner, studentCode) {
 
   const rF05 =
     rF04 &&
-    f36.length >= 5 &&
-    f36[3].pumpOn === false &&
+    f36.length >= 8 &&
+    // Negative Probe A: confirmRecovery while stale (t=11, age=11) MUST immediately return false & keep latched=true
+    f36[3].kind === 'confirm' &&
+    f36[3].confirmReturned === false &&
     f36[3].latched === true &&
     f36[4].pumpOn === false &&
-    f36[4].latched === true;
+    f36[4].latched === true &&
+    // Negative Probe B: confirmRecovery while sensor invalid (valid=false) MUST immediately return false & keep latched=true
+    f36[5].kind === 'confirm' &&
+    f36[5].confirmReturned === false &&
+    f36[5].latched === true &&
+    f36[6].pumpOn === false &&
+    f36[6].latched === true &&
+    // Fresh valid dry sample WITHOUT confirmation MUST STILL hold pump OFF & latched=true
+    f36[7].pumpOn === false &&
+    f36[7].latched === true;
 
   const rF06Canon =
     rF05 &&
-    f36.length === 7 &&
-    f36[5].pumpOn === true &&
-    f36[5].latched === false &&
-    f36[6].pumpOn === false;
+    f36.length === 11 &&
+    f36[8].kind === 'confirm' &&
+    f36[8].confirmReturned === true &&
+    f36[8].latched === false &&
+    f36[9].pumpOn === true &&
+    f36[9].latched === false &&
+    f36[10].pumpOn === false;
 
   const rF06Hidden =
-    fHidden.length === 6 &&
+    fHidden.length === 9 &&
     fHidden[0].pumpOn === true &&
     fHidden[1].pumpOn === true &&
     fHidden[2].pumpOn === false &&
     fHidden[2].latched === true &&
-    fHidden[3].pumpOn === false &&
+    // Hidden negative confirm while stale (age=9 >= timeoutSec=8) & while invalid
+    fHidden[3].kind === 'confirm' &&
+    fHidden[3].confirmReturned === false &&
     fHidden[3].latched === true &&
-    fHidden[4].pumpOn === true &&
-    fHidden[4].latched === false &&
-    fHidden[5].pumpOn === false;
+    fHidden[4].kind === 'confirm' &&
+    fHidden[4].confirmReturned === false &&
+    fHidden[4].latched === true &&
+    // Fresh sample holds OFF until explicit confirm
+    fHidden[5].pumpOn === false &&
+    fHidden[5].latched === true &&
+    fHidden[6].kind === 'confirm' &&
+    fHidden[6].confirmReturned === true &&
+    fHidden[6].latched === false &&
+    fHidden[7].pumpOn === true &&
+    fHidden[7].latched === false &&
+    fHidden[8].pumpOn === false;
 
   const rF06 = rF06Canon && rF06Hidden;
 

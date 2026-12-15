@@ -306,6 +306,52 @@ test('CP07 Sandbox Reliability Suite F01-F06: Unpatched v1 fails F04-F06, Hardco
   assert.equal(hardMap.get('F04'), true);
   assert.equal(hardMap.get('F06'), false, 'Hardcoded timeout=10 MUST fail F06 hidden 8s test');
 
+  // 2b. AUD-CP07-01 Regression: confirmRecovery() accepting stale sample MUST FAIL F05 & F06!
+  const staleConfirmBypass = PATCHED_RELIABLE_SOLUTION_FOR_TESTS.replace(
+    'if (age === null || age < 0 || age >= this.timeoutSec) return false;',
+    '// bypassed stale check'
+  );
+  const staleBypassRes = await runFaultReliabilitySuite(runner, staleConfirmBypass);
+  assert.equal(staleBypassRes.allPassed, false, 'AUD-CP07-01: confirmRecovery accepting stale sample MUST FAIL');
+  const staleBypassMap = new Map(staleBypassRes.results.map((r) => [r.id, r.passed]));
+  assert.equal(staleBypassMap.get('F05'), false, 'F05 must reject confirmRecovery on stale sample');
+  assert.equal(staleBypassMap.get('F06'), false, 'F06 must reject confirmRecovery on stale sample');
+
+  // 2c. AUD-CP07-01 Regression: confirmRecovery() unconditionally clearing latch (even when sensor invalid!) MUST FAIL F05 & F06!
+  const uncondConfirmBypass = PATCHED_RELIABLE_SOLUTION_FOR_TESTS.replace(
+    `  confirmRecovery(nowSec = null) {
+    if (!this.sensor.isValid()) return false;
+    if (nowSec !== null && nowSec !== undefined) {
+      const age = this.sensor.getSampleAge(nowSec);
+      if (age === null || age < 0 || age >= this.timeoutSec) return false;
+    }
+    this.faultLatched = false;
+    return true;
+  }`,
+    `  confirmRecovery() {
+    this.faultLatched = false;
+    return true;
+  }`
+  );
+  const uncondRes = await runFaultReliabilitySuite(runner, uncondConfirmBypass);
+  assert.equal(uncondRes.allPassed, false, 'AUD-CP07-01: unconditional confirmRecovery MUST FAIL');
+  const uncondMap = new Map(uncondRes.results.map((r) => [r.id, r.passed]));
+  assert.equal(uncondMap.get('F05'), false, 'F05 must reject unconditional confirmRecovery on invalid sensor');
+  assert.equal(uncondMap.get('F06'), false, 'F06 must reject unconditional confirmRecovery');
+
+  // 2d. AUD-CP07-01 Regression: hardcoded timeout 10 inside confirmRecovery() MUST FAIL F06 hidden timeoutSec=8 at age=9!
+  const hardcodedConfirmTimeout = PATCHED_RELIABLE_SOLUTION_FOR_TESTS.replace(
+    'if (age === null || age < 0 || age >= this.timeoutSec) return false;',
+    'if (age === null || age < 0 || age >= 10) return false;'
+  );
+  const hardConfirmRes = await runFaultReliabilitySuite(runner, hardcodedConfirmTimeout);
+  assert.equal(hardConfirmRes.allPassed, false, 'AUD-CP07-01: hardcoded 10 in confirmRecovery MUST FAIL F06');
+  assert.equal(
+    hardConfirmRes.results.find((r) => r.id === 'F06')?.passed,
+    false,
+    'F06 hidden timeoutSec=8 at age=9 must reject hardcoded age>=10 in confirmRecovery'
+  );
+
   // 3. Genuine patched v2 solution passes BOTH 6/6 F01-F06 AND 10/10 T01-T10!
   const v2FaultRes = await runFaultReliabilitySuite(runner, PATCHED_RELIABLE_SOLUTION_FOR_TESTS);
   assert.equal(v2FaultRes.allPassed, true, `Expected 6/6 F01-F06: ${JSON.stringify(v2FaultRes.results)}`);
@@ -496,6 +542,46 @@ test('CP07 End-to-End Misi 5 Flow (S18 -> S22): Baseline/Fluctuation, Network St
   const badM5Score = structuredClone(snapV9);
   badM5Score.assessment.autoScoreM5 = 12;
   assert.equal(validateSnapshotSchema(badM5Score).ok, false);
+
+  // AUD-CP07-02 Regression: Reject forged missions.M5.fluctuationResult
+  const badFluc = structuredClone(snapV9);
+  badFluc.missions.M5.fluctuationResult = {
+    values: [1, 2, 3],
+    singleTransitions: 99,
+    singleStates: [true],
+    dualTransitions: 0,
+    dualStates: [false],
+    fewerTransitions: true,
+  };
+  assert.equal(validateSnapshotSchema(badFluc).ok, false, 'AUD-CP07-02: forged fluctuationResult MUST be rejected');
+
+  // AUD-CP07-02 Regression: Reject forged journal.debuggingReport
+  const badDbg = structuredClone(snapV9);
+  badDbg.journal.debuggingReport.sensorFaultProof.faultSuitePassed = '0/6';
+  assert.equal(validateSnapshotSchema(badDbg).ok, false, 'AUD-CP07-02: forged debuggingReport MUST be rejected');
+
+  const missingDbg = structuredClone(snapV9);
+  missingDbg.journal.debuggingReport = null;
+  assert.equal(validateSnapshotSchema(missingDbg).ok, false, 'AUD-CP07-02: missing debuggingReport on PASSED M5 MUST be rejected');
+
+  // AUD-CP07-02 Regression: Reject forged journal.commissioningCertificate
+  const badCert = structuredClone(snapV9);
+  badCert.journal.commissioningCertificate.totalScoreM1ToM5 = '100/100';
+  assert.equal(validateSnapshotSchema(badCert).ok, false, 'AUD-CP07-02: forged commissioningCertificate MUST be rejected');
+
+  const missingCert = structuredClone(snapV9);
+  missingCert.journal.commissioningCertificate = null;
+  assert.equal(validateSnapshotSchema(missingCert).ok, false, 'AUD-CP07-02: missing commissioningCertificate on PASSED M5 MUST be rejected');
+
+  // AUD-CP07-02 Regression: Reject premature debuggingReport / commissioningCertificate before commissioning
+  const premSnap = store.exportSnapshot();
+  premSnap.worldState = 3;
+  premSnap.missions.M5.status = 'IN_PROGRESS';
+  premSnap.missions.M5.commissioningPassed = false;
+  premSnap.missions.M5.reportGenerated = false;
+  premSnap.assessment.autoScoreM5 = 19;
+  // Leaves debuggingReport & commissioningCertificate non-null prematurely!
+  assert.equal(validateSnapshotSchema(premSnap).ok, false, 'AUD-CP07-02: premature reports before commissioning MUST be rejected');
 
   // Valid S22 snapshot restores cleanly to World State 4!
   const restored = createGreenhouseStore();

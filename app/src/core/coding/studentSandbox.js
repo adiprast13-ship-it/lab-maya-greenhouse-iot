@@ -377,9 +377,13 @@ try {
           if (__st.action === 'sample') {
             __setSample(__fs, __st.moisture, __st.valid, __st.sampleTimeSec);
           } else if (__st.action === 'confirm') {
-            if (typeof __fc.confirmRecovery === 'function') {
-              __fc.confirmRecovery(__st.nowSec);
-            }
+            const __cret =
+              typeof __fc.confirmRecovery === 'function' ? __fc.confirmRecovery(__st.nowSec) : false;
+            const __latchedAfter =
+              typeof __fc.isFaultLatched === 'function'
+                ? Boolean(__fc.isFaultLatched())
+                : Boolean(__fc.faultLatched === true);
+            __outs.push({ kind: 'confirm', confirmReturned: Boolean(__cret), latched: __latchedAfter });
           } else if (__st.action === 'eval') {
             const __ret = typeof __fc.evaluate === 'function' ? __fc.evaluate(__st.nowSec) : false;
             const __pumpOn = typeof __fp.getState === 'function' ? Boolean(__fp.getState()) : Boolean(__ret);
@@ -387,7 +391,7 @@ try {
               typeof __fc.isFaultLatched === 'function'
                 ? Boolean(__fc.isFaultLatched())
                 : Boolean(__fc.faultLatched === true);
-            __outs.push({ pumpOn: __pumpOn, latched: __latched });
+            __outs.push({ kind: 'eval', pumpOn: __pumpOn, latched: __latched });
           }
         }
         __trace.faultScenarios.push({ id: String(__fsc.id), outputs: __outs });
