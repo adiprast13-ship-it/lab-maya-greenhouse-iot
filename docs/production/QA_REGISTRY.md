@@ -1,15 +1,15 @@
 # Master QA Registry (`QA01`–`QA50` Terkunci + Tambahan `QA51`–`QA55` `CP05-R1`)
 
 - **Mandat Acuan:** `GHS-SUP-005` Bab XV §60 (*Pertahankan registry QA01–QA50; tambahkan pengujian bila dibutuhkan tanpa menghapus atau menimpa ID yang telah digunakan*)
-- **Tanggal Pembaruan:** `2026-12-13` (WIB)
-- **Revisi Kode Teruji:** `4080e0b` (`app v0.5.1`)
+- **Tanggal Pembaruan:** `2026-12-14` (WIB)
+- **Revisi Kode Teruji:** `9a2d69d` (`app v0.7.0` — `CP07` Misi 1–5 `S00`–`S22`, World State 4, Schema `v9`)
 - **Prinsip Kejujuran (§71):** Status `NOT_RUN` atau `LOCKED` tidak pernah diubah menjadi `PASS`.
 
 ---
 
 ## 1. Registry Kanonis `QA01`–`QA50` (Blueprint v1.0 Bab XVI)
 
-| Rentang / ID | Deskripsi Uji | Checkpoint Target | Status Aktual (`4080e0b`) | Bukti / Catatan Jujur |
+| Rentang / ID | Deskripsi Uji | Checkpoint Target | Status Aktual (`9a2d69d`) | Bukti / Catatan Jujur |
 |---|---|---|---|---|
 | `QA01` | Cover tampil Opsi D, offline, tombol BUKA LAB & Panduan bekerja | `CP03-R1` / `CP05-R1` | **PASS (AGY)** | `cp03.test.mjs`, `cp05_r1.test.mjs` (`0` scroll di 3 desktop) |
 | `QA02` | Validasi identitas siswa lokal (`>= 2` char) & sanitasi bebas XSS | `CP03-R1` | **PASS (AGY + Codex Unit)** | `cp03.test.mjs`, `GHS-REV-001` |
@@ -30,14 +30,14 @@
 | `QA17` | Skenario salah topik MQTT: broker terhubung, `0` pesan diterima → recovery | `CP05` | **PASS (AGY + Codex Unit)** | `cp05.test.mjs` (`AUD-CP05-01` CLOSED) |
 | `QA18` | Log broker mencatat sequence monotonik, timestamp simulasi, & status delivery | `CP05` | **PASS (AGY + Codex Unit)** | `cp05_iot_mqtt.test.js`, `cp05.test.mjs` |
 | `QA19` | Strict Broker-Only Dashboard Provenance (widget hanya dari payload broker) | `CP05` | **PASS (AGY + Codex Unit)** | `qa19BrokerOnlyVerified: true` |
-| `QA20`–`QA27` | Misi 4: Flowchart, OOP, Coding Station, Sandbox, `T01`–`T10`, Mode AUTO | `CP06` | **`LOCKED` (`NOT_RUN`)** | Menunggu Owner membuka `CP06` |
-| `QA28`–`QA35` | Misi 5: Normal Ops, Network Stale >6s, Sensor Timeout 10s, Debugging, Commissioning | `CP07` | **`LOCKED` (`NOT_RUN`)** | Menunggu `CP07` |
-| `QA36` | Isolasi Bed B sepanjang Misi 1–3 (Bed B tidak berubah oleh operasi Bed A) | `CP03-R1`–`CP05` | **PASS (AGY + Codex Unit)** | `bedBIsolated: true` di `cp03`, `cp04`, `cp05` |
+| `QA20`–`QA27` | Misi 4: Flowchart, OOP, Coding Station, Sandbox, `T01`–`T10`, Mode AUTO (World State 3) | `CP06` | **PASS (AGY + Codex Unit)** | `cp06_coding_sandbox.test.js`, `cp06.test.mjs`, `CODEX_CP06_AUDIT.md` (`APPROVED_CLOSED`) |
+| `QA28`–`QA35` | Misi 5: Normal Ops/Fluktuasi (`S18`), Network Stale >6s + Lokal AUTO (`S19`), Sensor Startup & Timeout 10s (`S20`), Debugging `F01`–`F06` + `T01`–`T10` + Fault Latch (`S21`), Commissioning 12 Checks World State 4 (`S22`) | `CP07` | **PASS (AGY; Codex Re-Audit `9a2d69d`)** | `cp07_fault_debugging.test.js`, `cp07.test.mjs`, `offline_file_launch.test.mjs` (`S00`–`S22`), `AUD-CP07-01`/`02` closed |
+| `QA36` | Isolasi Bed B sepanjang Misi 1–5 (Bed B tidak berubah oleh operasi Bed A) | `CP03-R1`–`CP07` | **PASS (AGY + Codex Unit)** | `bedBIsolated: true` di `cp03`, `cp04`, `cp05`, `cp06`, `cp07` |
 | `QA37`–`QA42` | Evaluasi Manual vs Auto (`S23`), Bed B (`S24`), Export PDF/HTML/JSON (`S25`), Refleksi (`S26`–`S27`) | `CP11` / `CP12` | **`LOCKED` (`NOT_RUN`)** | Menunggu `CP11` / keputusan `CNF-001` |
-| `QA43`–`QA45` | Aset Final P0/P1 & Integrasi Dubbing Suara Asli Owner | `CP09` / `CP10` | **`LOCKED` (`NOT_RUN`)** | Naskah & register **34 cue** siap (`20` aktif di katalog kode, `0/34` rekaman); rekaman Owner belum tersedia |
+| `QA43`–`QA45` | Aset Final P0/P1 & Integrasi Dubbing Suara Asli Owner | `CP09` / `CP10` | **`LOCKED` (`NOT_RUN`)** | Naskah & register **46 cue** siap (`41` aktif subtitel di katalog kode `S00`–`S22`, `0/46` rekaman); rekaman Owner belum tersedia |
 | `QA46` | Keyboard navigation, focus trap modal, & focus restoration | `CP03-R1` / `CP13` | **PASS (AGY)** | `GHS-REV-002` di `cp03.test.mjs` |
 | `QA47` | Dukungan `prefers-reduced-motion` (`<= 350ms`) & fallback 2D WebP | `CP03-R1` / `CP13` | **PASS (AGY)** | `reducedMotionEntryMs: 307`, `s04_webgl_off_2d.png` |
-| `QA48` | 100% Offline (`0` request jaringan eksternal, nol CDN/API berbayar) | `CP03-R1`–`CP05-R1` | **PASS (AGY)** | `externalRequestsCount: 0` di seluruh suite E2E |
+| `QA48` | 100% Offline (`0` request jaringan eksternal, nol CDN/API berbayar) | `CP03-R1`–`CP07` | **PASS (AGY)** | `externalRequestsCount: 0` di seluruh suite E2E & direct `file://` (`S00`–`S22`) |
 | `QA49` | Cross-device & Core i3 8 GB Windows / Firefox / Safari / Android / iPhone | `CP13` | **`NOT_RUN`** | Baru macOS arm64 Chrome 159 (tercatat jujur) |
 | `QA50` | Clean environment release package & Owner Final Acceptance | `CP14` / `CP15` | **`LOCKED` (`NOT_RUN`)** | Menunggu `CP14`–`CP15` |
 
@@ -45,10 +45,10 @@
 
 ## 2. Tambahan Kasus Uji `CP05-R1` (`QA51`–`QA55`, Tanpa Menimpa `QA01`–`QA50`)
 
-| ID Uji | Deskripsi Uji (`CP05-R1`) | Status Aktual (`4080e0b`) | Bukti |
+| ID Uji | Deskripsi Uji (`CP05-R1`–`CP07`) | Status Aktual (`9a2d69d`) | Bukti |
 |---|---|---|---|
-| `QA51` | Materi Sebelum Praktik (`S02-M1..S02-M6`): tombol mulai praktik & `acceptBriefing()` terkunci sebelum 6/6 modul selesai + tinjau ulang via dock `Materi` tanpa reset | **PASS (AGY)** | `cp05_r1_learning.test.js`, `cp05_r1.test.mjs` |
-| `QA52` | Zero Answer Spoilers pada `S07` (`0` kata `distraktor` di `src/` & UI) + 8 ikon SVG perangkat dikenali di `S07` & 6 ikon di `S08` | **PASS (AGY)** | `S07_DISTRAKTOR_MATCHES=0`, `cp05_r1.test.mjs` |
-| `QA53` | Sinkronisasi bilah narasi subtitel (`#vo-subtitle-bar`) di seluruh transisi `S02-M1..M6` & `S03`–`S13` tanpa tumpang tindih + toggle `#dock-vo-btn` | **PASS (AGY)** | `seenCuesCount: 12` + 6 cue Materi di `cp05_r1.test.mjs` |
-| `QA54` | Nol scroll vertikal halaman utama (`scrollHeight <= innerHeight`) & nol overflow horizontal pada `1920×1080`, `1366×768`, `1280×720` across 20 langkah `S00`–`S13` + `0` overflow horizontal mobile `360×800` | **PASS (AGY)** | `cp05_r1.test.mjs` (`desktopResults`: 3/3 viewport PASS) |
-| `QA55` | Snapshot Schema v6 menolak snapshot lama `v5`, pemalsuan `materiCompleted=true`, lompatan `S03` tanpa Materi, serta non-boolean `subtitleVisible` | **PASS (AGY)** | `cp05_r1_learning.test.js` |
+| `QA51` | Materi Sebelum Praktik (`MAT-01..MAT-18`): tombol mulai praktik & `acceptBriefing()` terkunci sebelum 18/18 slide selesai + tinjau ulang via dock `Materi` tanpa reset | **PASS (AGY + Codex Unit)** | `cp05_r1_learning.test.js`, `cp05_r1.test.mjs` |
+| `QA52` | Zero Answer Spoilers pada `S07` (`0` kata `distraktor` di `src/` & UI) + 16 aset studio 3D PBR nyata (`item_*.webp`) | **PASS (AGY + Codex)** | `DISTRAKTOR_COUNT=0`, `19/19` WebP tertanam |
+| `QA53` | Sinkronisasi bilah narasi subtitel (`#vo-subtitle-bar`) di seluruh transisi `MAT-01..18` & `S03`–`S22` (`41/46` cue aktif) tanpa tumpang tindih + toggle `#dock-vo-btn` | **PASS (AGY)** | `voiceOverCatalog.js`, `cp05_r1.test.mjs`, `cp07.test.mjs` |
+| `QA54` | Nol scroll vertikal halaman utama (`scrollHeight <= innerHeight`) & nol overflow horizontal pada `1920×1080`, `1366×768`, `1280×720` across `S00`–`S22` + `0` overflow horizontal mobile `360×800` | **PASS (AGY)** | `cp05_r1.test.mjs`, `cp06.test.mjs`, `cp07.test.mjs` |
+| `QA55` | Snapshot Schema **`v9`** menolak snapshot lama `v1`–`v8`, pemalsuan `materiCompleted`, lompatan scene, pemalsuan `fluctuationResult`, `debuggingReport`, `commissioningCertificate`, `faultLatched+pumpOn`, & pembukaan `M6` | **PASS (AGY + Codex Unit)** | `cp05_r1_learning.test.js`, `cp06_coding_sandbox.test.js`, `cp07_fault_debugging.test.js` (`AUD-CP07-02` CLOSED) |

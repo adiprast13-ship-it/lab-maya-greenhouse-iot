@@ -1,10 +1,10 @@
-=== 13_demo_video.log | CODE_SHA=18964d6 | 2026-12-14T13:42:10+07:00 ===
+=== 13_demo_video.log | CODE_SHA=9a2d69d | 2026-12-15T08:58:29+07:00 ===
 + npm run record:cp07
 
 > greenhouse-iot-sekolah@0.7.0 record:cp07
 > node tests/e2e/record_cp07_demo.mjs
 
-{"status":"RECORDED","mp4Out":"/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP07/CP07_demo_S18_S22.mp4","bytes":5846850}
+{"status":"RECORDED","mp4Out":"/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP07/CP07_demo_S18_S22.mp4","bytes":5874129}
 EXIT_CODE=0
 {
     "programs": [
@@ -22,7 +22,7 @@ EXIT_CODE=0
         }
     ],
     "format": {
-        "duration": "109.000000",
-        "size": "5846850"
+        "duration": "122.440000",
+        "size": "5874129"
     }
 }

@@ -1,4 +1,4 @@
-=== 07_e2e_offline_file.log | CODE_SHA=18964d6 | 2026-12-14T10:43:21+07:00 ===
+=== 07_e2e_offline_file.log | CODE_SHA=9a2d69d | 2026-12-15T08:43:52+07:00 ===
 + env EVIDENCE_DIR=/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP07 npm run test:e2e:offline-file
 
 > greenhouse-iot-sekolah@0.7.0 test:e2e:offline-file
@@ -9,7 +9,7 @@
   "launchMode": "DIRECT_SINGLE_FILE_PROTOCOL",
   "fileUrl": "file:///Volumes/ADI/Lab%20Maya%20Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
   "browserSource": "playwright-channel:chrome",
-  "browserVersion": "159.0.8154.58",
+  "browserVersion": "159.0.8154.59",
   "loneStandaloneHtmlVerified": true,
   "localStorageResumeOverFile": true,
   "webgl3dActiveOverFile": true,

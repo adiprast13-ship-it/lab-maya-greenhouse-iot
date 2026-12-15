@@ -2,14 +2,14 @@
 
 - **Mandat Acuan:** `GHS-SUP-005` Bab XIII §50–§54, rubrik terkunci `CP01` (`ASSESSMENT_RUBRIC.md`), Persetujuan Eksplisit Owner (`2026-12-13 23:57 WIB`: nol esai tertulis di `S05`), & Persetujuan Gate `CP06` → `CP07` (`2026-12-14 10:04 WIB`)
 - **Tanggal Pembaruan:** `2026-12-14` (WIB)
-- **Revisi Kode Aktif:** `18964d6` (`app v0.7.0`)
+- **Revisi Kode Aktif:** `9a2d69d` (`app v0.7.0`)
 - **Prinsip Utama:** Total rubrik terkunci **100 poin** (`10 / 20 / 15 / 30 / 20 / 5`) dipertahankan utuh. Setiap poin bersumber dari bukti tindakan aktual di simulation engine atau sandbox host oracle, tanpa esai tertulis pada `M1`–`M5`.
 
 ---
 
 ## 1. Matriks Rubrik 100 Poin & Sumber Bukti (Single Source of Truth)
 
-| Misi | Bobot | Indikator Penilaian | Jenis Penilaian | Sumber Evidence Aktual (Store / Engine) | Status Implementasi (`18964d6`) |
+| Misi | Bobot | Indikator Penilaian | Jenis Penilaian | Sumber Evidence Aktual (Store / Engine) | Status Implementasi (`9a2d69d`) |
 |---|---:|---|---|---|---|
 | **M1 — Manual Irrigation** (`S03`–`S05`) | **10** | Praktik manual S04 (`4`), pilihan observasi terstruktur akurat S05 (`3`), pilihan ≥2 kelemahan + 3 kebutuhan otomatisasi terstruktur S05 (`3`) | **10 Otomatis** | `missions.M1.*` + `journal.problemReport.{observationChoices, weaknessIds, proposalChoices}` | **ACTIVE & VERIFIED** (`CP03-R1` + `CP06` Zero-Essay S05) |
 | **M2 — Virtual Hardware** (`S06`–`S10`) | **20** | Arsitektur IPO (`4`), inventaris 6 komponen bebas spoiler (`2`), instalasi 6 zona (`3`), wiring 10 jalur (`5`), kalibrasi ADC ≥400 (`3`), aktuator MOSFET + isolasi Bed B (`3`) | **20 Otomatis** | `design.ipoSlots`, `hardware.*`, `wiring.connections`, `calibration.*`, `missions.M2.*`, `journal.hardwareReport` | **ACTIVE & VERIFIED** (`CP04` + `CP05-R1`) |

@@ -1,9 +1,12 @@
-=== 14_static_and_integrity.log | CODE_SHA=18964d6 ===
-QA_HOOK_COUNT=0
+=== 14_static_and_integrity.log | CODE_SHA=9a2d69d ===
+PRODUCTION_HTML_QA_HOOK_COUNT=0
+SOURCE_GUARDED_QA_HOOK_COUNT=1 (strictly behind VITE_ENABLE_QA_HOOK===true, tree-shaken in production)
 INNERHTML_EXEC=0
 DISTRAKTOR_COUNT=0
 UNSAFE_INLINE_SCRIPT=0
-WEBP_COUNT=3
+WEBP_MASTER_COUNT=3
+WEBP_ITEM_COUNT=16
+WEBP_TOTAL_COUNT=19
 ARCHIVE_DIRTY=0
 HACCP_DIRTY=0
 --- Starter validate_fixture.py --all ---

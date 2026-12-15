@@ -2,12 +2,14 @@
   "checkpoint": "CP07",
   "title": "Fault, Debugging & Final Commissioning (Misi 5: S18-S22, World State 4 Reliable Smart)",
   "branch": "pilot/ghs-001",
-  "codeSha": "18964d6",
+  "priorCodeSha": "18964d6",
+  "codeSha": "9a2d69d",
   "appVersion": "0.7.0",
   "snapshotSchemaVersion": 9,
-  "timestampWIB": "2026-12-14T13:50:00+07:00",
+  "timestampWIB": "2026-12-15T09:05:00+07:00",
   "costRp": 0,
-  "status": "READY_FOR_INDEPENDENT_CODEX_AUDIT",
+  "status": "READY_FOR_INDEPENDENT_CODEX_REAUDIT",
+  "closedAuditFindings": ["AUD-CP07-01", "AUD-CP07-02", "AUD-CP07-03", "AUD-CP07-04"],
   "builderSelfTest": {
     "executor": "AGY",
     "platform": "darwin 25.6.0 (arm64)",
@@ -15,25 +17,27 @@
     "browser": "playwright-channel:chrome (159.0.8154.58)",
     "logsPassed": 15,
     "logsTotal": 15,
-    "unitTests": { "status": "PASS", "passed": 40, "failed": 0, "durationMs": 1008.12 },
+    "unitTests": { "status": "PASS", "passed": 40, "failed": 0, "durationMs": 1035.10 },
     "qaHooksGpuDisposal": { "status": "PASS", "log": "evidence/checkpoints/CP07/logs/03_e2e_qa_hooks.log" },
     "productionBuild": {
       "status": "PASS",
       "modules": 34,
-      "durationMs": 713,
+      "durationMs": 729,
+      "htmlKb": 67.72,
       "cssKb": 51.39,
-      "jsKb": 943.81,
-      "jsGzipKb": 260.18
+      "cssGzipKb": 10.50,
+      "jsKb": 948.00,
+      "jsGzipKb": 261.29
     },
     "offlinePackaging": {
       "status": "PASS",
       "reproducibleByteIdentical": true,
-      "htmlBytes": 2711611,
-      "htmlSha256": "bec34a48b6a881fd5b0679d227cfeeaa24010106169fcd5d3c9f2eaeba9609c5",
-      "hostCspScriptSha256": "sha256-Zn03nvpWHuNe6hAb4YzyHWTVui6DAiY5pjmXd6JJRdc=",
+      "htmlBytes": 2715724,
+      "htmlSha256": "191e5c177d07727cb155dca45101c45796c9465a037980400c66cc94754dccd3",
+      "hostCspScriptSha256": "sha256-tWIQE2YFQ6dHONr8z9eWoEuuXrSB2a7574/jkcK3iZc=",
       "sandboxIframeCspScriptSha256": "sha256-uJyBcrso2nZD1mgnMMVMF8WnzUXjOwMMMdkLjXPZgv4=",
-      "zipBytes": 1528876,
-      "zipSha256": "50e7ad9c9ff3de238fec83ced79746b5591a855d867312467c1298b2c56ea9e8"
+      "zipBytes": 1530674,
+      "zipSha256": "be86ddec7d0c6629b297f1e6e9c10421180e5d80bbf79cb598c2561dafd1d737"
     },
     "e2eSuites": {
       "cp07": "PASS",
@@ -47,16 +51,19 @@
     "demoVideo": {
       "status": "PASS",
       "path": "evidence/checkpoints/CP07/CP07_demo_S18_S22.mp4",
-      "bytes": 5846850,
-      "durationSec": 109.0,
+      "bytes": 5874129,
+      "durationSec": 122.44,
       "resolution": "1280x720",
       "codec": "h264"
     },
     "staticAndIntegrity": {
-      "qaHookCount": 0,
+      "productionHtmlQaHookCount": 0,
+      "sourceGuardedQaHookCount": 1,
+      "sourceGuardedQaHookPolicy": "Strictly gated behind import.meta.env.VITE_ENABLE_QA_HOOK === 'true' in app/src/main.js; tree-shaken in production build",
       "executableInnerHtmlCount": 0,
       "distraktorCount": 0,
       "unsafeInlineScriptCount": 0,
+      "webpTotalCount": 19,
       "archiveDirtyCount": 0,
       "haccpDirtyCount": 0,
       "starterValidateFixtureAll": "PASS (14/14)"
@@ -74,6 +81,6 @@
     "Windows Intel Core i3 RAM 8 GB physical hardware",
     "Linux / Firefox / physical Safari macOS/iOS / Android/iPhone",
     "Real classroom student UAT (scheduled CP08/CP13)",
-    "Independent Codex audit (pending execution next)"
+    "Independent Codex Final Delta Re-Audit on 9a2d69d (pending execution next)"
   ]
 }

@@ -1,4 +1,4 @@
-=== 08_e2e_cp06_regression.log | CODE_SHA=18964d6 | 2026-12-14T10:44:52+07:00 ===
+=== 08_e2e_cp06_regression.log | CODE_SHA=9a2d69d | 2026-12-15T08:45:08+07:00 ===
 + env TEST_PORT=4182 EVIDENCE_DIR=/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP07/_tmp_reg npm run test:e2e:cp06
 
 > greenhouse-iot-sekolah@0.7.0 test:e2e:cp06

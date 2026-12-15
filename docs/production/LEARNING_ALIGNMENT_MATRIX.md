@@ -1,7 +1,7 @@
 # Learning Alignment Matrix & Curriculum Mapping (`GHS-001`)
 
 - **Mandat Acuan:** `GHS-SUP-005` Bab II §4, Bab VII §17, & Bab XXII §80
-- **Tanggal:** `2026-12-13` (WIB)
+- **Tanggal Pembaruan:** `2026-12-14` (WIB) — Selaras `CP07` (`9a2d69d`)
 - **Dokumen Kurikulum Sumber Resmi (Terverifikasi pada Disk):**
   - *Panduan Mata Pelajaran Koding dan Kecerdasan Artifisial (Fase C, Fase D, Fase E, dan Fase F)*, Pusat Kurikulum dan Pembelajaran, Badan Standar, Kurikulum, dan Asesmen Pendidikan (BSKAP), Kementerian Pendidikan Dasar dan Menengah Republik Indonesia, 2025 (Final 12 September 2025 Revisi 3; merujuk **Kepka BSKAP Nomor 046/H/KR/2025**).
   - Lokasi file terverifikasi: `/Volumes/ADI/Beskap KKA/33. Final Panduan Mata Pelajaran Panduan Mata Pelajaran Koding dan Kecerdasan Artifisial_12_Sep_2025_revisi 3.pdf` (183 halaman; teks verbatim Fase F diekstrak dari halaman PDF 22–23 / buku hlm. 16–17 dan halaman PDF 52–54 / buku hlm. 46–48).
@@ -32,22 +32,22 @@ Dari dokumen resmi BSKAP Kemendikdasmen (2025), buku hlm. 16–17 & 46–47:
 
 ## 2. Matriks Pemetaan 14 Hasil Pembelajaran (`GHS-SUP-005` §4) terhadap Kurikulum KKA Fase F & Implementasi `GHS-001`
 
-| # | Hasil Pembelajaran (`GHS-SUP-005` §4) | Elemen & Materi KKA Fase F (BSKAP 2025) | Modul Materi (`S02`) | Scene Praktik / Evaluasi | Checkpoint & Status Aktual (`4080e0b`) |
+| # | Hasil Pembelajaran (`GHS-SUP-005` §4) | Elemen & Materi KKA Fase F (BSKAP 2025) | Modul Materi (`S02`) | Scene Praktik / Evaluasi | Checkpoint & Status Aktual (`9a2d69d`) |
 |---:|---|---|---|---|---|
-| 1 | Mengidentifikasi permasalahan pengairan konvensional | 4.1 Pemecahan Masalah Kompleks; 4.3 *Engineering Process* (Define Problem) | `S02-M1` | `S03`, `S04`, `S05` | `CP03-R1` (`APPROVED_CLOSED`) + `CP05-R1` (Materi) |
-| 2 | Memahami konsep *input*, *process*, dan *output* (IPO) | 4.1 Dekomposisi & Abstraksi; 4.3 Konsep Sistem IoT | `S02-M2` | `S06` | `CP04` (`APPROVED_CLOSED`) + `CP05-R1` |
-| 3 | Mengenali sensor, aktuator, dan mikrokontroler | 4.3 Konsep IoT (Kelas XII) | `S02-M3` | `S07`, `S08` | `CP04` (`APPROVED_CLOSED`) + `CP05-R1` (SVG Icons + No Spoiler) |
-| 4 | Merakit perangkat IoT virtual | 4.3 *Engineering Process* & Pengembangan Aplikasi IoT | `S02-M3` | `S08`, `S09`, `S10` | `CP04` (`APPROVED_CLOSED`) |
-| 5 | Mengonfigurasi komunikasi jaringan | 4.3 Konsep & Pengembangan Aplikasi IoT | `S02-M4` | `S11` | `CP05` (`READY_FOR_OWNER_APPROVAL`) |
-| 6 | Menggunakan konsep *publish* dan *subscribe* MQTT | 4.3 Pengembangan Aplikasi IoT; 4.4 *Data Encoding* (JSON 7-field) | `S02-M4` | `S12`, `S13` | `CP05` (`READY_FOR_OWNER_APPROVAL`) |
-| 7 | Membangun dashboard monitoring | 4.2 Integrasi Konten Digital; 4.3 Pengembangan Aplikasi IoT | `S02-M4` | `S13` | `CP05` (`READY_FOR_OWNER_APPROVAL`) |
-| 8 | Merancang algoritma otomatisasi (termasuk histeresis) | 4.1 Berpikir Komputasional; 4.3 Algoritma Pemrograman | `S02-M5` (Pratinjau) | `S14` | `CP06` (**LOCKED** — Spesifikasi disiapkan di `CP06_SPECIFICATION.md`) |
-| 9 | Memahami dan menerapkan *Object-Oriented Programming* (OOP) | 4.3 Pemrograman Berorientasi Objek (Kelas XI) | `S02-M5` (Pratinjau) | `S15`, `S16`, `S24` | `CP06` / `CP12` (**LOCKED**) |
-| 10 | Menulis dan menguji program pengendali pengairan | 4.3 OOP & Pengembangan Aplikasi IoT | `S02-M5` (Pratinjau) | `S16`, `S17` | `CP06` (**LOCKED**) |
-| 11 | Mendiagnosis kesalahan dan gangguan sistem | 4.1 Pemecahan Masalah; 4.3 *Engineering Process* (Testing & Iteration) | `S02-M6` (Pratinjau) | `S18`, `S19`, `S20`, `S21` | `CP07` (**LOCKED**) |
-| 12 | Melakukan *commissioning* | 4.3 *Engineering Process* (Verification) | `S02-M6` (Pratinjau) | `S22` | `CP07` (**LOCKED**) |
-| 13 | Menganalisis data eksperimen (manual vs otomatis) | 4.1 Prediksi; 4.4 Analisis Data | `S02-M1`, `S02-M6` | `S23` | `CP11` (**LOCKED**) |
-| 14 | Menyusun laporan hasil pengembangan | 4.2 Diseminasi; 4.3 *Engineering Process* (Documentation) | `S02-M6` | `S05`, `S10`, `S13`, `S25`, `S26`–`S27` | Parsial aktif (`S05`/`S10`/`S13` di Jurnal); Ekspor penuh `S25`–`S27` di `CP11` (**LOCKED**) |
+| 1 | Mengidentifikasi permasalahan pengairan konvensional | 4.1 Pemecahan Masalah Kompleks; 4.3 *Engineering Process* (Define Problem) | `MAT-01`–`MAT-02` | `S03`, `S04`, `S05` | `CP03-R1` + `CP06` Zero-Essay (`APPROVED_CLOSED`) |
+| 2 | Memahami konsep *input*, *process*, dan *output* (IPO) | 4.1 Dekomposisi & Abstraksi; 4.3 Konsep Sistem IoT | `MAT-03` | `S06` | `CP04` + `CP05-R1` (`APPROVED_CLOSED`) |
+| 3 | Mengenali sensor, aktuator, dan mikrokontroler | 4.3 Konsep IoT (Kelas XII) | `MAT-04`–`MAT-06` | `S07`, `S08` | `CP04` + `CP05-R1` (`APPROVED_CLOSED`, 16 Aset 3D PBR + No Spoiler) |
+| 4 | Merakit perangkat IoT virtual | 4.3 *Engineering Process* & Pengembangan Aplikasi IoT | `MAT-07`–`MAT-08` | `S08`, `S09`, `S10` | `CP04` (`APPROVED_CLOSED`) |
+| 5 | Mengonfigurasi komunikasi jaringan | 4.3 Konsep & Pengembangan Aplikasi IoT | `MAT-09` | `S11` | `CP05` (`APPROVED_CLOSED`) |
+| 6 | Menggunakan konsep *publish* dan *subscribe* MQTT | 4.3 Pengembangan Aplikasi IoT; 4.4 *Data Encoding* (JSON 7-field) | `MAT-10` | `S12`, `S13` | `CP05` (`APPROVED_CLOSED`) |
+| 7 | Membangun dashboard monitoring | 4.2 Integrasi Konten Digital; 4.3 Pengembangan Aplikasi IoT | `MAT-11` | `S13` | `CP05` (`APPROVED_CLOSED`) |
+| 8 | Merancang algoritma otomatisasi (termasuk histeresis) | 4.1 Berpikir Komputasional; 4.3 Algoritma Pemrograman | `MAT-12`–`MAT-13` | `S14` | `CP06` (`APPROVED_CLOSED`) |
+| 9 | Memahami dan menerapkan *Object-Oriented Programming* (OOP) | 4.3 Pemrograman Berorientasi Objek (Kelas XI) | `MAT-14`–`MAT-15` | `S15`, `S16`, (`S24` `CP12` `LOCKED`) | `CP06` (`APPROVED_CLOSED`) / `CP12` (`LOCKED`) |
+| 10 | Menulis dan menguji program pengendali pengairan | 4.3 OOP & Pengembangan Aplikasi IoT | `MAT-16` | `S16`, `S17` | `CP06` (`APPROVED_CLOSED`, World State 3 AUTO) |
+| 11 | Mendiagnosis kesalahan dan gangguan sistem | 4.1 Pemecahan Masalah; 4.3 *Engineering Process* (Testing & Iteration) | `MAT-17` | `S18`, `S19`, `S20`, `S21` | `CP07` (`ACTIVE & VERIFIED`, Gate Audit `9a2d69d`) |
+| 12 | Melakukan *commissioning* | 4.3 *Engineering Process* (Verification) | `MAT-17` | `S22` | `CP07` (`ACTIVE & VERIFIED`, World State 4 Reliable Smart) |
+| 13 | Menganalisis data eksperimen (manual vs otomatis) | 4.1 Prediksi; 4.4 Analisis Data | `MAT-02`, `MAT-18` | `S23` | `CP11` (**LOCKED**) |
+| 14 | Menyusun laporan hasil pengembangan | 4.2 Diseminasi; 4.3 *Engineering Process* (Documentation) | `MAT-18` | `S05`, `S10`, `S13`, `S17`, `S22`, `S25`–`S27` | Aktif `M1`–`M5` di Jurnal (termasuk Debugging Report & Sertifikat Internal S22); Ekspor penuh `S25`–`S27` di `CP11` (**LOCKED**) |
 
 ---
 

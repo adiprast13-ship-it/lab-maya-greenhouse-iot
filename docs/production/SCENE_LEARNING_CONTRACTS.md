@@ -262,25 +262,25 @@
 
 ---
 
-## Bagian B — Ringkasan Kontrak Scene Terkunci (`S14`–`S27`, `CP06`–`CP12` `LOCKED`)
+## Bagian B — Status Kontrak Scene Lanjutan (`S14`–`S27`, Terkini `CP07` `9a2d69d`)
 
-Seluruh 14 scene berikut tetap **LOCKED** sesuai Scope Lock dan hanya dibuka sesuai urutan persetujuan checkpoint. Kontrak teknis rinci `S14`–`S17` tersedia di `docs/production/CP06_SPECIFICATION.md`.
+Scene `S14`–`S17` (`CP06`) telah **`APPROVED_CLOSED`** (`2026-12-14 10:04 WIB`), scene `S18`–`S22` (`CP07`) telah aktif di runtime dan sedang melalui Gate Audit `CP07`, sedangkan `S23`–`S27` (`CP11`–`CP12`) tetap **`LOCKED`** sesuai Scope Lock.
 
-| Scene ID | Judul | Misi / CP | Target World State | Bobot | Cue VO | Status |
+| Scene ID | Judul | Misi / CP | Target World State | Bobot | Cue VO | Status (`9a2d69d`) |
 |---|---|---|---|---:|---|---|
-| `S14` | Algorithm Design (Flowchart Builder & Histeresis) | M4 / `CP06` | State 2 → 3 | 6 | `DUB-S14` | `LOCKED` (Spesifikasi siap) |
-| `S15` | OOP Learning (`SoilSensor`, `WaterPump`, `IrrigationController`) | M4 / `CP06` | State 2 → 3 | 6 | `DUB-S15` | `LOCKED` (Spesifikasi siap) |
-| `S16` | Coding Station (Sandbox Terisolasi + Test Runner `T01`–`T10`) | M4 / `CP06` | State 2 → 3 | 12 | `DUB-S16` | `LOCKED` (Spesifikasi siap) |
-| `S17` | System Integration (Aktivasi Mode `AUTO` oleh Kode Siswa) | M4 / `CP06` | **State 3 (Automated)** | 6 | `DUB-S17` | `LOCKED` (Spesifikasi siap) |
-| `S18` | Normal Operation Baseline | M5 / `CP07` | State 3 | — | `DUB-S18` | `LOCKED` |
-| `S19` | Network Failure (Telemetri Stale > 6s & Kontrol Lokal) | M5 / `CP07` | State 3 | 5 | `DUB-S19` | `LOCKED` |
-| `S20` | Sensor Failure (Timeout 10s & Fail-Safe Pompa OFF) | M5 / `CP07` | State 3 | 5 | `DUB-S20` | `LOCKED` |
-| `S21` | Debugging Station (`FAILED → DIAGNOSIS → REVISION → RETEST → PASSED`) | M5 / `CP07` | State 3 → 4 | 6 | `DUB-S21` | `LOCKED` |
-| `S22` | Final Commissioning Checklist Aktual | M5 / `CP07` | **State 4 (Reliable)** | 4 | `DUB-S22` | `LOCKED` |
-| `S23` | Evaluation (Perbandingan Manual vs Otomatis dari Data Aktual Siswa) | M6 / `CP11` | State 4/5 | 3* | `DUB-S23` | `LOCKED` |
-| `S24` | Scalability — Bed B Expansion (Reuse Class OOP) | Opsional/Wajib* (`CP12`) | **State 5 (Scalable)** | —* | `DUB-S24` | `LOCKED` (`CNF-001`) |
-| `S25` | Engineering Report Export (PDF / HTML / JSON Offline) | M6 / `CP11` | State 4/5 | 2* | `DUB-S25` | `LOCKED` |
-| `S26` | Ringkasan Pembelajaran & Refleksi Siswa | M6 / `CP11` | State 4/5 | — | `DUB-S26` | `LOCKED` |
-| `S27` | Penutup, Kredit, Daftar Pustaka & Reset Sesi Aman | M6 / `CP11` | Reset → State 0 | — | `DUB-S27` | `LOCKED` |
+| `S14` | Algorithm Design (Flowchart Builder & Histeresis) | M4 / `CP06` | State 2 → 3 | 6 | `DUB-S14` | **`ACTIVE & APPROVED_CLOSED` (`CP06`)** |
+| `S15` | OOP Learning (`SoilSensor`, `WaterPump`, `IrrigationController`) | M4 / `CP06` | State 2 → 3 | 4 (+4 `T01`–`T04`) | `DUB-S15` | **`ACTIVE & APPROVED_CLOSED` (`CP06`)** |
+| `S16` | Coding Station (Sandbox Terisolasi + Test Runner `T01`–`T10`) | M4 / `CP06` | State 2 → 3 | 16 | `DUB-S16` | **`ACTIVE & APPROVED_CLOSED` (`CP06`)** |
+| `S17` | System Integration (Aktivasi Mode `AUTO` oleh Kode Siswa) | M4 / `CP06` | **State 3 (Automated)** | 4 | `DUB-S17` | **`ACTIVE & APPROVED_CLOSED` (`CP06`)** |
+| `S18` | Normal Operation Baseline & Perbandingan Fluktuasi Histeresis | M5 / `CP07` | State 3 | Prasyarat S19 | `DUB-S18` | **`ACTIVE & VERIFIED` (`CP07`)** |
+| `S19` | Network Failure (Telemetri Stale > 6s & Kontrol Lokal AUTO) | M5 / `CP07` | State 3 | 5 | `DUB-S19` | **`ACTIVE & VERIFIED` (`CP07`)** |
+| `S20` | Sensor Failure (Startup Protection & Timeout 10s Pompa OFF) | M5 / `CP07` | State 3 | 4 (+3 patch `F01`–`F04`) | `DUB-S20` | **`ACTIVE & VERIFIED` (`CP07`)** |
+| `S21` | Debugging Station (`FAILED → DIAGNOSIS → REVISION → RETEST → PASSED` + `F01`–`F06` & Fault Latch) | M5 / `CP07` | State 3 → 4 | 10 (termasuk `F01`–`F06` & latch) | `DUB-S21` | **`ACTIVE & VERIFIED` (`CP07`)** |
+| `S22` | Final Commissioning 12 Indikator Aktual & Sertifikat Internal | M5 / `CP07` | **State 4 (Reliable)** | 1 (total M5 = 20) | `DUB-S22` | **`ACTIVE & VERIFIED` (`CP07`)** |
+| `S23` | Evaluation (Perbandingan Manual vs Otomatis dari Data Aktual Siswa) | M6 / `CP11` | State 4/5 | 3* | `DUB-S23` | **`LOCKED`** (`CP11`) |
+| `S24` | Scalability — Bed B Expansion (Reuse Class OOP) | Opsional/Wajib* (`CP12`) | **State 5 (Scalable)** | —* | `DUB-S24` | **`LOCKED`** (`CNF-001`) |
+| `S25` | Engineering Report Export (PDF / HTML / JSON Offline) | M6 / `CP11` | State 4/5 | 2* | `DUB-S25` | **`LOCKED`** (`CP11`) |
+| `S26` | Ringkasan Pembelajaran & Refleksi Siswa | M6 / `CP11` | State 4/5 | — | `DUB-S26` | **`LOCKED`** (`CP11`) |
+| `S27` | Penutup, Kredit, Daftar Pustaka & Reset Sesi Aman | M6 / `CP11` | Reset → State 0 | — | `DUB-S27` | **`LOCKED`** (`CP11`) |
 
-*\*Alokasi kuis akhir (`§52`) dan status wajib/opsional Bed B (`S24`) menunggu keputusan eksplisit Owner pada Gate `CP05-R1`.*
+*\*Alokasi kuis akhir (`§52`) dan status wajib/opsional Bed B (`S24`) tetap menunggu keputusan eksplisit Owner sebelum membuka `CP11`/`CP12`.*

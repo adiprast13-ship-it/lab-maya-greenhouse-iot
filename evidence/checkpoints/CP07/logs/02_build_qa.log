@@ -1,4 +1,4 @@
-=== 02_build_qa.log | CODE_SHA=18964d6 | 2026-12-14T10:41:36+07:00 ===
+=== 02_build_qa.log | CODE_SHA=9a2d69d | 2026-12-15T08:41:52+07:00 ===
 + npm run build:qa
 
 > greenhouse-iot-sekolah@0.7.0 build:qa
@@ -11,11 +11,11 @@ rendering chunks...
 computing gzip size...
 dist/index.html                          67.72 kB │ gzip:  14.28 kB
 dist/assets/style-D2vBTvju.css           51.39 kB │ gzip:  10.50 kB
-dist/assets/greenhouse-app-BKd-dp6W.js  944.00 kB │ gzip: 260.28 kB
+dist/assets/greenhouse-app-_qkaGtQx.js  948.11 kB │ gzip: 261.34 kB
 
 (!) Some chunks are larger than 900 kB after minification. Consider:
 - Using dynamic import() to code-split the application
 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 723ms
+✓ built in 820ms
 EXIT_CODE=0
