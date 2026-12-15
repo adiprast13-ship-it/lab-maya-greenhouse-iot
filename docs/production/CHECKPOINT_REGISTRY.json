@@ -1,9 +1,17 @@
 {
-  "schemaVersion": "2.10.0",
-  "updatedAtWIB": "2026-12-15T22:05:00+07:00",
+  "schemaVersion": "2.11.0",
+  "updatedAtWIB": "2026-12-15T22:42:00+07:00",
   "currentStatusDoc": "docs/production/CURRENT_STATUS.md",
   "blueprintSha256": "c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef",
   "blockerBLK001": "CLOSED_VERIFIED",
+  "scopeDecisions": {
+    "CNF001_BedBExpansion": {
+      "status": "RESOLVED_MANDATORY_IN_FINAL_GOAL",
+      "decidedBy": "Owner (Adi)",
+      "decidedAtWIB": "2026-12-15T22:28:29+07:00",
+      "targetWorldState": 5
+    }
+  },
   "checkpoints": [
     { "id": "CP00", "name": "Project Audit", "status": "PASS", "evidence": "evidence/checkpoints/CP00/REPORT.md" },
     {
@@ -197,11 +205,13 @@
     {
       "id": "CP09",
       "name": "Final Asset Production (Packages A-D Rp0: 4 Supervisor Expressions, 3D Control Box OLED Status Plaque & Pause/ReducedMotion FX Freeze, 4 Station Backdrops & S07 Workbench, 30/30 Asset Cleanup & License Manifest)",
-      "status": "READY_FOR_OWNER_APPROVAL",
+      "status": "APPROVED_CLOSED",
+      "approvedAtWIB": "2026-12-15T22:28:29+07:00",
       "dependsOn": ["CP08"],
       "testedCodeRevision": "4d148d54722877c4b3682db636e79cdd1dbb142d",
       "testedCodeRevisionShort": "4d148d5",
       "auditedEvidenceRevisionShort": "b54c7a6",
+      "finalArchiveRevisionShort": "9d28ca0",
       "appVersion": "0.9.0",
       "snapshotSchemaVersion": 9,
       "worldStateVerified": 4,
@@ -223,7 +233,7 @@
       "verificationLayers": {
         "builderSelfTestAGY": "PASS_MACOS_ARM64_12_OF_12_UNIT_47_47_GPU_0_0_CP09_E2E_CP08_REG_FILE_S00_S22",
         "independentCodexTest": "APPROVE_WITH_NOTES_4D148D5_B54C7A6_UNIT_47_47_REPRODUCIBLE_HTML_ZIP_EXACT_DUAL_CSP_27_OF_27_WEBP_30_OF_30_MANIFEST_ZERO_S0_S1_S2_F01_DSSTORE_CLEANED_E2E_BLOCKED_SANDBOX_EPERM",
-        "ownerAcceptance": "PENDING"
+        "ownerAcceptance": "APPROVED_2026-12-15T22:28:29+07:00"
       },
       "codexAuditReport": "evidence/checkpoints/CP09/CODEX_CP09_AUDIT.md",
       "evidence": "evidence/checkpoints/CP09/REPORT.md",
@@ -231,9 +241,28 @@
       "assetLicenseManifest": "docs/production/ASSET_LICENSE_MANIFEST.md",
       "proofSheet": "docs/production/assets_cp09_v1/CP09_ASSETS_PROOF_SHEET.png"
     },
-    { "id": "CP10", "name": "Audio Integration", "status": "LOCKED" },
+    {
+      "id": "CP10",
+      "name": "Audio Integration (46-Cue Owner Original Voice-Over, Multi-Channel AudioManager, FFmpeg Conservative Mastering Pipeline & Offline Recording Studio)",
+      "status": "BLOCKED_PENDING_OWNER_RECORDING",
+      "dependsOn": ["CP09"],
+      "appVersion": "0.10.0-alpha.1",
+      "ownerRecordingsIntegrated": 0,
+      "ownerRecordingsTotal": 46,
+      "recordingInboxDir": "owner_voice_recordings/",
+      "recordingStudioTool": "tools/Studio_Rekam_Suara_Owner.html",
+      "masteringScript": "app/scripts/process_owner_dubbing.mjs",
+      "masteringReport": "evidence/checkpoints/CP10/MASTERING_REPORT.json",
+      "verificationLayers": {
+        "phase1AudioInfrastructureAGY": "PASS_UNIT_50_50_FFMPEG_TMP_E2E_CP10_CP09_FILE",
+        "ownerOriginalRecordings": "BLOCKED_PENDING_OWNER_RECORDING_0_OF_46",
+        "independentCodexTest": "NOT_RUN_WAITING_OWNER_RECORDINGS",
+        "ownerAcceptance": "PENDING"
+      },
+      "evidence": "evidence/checkpoints/CP10/REPORT.md"
+    },
     { "id": "CP11", "name": "Assessment and Report (Misi 6)", "status": "LOCKED" },
-    { "id": "CP12", "name": "Optional Bed B", "status": "LOCKED" },
+    { "id": "CP12", "name": "Mandatory Bed B Expansion (World State 5 — Scalable, CNF-001 Resolved 2026-12-15)", "status": "LOCKED" },
     { "id": "CP13", "name": "Final QA (QA01-QA50)", "status": "LOCKED" },
     { "id": "CP14", "name": "Release Candidate", "status": "LOCKED" },
     { "id": "CP15", "name": "Owner Acceptance", "status": "LOCKED" }

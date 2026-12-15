@@ -278,9 +278,9 @@ Scene `S14`–`S17` (`CP06`), `S18`–`S22` (`CP07`), serta keseluruhan Vertical
 | `S21` | Debugging Station (`FAILED → DIAGNOSIS → REVISION → RETEST → PASSED` + `F01`–`F06` & Fault Latch) | M5 / `CP07` | State 3 → 4 | 10 (termasuk `F01`–`F06` & latch) | `DUB-S21` | **`ACTIVE & APPROVED_CLOSED` (`CP07` & `CP08`; `CP09` Regresi PASS)** |
 | `S22` | Final Commissioning 12 Indikator Aktual & Sertifikat Internal | M5 / `CP07` | **State 4 (Reliable)** | 1 (total M5 = 20) | `DUB-S22` | **`ACTIVE & APPROVED_CLOSED` (`CP07` & `CP08`; `CP09` Backdrop & Pembina PASS)** |
 | `S23` | Evaluation (Perbandingan Manual vs Otomatis dari Data Aktual Siswa) | M6 / `CP11` | State 4/5 | 3* | `DUB-S23` | **`LOCKED`** (`CP11`) |
-| `S24` | Scalability — Bed B Expansion (Reuse Class OOP) | Opsional/Wajib* (`CP12`) | **State 5 (Scalable)** | —* | `DUB-S24` | **`LOCKED`** (`CNF-001`) |
+| `S24` | Scalability — Bed B Expansion (Reuse Class OOP) | **Wajib** (`CP12`, `CNF-001 RESOLVED 2026-12-15`) | **State 5 (Scalable)** | —* | `DUB-S24` | **`LOCKED`** (Wajib di `CP12`) |
 | `S25` | Engineering Report Export (PDF / HTML / JSON Offline) | M6 / `CP11` | State 4/5 | 2* | `DUB-S25` | **`LOCKED`** (`CP11`) |
 | `S26` | Ringkasan Pembelajaran & Refleksi Siswa | M6 / `CP11` | State 4/5 | — | `DUB-S26` | **`LOCKED`** (`CP11`) |
 | `S27` | Penutup, Kredit, Daftar Pustaka & Reset Sesi Aman | M6 / `CP11` | Reset → State 0 | — | `DUB-S27` | **`LOCKED`** (`CP11`) |
 
-*\*Alokasi kuis akhir (`§52`) dan status wajib/opsional Bed B (`S24`) tetap menunggu keputusan eksplisit Owner sebelum membuka `CP11`/`CP12`.*
+*\*Alokasi kuis akhir (`§52`) menunggu keputusan Owner di `CP11`; status Bed B (`S24` / `CP12`) telah ditetapkan **WAJIB** dalam Final Goal oleh Owner pada `2026-12-15 22:28 WIB`.*

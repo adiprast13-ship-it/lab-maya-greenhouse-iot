@@ -1,9 +1,9 @@
 # AUDIO CUE REGISTER — GHS-001 (CP05-R1 / GHS-SUP-006 §12)
 
 **Project:** Lab Maya Smart Greenhouse IoT (`GHS-001`)  
-**Code Revision:** `4d148d5` (`app v0.9.0` — `CP09` Final Asset Production, Bed A `S00`–`S22`)  
+**Code Revision:** `app v0.10.0-alpha.1` (`CP10` Audio Integration Phase 1 Ready — `BLOCKED_PENDING_OWNER_RECORDING`, Bed A `S00`–`S22`)  
 **Audio Governance:** Final dubbing MUST use Owner's original recorded voice (**`CP10`**). **ZERO TTS synthesis or AI voice clone.**  
-**Status Rekaman Owner:** **`0 / 46` direkam (`PENDING_OWNER_RECORDING`)** — seluruh 41 cue runtime aktif (`S00`–`S22` + `MAT-01..MAT-18`) menampilkan subtitel sinkron Bahasa Indonesia + tombol **`↻ Ulangi`**, **`⏭ Lewati`**, **`Suara`**, auto-stop saat ganti scene/slide, dan WebAudio feedback chimes non-intrusif (saat `Suara: Nyala`).
+**Status Rekaman Owner:** **`0 / 46` direkam (`BLOCKED_PENDING_OWNER_RECORDING`)** — Mesin audio multi-kanal (`AudioManager` 3 kanal volume + auto-ducking 30% + anti-overlap + tombol **`⚙ Volume`**, **`↻ Ulangi`**, **`⏭ Lewati`**), pipeline mastering FFmpeg lokal (`npm run audio:master`), dan Studio Rekam Offline (`tools/Studio_Rekam_Suara_Owner.html`) sudah siap & teruji; status `CP10` tetap jujur **`BLOCKED_PENDING_OWNER_RECORDING`** sampai rekaman suara asli Owner dimasukkan ke `owner_voice_recordings/` dan diuji.
 
 ---
 
@@ -15,7 +15,7 @@
 | **Cue Runtime Aktif (`voiceOverCatalog.js`)** | **41** | `S00`, `S01`, `MAT-01..MAT-18` (18), `S03_LOBBY`, `S03_EXPLORE`, `S04..S22` (19) |
 | **Cue Terkunci (`S23..S27`, `CP11`–`CP12`)** | **5** | Terdokumentasi penuh untuk rekaman Owner di CP10; runtime tetap `LOCKED` |
 | **WebAudio Feedback Cues (`FEEDBACK_AUDIO_CUES`)** | **3** | `FB-SUCCESS`, `FB-ERROR`, `FB-MISSION-COMPLETE` (sintesis nada pendek WebAudio, bukan VO/TTS) |
-| **Rekaman Suara Owner Selesai** | **0 / 46** | Status CP10: `LOCKED` / `PENDING_OWNER_RECORDING` |
+| **Rekaman Suara Owner Selesai** | **0 / 46** | Status CP10: `BLOCKED_PENDING_OWNER_RECORDING` (Audio Engine, FFmpeg Mastering Pipeline & Recording Studio READY; menunggu berkas suara asli Owner di `owner_voice_recordings/`) |
 
 ---
 
