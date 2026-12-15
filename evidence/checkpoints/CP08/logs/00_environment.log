@@ -1,0 +1,9 @@
+=== CP08 ENVIRONMENT ===
+2026-12-15 14:23:50 +0700
+Darwin Ardillahs-MacBook-Air.local 25.6.0 Darwin Kernel Version 25.6.0: Fri Jul 31 19:18:43 PDT 2026; root:xnu-12377.161.14~5/RELEASE_ARM64_T8112 arm64
+NODE=v26.13.0
+NPM=11.20.0
+BRANCH=pilot/ghs-001
+CODE_SHA=d0a07a44362f4e47012a7a3785bc1ef0a0d3f2e3
+CODE_SHA_SHORT=d0a07a4
+FFMPEG=ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers

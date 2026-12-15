@@ -1,0 +1,180 @@
+{
+  "checkpoint": "CP08",
+  "name": "Vertical Slice Acceptance (Bed A End-to-End S00-S22)",
+  "generatedAtWIB": "2026-12-15T14:35:00+07:00",
+  "branch": "pilot/ghs-001",
+  "codeSha": "d0a07a44362f4e47012a7a3785bc1ef0a0d3f2e3",
+  "codeShaShort": "d0a07a4",
+  "appVersion": "0.8.0",
+  "snapshotSchemaVersion": 9,
+  "worldStateVerified": 4,
+  "activeScoreVerified": {
+    "M1": 10,
+    "M2": 20,
+    "M3": 15,
+    "M4": 30,
+    "M5": 20,
+    "totalActive": 95,
+    "M6Status": "LOCKED",
+    "bedBStatus": "ISOLATED_AND_LOCKED"
+  },
+  "environment": {
+    "os": "darwin 25.6.0 (arm64)",
+    "node": "v26.13.0",
+    "npm": "11.20.0",
+    "browserSource": "playwright-channel:chrome",
+    "browserVersion": "159.0.8154.59",
+    "ffmpeg": "9.0.2"
+  },
+  "buildProduction": {
+    "status": "PASS",
+    "modulesTransformed": 34,
+    "buildDurationMs": 692,
+    "indexHtmlKb": 67.72,
+    "indexHtmlGzipKb": 14.28,
+    "cssKb": 51.45,
+    "cssGzipKb": 10.51,
+    "jsIifeKb": 948.58,
+    "jsIifeGzipKb": 261.48,
+    "log": "evidence/checkpoints/CP08/logs/04_build_prod.log"
+  },
+  "offlinePackaging": {
+    "status": "PACKAGED_VERIFIED",
+    "reproducibleMatch": "EXACT_BYTE_IDENTICAL",
+    "standaloneHtmlPath": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
+    "standaloneHtmlBytes": 2716360,
+    "standaloneHtmlHumanSize": "2.59 MB",
+    "standaloneHtmlSha256": "aade43a402741713908238e6d7cccc87397284c11b22de701c1faddbcbc6af50",
+    "hostCspScriptSha256": "sha256-9AFohR6vsF16jRYb4qwR8SngifDQI5u8dlirTJmSfac=",
+    "sandboxIframeCspScriptSha256": "sha256-uJyBcrso2nZD1mgnMMVMF8WnzUXjOwMMMdkLjXPZgv4=",
+    "offlineZipPath": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip",
+    "offlineZipBytes": 1530988,
+    "offlineZipHumanSize": "1.46 MB",
+    "offlineZipSha256": "d50efcbea66155b4f86ffa60594cafcef3cd6797feb34988f269280f04c3fece",
+    "log": "evidence/checkpoints/CP08/logs/05_package_offline.log"
+  },
+  "suites": {
+    "unit": {
+      "status": "PASS",
+      "total": 40,
+      "passed": 40,
+      "failed": 0,
+      "durationMs": 1005.96,
+      "log": "evidence/checkpoints/CP08/logs/01_unit_test.log"
+    },
+    "qaHooksAndGpuDisposal": {
+      "status": "PASS",
+      "geometriesBefore": 478,
+      "texturesBefore": 20,
+      "geometriesAfter": 0,
+      "texturesAfter": 0,
+      "rebuiltOk": true,
+      "log": "evidence/checkpoints/CP08/logs/03_e2e_qa_hooks.log"
+    },
+    "cp08VerticalSliceE2E": {
+      "status": "PASS",
+      "productionQaHookExposed": false,
+      "scenarios": {
+        "VS-01_fullHappyPath": true,
+        "VS-02_hardwareErrorRecovery": true,
+        "VS-03_mqttErrorRecovery": true,
+        "VS-04_codeErrorsAndLiveAuto": true,
+        "VS-05_faultsAndCommissioning": true,
+        "VS-06_midJourneyAndFinalResume": true,
+        "VS-07_resetSimAndFullSessionClean": true,
+        "VS-08_authenticJournalExtracted": true,
+        "VS-09_multiViewportAndA11y": true
+      },
+      "screenshotsCaptured": 21,
+      "sampleJournalEntries": 116,
+      "sampleJournalSchemaValid": true,
+      "errorsCount": 0,
+      "externalRequestsCount": 0,
+      "log": "evidence/checkpoints/CP08/logs/06_e2e_cp08_vertical_slice.log"
+    },
+    "directOfflineFileLaunch": {
+      "status": "PASS",
+      "protocol": "file:",
+      "loneStandaloneHtmlVerified": true,
+      "localStorageResumeOverFile": true,
+      "webgl3dActiveOverFile": true,
+      "finalScene": "S22",
+      "finalWorldState": 4,
+      "errorsCount": 0,
+      "externalRequestsCount": 0,
+      "log": "evidence/checkpoints/CP08/logs/07_e2e_offline_file.log"
+    },
+    "cp07Regression": {
+      "status": "PASS",
+      "errorsCount": 0,
+      "externalRequestsCount": 0,
+      "log": "evidence/checkpoints/CP08/logs/08_e2e_cp07_regression.log"
+    },
+    "cp03Regression": {
+      "status": "PASS",
+      "actualEntryMs": 2784,
+      "reducedMotionEntryMs": 161,
+      "doorBadCrossings": 0,
+      "minDoorDegAtCrossing": 95,
+      "harnessResilience": "PASS",
+      "errorsCount": 0,
+      "externalRequestsCount": 0,
+      "log": "evidence/checkpoints/CP08/logs/09_e2e_cp03_regression.log"
+    },
+    "verticalSliceVideo": {
+      "status": "PASS",
+      "path": "evidence/checkpoints/CP08/CP08_vertical_slice_S00_S22.mp4",
+      "sourceProtocol": "file:",
+      "codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "fps": 25,
+      "durationSec": 94.24,
+      "bytes": 5701101,
+      "humanSize": "5.44 MB",
+      "log": "evidence/checkpoints/CP08/logs/10_vertical_slice_video.log"
+    },
+    "staticAndIntegrity": {
+      "status": "PASS",
+      "productionHtmlQaHookCount": 0,
+      "sourceGuardedQaHookCount": 1,
+      "innerHtmlExecCount": 0,
+      "distraktorCount": 0,
+      "unsafeInlineScriptCount": 0,
+      "typeModuleCount": 0,
+      "crossoriginCount": 0,
+      "webpMasterCount": 3,
+      "webpItemCount": 16,
+      "webpUniqueEmbeddedCount": 19,
+      "webpRawUriOccurrences": 22,
+      "sampleJournalSchemaValid": true,
+      "archiveDirtyCount": 0,
+      "haccpDirtyCount": 0,
+      "starterFixtureCases": "14/14 PASS",
+      "log": "evidence/checkpoints/CP08/logs/11_static_and_integrity.log"
+    }
+  },
+  "bugsFixedInCP08": [
+    "BUG-CP08-01 (S2 — Full Reset Sesi UI cache & form input cleanup)",
+    "BUG-CP08-02 (S3 — Mid-S21 Reload Resume tab & IDE sync)",
+    "BUG-CP08-03 (S3 — S09 Wiring Station header subtitle clipping at 1366x768)"
+  ],
+  "notRunHonestDisclosures": {
+    "windowsCoreI3SchoolDevice": "NOT_RUN",
+    "linuxDesktop": "NOT_RUN",
+    "firefoxBrowser": "NOT_RUN",
+    "physicalSafariMacOrIOS": "NOT_RUN",
+    "physicalAndroidOrIPhone": "NOT_RUN",
+    "realClassroomStudentTeacherUAT": "NOT_RUN (PEDAGOGICAL_WALKTHROUGH.md is Builder/AI walkthrough only)",
+    "ownerVoiceOverRecordings": "0/46 integrated (PENDING_OWNER_RECORDING, CP10 LOCKED)"
+  },
+  "scopeLocks": {
+    "CP09_FinalAssets": "LOCKED",
+    "CP10_AudioOwnerDubbing": "LOCKED",
+    "CP11_M6EvaluationAndReport": "LOCKED",
+    "CP12_BedBExpansion": "LOCKED",
+    "CP13_FinalQA": "LOCKED",
+    "CP14_ReleaseCandidate": "LOCKED",
+    "CP15_OwnerAcceptance": "LOCKED"
+  }
+}

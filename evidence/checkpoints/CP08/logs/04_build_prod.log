@@ -1,0 +1,19 @@
+
+> greenhouse-iot-sekolah@0.8.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 34 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                          67.72 kB │ gzip:  14.28 kB
+dist/assets/style-lmIAElSK.css           51.45 kB │ gzip:  10.51 kB
+dist/assets/greenhouse-app-FTiuDdQX.js  948.58 kB │ gzip: 261.48 kB
+
+(!) Some chunks are larger than 900 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 692ms
+EXIT_04=0

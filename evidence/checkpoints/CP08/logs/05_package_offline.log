@@ -1,0 +1,62 @@
+=== PACKAGE RUN #1 ===
+
+> greenhouse-iot-sekolah@0.8.0 package:offline
+> node scripts/package_offline.mjs
+
+{
+  "status": "PACKAGED_VERIFIED",
+  "standaloneHtml": {
+    "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
+    "bytes": 2716360,
+    "humanSize": "2.59 MB",
+    "sha256": "aade43a402741713908238e6d7cccc87397284c11b22de701c1faddbcbc6af50",
+    "cspScriptSha256": "sha256-9AFohR6vsF16jRYb4qwR8SngifDQI5u8dlirTJmSfac="
+  },
+  "offlineZip": {
+    "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip",
+    "bytes": 1530988,
+    "humanSize": "1.46 MB",
+    "sha256": "d50efcbea66155b4f86ffa60594cafcef3cd6797feb34988f269280f04c3fece"
+  },
+  "containedFiles": [
+    "Smart_Greenhouse_IoT_Premium_Offline.html",
+    "BACA_DULU_OFFLINE.txt",
+    "buka_lokal_mac_linux.sh",
+    "buka_lokal_windows.bat",
+    "SHA256SUMS.txt"
+  ]
+}
+=== PACKAGE RUN #2 ===
+
+> greenhouse-iot-sekolah@0.8.0 package:offline
+> node scripts/package_offline.mjs
+
+{
+  "status": "PACKAGED_VERIFIED",
+  "standaloneHtml": {
+    "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
+    "bytes": 2716360,
+    "humanSize": "2.59 MB",
+    "sha256": "aade43a402741713908238e6d7cccc87397284c11b22de701c1faddbcbc6af50",
+    "cspScriptSha256": "sha256-9AFohR6vsF16jRYb4qwR8SngifDQI5u8dlirTJmSfac="
+  },
+  "offlineZip": {
+    "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip",
+    "bytes": 1530988,
+    "humanSize": "1.46 MB",
+    "sha256": "d50efcbea66155b4f86ffa60594cafcef3cd6797feb34988f269280f04c3fece"
+  },
+  "containedFiles": [
+    "Smart_Greenhouse_IoT_Premium_Offline.html",
+    "BACA_DULU_OFFLINE.txt",
+    "buka_lokal_mac_linux.sh",
+    "buka_lokal_windows.bat",
+    "SHA256SUMS.txt"
+  ]
+}
+HTML_SHA_1=aade43a402741713908238e6d7cccc87397284c11b22de701c1faddbcbc6af50
+HTML_SHA_2=aade43a402741713908238e6d7cccc87397284c11b22de701c1faddbcbc6af50
+ZIP_SHA_1=d50efcbea66155b4f86ffa60594cafcef3cd6797feb34988f269280f04c3fece
+ZIP_SHA_2=d50efcbea66155b4f86ffa60594cafcef3cd6797feb34988f269280f04c3fece
+REPRODUCIBLE_ZIP_MATCH=EXACT_BYTE_IDENTICAL
+EXIT_05=0
