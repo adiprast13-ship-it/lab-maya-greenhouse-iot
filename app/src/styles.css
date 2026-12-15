@@ -2168,6 +2168,7 @@ h3:focus-visible {
 }
 
 .wiring-stage-head {
+  flex: 0 0 auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2186,12 +2187,14 @@ h3:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 220px;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .wiring-svg {
   width: 100%;
   max-width: 760px;
+  max-height: 100%;
   height: auto;
   display: block;
 }
@@ -2215,6 +2218,7 @@ h3:focus-visible {
 }
 
 .wiring-disclaimer {
+  flex: 0 0 auto;
   margin: 0;
   padding: 7px 10px;
   border-radius: 8px;

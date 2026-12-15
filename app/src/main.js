@@ -924,7 +924,7 @@ function showJournalModal() {
 
 function showResetConfirmModal() {
   const p = createEl('p', {}, [
-    'Tindakan ini akan menghapus bersih nama siswa, riwayat penyiraman manual, catatan observasi, dan mengembalikan simulasi ke ',
+    'Tindakan ini akan menghapus bersih nama siswa, riwayat penyiraman manual, konfigurasi IoT, kode program, laporan, dan seluruh Engineering Journal, lalu mengembalikan simulasi ke ',
     createEl('strong', { text: 'State 0 awal' }),
     '. Lanjutkan?',
   ]);
@@ -941,13 +941,55 @@ function showResetConfirmModal() {
         audio.toggleBgm(false);
         store.resetFullSession();
         studentNameInput.value = '';
-        [observationContainer, weaknessContainer, proposalContainer].forEach((box) => {
+        s11DeviceIdInput.value = '';
+        s11NetworkSelect.value = '';
+        s11BrokerUrlInput.value = '';
+        s11IntervalSecInput.value = '2';
+        s12PubTopicInput.value = '';
+        s12SubTopicInput.value = '';
+        s13DashBrokerInput.value = '';
+        s13DashSubTopicInput.value = '';
+        [observationContainer, weaknessContainer, proposalContainer, s18AnalysisOptions].forEach((box) => {
           box?.querySelectorAll('input[type="checkbox"]').forEach((c) => {
             c.checked = false;
           });
         });
+        [
+          s04Feedback,
+          s05Error,
+          s06Feedback,
+          s07Feedback,
+          s08Feedback,
+          s09Feedback,
+          s10Feedback,
+          s11Feedback,
+          s12Feedback,
+          s13Feedback,
+          s14Feedback,
+          s15Feedback,
+          s17Feedback,
+          s18Feedback,
+          s19Feedback,
+          s20Feedback,
+          s21Feedback,
+          s22Feedback,
+        ].forEach((node) => {
+          if (node) node.hidden = true;
+        });
+        if (s03ZoneDetail) s03ZoneDetail.replaceChildren();
+        activeIpoSlot = 'input';
+        selectedInstallComponent = 'sensor';
+        selectedWiringTerminal = null;
+        leftInstCollapsed = false;
+        s14SimInput = { moisture: 40, sensorValid: true, prevPumpOn: false };
+        s15SelectedClassId = 'IrrigationController';
         s16IdeController = null;
         s16StageMounted = false;
+        s21IdeController = null;
+        s21StageMounted = false;
+        s21DraftCode = '';
+        s21ActiveTab = 'diag';
+        s21HintsUnlocked = 0;
         closeModal({ restoreFocus: false });
         render();
         openLabBtn.focus();
@@ -1547,6 +1589,15 @@ resumeSessionBtn.addEventListener('click', () => {
   proposalContainer.querySelectorAll('input[type="checkbox"]').forEach((c) => {
     c.checked = selProp.has(c.value);
   });
+  // CP08 BUG-CP08-02 fix: sync M5 S18/S21 UI state on mid-journey resume
+  s21DraftCode = store.state.coding.studentCode || '';
+  s21ActiveTab = store.state.missions.M5.faultTestsPassed
+    ? 'latch'
+    : store.state.missions.M5.diagnosisValid
+      ? 'tests'
+      : 'diag';
+  s21StageMounted = false;
+  s21IdeController = null;
   render();
   if (store.state.sceneId !== SCENES.S00 && store.state.sceneId !== SCENES.S01 && store.state.sceneId !== SCENES.S02) {
     requestAnimationFrame(init3DRendererForWorkspace);

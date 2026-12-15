@@ -4576,7 +4576,7 @@ export function createGreenhouseStore({
 
     addJournal(
       'FINAL_COMMISSIONING_PASSED',
-      `Final Commissioning S22 LULUS (${check.passedCount}/${check.totalCount}, Skor Misi 5: ${state.assessment.autoScoreM5}/20) — World State 4 (Reliable Smart Greenhouse). Misi 6 tetap terkunci menunggu Gate CP07.`,
+      `Final Commissioning S22 LULUS (${check.passedCount}/${check.totalCount}, Skor Misi 5: ${state.assessment.autoScoreM5}/20) — World State 4 (Reliable Smart Greenhouse). Misi 6 tetap terkunci menunggu persetujuan tahap evaluasi akhir.`,
       ACTORS.STUDENT
     );
 

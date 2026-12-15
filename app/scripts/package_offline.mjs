@@ -60,7 +60,7 @@ const sha256File = (filePath) =>
 
 const standaloneHtmlOut = path.join(repoRoot, 'Smart_Greenhouse_IoT_Premium_Offline.html');
 const zipOut = path.join(repoRoot, 'Smart_Greenhouse_IoT_Premium_Offline.zip');
-const stageDir = path.join(repoRoot, 'releases', 'CP07', 'Smart_Greenhouse_IoT_Premium_Offline');
+const stageDir = path.join(repoRoot, 'releases', 'CP08', 'Smart_Greenhouse_IoT_Premium_Offline');
 
 fs.rmSync(stageDir, { recursive: true, force: true });
 fs.mkdirSync(stageDir, { recursive: true });
@@ -72,7 +72,7 @@ fs.copyFileSync(distHtmlPath, stagedHtml);
 
 // Short user-facing offline guide
 const guideTxt = `====================================================================
-LAB MAYA SMART GREENHOUSE IoT — PREVIEW BUILD OFFLINE (CP07)
+LAB MAYA SMART GREENHOUSE IoT — VERTICAL SLICE BED A OFFLINE (CP08)
 From Manual Farming to Smart Farming • KKA Fase F • 100% Offline
 ====================================================================
 
@@ -90,14 +90,14 @@ ALTERNATIF SERVER LOKAL (OPSIONAL — JIKA BROWSER SEKOLAH MEMBATASI localStorag
 - Windows:       klik ganda buka_lokal_windows.bat
   (Hanya memakai Python bawaan atau membuka file HTML langsung, nol unduhan internet.)
 
-CAKUPAN PREVIEW BUILD INI (CP07 — MISI 1–5):
-- S00 Sampul -> S01 Identitas -> S02 Materi Visual (MAT-01..MAT-18)
+CAKUPAN VERTICAL SLICE BED A INI (CP08 — MISI 1–5 END-TO-END S00–S22):
+- S00 Sampul -> S01 Identitas -> S02 Materi Visual (MAT-01..MAT-18 + 2 mini-simulator)
 - Misi 1 (S03-S05): Greenhouse State 0 Konvensional, Penyiraman Manual, & Identifikasi Masalah (tanpa esai tertulis)
 - Misi 2 (S06-S10): Virtual Hardware, Instalasi, Wiring ESP32 + MOSFET, Kalibrasi
 - Misi 3 (S11-S13): Jaringan Virtual, Broker MQTT, & Dashboard Builder
 - Misi 4 (S14-S17): Flowchart Histeresis, Pemetaan OOP 3 Class, Coding Station Sandbox (T01-T10), & Mode AUTO (World State 3)
 - Misi 5 (S18-S22): Uji Fluktuasi, Putus Jaringan (STALE > 6 dtk), Timeout Sensor 10 dtk, Debugging Station (F01-F06 & Fault Latch), & Final Commissioning (World State 4 — Reliable Smart)
-- Misi 6 (CP11-CP15): Tetap TERKUNCI menunggu persetujuan Owner pada Gate CP07.
+- Tahap Lanjut (CP09 Aset Final, CP10 Dubbing Owner, CP11 Misi 6 Evaluasi/Laporan, CP12 Bed B): Tetap TERKUNCI menunggu persetujuan Owner pada Gate CP08.
 
 CATATAN KEAMANAN & AUDIO:
 - Tidak membutuhkan akun, internet, CDN, atau layanan berbayar (Rp0).
@@ -150,7 +150,7 @@ const shaPath = path.join(stageDir, 'SHA256SUMS.txt');
 fs.writeFileSync(shaPath, shaLines, 'utf8');
 
 // Normalize timestamps & permissions so the ZIP archive is 100% byte-for-byte reproducible (AUD-SUP006-S2-01)
-const FIXED_MTIME = new Date('2026-12-14T00:00:00Z');
+const FIXED_MTIME = new Date('2026-12-15T00:00:00Z');
 const stagedEntries = [
   'BACA_DULU_OFFLINE.txt',
   'SHA256SUMS.txt',
