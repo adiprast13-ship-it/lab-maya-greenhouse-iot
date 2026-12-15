@@ -2163,7 +2163,7 @@ h3:focus-visible {
   justify-content: space-between;
   gap: 8px;
   padding: 12px 14px;
-  background: linear-gradient(160deg, #0b1815 0%, #0f231e 100%);
+  background: linear-gradient(160deg, rgba(9, 22, 19, 0.78) 0%, rgba(13, 31, 27, 0.85) 100%);
   overflow-y: auto;
 }
 
@@ -2274,7 +2274,7 @@ h3:focus-visible {
   justify-content: space-between;
   gap: 10px;
   padding: 12px 14px;
-  background: linear-gradient(160deg, #0c1716 0%, #10201d 100%);
+  background: linear-gradient(160deg, rgba(10, 21, 22, 0.8) 0%, rgba(13, 28, 28, 0.86) 100%);
   overflow-y: auto;
 }
 
@@ -2478,7 +2478,7 @@ h3:focus-visible {
   flex-direction: column;
   gap: 10px;
   padding: 12px 14px;
-  background: linear-gradient(160deg, #0b1614 0%, #10201d 100%);
+  background: linear-gradient(160deg, rgba(9, 20, 18, 0.82) 0%, rgba(13, 28, 26, 0.88) 100%);
   overflow: hidden;
 }
 
@@ -3736,5 +3736,112 @@ h3:focus-visible {
   .cp07-kv-grid,
   .cp07-comm-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================================
+   CP09 — FINAL ASSET PRODUCTION: SUPERVISOR AVATAR, STATION BACKDROPS & S07 BENCH
+   ============================================================================ */
+
+.supervisor-avatar {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.station-stage-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.workshop-stage-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: linear-gradient(160deg, rgba(9, 22, 19, 0.72) 0%, rgba(12, 28, 24, 0.82) 100%);
+  overflow: hidden;
+}
+
+.s07-workbench-tray {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 10px;
+  align-content: stretch;
+}
+
+.s07-bench-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: rgba(11, 26, 22, 0.86);
+  border: 1.5px solid rgba(52, 211, 153, 0.45);
+  text-align: center;
+  min-height: 0;
+}
+
+.s07-bench-card.is-empty {
+  border-style: dashed;
+  border-color: rgba(148, 163, 184, 0.35);
+  background: rgba(9, 20, 18, 0.52);
+  color: #94a3b8;
+}
+
+.s07-bench-card .hw-comp-thumb {
+  width: 116px;
+  height: 84px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.s07-bench-card strong {
+  font-size: 0.78rem;
+  color: #ecfdf5;
+  line-height: 1.2;
+}
+
+.s07-bench-card small {
+  font-size: 0.68rem;
+  color: #9ec5ba;
+  line-height: 1.2;
+}
+
+@media (max-width: 520px) {
+  .workshop-stage-overlay {
+    position: relative;
+    inset: auto;
+    padding: 8px;
+  }
+
+  .s07-workbench-tray {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .supervisor-avatar {
+    width: 32px;
+    height: 32px;
   }
 }

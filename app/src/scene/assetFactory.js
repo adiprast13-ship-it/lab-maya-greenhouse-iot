@@ -1417,6 +1417,50 @@ export function createCP04HardwareAssemblies(denah, sharedMats) {
   psuGroup.add(psuLed);
   controlBoxGroup.add(psuGroup);
 
+  // 2d. CP09 3D Control Box OLED Status Header Plaque + Non-Color Beacon LED (FX-004 / FX-006)
+  const plaqueCanvas = document.createElement('canvas');
+  plaqueCanvas.width = 256;
+  plaqueCanvas.height = 64;
+  const plaqueCtx = plaqueCanvas.getContext('2d');
+  const plaqueTex = new THREE.CanvasTexture(plaqueCanvas);
+  plaqueTex.colorSpace = THREE.SRGBColorSpace;
+  let lastPlaqueCode = '';
+
+  function redrawControlPlaque(status) {
+    const st = status || { code: 'STANDBY', text: '○ PANEL SIAGA', badgeBg: '#1e293b' };
+    if (st.code === lastPlaqueCode) return;
+    lastPlaqueCode = st.code;
+    plaqueCtx.fillStyle = st.badgeBg || '#1e293b';
+    plaqueCtx.fillRect(0, 0, 256, 64);
+    plaqueCtx.strokeStyle = '#94a3b8';
+    plaqueCtx.lineWidth = 4;
+    plaqueCtx.strokeRect(2, 2, 252, 60);
+    plaqueCtx.fillStyle = '#f8fafc';
+    plaqueCtx.font = 'bold 22px system-ui, -apple-system, sans-serif';
+    plaqueCtx.textAlign = 'center';
+    plaqueCtx.textBaseline = 'middle';
+    plaqueCtx.fillText(st.text || '○ PANEL SIAGA', 128, 34);
+    plaqueTex.needsUpdate = true;
+  }
+  redrawControlPlaque(null);
+
+  const plaqueMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(0.54, 0.11, 0.024),
+    new THREE.MeshStandardMaterial({ map: plaqueTex, roughness: 0.35, metalness: 0.1 })
+  );
+  plaqueMesh.position.set(0, 0.285, 0.07);
+  controlBoxGroup.add(plaqueMesh);
+
+  const beaconMat = new THREE.MeshStandardMaterial({
+    color: 0x94a3b8,
+    emissive: 0x64748b,
+    emissiveIntensity: 0.3,
+    roughness: 0.2,
+  });
+  const beaconMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.028, 0.048, 12), beaconMat);
+  beaconMesh.position.set(0.24, 0.26, 0);
+  controlBoxGroup.add(beaconMesh);
+
   root.add(controlBoxGroup);
 
   // 3. Bed B Misrouted Hose Visual (only visible when student routes hose to wrong Bed B!)
@@ -1447,6 +1491,8 @@ export function createCP04HardwareAssemblies(denah, sharedMats) {
     esp32Powered = false,
     driverActive = false,
     wiringValid = false,
+    panelStatus = null,
+    paused = false,
     timeSec = 0,
     reducedMotion = false,
   }) {
@@ -1465,18 +1511,26 @@ export function createCP04HardwareAssemblies(denah, sharedMats) {
       sensorGroup.rotation.set(0, 0.25, 0);
     }
 
-    // Control box components
+    // Control box components + CP09 real-time non-color status plaque
     const hasBoxPart = Boolean(placements.esp32 || placements.mosfet || placements.psu);
     controlBoxGroup.visible = hasBoxPart;
     esp32Group.visible = Boolean(placements.esp32);
     mosfetGroup.visible = Boolean(placements.mosfet);
     psuGroup.visible = Boolean(placements.psu);
+    if (hasBoxPart && panelStatus) {
+      redrawControlPlaque(panelStatus);
+      beaconMat.color.setHex(panelStatus.colorHex ?? 0x94a3b8);
+      beaconMat.emissive.setHex(panelStatus.colorHex ?? 0x64748b);
+      const isAlert = panelStatus.code === 'FAULT_LATCH' || panelStatus.code === 'STALE';
+      const beaconPulse = reducedMotion || paused ? 1.0 : Math.sin(timeSec * (isAlert ? 8 : 3)) > 0 ? 1.5 : 0.45;
+      beaconMat.emissiveIntensity = isAlert ? beaconPulse : esp32Powered ? 0.95 : 0.2;
+    }
 
     // Bed B misrouted hose visual
     bedBHoseGroup.visible = placements.hose === 'hose-target-bed-b';
 
-    // LED indicators (AN-011: ESP32 LED blinks when powered!)
-    const blink = reducedMotion ? 1.0 : Math.sin(timeSec * 5.2) > 0 ? 1.6 : 0.25;
+    // LED indicators (AN-011: ESP32 LED blinks when powered; freezes cleanly on pause or reducedMotion!)
+    const blink = reducedMotion || paused ? 1.0 : Math.sin(timeSec * 5.2) > 0 ? 1.6 : 0.25;
     esp32LedMat.emissiveIntensity = esp32Powered ? blink : 0.05;
     psuLedMat.emissiveIntensity = placements.psu ? (esp32Powered ? 1.2 : 0.4) : 0.05;
     sensorLedMat.emissiveIntensity = esp32Powered && wiringValid ? 1.15 : 0.08;

@@ -131,6 +131,15 @@
           </div>
 
           <div id="s02-vo-strip" class="vo-cue-strip" aria-live="polite">
+            <img
+              id="s02-supervisor-avatar"
+              class="supervisor-avatar"
+              src="./assets/characters/chr_supervisor_explaining.webp"
+              alt=""
+              aria-hidden="true"
+              width="38"
+              height="38"
+            />
             <span id="s02-vo-cue-id" class="vo-cue-badge">DUB-MAT-01</span>
             <p id="s02-vo-subtitle" class="vo-subtitle-text"></p>
             <div class="vo-inline-actions">
@@ -234,6 +243,31 @@
               </div>
               <p id="left-inst-body" class="left-inst-body"></p>
             </aside>
+
+            <!-- CP09 Architectural Station Backdrop (BG-008..BG-011, strictly decorative behind stage overlays) -->
+            <img
+              id="station-stage-backdrop"
+              class="station-stage-backdrop"
+              src="./assets/backdrops/bg_workshop_station_v001.webp"
+              alt=""
+              aria-hidden="true"
+              hidden
+            />
+
+            <!-- CP09 S07 Engineering Workshop Workbench Stage Overlay (BG-008) -->
+            <div id="s07-workshop-stage-overlay" class="workshop-stage-overlay" hidden>
+              <div class="wiring-stage-head">
+                <div>
+                  <span class="eyebrow">ENGINEERING WORKSHOP • MEJA KERJA PERAKITAN PERANGKAT</span>
+                  <h4 class="wiring-stage-title">Baki Komponen Terpilih untuk Bedeng A</h4>
+                </div>
+                <span id="s07-bench-count-pill" class="meta-pill">Terpilih: 0 / 6 komponen wajib</span>
+              </div>
+              <div id="s07-workbench-tray" class="s07-workbench-tray" aria-live="polite"></div>
+              <p class="wiring-disclaimer">
+                Tips Pembina: Pastikan kamu memilih sensor, mikrokontroler, driver proteksi beban induktif, catu daya, pompa DC, dan selang distribusi — hindari komponen dekoratif yang tidak dibutuhkan sistem irigasi.
+              </p>
+            </div>
 
             <!-- S09 Interactive SVG Wiring Station Stage Overlay (UI-005) -->
             <div id="s09-wiring-stage-overlay" class="wiring-stage-overlay" hidden>
@@ -1126,6 +1160,15 @@
 
         <!-- Scene Voice-Over / Subtitle Cue Bar (Non-overlapping, HACCP Replay/Skip Controls, GHS-SUP-006 §12) -->
         <div id="vo-subtitle-bar" class="vo-cue-strip vo-workspace-bar" aria-live="polite">
+          <img
+            id="vo-supervisor-avatar"
+            class="supervisor-avatar"
+            src="./assets/characters/chr_supervisor_neutral.webp"
+            alt=""
+            aria-hidden="true"
+            width="38"
+            height="38"
+          />
           <span id="vo-cue-badge" class="vo-cue-badge">DUB-S03</span>
           <p id="vo-subtitle-text" class="vo-subtitle-text"></p>
           <div class="vo-inline-actions">

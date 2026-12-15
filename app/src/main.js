@@ -22,6 +22,12 @@ import {
   createGreenhouseStore,
   validateSnapshotSchema,
 } from './core/simulation/greenhouseStore.js';
+import {
+  STATION_BACKDROP_MAP,
+  SUPERVISOR_AVATAR_MAP,
+  deriveControlPanel3DStatus,
+  resolveSupervisorExpression,
+} from './core/assets/finalAssetCatalog.js';
 import { createSessionGuard } from './core/simulation/sessionGuard.js';
 import {
   clearLocalSession,
@@ -170,6 +176,12 @@ const openJournalFromS05 = el('open-journal-from-s05');
 const lobbyFooter = el('lobby-footer');
 const startBtn = el('greenhouse-start');
 const voSubtitleBar = el('vo-subtitle-bar');
+const voSupervisorAvatar = el('vo-supervisor-avatar');
+const s02SupervisorAvatar = el('s02-supervisor-avatar');
+const stationStageBackdrop = el('station-stage-backdrop');
+const s07WorkshopStageOverlay = el('s07-workshop-stage-overlay');
+const s07BenchCountPill = el('s07-bench-count-pill');
+const s07WorkbenchTray = el('s07-workbench-tray');
 const voCueBadge = el('vo-cue-badge');
 const voSubtitleText = el('vo-subtitle-text');
 const voReplayBtn = el('vo-replay-btn');
@@ -770,6 +782,42 @@ function renderWorkspaceStepperAndVo(s, isM2Scene, isM3Scene, isM4Scene, isM5Sce
   voSubtitleBar.hidden = !s.learning.subtitleVisible;
   voCueBadge.textContent = cue.cueId;
   voSubtitleText.textContent = cue.subtitle;
+  const anyVisibleError = [
+    s04Feedback,
+    s05Error,
+    s06Feedback,
+    s07Feedback,
+    s08Feedback,
+    s09Feedback,
+    s10Feedback,
+    s11Feedback,
+    s12Feedback,
+    s13Feedback,
+    s14Feedback,
+    s15Feedback,
+    s17Feedback,
+    s18Feedback,
+    s19Feedback,
+    s20Feedback,
+    s21Feedback,
+    s22Feedback,
+  ].some((node) => node && !node.hidden && node.offsetParent !== null);
+  const supExpr = resolveSupervisorExpression(s, { hasActiveError: anyVisibleError });
+  const supSrc = SUPERVISOR_AVATAR_MAP[supExpr] || SUPERVISOR_AVATAR_MAP.neutral;
+  appEl.dataset.supervisorExpression = supExpr;
+  if (voSupervisorAvatar) {
+    if (voSupervisorAvatar.dataset.expression !== supExpr) {
+      voSupervisorAvatar.src = supSrc;
+      voSupervisorAvatar.dataset.expression = supExpr;
+    }
+  }
+  if (s02SupervisorAvatar) {
+    const s02Expr = s.learning.materiCompleted ? 'approving' : 'explaining';
+    if (s02SupervisorAvatar.dataset.expression !== s02Expr) {
+      s02SupervisorAvatar.src = SUPERVISOR_AVATAR_MAP[s02Expr];
+      s02SupervisorAvatar.dataset.expression = s02Expr;
+    }
+  }
   dockVoBtn.setAttribute('aria-pressed', String(s.learning.subtitleVisible));
   dockVoBtn.textContent = `Narasi: ${s.learning.subtitleVisible ? 'Aktif' : 'Mati'}`;
 }
@@ -974,6 +1022,7 @@ function showResetConfirmModal() {
           if (node) node.hidden = true;
         });
         if (s03ZoneDetail) s03ZoneDetail.replaceChildren();
+        if (s07WorkbenchTray) s07WorkbenchTray.replaceChildren();
         if (s16TestRunnerList) s16TestRunnerList.replaceChildren();
         if (s21FaultTestList) s21FaultTestList.replaceChildren();
         if (s14S16CodingStageOverlay) s14S16CodingStageOverlay.replaceChildren();
@@ -1226,6 +1275,7 @@ function render() {
   loadingOverlay.hidden = !(s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.LOBBY_LOADING);
   entryHud.hidden = !(s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.ENTERING);
   s03HotspotOverlay.hidden = !(s.sceneId === SCENES.S03 && s.s03Phase === S03_PHASES.EXPLORE);
+  if (s07WorkshopStageOverlay) s07WorkshopStageOverlay.hidden = s.sceneId !== SCENES.S07;
   s09WiringStageOverlay.hidden = s.sceneId !== SCENES.S09;
   s12S13IoTStageOverlay.hidden = !(s.sceneId === SCENES.S12 || s.sceneId === SCENES.S13);
   const showCodingOverlay = s.sceneId === SCENES.S14 || s.sceneId === SCENES.S15 || s.sceneId === SCENES.S16;
@@ -1238,6 +1288,23 @@ function render() {
   if (s.sceneId !== SCENES.S21) {
     s21StageMounted = false;
     s21IdeController = null;
+  }
+  if (stationStageBackdrop) {
+    const backdropKey =
+      s.sceneId === SCENES.S07
+        ? 'workshop'
+        : s.sceneId === SCENES.S09
+          ? 'wiring'
+          : s.sceneId === SCENES.S12 || s.sceneId === SCENES.S13
+            ? 'controlRoom'
+            : showCodingOverlay || isM5Scene
+              ? 'testing'
+              : null;
+    stationStageBackdrop.hidden = !backdropKey;
+    if (backdropKey && stationStageBackdrop.dataset.backdropKey !== backdropKey) {
+      stationStageBackdrop.src = STATION_BACKDROP_MAP[backdropKey];
+      stationStageBackdrop.dataset.backdropKey = backdropKey;
+    }
   }
   webglMount.hidden = s.renderMode !== '3d';
   fallback2DLayer.hidden = s.renderMode !== '2d';
@@ -1410,6 +1477,8 @@ function render() {
   if (s.sceneId === SCENES.S22) renderS22Scene(s);
 
   // Sync 3D Scene strictly from Single Source of Truth
+  const panelStatus = deriveControlPanel3DStatus(s);
+  appEl.dataset.panelStatusCode = panelStatus.code;
   if (scene3d) {
     scene3d.setReducedMotion(s.reducedMotion);
     const desiredMode =
@@ -1428,6 +1497,7 @@ function render() {
       bedBVisualBand: s.bedB.visual.band,
       pumpOn: s.bedA.pump.on,
       isFlowing: s.bedA.irrigation.isFlowing,
+      paused: s.clock.paused,
       tankLevelPct: s.tank.levelPct,
       weatherPhase: s.weather.phase,
       hardwareVisuals: {
@@ -1436,6 +1506,7 @@ function render() {
         esp32Powered: s.wiring.esp32Powered,
         driverActive: s.bedA.pump.mode === 'VIRTUAL_DRIVER' && s.bedA.pump.on && s.wiring.driverAvailable && !s.wiring.hardwareFault,
         wiringValid: s.wiring.valid,
+        panelStatus,
       },
     });
     appEl.dataset.sceneFlowing = String(scene3d.isFlowing);
@@ -1902,6 +1973,33 @@ function renderS07Panel(s) {
     s07InventoryList.appendChild(btn);
   });
   gotoS08Btn.disabled = !s.missions.M2.inventoryValid;
+  if (s07BenchCountPill) {
+    s07BenchCountPill.textContent = `Terpilih: ${chosen.size} / 6 komponen wajib`;
+  }
+  if (s07WorkbenchTray) {
+    s07WorkbenchTray.replaceChildren();
+    const chosenItems = WORKSHOP_INVENTORY.filter((it) => chosen.has(it.id));
+    const slotCount = Math.max(6, chosenItems.length);
+    for (let i = 0; i < slotCount; i += 1) {
+      const item = chosenItems[i];
+      if (item) {
+        s07WorkbenchTray.appendChild(
+          createEl('div', { className: 's07-bench-card' }, [
+            createHardwareIconSvg(item.id),
+            createEl('strong', { text: item.name }),
+            createEl('small', { text: item.category }),
+          ])
+        );
+      } else {
+        s07WorkbenchTray.appendChild(
+          createEl('div', { className: 's07-bench-card is-empty' }, [
+            createEl('strong', { text: `Slot Komponen #${i + 1}` }),
+            createEl('small', { text: 'Pilih perangkat dari daftar kanan' }),
+          ])
+        );
+      }
+    }
+  }
 }
 
 function renderS08Panel(s) {

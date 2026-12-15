@@ -1,9 +1,9 @@
 {
   "name": "greenhouse-iot-sekolah",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
-  "description": "Lab Maya Smart Greenhouse IoT — CP08 Vertical Slice Acceptance (Bed A End-to-End S00–S22, World State 4)",
+  "description": "Lab Maya Smart Greenhouse IoT — CP09 Final Asset Production (Master Opsi D, 27 WebP Assets, 3D FX & Workbench)",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173",
     "build": "vite build",
@@ -18,6 +18,7 @@
     "test:e2e:cp06": "node tests/e2e/cp06.test.mjs",
     "test:e2e:cp07": "node tests/e2e/cp07.test.mjs",
     "test:e2e:cp08": "node tests/e2e/cp08_vertical_slice.test.mjs",
+    "test:e2e:cp09": "node tests/e2e/cp09_visual_assets.test.mjs",
     "test:e2e:offline-file": "node tests/e2e/offline_file_launch.test.mjs",
     "test:e2e:qa": "node tests/e2e/cp03_qa_hooks.test.mjs",
     "record:demo": "node tests/e2e/record_cp03_r1_demo.mjs",
@@ -25,7 +26,7 @@
     "record:cp06": "node tests/e2e/record_cp06_demo.mjs",
     "record:cp07": "node tests/e2e/record_cp07_demo.mjs",
     "record:cp08": "node tests/e2e/record_cp08_vertical_slice.mjs",
-    "test": "npm run test:unit && npm run test:e2e && npm run test:e2e:cp04 && npm run test:e2e:cp05 && npm run test:e2e:cp05r1 && npm run test:e2e:cp06 && npm run test:e2e:cp07 && npm run test:e2e:cp08"
+    "test": "npm run test:unit && npm run test:e2e && npm run test:e2e:cp04 && npm run test:e2e:cp05 && npm run test:e2e:cp05r1 && npm run test:e2e:cp06 && npm run test:e2e:cp07 && npm run test:e2e:cp08 && npm run test:e2e:cp09"
   },
   "dependencies": {
     "three": "^0.174.0"

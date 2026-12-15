@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import denah from '../config/denah3d.json' with { type: 'json' };
+import { derive3DFxState } from '../core/assets/finalAssetCatalog.js';
 import { createAllPBRTextures } from './pbrTextures.js';
 import {
   createCP04HardwareAssemblies,
@@ -46,6 +47,7 @@ export class GreenhouseScene {
     this.hotspots = {};
     this.isFlowing = false;
     this.pumpOn = false;
+    this.paused = false;
     this.currentVisualBand = 'DRY';
     this.currentBedBVisualBand = 'MOIST';
     this.hardwareVisualState = {
@@ -390,7 +392,8 @@ export class GreenhouseScene {
   /**
    * Synchronize visual 3D state strictly from Single Source of Truth simulation state (Bab XI §11.2).
    */
-  syncSimulationVisuals({ visualBand, bedBVisualBand, pumpOn, isFlowing, tankLevelPct, weatherPhase, hardwareVisuals }) {
+  syncSimulationVisuals({ visualBand, bedBVisualBand, pumpOn, isFlowing, paused = false, tankLevelPct, weatherPhase, hardwareVisuals }) {
+    this.paused = Boolean(paused);
     // 1. Soil moisture PBR texture set swap (OBJ-002 DRY cracked / OBJ-003 MOIST humus / OBJ-004 WET glossy puddles)
     if (this.bedASoilMat && visualBand !== this.currentVisualBand) {
       this.currentVisualBand = visualBand;
@@ -414,6 +417,7 @@ export class GreenhouseScene {
       if (this.cp04HardwareAsm) {
         this.cp04HardwareAsm.updateHardwareState({
           ...hardwareVisuals,
+          paused: this.paused,
           timeSec: this.clock.getElapsedTime(),
           reducedMotion: this.reducedMotion,
         });
@@ -511,23 +515,31 @@ export class GreenhouseScene {
         this.camera.lookAt(...base.look);
       }
 
-      // Water flow pulses (FX-001) + Drip emitter droplets & wet ripples (FX-002)
+      const fx = derive3DFxState({
+        isFlowing: this.isFlowing,
+        pumpOn: this.pumpOn,
+        paused: this.paused,
+        reducedMotion: this.reducedMotion,
+      });
+
+      // Water flow pulses (FX-001) + Drip emitter droplets & wet ripples (FX-002), honoring pause & reducedMotion
       if (this.irrigationAsm) {
-        this.irrigationAsm.updateFlowAnimation(t, this.isFlowing, this.reducedMotion);
+        this.irrigationAsm.updateFlowAnimation(t, fx.dropletsVisible, !fx.dropletsAnimated);
       }
 
-      // CP04 State-1 Hardware LED blink (AN-011)
+      // CP04/CP09 Hardware LED blink & status beacon (AN-011 / FX-004 / FX-006)
       if (this.cp04HardwareAsm && this.hardwareVisualState) {
         this.cp04HardwareAsm.updateHardwareState({
           ...this.hardwareVisualState,
+          paused: this.paused,
           timeSec: t,
           reducedMotion: this.reducedMotion,
         });
       }
 
-      // Subtle pump vibration when running (FX-003)
+      // Subtle pump vibration when running (FX-003), frozen cleanly when paused or reducedMotion
       if (this.pumpAsm?.vibratingBody) {
-        if (this.pumpOn && this.isFlowing && !this.reducedMotion) {
+        if (fx.pumpVibrating) {
           this.pumpAsm.vibratingBody.position.x = Math.sin(t * 58) * 0.004;
           this.pumpAsm.vibratingBody.position.z = Math.cos(t * 64) * 0.004;
         } else {

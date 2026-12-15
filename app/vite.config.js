@@ -28,13 +28,15 @@ function offlineSingleFilePlugin() {
       const indexPath = path.join(distDir, 'index.html');
       if (!fs.existsSync(indexPath)) return;
 
-      // Dynamically include all 3D studio item WebP assets (`dist/assets/items/*.webp`) so lone HTML has 0 broken images!
+      // Dynamically include all studio item, supervisor character, & station backdrop WebP assets so lone HTML has 0 broken images!
       const inlineAssets = [...baseInlineAssets];
-      const itemsDir = path.join(distDir, 'assets', 'items');
-      if (fs.existsSync(itemsDir)) {
-        for (const fname of fs.readdirSync(itemsDir).sort()) {
-          if (fname.endsWith('.webp')) {
-            inlineAssets.push({ ref: `./assets/items/${fname}`, mime: 'image/webp' });
+      for (const subdir of ['items', 'characters', 'backdrops']) {
+        const subPath = path.join(distDir, 'assets', subdir);
+        if (fs.existsSync(subPath)) {
+          for (const fname of fs.readdirSync(subPath).sort()) {
+            if (fname.endsWith('.webp')) {
+              inlineAssets.push({ ref: `./assets/${subdir}/${fname}`, mime: 'image/webp' });
+            }
           }
         }
       }
