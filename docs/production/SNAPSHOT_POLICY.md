@@ -1,7 +1,7 @@
 # Kebijakan Snapshot & Batas Kepercayaan Offline (`GHS-SUP-003`)
 
 - **Proyek:** Lab Maya Smart Greenhouse IoT (`GHS-001`)
-- **Riwayat Versi Schema:** `v3` (`CP03-R1`) → `v4` (`CP04`) → `v5` (`CP05`) → `v6` (`CP05-R1` awal) → `v7` (`CP05-R1 / GHS-SUP-006`) → `v8` (`CP06`, `5fc3dd0`) → **`v9` (`CP07` `9a2d69d` APPROVED_CLOSED → `CP08` Vertical Slice `1b2af99`, `app v0.8.0` — Bed A End-to-End `S00`–`S22`, World State 4 `Reliable Smart`, plus `BUG-CP08-01..03` & `AUD-CP08-S2-01..02` session-generation async isolation guard)**
+- **Riwayat Versi Schema:** `v3` (`CP03-R1`) → `v4` (`CP04`) → `v5` (`CP05`) → `v6` (`CP05-R1` awal) → `v7` (`CP05-R1 / GHS-SUP-006`) → `v8` (`CP06`, `5fc3dd0`) → **`v9` (`CP07` `9a2d69d` APPROVED_CLOSED → `CP08` `1b2af99` APPROVED_CLOSED → `CP09` Final Asset Production `4d148d5`, `app v0.9.0`, Bed A End-to-End `S00`–`S22`, World State 4 `Reliable Smart`, Schema `v9` tidak berubah)**
 - **Schema Aktif:** `schemaVersion = 9` (`STORAGE_KEY = "ghs_smart_greenhouse_session_v1"`)
 
 ## 1. Kebijakan Schema & Validasi Ketat (`validateSnapshotSchema`)
@@ -24,8 +24,8 @@ Setiap snapshot yang dibaca dari `localStorage` wajib lulus seluruh validasi ket
    - `missions.M5.fluctuationResult` divalidasi ketat terhadap vektor kanonis `[34,36,34,36,46]`, transisi 1-ambang (`4`), array boolean `dualStates`, dan konsistensi `fewerTransitions` (`AUD-CP07-02`).
    - `missions.M5.status === 'PASSED'` mensyaratkan seluruh rantai audit trail Engineering Journal `FAILED` (`S20_TIMEOUT_FAILED` / `SENSOR_TIMEOUT`) → `DIAGNOSIS` (`S21_DIAGNOSIS_VERIFIED`) → `REVISION` (`S21_CODE_REVISION_SAVED`) → `RETEST → PASSED` (`S21_RETEST_PASSED`), verifikasi ulang `fluctuationAnalysisValid` & `diagnosisValid`, `faultLatchHoldObserved`, `faultRecoveryConfirmed`, `commissioningPassed`, serta **validasi isi & provenance penuh** atas `journal.debuggingReport` dan `journal.commissioningCertificate` (terikat ke event `FINAL_COMMISSIONING_PASSED`, identitas siswa, skor `20/20` & `95/95`, revisi kode, `6/6` F01–F06, dan ditolak bila muncul prematur sebelum commissioning [`AUD-CP07-02`]).
    - `assessment.autoScoreM5` diverifikasi ulang 1:1 terhadap evidence aktif (maksimal `20/20`); total skor otomatis aktif M1–M5 = `95/95`.
-   - **Scope Lock `CP09`–`CP15`:** `missions.M6.status === 'LOCKED'` wajib berlaku pada seluruh snapshot `v9`.
-   - **Verifikasi End-to-End `CP08` (`VS-06`–`VS-08`):** Resume reload diverifikasi pada 4 titik (`S04`, `S12`, mid-fault `S20` pada `t+5s` → timeout eksak `t+10s`, dan `S22` World State 4), `SAMPLE_ENGINEERING_JOURNAL.json` lulus `validateSnapshotSchema()`, serta `Reset Sesi` menghapus total `localStorage`, state store, dan seluruh input/cache UI (`BUG-CP08-01`).
+   - **Scope Lock `CP10`–`CP15`:** `missions.M6.status === 'LOCKED'` wajib berlaku pada seluruh snapshot `v9`.
+   - **Verifikasi End-to-End `CP08` (`APPROVED_CLOSED`) & Regresi `CP09` (`4d148d5`):** Resume reload diverifikasi pada 4 titik (`S04`, `S12`, mid-fault `S20` pada `t+5s` → timeout eksak `t+10s`, dan `S22` World State 4), `SAMPLE_ENGINEERING_JOURNAL.json` lulus `validateSnapshotSchema()`, serta `Reset Sesi` menghapus total `localStorage`, state store, seluruh input/cache UI, & baki Meja Kerja `#s07-workbench-tray`.
 
 ## 2. Pembatasan QA Inspection Hook (`window.__GHS_CP03__`)
 

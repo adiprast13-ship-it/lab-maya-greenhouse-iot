@@ -2,7 +2,7 @@
 
 **Proyek:** Lab Maya Smart Greenhouse IoT (`GHS-001`)  
 **Mandat:** `GHS-SUP-005` §45–§49 & `GHS-SUP-006` §12  
-**Revisi Kode:** `app v0.8.0` (`CP08` Vertical Slice Bed A `S00`–`S22`)  
+**Revisi Kode:** `4d148d5` (`app v0.9.0` — `CP09` Final Asset Production, Bed A `S00`–`S22`)  
 **Pengisi Suara Final:** **Suara Asli Owner — Nur Kodrad Adi Prastowo (`CP10`)**  
 **Larangan Keras:** Dilarang mengganti rekaman Owner dengan TTS atau AI voice clone.  
 **Status Rekaman Saat Ini:** **`0 / 46` direkam (`PENDING_OWNER_RECORDING`)** — seluruh **41 cue runtime aktif** (`S00`, `S01`, `MAT-01..MAT-18`, `S03-LOBBY`, `S03..S22`) tampil sebagai subtitel sinkron di antarmuka dengan tombol **`↻ Ulangi`** dan **`⏭ Lewati`**, sedangkan `5` cue `S23`–`S27` tetap `LOCKED`.

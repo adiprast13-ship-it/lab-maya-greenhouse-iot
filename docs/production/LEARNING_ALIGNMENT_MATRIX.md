@@ -1,7 +1,7 @@
 # Learning Alignment Matrix & Curriculum Mapping (`GHS-001`)
 
 - **Mandat Acuan:** `GHS-SUP-005` Bab II §4, Bab VII §17, & Bab XXII §80
-- **Tanggal Pembaruan:** `2026-12-15` (WIB) — Selaras `CP08` Vertical Slice Bed A (`1b2af99`, `CP07 APPROVED_CLOSED`)
+- **Tanggal Pembaruan:** `2026-12-15` (WIB) — Selaras `CP09` Final Asset Production (`4d148d5`, `CP08 APPROVED_CLOSED`)
 - **Dokumen Kurikulum Sumber Resmi (Terverifikasi pada Disk):**
   - *Panduan Mata Pelajaran Koding dan Kecerdasan Artifisial (Fase C, Fase D, Fase E, dan Fase F)*, Pusat Kurikulum dan Pembelajaran, Badan Standar, Kurikulum, dan Asesmen Pendidikan (BSKAP), Kementerian Pendidikan Dasar dan Menengah Republik Indonesia, 2025 (Final 12 September 2025 Revisi 3; merujuk **Kepka BSKAP Nomor 046/H/KR/2025**).
   - Lokasi file terverifikasi: `/Volumes/ADI/Beskap KKA/33. Final Panduan Mata Pelajaran Panduan Mata Pelajaran Koding dan Kecerdasan Artifisial_12_Sep_2025_revisi 3.pdf` (183 halaman; teks verbatim Fase F diekstrak dari halaman PDF 22–23 / buku hlm. 16–17 dan halaman PDF 52–54 / buku hlm. 46–48).
@@ -32,7 +32,7 @@ Dari dokumen resmi BSKAP Kemendikdasmen (2025), buku hlm. 16–17 & 46–47:
 
 ## 2. Matriks Pemetaan 14 Hasil Pembelajaran (`GHS-SUP-005` §4) terhadap Kurikulum KKA Fase F & Implementasi `GHS-001`
 
-| # | Hasil Pembelajaran (`GHS-SUP-005` §4) | Elemen & Materi KKA Fase F (BSKAP 2025) | Modul Materi (`S02`) | Scene Praktik / Evaluasi | Checkpoint & Status Aktual (`1b2af99`) |
+| # | Hasil Pembelajaran (`GHS-SUP-005` §4) | Elemen & Materi KKA Fase F (BSKAP 2025) | Modul Materi (`S02`) | Scene Praktik / Evaluasi | Checkpoint & Status Aktual (`4d148d5`) |
 |---:|---|---|---|---|---|
 | 1 | Mengidentifikasi permasalahan pengairan konvensional | 4.1 Pemecahan Masalah Kompleks; 4.3 *Engineering Process* (Define Problem) | `MAT-01`–`MAT-02` | `S03`, `S04`, `S05` | `CP03-R1` + `CP06` Zero-Essay (`APPROVED_CLOSED`) |
 | 2 | Memahami konsep *input*, *process*, dan *output* (IPO) | 4.1 Dekomposisi & Abstraksi; 4.3 Konsep Sistem IoT | `MAT-03` | `S06` | `CP04` + `CP05-R1` (`APPROVED_CLOSED`) |
@@ -44,8 +44,8 @@ Dari dokumen resmi BSKAP Kemendikdasmen (2025), buku hlm. 16–17 & 46–47:
 | 8 | Merancang algoritma otomatisasi (termasuk histeresis) | 4.1 Berpikir Komputasional; 4.3 Algoritma Pemrograman | `MAT-12`–`MAT-13` | `S14` | `CP06` (`APPROVED_CLOSED`) |
 | 9 | Memahami dan menerapkan *Object-Oriented Programming* (OOP) | 4.3 Pemrograman Berorientasi Objek (Kelas XI) | `MAT-14`–`MAT-15` | `S15`, `S16`, (`S24` `CP12` `LOCKED`) | `CP06` (`APPROVED_CLOSED`) / `CP12` (`LOCKED`) |
 | 10 | Menulis dan menguji program pengendali pengairan | 4.3 OOP & Pengembangan Aplikasi IoT | `MAT-16` | `S16`, `S17` | `CP06` (`APPROVED_CLOSED`, World State 3 AUTO) |
-| 11 | Mendiagnosis kesalahan dan gangguan sistem | 4.1 Pemecahan Masalah; 4.3 *Engineering Process* (Testing & Iteration) | `MAT-17` | `S18`, `S19`, `S20`, `S21` | `CP07` (`APPROVED_CLOSED`) + `CP08` Builder VS PASS (`1b2af99`) |
-| 12 | Melakukan *commissioning* | 4.3 *Engineering Process* (Verification) | `MAT-17` | `S22` | `CP07` (`APPROVED_CLOSED`) + `CP08` Builder VS PASS (`World State 4`) |
+| 11 | Mendiagnosis kesalahan dan gangguan sistem | 4.1 Pemecahan Masalah; 4.3 *Engineering Process* (Testing & Iteration) | `MAT-17` | `S18`, `S19`, `S20`, `S21` | `CP07` & `CP08` (`APPROVED_CLOSED`); `CP09` Builder Regresi PASS (`4d148d5`) |
+| 12 | Melakukan *commissioning* | 4.3 *Engineering Process* (Verification) | `MAT-17` | `S22` | `CP07` & `CP08` (`APPROVED_CLOSED`, `World State 4`); `CP09` Builder Regresi PASS |
 | 13 | Menganalisis data eksperimen (manual vs otomatis) | 4.1 Prediksi; 4.4 Analisis Data | `MAT-02`, `MAT-18` | `S23` | `CP11` (**LOCKED**) |
 | 14 | Menyusun laporan hasil pengembangan | 4.2 Diseminasi; 4.3 *Engineering Process* (Documentation) | `MAT-18` | `S05`, `S10`, `S13`, `S17`, `S22`, `S25`–`S27` | Aktif `M1`–`M5` di Jurnal (termasuk Debugging Report & Sertifikat Internal S22); Ekspor penuh `S25`–`S27` di `CP11` (**LOCKED**) |
 

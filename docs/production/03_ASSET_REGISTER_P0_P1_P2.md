@@ -1,7 +1,8 @@
 # Master Asset Register Selaras Blueprint v1.0 (Prioritas P0, P1, P2)
 
 - **Acuan Kanonis:** `docs/MASTER_PRODUCTION_BLUEPRINT_v1.0.md` (Bab IX §9.1–9.6, Bab XI, Bab XII; `BLK-001` **CLOSED_VERIFIED**).
-- **Status:** **`CP01 & CP02 APPROVED_LOCKED (Opsi D)` + Pembaruan `CP05-R1 / GHS-SUP-006`** (*16 aset item studio 3D PBR WebP aktif untuk Materi `MAT-01..MAT-18` & Workshop `S03`/`S06`/`S07`/`S08`; produksi aset final massal `CP09` tetap `LOCKED`; biaya **Rp0***).
+- **Status:** **`CP01 & CP02 APPROVED_LOCKED (Opsi D)` + `CP05-R1` (16 Item Studio 3D PBR) + `CP09` Final Asset Production (4 Ekspresi Karakter Pembina `CHR-001/002`, 4 Latar Ruang Kerja `BG-008..011`, Plakat Status OLED 3D + Freeze Pause `FX-001..006`, & `ASSET_LICENSE_MANIFEST.md` — Total `27` WebP aktif tertanam, biaya Rp0; `CP10`–`CP15` tetap `LOCKED`)**
+- **Manifest Lisensi & SHA-256 Lengkap:** [`ASSET_LICENSE_MANIFEST.md`](./ASSET_LICENSE_MANIFEST.md) & Lembar Bukti `CP09` [`assets_cp09_v1/CP09_ASSETS_PROOF_SHEET.png`](./assets_cp09_v1/CP09_ASSETS_PROOF_SHEET.png).
 - **Manifest JSON:** [ASSET_REGISTER.json](./ASSET_REGISTER.json) (memuat 14 field wajib Bab IX §9.5 untuk **45 aset visual/UI/FX** + **16 aset item studio 3D PBR aktif `ITM-001..016`** + **15 audio `AUD-001..015`** + **46 cue dubbing terekonsiliasi** di `AUDIO_CUE_REGISTER.md` [`26` baseline Blueprint + `20` ekspansi sampul/identitas/18 slide materi/lobi]).
 - **Aturan Pemisahan Wajib (Bab IX §9.2):** Background (`BG-*`), tanaman/tanah (`OBJ-001..004`), perangkat elektronik (`OBJ-010..017`), pompa/selang/sakelar (`OBJ-005..009`), karakter (`CHR-*`), efek (`FX-*`), dan UI (`UI-*`) **tidak boleh menyatu permanen**.
 
@@ -32,8 +33,8 @@
 | `BG-004` | **Master greenhouse interior (State 0 konvensional, TANPA IoT terpasang)** | `bg_greenhouse_master_v001.webp` | Three.js/Chrome render | **Mockup CP02 siap (prioritas Opsi B)**; menunggu lock CP02 |
 | `BG-005` | Bed A close-up (tanpa sensor permanen) | `bg_bed_a_closeup_v001.webp` | Three.js/Chrome render dari master | **Preview tampak dalam CP02 siap**; menunggu lock CP02 |
 | `BG-007` | Pump station (pompa & sakelar terpisah) | `bg_pump_station_v001.webp` | Three.js/Chrome render dari master | **Terkunci pasca CP02** |
-| `BG-008` | Engineering workshop (meja kosong) | `bg_engineering_workshop_v001.webp` | Three.js/SVG/Chrome render lokal | **Terkunci pasca CP02** |
-| `BG-009` | Control box area (kosong sebelum pasang ESP32) | `bg_control_box_area_v001.webp` | Three.js/SVG/Chrome render lokal | **Terkunci pasca CP02** |
+| `BG-008` | Engineering workshop (`S07` workbench) | `bg_workshop_station_v001.webp` | Render lokal Rp0 (`render_cp09_final_assets.mjs`) | **ACTIVE_EMBEDDED (`CP09`)** |
+| `BG-009` | Control box area (`S09` DIN-rail & wiring) | `bg_control_box_wiring_v001.webp` | Render lokal Rp0 (`render_cp09_final_assets.mjs`) | **ACTIVE_EMBEDDED (`CP09`)** |
 
 ### 2. Objects P0 — Terpisah dari Background (17 Aset)
 | ID | Nama Aset | Metode (Rp0) | Pemetaan Aset Lokal / Status |
@@ -67,13 +68,13 @@
 | ID | Nama Aset | Metode / Sumber | Status |
 |---|---|---|---|
 | `BG-001` | Cover Smart Greenhouse (`1920×1080`, tanpa teks tertanam) | Render lokal dari master terpilih | Placeholder pilot ada (`THUMBNAIL_PROTOTIPE_1920x1080.png`); render ulang pasca CP02 tanpa teks tertanam |
-| `BG-010` | Control room (monitor terpisah) | Render lokal pasca CP02 | Terkunci pasca CP02/CP08 |
-| `BG-011` | Testing station | Render lokal pasca CP02 | Terkunci pasca CP02/CP08 |
-| `OBJ-018` | Desktop monitor (foreground terpisah untuk Control Room) | SVG / Render lokal | Terkunci pasca CP08 |
-| `OBJ-019` | Tools (dekorasi meja kerja workshop) | SVG / Render lokal | Terkunci pasca CP08 |
-| `CHR-001` | Greenhouse supervisor (petugas dewasa Indonesia) | Vector/ilustrasi semi-realistis lokal Rp0 (transparent) | Belum diproduksi (CP09; laporkan jujur karena tidak ada generator AI lokal) |
-| `CHR-002` | Supervisor expressions (4 ekspresi: neutral, explaining, concerned, approving) | Sheet konsisten dari `CHR-001` | Belum diproduksi (CP09) |
-| `FX-003`, `FX-007`, `FX-008` | Pump vibration (CSS), Door animation (sudah ada pivot 3D!), Daylight transition (CSS/Overlay) | CSS/Three.js | `FX-007` pintu 3D sudah PASS; `FX-003` & `FX-008` di CP03/CP09 |
+| `BG-010` | Control room (`S12`–`S13` MQTT & dashboard) | Render lokal Rp0 (`bg_control_room_v001.webp`) | **ACTIVE_EMBEDDED (`CP09`)** |
+| `BG-011` | Testing station (`S14`–`S16`, `S18`–`S22`) | Render lokal Rp0 (`bg_testing_station_v001.webp`) | **ACTIVE_EMBEDDED (`CP09`)** |
+| `OBJ-018` | Desktop monitor / Control room rack accent | Terintegrasi pada `BG-010` & `iotMonitorStage.js` | **ACTIVE (`CP09`)** |
+| `OBJ-019` | Tools & pegboard meja kerja workshop | Terintegrasi pada `BG-008` & `#s07-workshop-stage-overlay` | **ACTIVE (`CP09`)** |
+| `CHR-001` | Greenhouse supervisor (pembina dewasa Indonesia) | Ilustrasi editorial lokal Rp0 (`chr_supervisor_neutral.webp`) | **ACTIVE_EMBEDDED (`CP09`)** |
+| `CHR-002` | Supervisor expressions (4 ekspresi: neutral, explaining, concerned, approving) | 4 WebP konsisten (`chr_supervisor_{neutral,explaining,concerned,approving}.webp`) + lembar bukti | **ACTIVE_EMBEDDED (`CP09`)** |
+| `FX-003`, `FX-007`, `FX-008` | Pump vibration + Pause freeze (`FX-003`), Door pivot 3D (`FX-007`), Daylight (`FX-008`), & 3D Control Box OLED/Beacon (`FX-004`/`006`) | Three.js + `derive3DFxState` | **ACTIVE & VERIFIED (`CP09`)** |
 | `DUB-S02`–`DUB-S27` | 26 cue dubbing Bahasa Indonesia (Bab XII §12.3) | Rekaman asli Owner (Adi) + mastering `ffmpeg 9.0.2` | Belum direkam; **dilarang TTS/clone** |
 
 ---

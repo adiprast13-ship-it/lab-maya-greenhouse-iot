@@ -1,0 +1,26 @@
+
+> greenhouse-iot-sekolah@0.9.0 test:e2e:cp07
+> node tests/e2e/cp07.test.mjs
+
+{
+  "status": "PASS",
+  "checkpoint": "CP07",
+  "browserSource": "playwright-channel:chrome",
+  "verified": {
+    "s18FluctuationComparison": true,
+    "s19NetworkStaleAndLocalAuto": true,
+    "s19PauseFreezesStaleTimer": true,
+    "s20StartupProtectionAnd10sTimeout": true,
+    "s21DiagnosisPatchRetestF01ToF06AndT01ToT10": true,
+    "s21FaultLatchHoldOffAndOperatorConfirm": true,
+    "s22Commissioning12Of12WorldState4": true,
+    "snapshotV9ReloadResume": true,
+    "m5Score": "20/20",
+    "totalM1ToM5": "95/95",
+    "m6Status": "LOCKED"
+  },
+  "errorsCount": 0,
+  "externalRequestsCount": 0,
+  "screenshotsDir": "/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP09/_tmp_reg/screenshots"
+}
+EXIT_CODE=0

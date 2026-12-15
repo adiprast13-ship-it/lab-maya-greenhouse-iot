@@ -1,0 +1,104 @@
+{
+  "checkpoint": "CP09",
+  "title": "Final Asset Production (Packages A-D, Rp0)",
+  "generatedAtWIB": "2026-12-15T21:55:00+07:00",
+  "branch": "pilot/ghs-001",
+  "codeSha": "4d148d5",
+  "codeShaFull": "4d148d54722877c4b3682db636e79cdd1dbb142d",
+  "appVersion": "0.9.0",
+  "snapshotSchemaVersion": 9,
+  "status": "READY_FOR_INDEPENDENT_CODEX_AUDIT",
+  "costIDR": 0,
+  "environment": {
+    "os": "Darwin 25.6.0 arm64",
+    "node": "v26.13.0",
+    "npm": "11.20.0",
+    "browser": "playwright-channel:chrome 159.0.8154.59"
+  },
+  "verificationLayers": {
+    "builderSelfTestAGY": "PASS_MACOS_ARM64_12_OF_12",
+    "independentCodexAudit": "NOT_RUN_PENDING",
+    "ownerAcceptance": "PENDING",
+    "crossDevicePhysicalCoreI3AndClassroomUAT": "NOT_RUN"
+  },
+  "deliverables": {
+    "standaloneHtml": {
+      "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
+      "bytes": 2965627,
+      "humanSize": "2.83 MB",
+      "budgetMaxBytes": 4194304,
+      "underBudget": true,
+      "sha256": "eba2864d6737fbcd5b56edcac7540e20bdb8779a9576b9bfd60123a2ee3b1890",
+      "reproducibleByteIdentical": true,
+      "hostCspScriptSha256": "sha256-g2cQpz75nYUa9gYoFV7AGz62hwESW2LvMXgEi1GVI2I=",
+      "sandboxIframeCspScriptSha256": "sha256-uJyBcrso2nZD1mgnMMVMF8WnzUXjOwMMMdkLjXPZgv4="
+    },
+    "offlineZip": {
+      "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip",
+      "bytes": 1705428,
+      "humanSize": "1.63 MB",
+      "sha256": "b5fe2fa96e320cb1a969fdcc9ac63977619f927173b12dd777925e607dc4ff2c",
+      "reproducibleByteIdentical": true
+    },
+    "proofSheet": "docs/production/assets_cp09_v1/CP09_ASSETS_PROOF_SHEET.png",
+    "licenseManifest": "docs/production/ASSET_LICENSE_MANIFEST.md",
+    "assetRegisterMd": "docs/production/03_ASSET_REGISTER_P0_P1_P2.md",
+    "assetRegisterJson": "docs/production/ASSET_REGISTER.json"
+  },
+  "assetInventory": {
+    "totalDiskFilesInPublicAssets": 30,
+    "webpMasterCount": 3,
+    "webpItemStudioCount": 16,
+    "webpSupervisorCharacterCount": 4,
+    "webpStationBackdropCount": 4,
+    "webpTotalDiskCount": 27,
+    "webpUniqueEmbeddedInHtml": 27,
+    "webpRawUriOccurrencesInHtml": 33,
+    "audioDiskCount": 3,
+    "audioWavEmbeddedInHtml": 2,
+    "audioHttpOnlyBgm": 1,
+    "manifestSha256Matched": "30/30",
+    "orphanOrLegacyCountInPublicAssets": 0
+  },
+  "buildMetrics": {
+    "modulesTransformed": 36,
+    "buildMs": 720,
+    "distIndexHtmlKB": 69.64,
+    "distIndexHtmlGzipKB": 14.77,
+    "distStyleCssKB": 52.99,
+    "distStyleCssGzipKB": 10.79,
+    "distBundleJsKB": 955.63,
+    "distBundleJsGzipKB": 264.04
+  },
+  "tests": {
+    "unit": { "status": "PASS", "passed": 47, "failed": 0, "durationMs": 1190.4, "log": "evidence/checkpoints/CP09/logs/01_unit_test.log" },
+    "qaBuildAndGpuDisposal": { "status": "PASS", "before": { "geometries": 478, "textures": 20 }, "after": { "geometries": 0, "textures": 0 }, "rebuiltOk": true, "log": "evidence/checkpoints/CP09/logs/03_e2e_qa_hooks.log" },
+    "e2eCp09VisualAssets": { "status": "PASS", "screenshotsCaptured": 6, "errorsCount": 0, "externalRequestsCount": 0, "log": "evidence/checkpoints/CP09/logs/06_e2e_cp09_visual_assets.log" },
+    "e2eCp08Regression": { "status": "PASS", "scenariosPassed": "9/9", "errorsCount": 0, "externalRequestsCount": 0, "log": "evidence/checkpoints/CP09/logs/07_e2e_cp08_regression.log" },
+    "e2eOfflineFileDirect": { "status": "PASS", "scenesVerified": "S00-S22", "worldState": 4, "m6Status": "LOCKED", "errorsCount": 0, "externalRequestsCount": 0, "log": "evidence/checkpoints/CP09/logs/08_e2e_offline_file.log" },
+    "e2eCp07Regression": { "status": "PASS", "m5Score": "20/20", "totalActiveScore": "95/95", "m6Status": "LOCKED", "errorsCount": 0, "log": "evidence/checkpoints/CP09/logs/09_e2e_cp07_regression.log" },
+    "e2eCp03Regression": { "status": "PASS", "badFrames": 0, "minDoorDegAtCrossing": 95, "reducedMotionEntryMs": 161, "productionMutableHookExposed": false, "harnessResilience": "PASS", "errorsCount": 0, "log": "evidence/checkpoints/CP09/logs/10_e2e_cp03_regression.log" },
+    "staticAndIntegrity": {
+      "status": "PASS",
+      "productionHtmlQaHookCount": 0,
+      "sourceGuardedQaHookCount": 1,
+      "innerHtmlExecCount": 0,
+      "distraktorCount": 0,
+      "unsafeInlineScriptCount": 0,
+      "typeModuleCount": 0,
+      "crossoriginCount": 0,
+      "archiveDirtyCount": 0,
+      "haccpDirtyCount": 0,
+      "fixtureCasesPassed": "14/14",
+      "log": "evidence/checkpoints/CP09/logs/11_static_and_integrity.log"
+    }
+  },
+  "scopeLocksPreserved": {
+    "CP10_AudioOwner": "LOCKED",
+    "CP11_M6_EvaluationAndExport": "LOCKED",
+    "CP12_BedB_Expansion": "LOCKED",
+    "CP13_FinalQA": "LOCKED",
+    "CP14_ReleaseCandidate": "LOCKED",
+    "CP15_OwnerAcceptance": "LOCKED"
+  }
+}
