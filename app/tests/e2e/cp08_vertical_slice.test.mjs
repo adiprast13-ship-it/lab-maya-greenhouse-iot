@@ -589,7 +589,9 @@ async function run() {
     await page.setViewportSize({ width: 1366, height: 768 });
     scenarios.vs09MultiViewportAndA11y = true;
 
-    // VS-07 Part B: Full Reset Sesi from Dock -> wipes ALL student data, localStorage, & UI inputs (BUG-CP08-01)!
+    // VS-07 Part B: Full Reset Sesi from Dock -> wipes ALL student data, localStorage, & UI inputs (BUG-CP08-01),
+    // THEN genuinely executes a COMPLETE 2nd student session verifying ZERO leakage across S01/S02/S03/S04/S05/S11/S14/S15/S16/Journal,
+    // PLUS tests Reset Sesi WHILE an active S16 infinite-loop sandbox run is IN-FLIGHT (CP08 S2-01 & S2-02)!
     await page.click('#dock-reset-btn');
     assert.equal(await page.isVisible('#modal-backdrop'), true);
     await page.locator('#modal-footer button', { hasText: 'Ya, Reset Bersih' }).click();
@@ -601,6 +603,209 @@ async function run() {
     assert.equal(await page.inputValue('#s11-device-id'), '');
     assert.equal(await page.inputValue('#s12-pub-topic'), '');
     assert.equal(await page.inputValue('#s13-dash-sub-topic'), '');
+
+    // Genuine 2nd Student Session ("Nadia Kusuma") -> prove ZERO UI/Journal/Checkbox/Select/IDE leakage!
+    await page.click('#open-lab-btn');
+    assert.equal(await page.inputValue('#student-name-input'), '');
+    await page.fill('#student-name-input', 'Nadia Kusuma (Siswa Kedua)');
+    await page.click('#s01-submit-btn');
+    assert.equal(await page.getAttribute('#app', 'data-materi-visited-count'), '1', 'VS-07 2nd student: Materi progress MUST start at 1/18');
+    for (let i = 0; i < 17; i += 1) await page.click('#s02-materi-next');
+    await page.click('#s02-accept-btn');
+    await page.waitForFunction(() => document.getElementById('app').dataset.s03Phase === 'LOBBY_READY', { timeout: 10000 });
+    await page.click('#greenhouse-start');
+    await page.waitForFunction(() => document.getElementById('app').dataset.s03Phase === 'EXPLORE', { timeout: 10000 });
+    // Open Journal for Student #2 -> zero trace of Student #1 ("Raka Pratama")!
+    await page.click('#dock-journal-btn');
+    const j2Text = await page.textContent('#modal-body');
+    assert.ok(!j2Text.includes('Raka Pratama'), 'VS-07 2nd student: Journal MUST contain zero trace of Student #1');
+    assert.ok(!j2Text.includes('Sertifikat Commissioning'), 'VS-07 2nd student: Journal MUST not retain prior Commissioning Certificate');
+    await page.keyboard.press('Escape');
+
+    // Verify clean M1 -> S05 checkboxes all unchecked -> M2 -> M3 clean inputs -> M4 clean selects & starter IDE!
+    await page.click('.zone-btn[data-zone="bedA"]');
+    await page.click('.zone-btn[data-zone="tank"]');
+    await page.click('.zone-btn[data-zone="pumpStation"]');
+    await page.click('#goto-s04-btn');
+    assert.equal(await page.getAttribute('#app', 'data-attempt-id'), '1', 'VS-07 2nd student: attemptId MUST restart at 1');
+    assert.equal(await page.getAttribute('#app', 'data-auto-score-m1'), '0');
+    await page.click('#btn-inspect-media');
+    await page.click('#btn-toggle-pump');
+    await page.click('#btn-adv-10m');
+    await page.click('#btn-toggle-pump');
+    await page.click('#btn-scenario-away');
+    await page.click('#btn-scenario-forgot');
+    await page.click('#goto-s05-btn');
+    assert.equal(await page.locator('#observation-checkboxes input:checked').count(), 0, 'VS-07 2nd student: S05 observation checkboxes MUST be clean');
+    assert.equal(await page.locator('#weakness-checkboxes input:checked').count(), 0, 'VS-07 2nd student: S05 weakness checkboxes MUST be clean');
+    assert.equal(await page.locator('#proposal-checkboxes input:checked').count(), 0, 'VS-07 2nd student: S05 proposal checkboxes MUST be clean');
+    for (const id of ['obs_manual_flow', 'obs_away_dry', 'obs_forgot_wet']) {
+      await page.locator(`#observation-checkboxes input[value="${id}"]`).check();
+    }
+    await page.locator('#weakness-checkboxes input[type="checkbox"]').nth(0).check();
+    await page.locator('#weakness-checkboxes input[type="checkbox"]').nth(3).check();
+    for (const id of ['prop_sensor', 'prop_controller', 'prop_driver_pump']) {
+      await page.locator(`#proposal-checkboxes input[value="${id}"]`).check();
+    }
+    await page.click('#submit-s05-btn');
+    await page.click('#goto-s06-btn');
+    await page.click('#ipo-slot-input');
+    await page.click('[data-ipo-card="capacitive-sensor"]');
+    await page.click('#ipo-slot-process');
+    await page.click('[data-ipo-card="esp32-mcu"]');
+    await page.click('#ipo-slot-output');
+    await page.click('[data-ipo-card="mosfet-pump-actuator"]');
+    await page.click('#goto-s07-btn');
+    for (const id of ['sensor', 'esp32', 'mosfet', 'psu', 'pump', 'hose']) await page.click(`[data-inv-id="${id}"]`);
+    await page.click('#goto-s08-btn');
+    for (const [comp, zone] of [
+      ['sensor', 'root-zone-bed-a'],
+      ['esp32', 'control-box-mcu'],
+      ['mosfet', 'control-box-driver'],
+      ['psu', 'control-box-psu'],
+      ['pump', 'pump-bay-bed-a'],
+      ['hose', 'hose-target-bed-a'],
+    ]) {
+      await page.click(`[data-hw-comp="${comp}"]`);
+      await page.click(`[data-snap-zone="${zone}"]`);
+    }
+    await page.click('#goto-s09-btn');
+    for (const [a, b] of CANONICAL_WIRES) {
+      await page.locator(`.wb-pin[data-terminal="${a}"]`).click();
+      await page.locator(`.wb-pin[data-terminal="${b}"]`).click();
+    }
+    await page.click('#goto-s10-btn');
+    await page.click('#btn-prep-dry-s10');
+    await page.click('#btn-cal-dry');
+    await page.click('#btn-s10-driver-pump');
+    await page.click('#btn-s10-adv-10m');
+    await page.click('#btn-s10-adv-10m');
+    await page.click('#btn-s10-driver-pump');
+    await page.click('#btn-cal-wet');
+    await page.click('#btn-apply-cal');
+    await page.click('#btn-complete-m2');
+    await page.click('#goto-s11-btn');
+    assert.equal(await page.inputValue('#s11-device-id'), '', 'VS-07 2nd student: S11 device ID MUST be empty');
+    await page.fill('#s11-device-id', 'bed-a');
+    await page.selectOption('#s11-network-select', 'Greenhouse-Lab');
+    await page.fill('#s11-broker-url', 'mqtt://lab-broker');
+    await page.fill('#s11-interval-sec', '2');
+    await page.click('#btn-s11-connect');
+    await page.click('#goto-s12-btn');
+    await page.fill('#s12-pub-topic', 'greenhouse/bed-a/telemetry');
+    await page.click('#btn-s12-set-pub');
+    await page.fill('#s12-sub-topic', 'greenhouse/bed-a/telemetry');
+    await page.click('#btn-s12-set-sub');
+    await page.click('#btn-s12-adv-4s');
+    await page.click('#btn-s12-wrong-topic');
+    await page.click('#btn-s12-adv-4s');
+    await page.fill('#s12-sub-topic', 'greenhouse/bed-a/telemetry');
+    await page.click('#btn-s12-set-sub');
+    await page.click('#btn-s12-adv-4s');
+    await page.click('#goto-s13-btn');
+    for (const w of ['moisture', 'pump', 'connection', 'timestamp']) await page.click(`[data-dash-widget="${w}"]`);
+    await page.fill('#s13-dash-broker', 'mqtt://lab-broker');
+    await page.fill('#s13-dash-sub-topic', 'greenhouse/bed-a/telemetry');
+    await page.click('#btn-s13-connect-dash');
+    await page.click('#btn-s13-adv-4s');
+    await page.click('#btn-complete-m3');
+    await page.click('#goto-s14-btn');
+    assert.equal(await page.inputValue('#s14-slot-validityAction'), '', 'VS-07 2nd student: S14 selects MUST be reset');
+    await page.selectOption('#s14-slot-validityAction', 'pump_off');
+    await page.selectOption('#s14-slot-lowOperator', 'lt');
+    await page.selectOption('#s14-slot-lowAction', 'pump_on');
+    await page.selectOption('#s14-slot-highOperator', 'gt');
+    await page.selectOption('#s14-slot-highAction', 'pump_off');
+    await page.selectOption('#s14-slot-deadbandAction', 'hold');
+    await page.click('#btn-validate-s14');
+    await page.click('#goto-s15-btn');
+    assert.equal(await page.inputValue('#s15-map-map-class-vs-object'), '', 'VS-07 2nd student: S15 selects MUST be reset');
+    await page.selectOption('#s15-map-map-class-vs-object', 'class');
+    await page.selectOption('#s15-map-map-instance', 'object');
+    await page.selectOption('#s15-map-map-property', 'property');
+    await page.selectOption('#s15-map-map-method', 'method');
+    await page.selectOption('#s15-map-map-constructor', 'constructor');
+    await page.selectOption('#s15-map-map-composition', 'composition');
+    await page.click('#btn-validate-s15');
+    await page.click('#goto-s16-btn');
+    const s16StarterVal = await page.inputValue('#s16-code-editor');
+    assert.ok(
+      s16StarterVal.includes('Coding Station (Misi 4: S16)') && !s16StarterVal.includes('confirmRecovery'),
+      'VS-07 2nd student: S16 IDE MUST start with clean starter code, NOT Student #1 solution'
+    );
+    assert.match(await page.textContent('#s16-hint-btn'), /0\/3/, 'VS-07 2nd student: S16 hints MUST be 0/3');
+
+    // Continue Student #2 through S16 -> S17 -> S18 -> S19 -> S20 -> S21 to verify S18 checkboxes & S21 tab/selects/IDE/summary/hints!
+    await page.fill('#s16-code-editor', V1_SOLUTION);
+    await page.click('#s16-run-btn');
+    await page.waitForFunction(() => !document.getElementById('goto-s17-btn').disabled, { timeout: 8000 });
+    await page.click('#goto-s17-btn');
+    await page.click('#btn-s17-prep-dry');
+    await page.click('#btn-s17-toggle-auto');
+    await page.waitForFunction(() => document.getElementById('app').dataset.pumpOn === 'true', { timeout: 6000 });
+    await page.click('#btn-s17-step-auto');
+    await page.waitForFunction(() => !document.getElementById('btn-s17-step-auto').disabled, { timeout: 6000 });
+    await page.click('#btn-s17-step-auto');
+    await page.waitForFunction(() => document.getElementById('app').dataset.pumpOn === 'false', { timeout: 6000 });
+    await page.click('#btn-complete-m4');
+    await page.click('#goto-s18-btn');
+    assert.equal(await page.locator('#s18-analysis-options input:checked').count(), 0, 'VS-07 2nd student: S18 checkboxes MUST be unchecked');
+    assert.equal(await page.isVisible('#s18-feedback'), false, 'VS-07 2nd student: S18 feedback MUST be hidden');
+    await page.click('#btn-s18-record-baseline');
+    await page.click('#btn-s18-run-fluctuation');
+    await page.waitForFunction(() => !document.getElementById('btn-s18-run-fluctuation').disabled, { timeout: 8000 });
+    await page.locator('#s18-analysis-options input[value="fluc_hysteresis_reduces_chatter"]').check();
+    await page.locator('#s18-analysis-options input[value="fluc_single_threshold_chatters"]').check();
+    await page.click('#btn-s18-submit-analysis');
+    await page.click('#goto-s19-btn');
+    await page.click('#btn-s19-prep-dry');
+    await page.click('#btn-s19-inject-net');
+    await page.click('#btn-s19-adv-4s');
+    await page.click('#btn-s19-adv-4s');
+    await page.click('#btn-s19-run-local-auto');
+    await page.waitForFunction(() => document.getElementById('app').dataset.pumpOn === 'true', { timeout: 6000 });
+    await page.click('#btn-s19-recover-net');
+    await page.click('#btn-s19-adv-4s');
+    await page.click('#goto-s20-btn');
+    await page.click('#btn-s20-test-startup');
+    await page.waitForFunction(() => !document.getElementById('btn-s20-test-startup').disabled, { timeout: 8000 });
+    await page.click('#btn-s20-inject-sensor');
+    await page.click('#btn-s20-adv-5s');
+    await page.click('#btn-s20-adv-5s');
+    await page.click('#btn-s20-probe-timeout');
+    await page.waitForFunction(() => !document.getElementById('goto-s21-btn').disabled, { timeout: 8000 });
+    await page.click('#goto-s21-btn');
+    assert.equal(await page.isVisible('#s21-pane-diag'), true, 'VS-07 2nd student: S21 MUST start on tab 1 (Diagnosis), NOT prior tab 3 (Latch)');
+    assert.equal(await page.inputValue('#s21-diag-diag_timeout_cause'), '', 'VS-07 2nd student: S21 diagnosis selects MUST be reset');
+    assert.equal(await page.inputValue('#s21-diag-diag_startup_policy'), '');
+    assert.equal(await page.inputValue('#s21-diag-diag_latch_policy'), '');
+    assert.match(await page.textContent('#s21-hint-btn'), /0\/3/, 'VS-07 2nd student: S21 hints MUST be 0/3');
+    const s21InitialCode = await page.inputValue('#s21-code-editor');
+    assert.ok(!s21InitialCode.includes('confirmRecovery'), 'VS-07 2nd student: S21 IDE MUST NOT leak Student #1 patched V2 code');
+    assert.equal(await page.isVisible('#s21-feedback'), false, 'VS-07 2nd student: S21 feedback MUST be hidden');
+
+    // S2-02 Live Browser Regression: Reset Sesi WHILE an active S21 infinite-loop sandbox run is IN-FLIGHT!
+    await page.selectOption('#s21-diag-diag_timeout_cause', 'missing_sample_age_timeout');
+    await page.selectOption('#s21-diag-diag_startup_policy', 'keep_pump_off_no_zero');
+    await page.selectOption('#s21-diag-diag_latch_policy', 'hold_off_until_confirmed');
+    await page.click('#btn-s21-validate-diag');
+    await page.fill('#s21-code-editor', 'while (true) {}');
+    await page.click('#s21-run-btn');
+    await page.waitForTimeout(120);
+    await page.click('#dock-reset-btn');
+    await page.locator('#modal-footer button', { hasText: 'Ya, Reset Bersih' }).click();
+    // Wait past the 1500ms watchdog to prove stale rejected/aborted promise NEVER leaks back into S00 or localStorage!
+    await page.waitForTimeout(1800);
+    assert.equal(await page.getAttribute('#app', 'data-scene'), 'S00');
+    assert.equal(await page.evaluate(() => localStorage.getItem('ghs_smart_greenhouse_session_v1')), null);
+    assert.equal(await page.isVisible('#resume-session-btn'), false);
+
+    // Start Session #3 cleanly to prove zero wedged state after in-flight Reset Sesi
+    await page.click('#open-lab-btn');
+    await page.fill('#student-name-input', 'Budi Santoso (Sesi Ketiga)');
+    await page.click('#s01-submit-btn');
+    assert.equal(await page.getAttribute('#app', 'data-scene'), 'S02');
+    assert.equal(await page.getAttribute('#app', 'data-materi-visited-count'), '1');
     scenarios.vs07ResetSimAndFullSessionClean = true;
 
     // Also verify standalone single-file HTML opens cleanly via file:// with zero QA hooks & zero errors!

@@ -22,6 +22,7 @@ import {
   createGreenhouseStore,
   validateSnapshotSchema,
 } from './core/simulation/greenhouseStore.js';
+import { createSessionGuard } from './core/simulation/sessionGuard.js';
 import {
   clearLocalSession,
   inspectLocalSession,
@@ -369,14 +370,9 @@ let selectedInstallComponent = 'sensor';
 let selectedWiringTerminal = null;
 let s14SimInput = { moisture: 40, sensorValid: true, prevPumpOn: false };
 let s15SelectedClassId = 'IrrigationController';
-let s16Running = false;
+const sessionGuard = createSessionGuard();
 let s16IdeController = null;
 let s16StageMounted = false;
-let s17RunningTick = false;
-let s18RunningFluc = false;
-let s19RunningAuto = false;
-let s20RunningProbe = false;
-let s21Running = false;
 let s21IdeController = null;
 let s21StageMounted = false;
 let s21ActiveTab = 'diag';
@@ -935,6 +931,7 @@ function showResetConfirmModal() {
       className: 'btn-primary',
       onClick: () => {
         cancelTimers();
+        sessionGuard.invalidateAll();
         sandboxRunner.destroy();
         clearLocalSession();
         audio.setMuted(true);
@@ -977,6 +974,13 @@ function showResetConfirmModal() {
           if (node) node.hidden = true;
         });
         if (s03ZoneDetail) s03ZoneDetail.replaceChildren();
+        if (s16TestRunnerList) s16TestRunnerList.replaceChildren();
+        if (s21FaultTestList) s21FaultTestList.replaceChildren();
+        if (s14S16CodingStageOverlay) s14S16CodingStageOverlay.replaceChildren();
+        if (s18S22FaultStageOverlay) s18S22FaultStageOverlay.replaceChildren();
+        if (s21TestSummary) {
+          s21TestSummary.textContent = 'Belum ada pengujian F01–F06 pada sesi ini.';
+        }
         activeIpoSlot = 'input';
         selectedInstallComponent = 'sensor';
         selectedWiringTerminal = null;
@@ -1561,6 +1565,8 @@ openLabBtn.addEventListener('click', () => {
 });
 
 resumeSessionBtn.addEventListener('click', () => {
+  sessionGuard.invalidateAll();
+  sandboxRunner.destroy();
   const saved = loadLocalSession();
   if (!saved || !store.restoreSnapshot(saved)) {
     corruptSessionNotice.hidden = false;
@@ -2515,17 +2521,15 @@ function renderS15Scene(s) {
 }
 
 async function handleRunS16Code() {
-  if (s16Running) return;
-  s16Running = true;
-  render();
-  try {
-    const runResult = await runStudentTestSuite(sandboxRunner, store.state.coding.studentCode);
-    store.recordStudentCodeRun(runResult);
-    audio.playChime(runResult.allPassed ? 'complete' : 'error');
-  } finally {
-    s16Running = false;
-    render();
-  }
+  await sessionGuard.runGuarded(
+    's16Run',
+    () => runStudentTestSuite(sandboxRunner, store.state.coding.studentCode),
+    (runResult) => {
+      store.recordStudentCodeRun(runResult);
+      audio.playChime(runResult.allPassed ? 'complete' : 'error');
+    },
+    () => render()
+  );
 }
 
 function renderS16Scene(s) {
@@ -2538,13 +2542,13 @@ function renderS16Scene(s) {
       },
       onRun: handleRunS16Code,
       onStop: () => {
+        sessionGuard.cancelOp('s16Run');
         sandboxRunner.stop();
-        s16Running = false;
         render();
       },
       onReset: () => {
+        sessionGuard.cancelOp('s16Run');
         sandboxRunner.stop();
-        s16Running = false;
         store.resetStudentCode();
         audio.playClick();
         render();
@@ -2560,7 +2564,7 @@ function renderS16Scene(s) {
 
   s16IdeController.update({
     studentCode: s.coding.studentCode,
-    running: s16Running,
+    running: sessionGuard.isRunning('s16Run'),
     lastRun: s.coding.lastRun,
     hintsUnlocked: s.coding.hintsUnlocked,
     unlockedHintsList: CODING_HINTS.slice(0, s.coding.hintsUnlocked),
@@ -2579,41 +2583,46 @@ function renderS16Scene(s) {
 }
 
 async function runLiveAutoCycleS17({ advanceMinutesAfter = 0 } = {}) {
-  if (s17RunningTick || store.state.controller.mode !== 'STUDENT_OOP_AUTO') return;
-  s17RunningTick = true;
-  render();
-  try {
-    const evalOnce = async () => {
-      const reading = store.getVirtualSensorReading();
-      const sensorValid = Boolean(reading.signalValid && reading.calibratedPct !== null);
-      const tickRes = await evaluateStudentCodeTick(sandboxRunner, store.state.coding.studentCode, {
-        moisture: reading.calibratedPct,
-        sensorValid,
-        prevPumpOn: store.state.bedA.pump.on,
-      });
-      store.applyStudentAutoDecision({
-        ok: tickRes.ok,
-        desiredPumpOn: tickRes.desiredPumpOn,
-        moisturePct: reading.calibratedPct,
-        sensorValid,
-        effectiveLow: tickRes.effectiveLow,
-        effectiveHigh: tickRes.effectiveHigh,
-        elapsedMs: tickRes.elapsedMs,
-        timedOut: tickRes.timedOut,
-        error: tickRes.error,
-      });
-    };
+  if (store.state.controller.mode !== 'STUDENT_OOP_AUTO') return;
+  await sessionGuard.runGuarded(
+    's17Auto',
+    async (handle) => {
+      const evalOnce = async () => {
+        if (!handle.isCurrent() || store.state.controller.mode !== 'STUDENT_OOP_AUTO') return false;
+        const reading = store.getVirtualSensorReading();
+        const sensorValid = Boolean(reading.signalValid && reading.calibratedPct !== null);
+        const tickRes = await evaluateStudentCodeTick(sandboxRunner, store.state.coding.studentCode, {
+          moisture: reading.calibratedPct,
+          sensorValid,
+          prevPumpOn: store.state.bedA.pump.on,
+        });
+        if (!handle.isCurrent()) return false;
+        store.applyStudentAutoDecision({
+          ok: tickRes.ok,
+          desiredPumpOn: tickRes.desiredPumpOn,
+          moisturePct: reading.calibratedPct,
+          sensorValid,
+          effectiveLow: tickRes.effectiveLow,
+          effectiveHigh: tickRes.effectiveHigh,
+          elapsedMs: tickRes.elapsedMs,
+          timedOut: tickRes.timedOut,
+          error: tickRes.error,
+        });
+        return true;
+      };
 
-    await evalOnce();
-    if (advanceMinutesAfter > 0) {
-      store.advanceVirtualSeconds(advanceMinutesAfter * 60);
-      await evalOnce();
-    }
-    s17Feedback.hidden = true;
-  } finally {
-    s17RunningTick = false;
-    render();
-  }
+      const okFirst = await evalOnce();
+      if (!okFirst || !handle.isCurrent()) return;
+      if (advanceMinutesAfter > 0) {
+        store.advanceVirtualSeconds(advanceMinutesAfter * 60);
+        await evalOnce();
+      }
+    },
+    () => {
+      s17Feedback.hidden = true;
+    },
+    () => render()
+  );
 }
 
 function renderS17Scene(s) {
@@ -2641,8 +2650,8 @@ function renderS17Scene(s) {
   btnS17ToggleAuto.textContent = autoActive
     ? 'Matikan Mode AUTO'
     : 'Aktifkan Mode AUTO (Program Siswa)';
-  btnS17EvalTick.disabled = !autoActive || s17RunningTick;
-  btnS17StepAuto.disabled = !autoActive || s17RunningTick;
+  btnS17EvalTick.disabled = !autoActive || sessionGuard.isRunning('s17Auto');
+  btnS17StepAuto.disabled = !autoActive || sessionGuard.isRunning('s17Auto');
 
   const setChk = (id, ok, text) => {
     const node = el(id);
@@ -2969,8 +2978,8 @@ function renderS18Scene(s) {
   btnS18RecordBaseline.textContent = s.missions.M5.normalBaselineRecorded
     ? '✓ Baseline Tercatat'
     : 'Rekam Baseline';
-  btnS18RunFluctuation.disabled = s18RunningFluc;
-  btnS18RunFluctuation.textContent = s18RunningFluc
+  btnS18RunFluctuation.disabled = sessionGuard.isRunning('s18Fluc');
+  btnS18RunFluctuation.textContent = sessionGuard.isRunning('s18Fluc')
     ? 'Menjalankan…'
     : s.missions.M5.fluctuationCompared
       ? '✓ Uji Fluktuasi'
@@ -2990,7 +2999,7 @@ function renderS19Scene(s) {
   btnS19Pause.textContent = s.clock.paused ? 'Lanjut' : 'Jeda';
   btnS19InjectNet.disabled = flt.networkFaultActive;
   btnS19RecoverNet.disabled = !flt.networkFaultActive;
-  btnS19RunLocalAuto.disabled = s19RunningAuto || s.clock.paused;
+  btnS19RunLocalAuto.disabled = sessionGuard.isRunning('s19Auto') || s.clock.paused;
 
   const setChk = (id, ok, text) => {
     const node = el(id);
@@ -3016,7 +3025,7 @@ function renderS20Scene(s) {
   const flt = s.faults;
   const m5 = s.missions.M5;
 
-  btnS20TestStartup.disabled = s20RunningProbe;
+  btnS20TestStartup.disabled = sessionGuard.isRunning('s20Probe');
   btnS20TestStartup.textContent = m5.startupProtectionObserved
     ? '✓ 1. Startup Protection Lulus (Uji Ulang)'
     : '1. Uji Startup Protection (sampledAt === null)';
@@ -3024,7 +3033,7 @@ function renderS20Scene(s) {
   btnS20Adv5s.disabled = !flt.sensorFaultActive || s.clock.paused;
   btnS20Adv1s.disabled = !flt.sensorFaultActive || s.clock.paused;
   btnS20Pause.textContent = s.clock.paused ? 'Lanjut' : 'Jeda';
-  btnS20ProbeTimeout.disabled = !flt.sensorTimeoutTriggered || s20RunningProbe;
+  btnS20ProbeTimeout.disabled = !flt.sensorTimeoutTriggered || sessionGuard.isRunning('s20Probe');
 
   const setChk = (id, ok, text) => {
     const node = el(id);
@@ -3051,34 +3060,40 @@ function setS21ActiveTab(tabId) {
 }
 
 async function handleRunS21PatchAndRetest() {
-  if (s21Running || !store.state.missions.M5.diagnosisValid) return;
-  s21Running = true;
-  setS21ActiveTab('tests');
-  render();
-  try {
-    const codeToTest = s21DraftCode || store.state.coding.studentCode;
-    const tSuiteResult = await runStudentTestSuite(sandboxRunner, codeToTest);
-    const fSuiteResult = await runFaultReliabilitySuite(sandboxRunner, codeToTest);
-    const rec = store.savePatchedCodeAndRecordRetestS21({
-      code: codeToTest,
-      tSuiteResult,
-      fSuiteResult,
-    });
-    if (!rec.ok) {
-      s21Feedback.textContent =
-        rec.reason ||
-        `Retest: F01–F06 ${fSuiteResult.passedCount}/6, T01–T10 ${tSuiteResult.passedCount}/10. Perbaiki sesuai detail uji yang gagal.`;
-      s21Feedback.hidden = false;
-      audio.playChime('error');
-    } else {
-      s21Feedback.hidden = true;
-      audio.playChime('complete');
-      setS21ActiveTab('latch');
-    }
-  } finally {
-    s21Running = false;
-    render();
-  }
+  if (!store.state.missions.M5.diagnosisValid) return;
+  const codeToTest = s21DraftCode || store.state.coding.studentCode;
+  await sessionGuard.runGuarded(
+    's21Run',
+    async (handle) => {
+      setS21ActiveTab('tests');
+      const tSuiteResult = await runStudentTestSuite(sandboxRunner, codeToTest);
+      if (!handle.isCurrent()) return null;
+      const fSuiteResult = await runFaultReliabilitySuite(sandboxRunner, codeToTest);
+      if (!handle.isCurrent()) return null;
+      return { codeToTest, tSuiteResult, fSuiteResult };
+    },
+    (payload) => {
+      if (!payload) return;
+      const { tSuiteResult, fSuiteResult } = payload;
+      const rec = store.savePatchedCodeAndRecordRetestS21({
+        code: payload.codeToTest,
+        tSuiteResult,
+        fSuiteResult,
+      });
+      if (!rec.ok) {
+        s21Feedback.textContent =
+          rec.reason ||
+          `Retest: F01–F06 ${fSuiteResult.passedCount}/6, T01–T10 ${tSuiteResult.passedCount}/10. Perbaiki sesuai detail uji yang gagal.`;
+        s21Feedback.hidden = false;
+        audio.playChime('error');
+      } else {
+        s21Feedback.hidden = true;
+        audio.playChime('complete');
+        setS21ActiveTab('latch');
+      }
+    },
+    () => render()
+  );
 }
 
 function renderS21Scene(s) {
@@ -3091,8 +3106,8 @@ function renderS21Scene(s) {
       },
       onRun: handleRunS21PatchAndRetest,
       onStop: () => {
+        sessionGuard.cancelOp('s21Run');
         sandboxRunner.stop();
-        s21Running = false;
         render();
       },
       onInsertScaffold: () => {
@@ -3113,7 +3128,7 @@ function renderS21Scene(s) {
 
   s21IdeController.update({
     studentCode: s21DraftCode || s.coding.studentCode,
-    running: s21Running,
+    running: sessionGuard.isRunning('s21Run'),
     diagnosisValid: m5.diagnosisValid,
     lastRun: m5.faultLastRun,
     diffSummary: m5.codeDiffSummary,
@@ -3162,6 +3177,8 @@ function renderS21Scene(s) {
     s21TestSummary.textContent = m5.faultLastRun.allPassed && m5.faultLastRun.tSuiteAllPassed
       ? `✓ Revisi #${m5.faultLastRun.revision} LULUS 6/6 F01–F06 & 10/10 T01–T10! Lanjut ke tab "3. Fault Latch".`
       : `Revisi #${m5.faultLastRun.revision}: F01–F06 ${m5.faultLastRun.passedCount}/6 • T01–T10 ${m5.faultLastRun.tSuiteAllPassed ? 'LULUS' : 'BELUM LULUS'}.`;
+  } else {
+    s21TestSummary.textContent = 'Belum ada pengujian F01–F06 pada sesi ini.';
   }
 
   const sensorReading = store.getVirtualSensorReading();
@@ -3231,24 +3248,22 @@ btnS18RecordBaseline.addEventListener('click', () => {
 });
 
 btnS18RunFluctuation.addEventListener('click', async () => {
-  if (s18RunningFluc) return;
-  s18RunningFluc = true;
-  render();
-  try {
-    const flucRes = await runFluctuationComparison(sandboxRunner, store.state.coding.studentCode);
-    const saved = store.recordFluctuationComparisonS18(flucRes);
-    if (!saved.ok) {
-      s18Feedback.textContent = saved.reason || 'Simulasi fluktuasi gagal.';
-      s18Feedback.hidden = false;
-      audio.playChime('error');
-    } else {
-      s18Feedback.hidden = true;
-      audio.playChime('success');
-    }
-  } finally {
-    s18RunningFluc = false;
-    render();
-  }
+  await sessionGuard.runGuarded(
+    's18Fluc',
+    () => runFluctuationComparison(sandboxRunner, store.state.coding.studentCode),
+    (flucRes) => {
+      const saved = store.recordFluctuationComparisonS18(flucRes);
+      if (!saved.ok) {
+        s18Feedback.textContent = saved.reason || 'Simulasi fluktuasi gagal.';
+        s18Feedback.hidden = false;
+        audio.playChime('error');
+      } else {
+        s18Feedback.hidden = true;
+        audio.playChime('success');
+      }
+    },
+    () => render()
+  );
 });
 
 btnS18SubmitAnalysis.addEventListener('click', () => {
@@ -3316,27 +3331,27 @@ btnS19Adv4s.addEventListener('click', () => {
 });
 
 btnS19RunLocalAuto.addEventListener('click', async () => {
-  if (s19RunningAuto || store.state.clock.paused) return;
-  s19RunningAuto = true;
-  render();
-  try {
-    const reading = store.getVirtualSensorReading();
-    const tickRes = await evaluateStudentCodeTick(sandboxRunner, store.state.coding.studentCode, {
-      moisture: reading.calibratedPct,
-      sensorValid: reading.signalValid,
-      prevPumpOn: store.state.bedA.pump.on,
-    });
-    store.applyStudentAutoDecision({
-      ...tickRes,
-      moisturePct: reading.calibratedPct,
-      sensorValid: reading.signalValid,
-    });
-    s19Feedback.hidden = true;
-    audio.playChime('success');
-  } finally {
-    s19RunningAuto = false;
-    render();
-  }
+  if (store.state.clock.paused) return;
+  const reading = store.getVirtualSensorReading();
+  await sessionGuard.runGuarded(
+    's19Auto',
+    () =>
+      evaluateStudentCodeTick(sandboxRunner, store.state.coding.studentCode, {
+        moisture: reading.calibratedPct,
+        sensorValid: reading.signalValid,
+        prevPumpOn: store.state.bedA.pump.on,
+      }),
+    (tickRes) => {
+      store.applyStudentAutoDecision({
+        ...tickRes,
+        moisturePct: reading.calibratedPct,
+        sensorValid: reading.signalValid,
+      });
+      s19Feedback.hidden = true;
+      audio.playChime('success');
+    },
+    () => render()
+  );
 });
 
 gotoS20Btn.addEventListener('click', () => {
@@ -3349,25 +3364,23 @@ gotoS20Btn.addEventListener('click', () => {
 });
 
 btnS20TestStartup.addEventListener('click', async () => {
-  if (s20RunningProbe) return;
-  s20RunningProbe = true;
-  render();
-  try {
-    const suite = await runFaultReliabilitySuite(sandboxRunner, store.state.coding.studentCode);
-    const f01Ok = Boolean(suite.results.find((r) => r.id === 'F01')?.passed);
-    const res = store.verifyStartupProtectionS20(f01Ok);
-    if (!res.ok) {
-      s20Feedback.textContent = res.reason;
-      s20Feedback.hidden = false;
-      audio.playChime('error');
-    } else {
-      s20Feedback.hidden = true;
-      audio.playChime('success');
-    }
-  } finally {
-    s20RunningProbe = false;
-    render();
-  }
+  await sessionGuard.runGuarded(
+    's20Probe',
+    () => runFaultReliabilitySuite(sandboxRunner, store.state.coding.studentCode),
+    (suite) => {
+      const f01Ok = Boolean(suite.results.find((r) => r.id === 'F01')?.passed);
+      const res = store.verifyStartupProtectionS20(f01Ok);
+      if (!res.ok) {
+        s20Feedback.textContent = res.reason;
+        s20Feedback.hidden = false;
+        audio.playChime('error');
+      } else {
+        s20Feedback.hidden = true;
+        audio.playChime('success');
+      }
+    },
+    () => render()
+  );
 });
 
 btnS20InjectSensor.addEventListener('click', () => {
@@ -3413,24 +3426,22 @@ btnS20Pause.addEventListener('click', () => {
 });
 
 btnS20ProbeTimeout.addEventListener('click', async () => {
-  if (s20RunningProbe) return;
-  s20RunningProbe = true;
-  render();
-  try {
-    const probe = await probeStudentSensorSilenceAtTimeout(sandboxRunner, store.state.coding.studentCode);
-    const res = store.recordSensorTimeoutProbeS20(probe);
-    if (!res.ok) {
-      s20Feedback.textContent = res.reason;
-      s20Feedback.hidden = false;
-      audio.playChime('error');
-    } else {
-      s20Feedback.hidden = true;
-      audio.playChime('complete');
-    }
-  } finally {
-    s20RunningProbe = false;
-    render();
-  }
+  await sessionGuard.runGuarded(
+    's20Probe',
+    () => probeStudentSensorSilenceAtTimeout(sandboxRunner, store.state.coding.studentCode),
+    (probe) => {
+      const res = store.recordSensorTimeoutProbeS20(probe);
+      if (!res.ok) {
+        s20Feedback.textContent = res.reason;
+        s20Feedback.hidden = false;
+        audio.playChime('error');
+      } else {
+        s20Feedback.hidden = true;
+        audio.playChime('complete');
+      }
+    },
+    () => render()
+  );
 });
 
 gotoS21Btn.addEventListener('click', () => {
