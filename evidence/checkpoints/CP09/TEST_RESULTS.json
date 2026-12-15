@@ -1,13 +1,14 @@
 {
   "checkpoint": "CP09",
   "title": "Final Asset Production (Packages A-D, Rp0)",
-  "generatedAtWIB": "2026-12-15T21:55:00+07:00",
+  "generatedAtWIB": "2026-12-15T22:05:00+07:00",
   "branch": "pilot/ghs-001",
   "codeSha": "4d148d5",
   "codeShaFull": "4d148d54722877c4b3682db636e79cdd1dbb142d",
+  "auditedEvidenceSha": "b54c7a6",
   "appVersion": "0.9.0",
   "snapshotSchemaVersion": 9,
-  "status": "READY_FOR_INDEPENDENT_CODEX_AUDIT",
+  "status": "READY_FOR_OWNER_APPROVAL",
   "costIDR": 0,
   "environment": {
     "os": "Darwin 25.6.0 arm64",
@@ -17,7 +18,9 @@
   },
   "verificationLayers": {
     "builderSelfTestAGY": "PASS_MACOS_ARM64_12_OF_12",
-    "independentCodexAudit": "NOT_RUN_PENDING",
+    "independentCodexAudit": "APPROVE_WITH_NOTES_ZERO_S0_S1_S2_F01_DSSTORE_CLEANED_E2E_BLOCKED_SANDBOX_EPERM",
+    "codexAuditReport": "evidence/checkpoints/CP09/CODEX_CP09_AUDIT.md",
+    "gitFsckAfterCleanup": "PASS_EXIT_0",
     "ownerAcceptance": "PENDING",
     "crossDevicePhysicalCoreI3AndClassroomUAT": "NOT_RUN"
   },

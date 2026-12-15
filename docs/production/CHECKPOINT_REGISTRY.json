@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.10.0",
-  "updatedAtWIB": "2026-12-15T21:55:00+07:00",
+  "updatedAtWIB": "2026-12-15T22:05:00+07:00",
   "currentStatusDoc": "docs/production/CURRENT_STATUS.md",
   "blueprintSha256": "c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef",
   "blockerBLK001": "CLOSED_VERIFIED",
@@ -197,10 +197,11 @@
     {
       "id": "CP09",
       "name": "Final Asset Production (Packages A-D Rp0: 4 Supervisor Expressions, 3D Control Box OLED Status Plaque & Pause/ReducedMotion FX Freeze, 4 Station Backdrops & S07 Workbench, 30/30 Asset Cleanup & License Manifest)",
-      "status": "READY_FOR_INDEPENDENT_CODEX_AUDIT",
+      "status": "READY_FOR_OWNER_APPROVAL",
       "dependsOn": ["CP08"],
       "testedCodeRevision": "4d148d54722877c4b3682db636e79cdd1dbb142d",
       "testedCodeRevisionShort": "4d148d5",
+      "auditedEvidenceRevisionShort": "b54c7a6",
       "appVersion": "0.9.0",
       "snapshotSchemaVersion": 9,
       "worldStateVerified": 4,
@@ -221,9 +222,10 @@
       },
       "verificationLayers": {
         "builderSelfTestAGY": "PASS_MACOS_ARM64_12_OF_12_UNIT_47_47_GPU_0_0_CP09_E2E_CP08_REG_FILE_S00_S22",
-        "independentCodexTest": "NOT_RUN_PENDING",
+        "independentCodexTest": "APPROVE_WITH_NOTES_4D148D5_B54C7A6_UNIT_47_47_REPRODUCIBLE_HTML_ZIP_EXACT_DUAL_CSP_27_OF_27_WEBP_30_OF_30_MANIFEST_ZERO_S0_S1_S2_F01_DSSTORE_CLEANED_E2E_BLOCKED_SANDBOX_EPERM",
         "ownerAcceptance": "PENDING"
       },
+      "codexAuditReport": "evidence/checkpoints/CP09/CODEX_CP09_AUDIT.md",
       "evidence": "evidence/checkpoints/CP09/REPORT.md",
       "testResults": "evidence/checkpoints/CP09/TEST_RESULTS.json",
       "assetLicenseManifest": "docs/production/ASSET_LICENSE_MANIFEST.md",

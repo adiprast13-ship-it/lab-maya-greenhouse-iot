@@ -1448,7 +1448,7 @@
       "related_scene": "S01,S03,S04,S17,S18",
       "maps_to_blueprint_id": "CHR-001",
       "usage_status": "ACTIVE_EMBEDDED_IN_STANDALONE_HTML",
-      "approval_status": "READY_FOR_INDEPENDENT_CODEX_AUDIT_CP09"
+      "approval_status": "READY_FOR_OWNER_APPROVAL_CP09"
     },
     {
       "asset_id": "CHR-001B",
@@ -1466,7 +1466,7 @@
       "related_scene": "S02(MAT-01..MAT-18),S06,S07,S09,S11,S14,S15",
       "maps_to_blueprint_id": "CHR-001/CHR-002",
       "usage_status": "ACTIVE_EMBEDDED_IN_STANDALONE_HTML",
-      "approval_status": "READY_FOR_INDEPENDENT_CODEX_AUDIT_CP09"
+      "approval_status": "READY_FOR_OWNER_APPROVAL_CP09"
     },
     {
       "asset_id": "CHR-001C",
@@ -1484,7 +1484,7 @@
       "related_scene": "S04-S21(active_fault_or_visible_error)",
       "maps_to_blueprint_id": "CHR-002",
       "usage_status": "ACTIVE_EMBEDDED_IN_STANDALONE_HTML",
-      "approval_status": "READY_FOR_INDEPENDENT_CODEX_AUDIT_CP09"
+      "approval_status": "READY_FOR_OWNER_APPROVAL_CP09"
     },
     {
       "asset_id": "CHR-001D",
@@ -1502,7 +1502,7 @@
       "related_scene": "S05,S10,S13,S17,S22(PASSED)",
       "maps_to_blueprint_id": "CHR-002",
       "usage_status": "ACTIVE_EMBEDDED_IN_STANDALONE_HTML",
-      "approval_status": "READY_FOR_INDEPENDENT_CODEX_AUDIT_CP09"
+      "approval_status": "READY_FOR_OWNER_APPROVAL_CP09"
     },
     {
       "asset_id": "BG-008",
@@ -1520,7 +1520,7 @@
       "related_scene": "S07",
       "maps_to_blueprint_id": "BG-008",
       "usage_status": "ACTIVE_EMBEDDED_IN_STANDALONE_HTML",
-      "approval_status": "READY_FOR_INDEPENDENT_CODEX_AUDIT_CP09"
+      "approval_status": "READY_FOR_OWNER_APPROVAL_CP09"
     },
     {
       "asset_id": "BG-009",
@@ -1538,7 +1538,7 @@
       "related_scene": "S09",
       "maps_to_blueprint_id": "BG-009",
       "usage_status": "ACTIVE_EMBEDDED_IN_STANDALONE_HTML",
-      "approval_status": "READY_FOR_INDEPENDENT_CODEX_AUDIT_CP09"
+      "approval_status": "READY_FOR_OWNER_APPROVAL_CP09"
     },
     {
       "asset_id": "BG-010",
@@ -1556,7 +1556,7 @@
       "related_scene": "S12,S13,S14,S15,S16",
       "maps_to_blueprint_id": "BG-010",
       "usage_status": "ACTIVE_EMBEDDED_IN_STANDALONE_HTML",
-      "approval_status": "READY_FOR_INDEPENDENT_CODEX_AUDIT_CP09"
+      "approval_status": "READY_FOR_OWNER_APPROVAL_CP09"
     },
     {
       "asset_id": "BG-011",
@@ -1574,7 +1574,7 @@
       "related_scene": "S18,S19,S20,S21,S22",
       "maps_to_blueprint_id": "BG-011",
       "usage_status": "ACTIVE_EMBEDDED_IN_STANDALONE_HTML",
-      "approval_status": "READY_FOR_INDEPENDENT_CODEX_AUDIT_CP09"
+      "approval_status": "READY_FOR_OWNER_APPROVAL_CP09"
     }
   ]
 }

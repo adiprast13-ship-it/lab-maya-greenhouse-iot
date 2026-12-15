@@ -6,7 +6,7 @@
 - **Branch:** `pilot/ghs-001`
 - **Immutable Code & Assets SHA (`app/`):** `4d148d5` (`4d148d54722877c4b3682db636e79cdd1dbb142d`) — `app v0.9.0`
 - **Prior Approved Baseline (`CP08`):** `1b2af99` / `506de66` (`APPROVED_CLOSED 2026-12-15 16:13 WIB`)
-- **Status Checkpoint Saat Ini:** **`READY_FOR_INDEPENDENT_CODEX_AUDIT`** *(Builder AGY 12/12 log PASS; Audit Independen Codex belum dijalankan pada laporan ini; Gate Owner `CP09` belum dibuka; `CP10`–`CP15` tetap **`LOCKED`**)*
+- **Status Checkpoint Saat Ini:** **`READY_FOR_OWNER_APPROVAL`** *(Builder AGY 12/12 log PASS + Independent Codex Audit **`APPROVE_WITH_NOTES`** [`0` S0, `0` S1, `0` S2, `1` S3 hygiene `.git/refs/.DS_Store` sudah dibersihkan & `git fsck` lulus bersih, Codex E2E `NOT_RUN / BLOCKED_SANDBOX_EPERM`]; **STOP Gate Owner** sebelum membuka `CP10`–`CP15`)*
 - **Biaya Produksi:** **Rp0** (100% generator lokal SVG/Three.js PBR/Playwright + `cwebp` + CC0 1.0 terverifikasi)
 
 ---
@@ -73,7 +73,7 @@ Seluruh perubahan dilaksanakan di dalam ruang lingkup `CP09` dengan melindungi p
 
 ## 4. Pengujian Belum Dijalankan & Batasan Jujur (`GHS-SUP-005` §74–§75)
 
-- **Audit Independen Codex (`CP09`):** Belum dijalankan saat laporan ini ditulis — langkah segera berikutnya sebelum mengajukan Gate `CP09` ke Owner.
+- **Audit Independen Codex (`CP09`, `evidence/checkpoints/CP09/CODEX_CP09_AUDIT.md`):** **`APPROVE_WITH_NOTES`** (`0` S0, `0` S1, `0` S2; `47/47` unit PASS, `36` modul build, 2× reproducible HTML/ZIP `EXACT_BYTE_IDENTICAL`, dual SHA-256 CSP, `27/27` WebP tertanam, `30/30` SHA-256 manifest, `14/14` fixture PASS, `ARCHIVE_DIRTY=0`, `HACCP_DIRTY=0`; temuan S3 `F-01` berupa `.git/refs/.DS_Store` sudah dibersihkan dan diverifikasi `git fsck --no-dangling --no-reflogs` keluar `0`; Browser E2E independen berstatus jujur **`NOT_RUN / BLOCKED_SANDBOX_EPERM`**).
 - **Perangkat Fisik Sekolah & Lintas Browser (`NOT_RUN`):** Laptop sekolah Windows Intel Core i3 RAM 8 GB, Linux, Firefox, Safari fisik macOS/iOS, Android/iPhone fisik, serta uji kelas siswa/guru nyata berstatus **`NOT_RUN`** (target `CP13`).
 - **Audio Dubbing Owner (`CP10`, `LOCKED`):** `0 / 46` rekaman suara asli Owner terintegrasi (`PENDING_OWNER_RECORDING`, nol TTS / voice clone).
 - **Tahap Terkunci (`CP10`–`CP15`):** Audio Owner (`CP10`), Evaluasi & Ekspor Laporan M6 `S23`/`S25`–`S27` (`CP11`), Bed B `S24` (`CP12`, termasuk aset `BG-006` yang sengaja belum diproduksi sebelum keputusan `CNF-001`), Final QA (`CP13`), Release Candidate (`CP14`), dan Owner Acceptance (`CP15`) tetap **`LOCKED`**.
