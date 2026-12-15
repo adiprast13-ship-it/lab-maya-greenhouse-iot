@@ -167,11 +167,12 @@
     {
       "id": "CP08",
       "name": "Vertical Slice Acceptance (Bed A End-to-End S00-S22, VS-01..VS-09, sessionGuard.js, 21 Screenshots, Video Walkthrough, Authentic Sample Engineering Journal, BUG-CP08-01..03 & AUD-CP08-S2-01..02 Closed)",
-      "status": "READY_FOR_INDEPENDENT_CODEX_REAUDIT",
+      "status": "READY_FOR_OWNER_APPROVAL",
       "dependsOn": ["CP07"],
       "priorCodeRevisionsShort": ["d0a07a4"],
       "testedCodeRevision": "1b2af99a1c7650411cea83174401b47cea2819e1",
       "testedCodeRevisionShort": "1b2af99",
+      "auditedEvidenceRevisionShort": "5842811",
       "appVersion": "0.8.0",
       "snapshotSchemaVersion": 9,
       "worldStateVerified": 4,
@@ -181,6 +182,7 @@
       "voiceOverOwnerRecordingsIntegrated": 0,
       "closedBugs": ["BUG-CP08-01", "BUG-CP08-02", "BUG-CP08-03", "AUD-CP08-S2-01", "AUD-CP08-S2-02", "AUD-CP08-S3-01", "AUD-CP08-S3-02"],
       "priorCodexAudit": "evidence/checkpoints/CP08/CODEX_CP08_AUDIT_d0a07a4.md",
+      "codexAuditReport": "evidence/checkpoints/CP08/CODEX_CP08_AUDIT.md",
       "standaloneOfflineDeliverables": {
         "htmlPath": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
         "htmlBytes": 2718317,
@@ -195,7 +197,7 @@
       "verificationLayers": {
         "builderSelfTestAGY": "PASS_MACOS_ARM64_12_OF_12_UNIT_43_43_VS01_TO_VS09_2ND_STUDENT_INFLIGHT_RESET_FILE_S00_S22_VIDEO_MP4",
         "priorCodexAuditD0A07A4": "HOLD_REWORK_REQUIRED_S2_01_S2_02_S3_01_S3_02_ALL_FIXED_IN_1B2AF99",
-        "independentCodexTest": "REAUDIT_PENDING",
+        "independentCodexTest": "APPROVE_WITH_NOTES_1B2AF99_5842811_UNIT_43_43_REPRODUCIBLE_ZIP_EXACT_DUAL_CSP_19_OF_19_WEBP_ZERO_S0_S1_S2_S3_E2E_BLOCKED_SANDBOX_EPERM",
         "ownerAcceptance": "PENDING"
       },
       "evidence": "evidence/checkpoints/CP08/REPORT.md",

@@ -6,10 +6,11 @@
 - **Branch:** `pilot/ghs-001`
 - **Revisi Kode Teruji (`CODE_SHA`):** `1b2af99` (`1b2af99a1c7650411cea83174401b47cea2819e1`, `app v0.8.0` — memperkeras `d0a07a4` untuk menutup seluruh temuan Codex Audit #1 `S2-01`, `S2-02`, `S3-01`, `S3-02`)
 - **Arsip Audit #1 Codex (Disimpan Utuh):** [`CODEX_CP08_AUDIT_d0a07a4.md`](./CODEX_CP08_AUDIT_d0a07a4.md)
+- **Audit Final Independen Codex:** [`CODEX_CP08_AUDIT.md`](./CODEX_CP08_AUDIT.md) — **`APPROVE_WITH_NOTES` (`0` S0, `0` S1, `0` S2, `0` S3; `43/43` unit PASS; `S2-01`..`S3-02` CLOSED; browser E2E Codex `NOT_RUN / BLOCKED_SANDBOX_EPERM`)**
 - **Baseline Pra-CP08:** `4135ee0` (`CP07` `9a2d69d` — **`APPROVED_CLOSED 2026-12-15 12:27 WIB`**)
 - **Pelaksana Builder:** Antigravity (AGY)
 - **Biaya Aktual:** **Rp0**
-- **Status Gate Saat Ini:** Menunggu Final Delta Re-Audit Independen Codex (`READY_FOR_INDEPENDENT_CODEX_REAUDIT`) → dilanjutkan **STOP Gate Owner `CP08`** sebelum membuka `CP09` Final Asset Production (`CP09`–`CP15` tetap **`LOCKED`**).
+- **Status Gate Saat Ini:** **`READY_FOR_OWNER_APPROVAL` — STOP Gate Owner `CP08`** sebelum membuka `CP09` Final Asset Production (`CP09`–`CP15` tetap **`LOCKED`**).
 
 ---
 
