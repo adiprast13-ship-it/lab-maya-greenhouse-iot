@@ -5,7 +5,7 @@
 - **Otorisasi Pembukaan:** Persetujuan Eksplisit Owner pada Gate `CP06` (`2026-12-14 10:04:55 WIB`: *"1. Approve, 2. Lanjutkan"*)
 - **Branch:** `pilot/ghs-001`
 - **Immutable Code SHA:** `9a2d69d` (`app v0.7.0`, `SNAPSHOT_SCHEMA_VERSION = 9`; memperkeras `18964d6` untuk penutupan penuh temuan Codex `AUD-CP07-01`..`04`)
-- **Status Saat Ini:** **`READY_FOR_INDEPENDENT_CODEX_REAUDIT`** *(AGY 15/15 Verification Logs `EXIT_CODE=0`; menunggu Final Delta Re-Audit Codex sebelum Gate Persetujuan Owner; `CP08`–`CP15` / `M6: S23`–`S27` tetap `LOCKED`)*
+- **Status Saat Ini:** **`READY_FOR_OWNER_APPROVAL`** *(AGY 15/15 Verification Logs `EXIT_CODE=0` + Independent Codex Final Delta Re-Audit **`APPROVE_WITH_NOTES`** [`0` S0, `0` S1, `0` S2, `0` S3, `CODEX_CP07_AUDIT.md`]; **STOP Gate Persetujuan Owner** sebelum `CP08`; `CP08`–`CP15` / `M6: S23`–`S27` tetap `LOCKED`)*
 - **Biaya Aktual:** **Rp0**
 
 ---
@@ -55,7 +55,8 @@
 - **Standalone Offline HTML:** `/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html` (`2.59 MB`, `2.715.724` B, SHA-256 `191e5c177d07727cb155dca45101c45796c9465a037980400c66cc94754dccd3`)
 - **Offline ZIP Bundle:** `/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip` (`1.46 MB`, `1.530.674` B, SHA-256 `be86ddec7d0c6629b297f1e6e9c10421180e5d80bbf79cb598c2561dafd1d737`)
 - **Video Demo Walkthrough:** `evidence/checkpoints/CP07/CP07_demo_S18_S22.mp4` (`122.44 s`, `1280×720` H.264)
-- **Arsip Audit Codex #1:** `evidence/checkpoints/CP07/CODEX_CP07_AUDIT_18964d6.md`
+- **Arsip Audit Codex #1 (`18964d6`):** `evidence/checkpoints/CP07/CODEX_CP07_AUDIT_18964d6.md`
+- **Laporan Final Delta Re-Audit Codex (`9a2d69d` / `90f00c9`):** `evidence/checkpoints/CP07/CODEX_CP07_AUDIT.md` (**`APPROVE_WITH_NOTES`**, `0` S0–S3)
 - **Screenshot Terverifikasi Visual (`1366×768`):**
   - `evidence/checkpoints/CP07/screenshots/s18_fluctuation_1366x768.png`
   - `evidence/checkpoints/CP07/screenshots/s19_net_stale_local_on_1366x768.png`
@@ -71,4 +72,4 @@
 
 - Uji perangkat fisik Windows Intel Core i3 RAM 8 GB, Linux, Firefox, Safari fisik macOS/iOS, Android/iPhone, dan uji kelas siswa nyata: **`NOT_RUN`** (dijadwalkan pada `CP08` / `CP13`).
 - Rekaman dubbing suara asli Owner (`CP10`): **`0/46` (`PENDING_OWNER_RECORDING`)** — `41/46` cue aktif subtitel sinkron, nol TTS/voice clone.
-- Final Delta Re-Audit Codex pada `9a2d69d`: **`PENDING`** (dieksekusi segera setelah commit arsip ini).
+- Browser E2E independen di sandbox Codex: **`NOT_RUN / BLOCKED_SANDBOX_EPERM`** (`listen EPERM 127.0.0.1:4181`); dicatat jujur tanpa diklaim PASS independen.

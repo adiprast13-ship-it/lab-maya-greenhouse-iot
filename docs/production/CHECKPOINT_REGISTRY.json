@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.8.0",
-  "updatedAtWIB": "2026-12-14T13:50:00+07:00",
+  "updatedAtWIB": "2026-12-15T09:10:00+07:00",
   "currentStatusDoc": "docs/production/CURRENT_STATUS.md",
   "blueprintSha256": "c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef",
   "blockerBLK001": "CLOSED_VERIFIED",
@@ -140,10 +140,11 @@
     {
       "id": "CP07",
       "name": "Fault and Debugging (Misi 5: S18-S22, Fluctuation Stability, Network Stale >6s + Local AUTO, Sensor Timeout 10s, Debugging IDE F01-F06 + Fault Latch, Final Commissioning -> World State 4 Reliable Smart)",
-      "status": "READY_FOR_INDEPENDENT_CODEX_REAUDIT",
+      "status": "READY_FOR_OWNER_APPROVAL",
       "dependsOn": ["CP06"],
       "priorCodeRevisionsShort": ["18964d6"],
       "testedCodeRevisionShort": "9a2d69d",
+      "auditedEvidenceRevisionShort": "90f00c9",
       "appVersion": "0.7.0",
       "snapshotSchemaVersion": 9,
       "worldStateUnlocked": 4,
@@ -153,6 +154,7 @@
       "voiceOverOwnerRecordingsIntegrated": 0,
       "closedAuditFindings": ["AUD-CP07-01", "AUD-CP07-02", "AUD-CP07-03", "AUD-CP07-04"],
       "priorCodexAudit": "evidence/checkpoints/CP07/CODEX_CP07_AUDIT_18964d6.md",
+      "codexAuditReport": "evidence/checkpoints/CP07/CODEX_CP07_AUDIT.md",
       "standaloneOfflineDeliverables": {
         "htmlPath": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
         "htmlBytes": 2715724,
@@ -167,7 +169,7 @@
       "verificationLayers": {
         "builderSelfTestAGY": "PASS_MACOS_ARM64_15_OF_15_UNIT_40_40_E2E_8_OF_8_FILE_S00_S22_DEMO_MP4",
         "priorCodexAudit18964d6": "HOLD_REWORK_REQUIRED_AUD_CP07_01_TO_04_ALL_FIXED_IN_9A2D69D",
-        "independentCodexTest": "PENDING_REAUDIT_9A2D69D",
+        "independentCodexTest": "APPROVE_WITH_NOTES_9A2D69D_90F00C9_UNIT_40_40_REPRODUCIBLE_ZIP_EXACT_DUAL_CSP_19_OF_19_WEBP_ZERO_S0_S1_S2_S3_E2E_BLOCKED_SANDBOX_EPERM",
         "ownerAcceptance": "PENDING"
       },
       "evidence": "evidence/checkpoints/CP07/REPORT.md",

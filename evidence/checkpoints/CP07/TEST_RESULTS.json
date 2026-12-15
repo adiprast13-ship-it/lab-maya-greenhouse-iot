@@ -8,8 +8,21 @@
   "snapshotSchemaVersion": 9,
   "timestampWIB": "2026-12-15T09:05:00+07:00",
   "costRp": 0,
-  "status": "READY_FOR_INDEPENDENT_CODEX_REAUDIT",
+  "status": "READY_FOR_OWNER_APPROVAL",
+  "auditedEvidenceSha": "90f00c9",
   "closedAuditFindings": ["AUD-CP07-01", "AUD-CP07-02", "AUD-CP07-03", "AUD-CP07-04"],
+  "independentCodexAudit": {
+    "auditor": "Codex (codex-cli 0.162.1, gpt-5.6-sol)",
+    "initialAuditReport": "evidence/checkpoints/CP07/CODEX_CP07_AUDIT_18964d6.md",
+    "finalAuditReport": "evidence/checkpoints/CP07/CODEX_CP07_AUDIT.md",
+    "verdict": "APPROVE_WITH_NOTES",
+    "remainingFindings": { "S0": 0, "S1": 0, "S2": 0, "S3": 0 },
+    "unitTests": "PASS (40/40, 1069.18 ms)",
+    "build": "PASS (34 modules, 774 ms, 51.39 kB CSS, 948.00 kB JS)",
+    "reproducibleOfflinePackaging": "PASS (byte-identical HTML 191e5c17... & ZIP be86ddec...)",
+    "fixturePython": "PASS (14/14)",
+    "browserE2E": "NOT_RUN / BLOCKED_SANDBOX_EPERM"
+  },
   "builderSelfTest": {
     "executor": "AGY",
     "platform": "darwin 25.6.0 (arm64)",
@@ -81,6 +94,6 @@
     "Windows Intel Core i3 RAM 8 GB physical hardware",
     "Linux / Firefox / physical Safari macOS/iOS / Android/iPhone",
     "Real classroom student UAT (scheduled CP08/CP13)",
-    "Independent Codex Final Delta Re-Audit on 9a2d69d (pending execution next)"
+    "Independent Codex browser E2E (NOT_RUN / BLOCKED_SANDBOX_EPERM)"
   ]
 }
