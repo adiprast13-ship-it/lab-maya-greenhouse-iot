@@ -1,13 +1,14 @@
 {
   "checkpoint": "CP10",
   "title": "Audio Integration (46-Cue Owner-Authorized Local Voice Dubbing + Multi-Channel Audio Engine)",
-  "generatedAtWIB": "2026-12-16T07:05:00+07:00",
+  "generatedAtWIB": "2026-12-16T08:05:00+07:00",
   "branch": "pilot/ghs-001",
   "codeSha": "21fed6c",
   "codeShaFull": "21fed6c8ba0e06742b1c4bb50a91c258e89a740b",
+  "auditedEvidenceSha": "bdb820f",
   "appVersion": "0.10.0",
   "snapshotSchemaVersion": 9,
-  "status": "READY_FOR_INDEPENDENT_CODEX_AUDIT",
+  "status": "READY_FOR_OWNER_APPROVAL",
   "costIDR": 0,
   "voiceProvenance": {
     "authorization": "Owner Nur Kodrad Adi Prastowo explicit instruction 2026-12-16 00:37 WIB",
@@ -26,7 +27,9 @@
   },
   "verificationLayers": {
     "builderSelfTestAGY": "PASS_MACOS_ARM64_12_OF_12",
-    "independentCodexAudit": "NOT_RUN_PENDING",
+    "priorCodexAuditA3323DE": "HOLD_F01_TO_F05_ALL_CLOSED_IN_21FED6C",
+    "independentCodexAudit": "APPROVE_WITH_NOTES_ZERO_S0_S1_S2_S3_E2E_BLOCKED_SANDBOX_EPERM",
+    "codexAuditReport": "evidence/checkpoints/CP10/CODEX_CP10_AUDIT.md",
     "ownerAcceptance": "PENDING",
     "crossDevicePhysicalCoreI3AndClassroomUAT": "NOT_RUN"
   },

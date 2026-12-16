@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.12.0",
-  "updatedAtWIB": "2026-12-16T07:05:00+07:00",
+  "updatedAtWIB": "2026-12-16T08:05:00+07:00",
   "currentStatusDoc": "docs/production/CURRENT_STATUS.md",
   "blueprintSha256": "c14ea4341e662d21c19db0d9cf129b5d329440e0fcb9335f18c425ee054a7bef",
   "blockerBLK001": "CLOSED_VERIFIED",
@@ -244,13 +244,15 @@
     {
       "id": "CP10",
       "name": "Audio Integration (46/46 Owner-Authorized Local Voice Dubbing, Multi-Channel AudioManager, FFmpeg Conservative Mastering Pipeline & Offline Recording Studio)",
-      "status": "READY_FOR_INDEPENDENT_CODEX_AUDIT",
+      "status": "READY_FOR_OWNER_APPROVAL",
       "dependsOn": ["CP09"],
       "priorCodeRevisionsShort": ["a3323de"],
       "priorCodexAudit": "evidence/checkpoints/CP10/CODEX_CP10_AUDIT_a3323de.md",
+      "codexAuditReport": "evidence/checkpoints/CP10/CODEX_CP10_AUDIT.md",
       "closedAuditFindings": ["F-01", "F-02", "F-03", "F-04", "F-05"],
       "testedCodeRevision": "21fed6c8ba0e06742b1c4bb50a91c258e89a740b",
       "testedCodeRevisionShort": "21fed6c",
+      "auditedEvidenceRevisionShort": "bdb820f",
       "appVersion": "0.10.0",
       "ownerRecordingsIntegrated": 46,
       "ownerRecordingsTotal": 46,
@@ -275,7 +277,8 @@
       },
       "verificationLayers": {
         "builderSelfTestAGY": "PASS_MACOS_ARM64_12_OF_12_UNIT_50_50_GPU_0_0_CP10_LIVE_HTTP_AND_FILE_VO_46_OF_46_CP09_CP08_CP03_REG",
-        "independentCodexTest": "NOT_RUN_PENDING",
+        "priorCodexAuditA3323DE": "HOLD_REWORK_REQUIRED_F01_TO_F05_ALL_CLOSED_IN_21FED6C",
+        "independentCodexTest": "APPROVE_WITH_NOTES_21FED6C_BDB820F_UNIT_50_50_REPRODUCIBLE_HTML_ZIP_EXACT_DUAL_CSP_46_MP3_27_WEBP_0_CLIPPING_ZERO_S0_S1_S2_S3_E2E_BLOCKED_SANDBOX_EPERM",
         "ownerAcceptance": "PENDING"
       },
       "evidence": "evidence/checkpoints/CP10/REPORT.md",

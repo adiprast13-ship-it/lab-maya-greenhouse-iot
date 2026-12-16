@@ -15,7 +15,7 @@
 | **Cue Runtime Aktif (`voiceOverCatalog.js`)** | **41** | `S00`, `S01`, `MAT-01..MAT-18` (18), `S03_LOBBY`, `S03_EXPLORE`, `S04..S22` (19) |
 | **Cue Terkunci (`S23..S27`, `CP11`–`CP12`)** | **5** | Terdokumentasi penuh untuk rekaman Owner di CP10; runtime tetap `LOCKED` |
 | **WebAudio Feedback Cues (`FEEDBACK_AUDIO_CUES`)** | **3** | `FB-SUCCESS`, `FB-ERROR`, `FB-MISSION-COMPLETE` (sintesis nada pendek WebAudio, bukan VO/TTS) |
-| **Cue Narasi Suara Selesai & Termaster** | **46 / 46** | Status CP10: `READY_FOR_INDEPENDENT_CODEX_AUDIT` (`21fed6c`, `voiceSource: OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE`, `0` clipping, `3.83 MB`, tertanam di HTML `7.96 MB`, `GIT_TRACKED_OWNER_AUDIO_FILES=0`) |
+| **Cue Narasi Suara Selesai & Termaster** | **46 / 46** | Status CP10: `READY_FOR_OWNER_APPROVAL` (`21fed6c` / `bdb820f`, Codex `APPROVE_WITH_NOTES` `0` S0–S3, `voiceSource: OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE`, `0` clipping, `3.83 MB`, tertanam di HTML `7.96 MB`, `GIT_TRACKED_OWNER_AUDIO_FILES=0`) |
 
 ---
 

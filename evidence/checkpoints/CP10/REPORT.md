@@ -6,7 +6,7 @@
 - **Branch:** `pilot/ghs-001`
 - **Immutable Code & Manifest Metadata SHA (`app/`):** `21fed6c` (`21fed6c8ba0e06742b1c4bb50a91c258e89a740b`) — `app v0.10.0`
 - **Prior Approved Baseline (`CP09`):** `4d148d5` / `9d28ca0` (`APPROVED_CLOSED 2026-12-15 22:28 WIB`)
-- **Status Checkpoint Saat Ini:** **`READY_FOR_INDEPENDENT_CODEX_AUDIT`** *(Builder AGY 12/12 log PASS; Audit Independen Codex belum dijalankan pada laporan ini; Gate Owner `CP10` & keputusan publikasi berkas suara ke GitHub publik menunggu review Owner; `CP11`–`CP15` tetap **`LOCKED`**)*
+- **Status Checkpoint Saat Ini:** **`READY_FOR_OWNER_APPROVAL`** *(Builder AGY 12/12 log PASS + Independent Codex Final Delta Re-Audit **`APPROVE_WITH_NOTES`** [`0` S0, `0` S1, `0` S2, `0` S3, `F-01`–`F-05` CLOSED, Codex E2E `NOT_RUN / BLOCKED_SANDBOX_EPERM`]; **STOP Gate Owner** sebelum membuka `CP11`–`CP15`)*
 - **Biaya Produksi:** **Rp0** (100% lokal offline Apple Silicon MPS `k2-fsa/OmniVoice` melalui skill `realistic-voice-dubbing` + FFmpeg 9.0.2 lokal)
 
 ---
@@ -56,6 +56,6 @@
 
 ## 4. Batasan Jujur & Pengujian Belum Dijalankan
 
-- **Audit Independen Codex (`CP10`):** Belum dijalankan saat laporan ini ditulis — langkah segera berikutnya sebelum mengajukan Gate `CP10` ke Owner.
+- **Audit Independen Codex (`CP10`, `evidence/checkpoints/CP10/CODEX_CP10_AUDIT.md`):** **`APPROVE_WITH_NOTES`** (`0` S0, `0` S1, `0` S2, `0` S3; seluruh temuan Audit #1 `F-01`–`F-05` CLOSED; `50/50` unit PASS, `37` modul build, 2× reproducible HTML `8.345.718` B / ZIP `5.719.616` B `EXACT_BYTE_IDENTICAL`, dual SHA-256 CSP exact, `46/46` MP3 unik + `27/27` WebP unik + `2` WAV SFX tertanam, `0` clipping, `GIT_TRACKED_OWNER_AUDIO_FILES=0`, `14/14` fixture PASS, `ARCHIVE_DIRTY=0`, `HACCP_DIRTY=0`, `git fsck` bersih; Browser E2E independen berstatus jujur **`NOT_RUN / BLOCKED_SANDBOX_EPERM`**).
 - **Perangkat Fisik Sekolah & Lintas Browser (`NOT_RUN`):** Uji audio & performa pada Windows Intel Core i3 RAM 8 GB, Linux, Firefox, Safari fisik macOS/iOS, Android/iPhone fisik, dan uji kelas nyata berstatus **`NOT_RUN`** (target `CP13`).
 - **Tahap Terkunci (`CP11`–`CP15`):** Evaluasi & Ekspor Laporan Misi 6 (`CP11`), Perluasan Bed B Wajib (`CP12`), Final QA (`CP13`), Release Candidate (`CP14`), dan Owner Acceptance (`CP15`) tetap **`LOCKED`**.
