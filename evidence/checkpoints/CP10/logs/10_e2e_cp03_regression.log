@@ -8,26 +8,26 @@
   "envInfo": {
     "os": "darwin 25.6.0 (arm64)",
     "node": "v26.13.0",
-    "browserVersion": "159.0.8154.59",
+    "browserVersion": "159.0.8154.107",
     "browserSource": "playwright-channel:chrome",
-    "gitSha": "a3323de",
+    "gitSha": "21fed6c",
     "port": "4190",
-    "timestampISO": "2026-12-16T00:02:30.625Z"
+    "timestampISO": "2026-12-16T00:52:16.168Z"
   },
   "metrics": {
     "productionMutableHookExposed": false,
     "warpReport": {
       "entryCount": 1,
-      "totalFrames": 19,
-      "crossedCount": 5,
+      "totalFrames": 10,
+      "crossedCount": 3,
       "badCount": 0,
       "minDoorDegAtCrossing": 95,
       "entryCameraSpanZ": 13.4,
       "entryMinRenderedZ": -2.4,
       "entryStageModeOk": true,
-      "actualEntryMs": 2601
+      "actualEntryMs": 2962
     },
-    "reducedMotionEntryMs": 163
+    "reducedMotionEntryMs": 162
   },
   "errorsCount": 0,
   "externalRequestsCount": 0,

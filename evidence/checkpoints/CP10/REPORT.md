@@ -4,7 +4,7 @@
 - **Mandat Acuan:** `GHS-SUP-005` Bab XII §45–§49, §78, §80 & Persetujuan Eksplisit Owner (`2026-12-15 22:28 WIB` membuka `CP10`; `2026-12-16 00:37 WIB`: *"gunakan skill untuk generate suara tetapi menggunakan sample suara saya"*)
 - **Tanggal Laporan:** `2026-12-16` (WIB)
 - **Branch:** `pilot/ghs-001`
-- **Immutable Code & Manifest Metadata SHA (`app/`):** `a3323de` (`a3323de04c1b64cbfd8a302073f97f3e41ed3c9b`) — `app v0.10.0`
+- **Immutable Code & Manifest Metadata SHA (`app/`):** `21fed6c` (`21fed6c8ba0e06742b1c4bb50a91c258e89a740b`) — `app v0.10.0`
 - **Prior Approved Baseline (`CP09`):** `4d148d5` / `9d28ca0` (`APPROVED_CLOSED 2026-12-15 22:28 WIB`)
 - **Status Checkpoint Saat Ini:** **`READY_FOR_INDEPENDENT_CODEX_AUDIT`** *(Builder AGY 12/12 log PASS; Audit Independen Codex belum dijalankan pada laporan ini; Gate Owner `CP10` & keputusan publikasi berkas suara ke GitHub publik menunggu review Owner; `CP11`–`CP15` tetap **`LOCKED`**)*
 - **Biaya Produksi:** **Rp0** (100% lokal offline Apple Silicon MPS `k2-fsa/OmniVoice` melalui skill `realistic-voice-dubbing` + FFmpeg 9.0.2 lokal)
@@ -35,22 +35,22 @@
 
 ---
 
-## 3. Ringkasan Verifikasi Builder AGY (12/12 Log `exit=0` pada Kode `a3323de`)
+## 3. Ringkasan Verifikasi Builder AGY (12/12 Log `exit=0` pada Kode `21fed6c`)
 
 | # | Log Bukti (`evidence/checkpoints/CP10/logs/`) | Perintah / Cakupan | Status | Bukti Kunci Aktual |
 |---:|---|---|---|---|
-| 00 | `00_environment.log` | Lingkungan & Revisi | **RECORDED** | `Darwin 25.6.0 arm64`, Node `v26.13.0`, FFmpeg `9.0.2`, `CODE_SHA=a3323de`, `app v0.10.0` |
-| 01 | `01_unit_test.log` | `npm run test:unit` | **PASS (`exit=0`)** | **`50 / 50` PASS** (`0` fail, `1013.66 ms`), mencakup `3/3` tes CP10 (integritas 46 cue + 3 kanal/auto-ducking/anti-overlap + real FFmpeg `/tmp` 0-clipping) |
+| 00 | `00_environment.log` | Lingkungan & Revisi | **RECORDED** | `Darwin 25.6.0 arm64`, Node `v26.13.0`, FFmpeg `9.0.2`, `CODE_SHA=21fed6c`, `app v0.10.0` |
+| 01 | `01_unit_test.log` | `npm run test:unit` | **PASS (`exit=0`)** | **`50 / 50` PASS** (`0` fail, `1720.82 ms`), mencakup `3/3` tes CP10 (integritas 46 cue + 3 kanal/auto-ducking/anti-overlap + real FFmpeg `/tmp` 0-clipping) |
 | 02 | `02_build_qa.log` | `npm run build:qa` | **PASS (`exit=0`)** | Build QA terisolasi |
 | 03 | `03_e2e_qa_hooks.log` | `TEST_PORT=4180 npm run test:e2e:qa` | **PASS (`exit=0`)** | GPU disposal **`478/20 → 0/0`**, `rebuiltOk: true`, digital moisture State 0 `null` |
-| 04 | `04_build_prod.log` | `npm run build` | **PASS (`exit=0`)** | `37` modul, `731 ms`; HTML `69.96 kB` (`14.85 kB` gzip), CSS `54.36 kB` (`11.01 kB` gzip), JS IIFE `973.59 kB` (`269.58 kB` gzip) |
-| 05 | `05_package_offline.log` | 2× `npm run package:offline` | **PASS (`exit=0`)** | HTML **`7.96 MB` (`8.345.694` B)** SHA-256 `c4a1e2057c2ddd6cae960a98adfdb143dde8f4cddc197d45bb8fff3d76c37a98` (`HTML_UNDER_25MB=true`), ZIP **`5.45 MB` (`5.719.598` B)** SHA-256 `e7aee7d84a0a8a85aa042db569f00c628f33edcd3fc63835fc67272a4faed590`, **`REPRODUCIBLE_HTML_MATCH=EXACT_BYTE_IDENTICAL`**, **`REPRODUCIBLE_ZIP_MATCH=EXACT_BYTE_IDENTICAL`** |
+| 04 | `04_build_prod.log` | `npm run build` | **PASS (`exit=0`)** | `37` modul, `1180 ms`; HTML `69.96 kB` (`14.85 kB` gzip), CSS `54.36 kB` (`11.01 kB` gzip), JS IIFE `973.61 kB` (`269.59 kB` gzip) |
+| 05 | `05_package_offline.log` | 2× `npm run package:offline` | **PASS (`exit=0`)** | HTML **`7.96 MB` (`8.345.718` B)** SHA-256 `fcd529699ff3b68d1fad1b95610415c87ff80859dee8174c10ec8f8c8d662091` (`HTML_UNDER_25MB=true`), ZIP **`5.45 MB` (`5.719.616` B)** SHA-256 `44c85eb14de10e169f5be825f625f580d6e2fa9be0168d008e63b6af9f8b7dc6`, **`REPRODUCIBLE_HTML_MATCH=EXACT_BYTE_IDENTICAL`**, **`REPRODUCIBLE_ZIP_MATCH=EXACT_BYTE_IDENTICAL`** |
 | 06 | `06_e2e_cp10_audio_controls.log` | `TEST_PORT=4197 npm run test:e2e:cp10` | **PASS (`exit=0`)** | Live HTTP playback & skip (`PLAYING_OWNER_VO`), zero overlap saat pindah slide, **live `file://` embedded base64 MP3 playback**, modal 46/46 & 3 slider, WCAG ≥44 px, 0 scroll desktop, 0 overflow mobile, studio 46 kartu via `file://`, `3` screenshot, `0` error, `0` external request |
 | 07 | `07_e2e_cp09_regression.log` | `TEST_PORT=4196 npm run test:e2e:cp09` | **PASS (`exit=0`)** | Regresi penuh aset visual CP09 PASS (`0` error) |
 | 08 | `08_e2e_cp08_regression.log` | `TEST_PORT=4195 npm run test:e2e:cp08` | **PASS (`exit=0`)** | Regresi penuh Vertical Slice `VS-01`–`VS-09` (`S00`–`S22`, `95/95`, `M6=LOCKED`, `0` error) |
 | 09 | `09_e2e_offline_file.log` | `npm run test:e2e:offline-file` | **PASS (`exit=0`)** | Direct `file://` `S00`–`S22` dengan 46 MP3 tertanam PASS (`World State 4`, `95/95`, `M6=LOCKED`, `0` error) |
-| 10 | `10_e2e_cp03_regression.log` | `TEST_PORT=4190 npm run test:e2e` | **PASS (`exit=0`)** | Regresi Misi 1 + C2 door-crossing (`badCount=0`, `minDoorDegAtCrossing=95`), `reducedMotionEntryMs=163`, `productionMutableHookExposed=false`, `harnessResilience=PASS` |
-| 11 | `11_static_and_integrity.log` | Static, Audio, Privacy & Integrity | **PASS (`exit=0`)** | `PRODUCTION_HTML_QA_HOOK_COUNT=0`, `INNERHTML_EXEC=0`, `DISTRAKTOR_COUNT=0`, `UNSAFE_INLINE_SCRIPT=0`, Dual exact SHA-256 CSP (`'sha256-Aew1lilATMbEozFYYMrFEMfi31yvj561Arfg+OjOlio='` & `'sha256-uJyBcrso2nZD1mgnMMVMF8WnzUXjOwMMMdkLjXPZgv4='`), **`GIT_TRACKED_OWNER_AUDIO_FILES=0`**, `WEBP_UNIQUE_EMBEDDED_COUNT=27`, `WAV_SFX_UNIQUE_EMBEDDED_COUNT=2`, **`MP3_VO_UNIQUE_EMBEDDED_COUNT=46`**, `MASTERED_CLIPPING_FAILURES=0`, `ARCHIVE_DIRTY=0`, `HACCP_DIRTY=0`, Fixture `14/14` PASS |
+| 10 | `10_e2e_cp03_regression.log` | `TEST_PORT=4190 npm run test:e2e` | **PASS (`exit=0`)** | Regresi Misi 1 + C2 door-crossing (`badCount=0`, `minDoorDegAtCrossing=95`), `reducedMotionEntryMs=162`, `productionMutableHookExposed=false`, `harnessResilience=PASS` |
+| 11 | `11_static_and_integrity.log` | Static, Audio, Privacy & Integrity | **PASS (`exit=0`)** | `PRODUCTION_HTML_QA_HOOK_COUNT=0`, `INNERHTML_EXEC=0`, `DISTRAKTOR_COUNT=0`, `UNSAFE_INLINE_SCRIPT=0`, Dual exact SHA-256 CSP (`'sha256-+WHZKqHVse8MXsdQLlF2DJCkRAChu7TQ0CeT3Pc04S0='` & `'sha256-uJyBcrso2nZD1mgnMMVMF8WnzUXjOwMMMdkLjXPZgv4='`), **`GIT_TRACKED_OWNER_AUDIO_FILES=0`**, `WEBP_UNIQUE_EMBEDDED_COUNT=27`, `WAV_SFX_UNIQUE_EMBEDDED_COUNT=2`, **`MP3_VO_UNIQUE_EMBEDDED_COUNT=46`**, `MASTERED_CLIPPING_FAILURES=0`, `ARCHIVE_DIRTY=0`, `HACCP_DIRTY=0`, Fixture `14/14` PASS |
 
 ---
 

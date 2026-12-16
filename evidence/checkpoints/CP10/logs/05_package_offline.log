@@ -7,16 +7,16 @@
   "status": "PACKAGED_VERIFIED",
   "standaloneHtml": {
     "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
-    "bytes": 8345694,
+    "bytes": 8345718,
     "humanSize": "7.96 MB",
-    "sha256": "c4a1e2057c2ddd6cae960a98adfdb143dde8f4cddc197d45bb8fff3d76c37a98",
-    "cspScriptSha256": "sha256-Aew1lilATMbEozFYYMrFEMfi31yvj561Arfg+OjOlio="
+    "sha256": "fcd529699ff3b68d1fad1b95610415c87ff80859dee8174c10ec8f8c8d662091",
+    "cspScriptSha256": "sha256-+WHZKqHVse8MXsdQLlF2DJCkRAChu7TQ0CeT3Pc04S0="
   },
   "offlineZip": {
     "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip",
-    "bytes": 5719598,
+    "bytes": 5719616,
     "humanSize": "5.45 MB",
-    "sha256": "e7aee7d84a0a8a85aa042db569f00c628f33edcd3fc63835fc67272a4faed590"
+    "sha256": "44c85eb14de10e169f5be825f625f580d6e2fa9be0168d008e63b6af9f8b7dc6"
   },
   "containedFiles": [
     "Smart_Greenhouse_IoT_Premium_Offline.html",
@@ -26,8 +26,8 @@
     "SHA256SUMS.txt"
   ]
 }
-RUN1_HTML_SHA256=c4a1e2057c2ddd6cae960a98adfdb143dde8f4cddc197d45bb8fff3d76c37a98
-RUN1_ZIP_SHA256=e7aee7d84a0a8a85aa042db569f00c628f33edcd3fc63835fc67272a4faed590
+RUN1_HTML_SHA256=fcd529699ff3b68d1fad1b95610415c87ff80859dee8174c10ec8f8c8d662091
+RUN1_ZIP_SHA256=44c85eb14de10e169f5be825f625f580d6e2fa9be0168d008e63b6af9f8b7dc6
 === RUN 2 ===
 
 > greenhouse-iot-sekolah@0.10.0 package:offline
@@ -37,16 +37,16 @@ RUN1_ZIP_SHA256=e7aee7d84a0a8a85aa042db569f00c628f33edcd3fc63835fc67272a4faed590
   "status": "PACKAGED_VERIFIED",
   "standaloneHtml": {
     "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
-    "bytes": 8345694,
+    "bytes": 8345718,
     "humanSize": "7.96 MB",
-    "sha256": "c4a1e2057c2ddd6cae960a98adfdb143dde8f4cddc197d45bb8fff3d76c37a98",
-    "cspScriptSha256": "sha256-Aew1lilATMbEozFYYMrFEMfi31yvj561Arfg+OjOlio="
+    "sha256": "fcd529699ff3b68d1fad1b95610415c87ff80859dee8174c10ec8f8c8d662091",
+    "cspScriptSha256": "sha256-+WHZKqHVse8MXsdQLlF2DJCkRAChu7TQ0CeT3Pc04S0="
   },
   "offlineZip": {
     "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip",
-    "bytes": 5719598,
+    "bytes": 5719616,
     "humanSize": "5.45 MB",
-    "sha256": "e7aee7d84a0a8a85aa042db569f00c628f33edcd3fc63835fc67272a4faed590"
+    "sha256": "44c85eb14de10e169f5be825f625f580d6e2fa9be0168d008e63b6af9f8b7dc6"
   },
   "containedFiles": [
     "Smart_Greenhouse_IoT_Premium_Offline.html",
@@ -56,11 +56,11 @@ RUN1_ZIP_SHA256=e7aee7d84a0a8a85aa042db569f00c628f33edcd3fc63835fc67272a4faed590
     "SHA256SUMS.txt"
   ]
 }
-RUN2_HTML_SHA256=c4a1e2057c2ddd6cae960a98adfdb143dde8f4cddc197d45bb8fff3d76c37a98
-RUN2_ZIP_SHA256=e7aee7d84a0a8a85aa042db569f00c628f33edcd3fc63835fc67272a4faed590
+RUN2_HTML_SHA256=fcd529699ff3b68d1fad1b95610415c87ff80859dee8174c10ec8f8c8d662091
+RUN2_ZIP_SHA256=44c85eb14de10e169f5be825f625f580d6e2fa9be0168d008e63b6af9f8b7dc6
 REPRODUCIBLE_HTML_MATCH=EXACT_BYTE_IDENTICAL
 REPRODUCIBLE_ZIP_MATCH=EXACT_BYTE_IDENTICAL
-HTML_BYTES=8345694
-ZIP_BYTES=5719598
+HTML_BYTES=8345718
+ZIP_BYTES=5719616
 HTML_UNDER_25MB=true
 EXIT_CODE=0
