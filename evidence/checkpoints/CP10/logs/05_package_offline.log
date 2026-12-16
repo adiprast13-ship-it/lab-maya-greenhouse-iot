@@ -1,0 +1,66 @@
+=== RUN 1 ===
+
+> greenhouse-iot-sekolah@0.10.0 package:offline
+> node scripts/package_offline.mjs
+
+{
+  "status": "PACKAGED_VERIFIED",
+  "standaloneHtml": {
+    "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
+    "bytes": 8345694,
+    "humanSize": "7.96 MB",
+    "sha256": "c4a1e2057c2ddd6cae960a98adfdb143dde8f4cddc197d45bb8fff3d76c37a98",
+    "cspScriptSha256": "sha256-Aew1lilATMbEozFYYMrFEMfi31yvj561Arfg+OjOlio="
+  },
+  "offlineZip": {
+    "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip",
+    "bytes": 5719598,
+    "humanSize": "5.45 MB",
+    "sha256": "e7aee7d84a0a8a85aa042db569f00c628f33edcd3fc63835fc67272a4faed590"
+  },
+  "containedFiles": [
+    "Smart_Greenhouse_IoT_Premium_Offline.html",
+    "BACA_DULU_OFFLINE.txt",
+    "buka_lokal_mac_linux.sh",
+    "buka_lokal_windows.bat",
+    "SHA256SUMS.txt"
+  ]
+}
+RUN1_HTML_SHA256=c4a1e2057c2ddd6cae960a98adfdb143dde8f4cddc197d45bb8fff3d76c37a98
+RUN1_ZIP_SHA256=e7aee7d84a0a8a85aa042db569f00c628f33edcd3fc63835fc67272a4faed590
+=== RUN 2 ===
+
+> greenhouse-iot-sekolah@0.10.0 package:offline
+> node scripts/package_offline.mjs
+
+{
+  "status": "PACKAGED_VERIFIED",
+  "standaloneHtml": {
+    "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
+    "bytes": 8345694,
+    "humanSize": "7.96 MB",
+    "sha256": "c4a1e2057c2ddd6cae960a98adfdb143dde8f4cddc197d45bb8fff3d76c37a98",
+    "cspScriptSha256": "sha256-Aew1lilATMbEozFYYMrFEMfi31yvj561Arfg+OjOlio="
+  },
+  "offlineZip": {
+    "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip",
+    "bytes": 5719598,
+    "humanSize": "5.45 MB",
+    "sha256": "e7aee7d84a0a8a85aa042db569f00c628f33edcd3fc63835fc67272a4faed590"
+  },
+  "containedFiles": [
+    "Smart_Greenhouse_IoT_Premium_Offline.html",
+    "BACA_DULU_OFFLINE.txt",
+    "buka_lokal_mac_linux.sh",
+    "buka_lokal_windows.bat",
+    "SHA256SUMS.txt"
+  ]
+}
+RUN2_HTML_SHA256=c4a1e2057c2ddd6cae960a98adfdb143dde8f4cddc197d45bb8fff3d76c37a98
+RUN2_ZIP_SHA256=e7aee7d84a0a8a85aa042db569f00c628f33edcd3fc63835fc67272a4faed590
+REPRODUCIBLE_HTML_MATCH=EXACT_BYTE_IDENTICAL
+REPRODUCIBLE_ZIP_MATCH=EXACT_BYTE_IDENTICAL
+HTML_BYTES=8345694
+ZIP_BYTES=5719598
+HTML_UNDER_25MB=true
+EXIT_CODE=0

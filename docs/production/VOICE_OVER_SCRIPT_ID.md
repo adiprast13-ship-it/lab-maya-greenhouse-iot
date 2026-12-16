@@ -2,10 +2,9 @@
 
 **Proyek:** Lab Maya Smart Greenhouse IoT (`GHS-001`)  
 **Mandat:** `GHS-SUP-005` §45–§49 & `GHS-SUP-006` §12  
-**Revisi Kode:** `app v0.10.0-alpha.1` (`CP10` Audio Integration Phase 1 Ready — `BLOCKED_PENDING_OWNER_RECORDING`, Bed A `S00`–`S22`)  
-**Pengisi Suara Final:** **Suara Asli Owner — Nur Kodrad Adi Prastowo (`CP10`)**  
-**Larangan Keras:** Dilarang mengganti rekaman Owner dengan TTS atau AI voice clone.  
-**Status Rekaman Saat Ini:** **`0 / 46` direkam (`BLOCKED_PENDING_OWNER_RECORDING`)** — seluruh **41 cue runtime aktif** (`S00`, `S01`, `MAT-01..MAT-18`, `S03-LOBBY`, `S03..S22`) tampil sebagai subtitel sinkron di antarmuka dengan tombol **`↻ Ulangi`**, **`⏭ Lewati`**, dan **`⚙ Volume`** (3 kanal terpisah + auto-ducking 30%), sedangkan `5` cue `S23`–`S27` tetap `LOCKED`.
+**Revisi Kode:** `a3323de` (`app v0.10.0` — `CP10` Audio Integration, `46/46` Cue Narasi Suara Berbasis Sampel Suara Owner, Bed A `S00`–`S22`)  
+**Sumber Suara:** **Sampel Suara Asli Owner — Nur Kodrad Adi Prastowo** (`ref_9s.wav`, otorisasi eksplisit Owner `2026-12-16 00:37 WIB`, dihasilkan 100% lokal offline melalui `k2-fsa/OmniVoice` & dimaster FFmpeg `-16 LUFS` `0` clipping).  
+**Status Audio Saat Ini:** **`46 / 46` termaster & tertanam (`OWNER_DUBBING_COMPLETE`, `3.83 MB` MP3 mono `64 kbps`, tertanam di HTML offline `7.96 MB`)** — seluruh **41 cue runtime aktif** (`S00`, `S01`, `MAT-01..MAT-18`, `S03-LOBBY`, `S03..S22`) dapat diputar langsung dengan tombol **`↻ Ulangi`**, **`⏭ Lewati`**, dan **`⚙ Volume`** (3 kanal terpisah + auto-ducking 30%), sedangkan `5` cue `S23`–`S27` sudah siap termaster menunggu pembukaan `CP11`–`CP12`. Berkas audio tetap disimpan lokal (`.gitignore`, `GIT_TRACKED_OWNER_AUDIO_FILES=0`) menunggu persetujuan publikasi Owner.
 
 **Dua Cara Mudah Merekam Suara Asli Owner (100% Offline, Rp0):**
 1. **Studio Rekam Offline di Browser (Disarankan):** Klik ganda `tools/Studio_Rekam_Suara_Owner.html` di MacBook, baca teks putih besar per kalimat, tekan **🎙️ Rekam Langsung** (atau **📁 Pilih File** dari Voice Memos iPhone), lalu klik **📦 Unduh Semua sebagai ZIP** dan ekstrak ke folder `owner_voice_recordings/`.

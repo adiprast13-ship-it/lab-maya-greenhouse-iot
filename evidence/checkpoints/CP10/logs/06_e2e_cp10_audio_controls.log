@@ -1,0 +1,26 @@
+
+> greenhouse-iot-sekolah@0.10.0 test:e2e:cp10
+> node tests/e2e/cp10_audio_controls.test.mjs
+
+{
+  "status": "PASS",
+  "checkpoint": "CP10",
+  "ownerVoiceStatus": "OWNER_DUBBING_COMPLETE_46_OF_46",
+  "voiceSource": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE",
+  "browserSource": "playwright-channel:chrome",
+  "verified": {
+    "liveHttpOwnerVoPlaybackAndSkip": true,
+    "zeroOverlapOnSceneTransition": true,
+    "liveStandaloneFileProtocolVoPlayback": true,
+    "audioMixerModal46Of46AndSliders": true,
+    "wcagTapTargets44px": true,
+    "multiViewportZeroScroll": true,
+    "mobileZeroHorizontalOverflow": true,
+    "ownerRecordingStudio46CuesOfflineFile": true
+  },
+  "screenshotsCaptured": 3,
+  "errorsCount": 0,
+  "externalRequestsCount": 0,
+  "screenshotsDir": "/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP10/screenshots"
+}
+EXIT_CODE=0

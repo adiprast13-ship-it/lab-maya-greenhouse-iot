@@ -1,8 +1,8 @@
 # Device Compatibility & Performance Matrix (`GHS-001`)
 
 - **Mandat Acuan:** `GHS-SUP-005` Bab XV §61–§62 (*Pengujian emulasi tidak boleh dilaporkan sebagai pengujian perangkat fisik; performa MacBook tidak mewakili Intel Core i3*)
-- **Tanggal Pembaruan:** `2026-12-15` (WIB)
-- **Revisi Kode:** `4d148d5` (`app v0.9.0` — `CP09` Final Asset Production) — File tunggal mandiri `Smart_Greenhouse_IoT_Premium_Offline.html` = **`2.83 MB`** (`2.965.627` byte, di bawah batas `4.0 MB`) & paket ZIP bersih `Smart_Greenhouse_IoT_Premium_Offline.zip` = **`1.63 MB`** (`1.705.428` byte).
+- **Tanggal Pembaruan:** `2026-12-16` (WIB)
+- **Revisi Kode:** `a3323de` (`app v0.10.0` — `CP10` Audio Integration: `46/46` MP3 Narasi Suara Berbasis Sampel Suara Owner + `27/27` WebP) — File tunggal mandiri `Smart_Greenhouse_IoT_Premium_Offline.html` = **`7.96 MB`** (`8.345.694` byte, jauh di bawah batas `25.0 MB` dengan audio) & paket ZIP bersih `Smart_Greenhouse_IoT_Premium_Offline.zip` = **`5.45 MB`** (`5.719.598` byte).
 
 ---
 
@@ -25,7 +25,7 @@
 
 | Metrik | Nilai Terukur Saat Ini (`4d148d5`, macOS arm64) | Target Realistis Sekolah (Core i3 8 GB, CP13) | Status |
 |---|---|---|---|
-| Ukuran `Smart_Greenhouse_IoT_Premium_Offline.html` / `.zip` | `2.83 MB` HTML tunggal mandiri (JS inline IIFE `955.63 kB` / gzip `264.04 kB` + CSS `52.99 kB` / gzip `10.79 kB` + **27/27 WebP** & 2 SFX base64); `1.63 MB` ZIP user-only byte-reproducible | `<= 4.0 MB` pasca `CP09` aset final (`<= 25 MB` termasuk audio terkompresi `CP10`) | **PASS (`1.17 MB` ruang tersisa)** |
+| Ukuran `Smart_Greenhouse_IoT_Premium_Offline.html` / `.zip` | `7.96 MB` HTML tunggal mandiri (JS inline IIFE `973.59 kB` / gzip `269.58 kB` + CSS `54.36 kB` / gzip `11.01 kB` + **27/27 WebP** + 2 SFX + **46/46 MP3 narasi suara** base64); `5.45 MB` ZIP user-only byte-reproducible | `<= 25.0 MB` termasuk seluruh 46 audio narasi terkompresi `CP10` | **PASS (`17.04 MB` ruang tersisa)** |
 | Permintaan jaringan eksternal | `0` request | `0` request (100% offline) | **PASS** |
 | Pembersihan memori GPU WebGL | `478 geometries / 20 textures → 0 / 0` + clean rebuild | `0` leak saat reset/recreate | **PASS** |
 | FPS & memori sesi panjang pada Core i3 8 GB | `NOT_RUN` | `>= 30 FPS` pada 3D (atau mulus 60 FPS pada fallback 2D), RAM tab `< 400 MB` | **`NOT_RUN` (CP13)** |

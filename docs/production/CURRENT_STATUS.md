@@ -2,47 +2,39 @@
 
 > **Dokumen ini adalah satu-satunya sumber kebenaran (*single source of truth*) status produksi terkini.** Laporan historis pada `evidence/checkpoints/CP00`–`CP09` tetap dipertahankan sebagai arsip kronologis tanpa diubah riwayatnya (`ARCHIVE_DIRTY=0`).
 
-- **Tanggal Pembaruan:** `2026-12-15` (WIB)
+- **Tanggal Pembaruan:** `2026-12-16` (WIB)
 - **Branch Aktif:** `pilot/ghs-001`
-- **Revisi `CP09` Disetujui & Ditutup (`2026-12-15 22:28 WIB`):** Kode `4d148d5` / Evidence `b54c7a6` / Arsip `9d28ca0` (`app v0.9.0` — **`APPROVED_CLOSED`**)
-- **Keputusan Ruang Lingkup Owner (`2026-12-15 22:28 WIB`):**
-  1. `CP09` (Final Asset Production) **`APPROVED_CLOSED`**.
-  2. Membuka **`CP10` (Audio Integration — Dubbing Suara Asli Owner)** sebagai tahap aktif.
-  3. **`CNF-001` RESOLVED:** **Bed B (`S24` / `CP12`) resmi ditetapkan WAJIB** sebagai bagian Final Goal (`World State 5 — Scalable`; implementasi tetap `LOCKED` sampai gilirannya).
-- **Status Gate Aktif (`CP10` — `app v0.10.0-alpha.1`):** **`CP10 — BLOCKED_PENDING_OWNER_RECORDING` (`0 / 46` rekaman suara asli Owner di `owner_voice_recordings/`)**
-  - **Selesai & Teruji (Phase 1 — Infrastruktur Audio Rp0):**
-    - `AudioManager` multi-kanal terpisah (Narasi VO, SFX, Ambience dengan auto-ducking 30%, anti-overlap ketat, auto-play saat pindah layar bila unmute & rekaman ada, validasi sumber ketat, modal kontrol **`⚙ Volume`** bebas klip & bebas scroll).
-    - Pipeline mastering lokal FFmpeg konservatif (`npm run audio:master` / `app/scripts/process_owner_dubbing.mjs`: HPF 75 Hz, LPF 14.5 kHz, `afftdn`, trim jeda ringan, two-pass `loudnorm -16 LUFS / -1.5 dBTP`, fade lembut, Mono 44.1 kHz MP3 96 kbps, cek clipping 0, update manifest otomatis) + auto-embed MP3 ke HTML offline (`vite.config.js`, batas anggaran otomatis `<= 25 MiB` saat VO tertanam).
-    - Studio rekam offline mandiri khusus Owner (`tools/Studio_Rekam_Suara_Owner.html`, `43.9 KB`, 46 kalimat tersinkron 1:1 dengan subtitel layar, rekam mikrofon WAV 48 kHz langsung atau pilih file `.m4a` Voice Memos, unduh ZIP siap ekstrak ke `owner_voice_recordings/`).
-    - Privasi terlindungi: berkas audio mentah di `owner_voice_recordings/` diabaikan oleh `.gitignore`.
-  - **Blocker Jujur (`GHS-SUP-005` §49):** `0 / 46` rekaman suara asli Owner tersedia. **Dilarang mengganti suara Owner dengan TTS/AI voice clone dan dilarang menyatakan `CP10` PASS sebelum dubbing asli Owner diproses dan diuji.**
-- **Status `CP11`–`CP15` (`M6`: `S23`, `S25`–`S27`; `Bed B Wajib`: `S24`):** **`LOCKED`** — menunggu rekaman Owner untuk menuntaskan `CP10`, atau izin eksplisit Owner bila ingin membuka `CP11` secara paralel sambil menyiapkan rekaman.
+- **Revisi Kode Terkini (`CP10` — Audio Integration: 46/46 Cue Narasi Suara Berbasis Sampel Suara Owner + Mesin Audio Multi-Kanal + Mastering FFmpeg + Studio Rekam Offline):** `a3323de` — `app v0.10.0`
+- **Keputusan Ruang Lingkup Owner (`2026-12-15 22:28 WIB` & `2026-12-16 00:37 WIB`):**
+  1. `CP09` (Final Asset Production) **`APPROVED_CLOSED`** (`4d148d5` / `9d28ca0`).
+  2. **`CNF-001` RESOLVED:** **Bed B (`S24` / `CP12`) resmi ditetapkan WAJIB** dalam Final Goal (`World State 5 — Scalable`; implementasi tetap `LOCKED` sampai gilirannya).
+  3. **Otorisasi Suara Owner (`2026-12-16 00:37 WIB`):** Owner mengizinkan generasi 46 narasi suara secara lokal offline (Rp0) menggunakan sampel suara asli Owner sendiri (`ref_9s.wav`, `k2-fsa/OmniVoice` + FFmpeg `-16 LUFS` 0-clipping); berkas audio tetap dijaga lokal (`.gitignore`, `GIT_TRACKED_OWNER_AUDIO_FILES=0`) menunggu keputusan publikasi Owner.
+- **Status Gate Aktif:** **`CP10 — READY_FOR_INDEPENDENT_CODEX_AUDIT` (`a3323de`, `app v0.10.0` — Builder AGY 12/12 Log PASS; Menunggu Audit Independen Codex sebelum pengajuan Persetujuan Eksplisit Owner di Gate `CP10`)**
+- **Status `CP11`–`CP15` (`M6`: `S23`, `S25`–`S27`; `Bed B Wajib`: `S24`):** **`LOCKED`** — Dilarang membuka Misi 6 Evaluasi & Laporan (`CP11`), Bed B Wajib (`CP12`), Final QA (`CP13`), Release Candidate (`CP14`), atau Owner Acceptance (`CP15`) sebelum Audit Independen Codex & Persetujuan Eksplisit Owner di Gate `CP10`.
 
 ---
 
-## 0F. Ringkasan Verifikasi `CP10` Phase 1 — Infrastruktur Audio (`app v0.10.0-alpha.1`)
+## 0F. Ringkasan Verifikasi `CP10` — Audio Integration (`a3323de`, `app v0.10.0`)
 
-| Lapisan Verifikasi | Pelaksana | Status Aktual | Catatan & Batasan Jujur |
-|---|---|---|---|
-| **1. Builder Self-Test (Phase 1 Infrastruktur)** | **AGY** | **PASS untuk Infrastruktur / `CP10` Overall: `BLOCKED_PENDING_OWNER_RECORDING`** | Unit **`50/50` PASS** (`1111 ms`, termasuk `3/3` tes baru `cp10_audio_engine.test.js`: 46 cue sinkron 1:1, 3 kanal volume + auto-ducking 30% + anti-overlap, serta uji nyata FFmpeg mastering 0-clipping di `/tmp` terisolasi), Build `37` modul (`756 ms`), Offline HTML **`2.84 MB` (`2.974.151` B)** / ZIP **`1.63 MB` (`1.707.934` B)**, `npm run audio:master` jujur melaporkan `BLOCKED_PENDING_OWNER_RECORDING` (`0/46`), E2E `cp10_audio_controls.test.mjs` PASS (modal volume bebas klip, tombol ≥44 px, 0 scroll desktop, 0 overflow mobile, `tools/Studio_Rekam_Suara_Owner.html` 46 cue via `file://`, `0` error, `0` request eksternal), plus regresi `CP09` & direct `file://` `S00`–`S22` PASS. |
-| **2. Dubbing Suara Asli Owner (`46` cue)** | **Owner (Adi)** | **`BLOCKED_PENDING_OWNER_RECORDING` (`0 / 46`)** | Menunggu Owner merekam/menaruh berkas suara asli ke `owner_voice_recordings/` lalu menjalankan mastering & pengujian penuh sebelum Audit Independen Codex `CP10`. |
+| Lapisan Verifikasi | Pelaksana | Revisi Diuji | Status Aktual | Catatan & Batasan Jujur |
+|---|---|---|---|---|
+| **1. Builder Self-Test** | **AGY** | `a3323de` (`app v0.10.0`) | **PASS (macOS arm64, 12/12 log `exit=0`)** | Unit **`50/50` PASS** (`1013.66 ms`), Build QA + GPU Disposal (`478/20 → 0/0`), Build Produksi (`37` modul, `731 ms`, HTML `69.96 kB` / `14.85 kB` gzip, CSS `54.36 kB` / `11.01 kB` gzip, JS IIFE `973.59 kB` / `269.58 kB` gzip), Offline Packaging 2× Reproducible (`Smart_Greenhouse_IoT_Premium_Offline.html = 7.96 MB` [`8.345.694` B] SHA-256 `c4a1e205...a98` [`HTML_UNDER_25MB=true`] + `Smart_Greenhouse_IoT_Premium_Offline.zip = 5.45 MB` [`5.719.598` B] SHA-256 `e7aee7d8...590`, **`REPRODUCIBLE_HTML_MATCH=EXACT_BYTE_IDENTICAL`** & **`REPRODUCIBLE_ZIP_MATCH=EXACT_BYTE_IDENTICAL`**; Dual exact SHA-256 CSP: host `'sha256-Aew1lilATMbEozFYYMrFEMfi31yvj561Arfg+OjOlio='` + sandbox iframe `'sha256-uJyBcrso2nZD1mgnMMVMF8WnzUXjOwMMMdkLjXPZgv4='`; `0` `__GHS_CP03__` pada HTML produksi, `0` `.innerHTML` eksekusi, `0` `distraktor`, `0` `'unsafe-inline'`, **`GIT_TRACKED_OWNER_AUDIO_FILES=0`**, `27/27` WebP unik + `2` WAV SFX + **`46/46` MP3 narasi suara unik tertanam**, `0` clipping), **E2E `cp10_audio_controls.test.mjs` PASS** (live HTTP & `file://` playback, zero overlap antar-scene, modal 46/46 & 3 slider, 0 scroll desktop, 0 overflow mobile, `3` screenshot, `0` error, `0` external request), **Regresi `CP09`, `CP08` (`VS-01`–`VS-09`), direct `file://` `S00`–`S22`, & `CP03-R1` PASS**, Fixture `14/14` PASS, `ARCHIVE_DIRTY=0`, `HACCP_DIRTY=0`. Uji perangkat fisik Windows Core i3 8 GB / Linux / Firefox / Safari fisik / Android / iPhone & uji kelas nyata: **`NOT_RUN`**. |
+| **2. Independent Codex Audit** | **Codex** (`codex-cli`, `-s workspace-write`) | `a3323de` | **NOT_RUN (PENDING)** | Audit independen Codex belum dijalankan untuk `CP10` pada saat status ini dicatat; akan dieksekusi segera sesudah komit arsip bukti `CP10`. |
+| **3. Owner Acceptance** | **Owner (Adi)** | `a3323de` | **PENDING (GATE `CP10` STOP)** | STOP di Gate `CP10` menunggu Audit Independen Codex serta uji dengar langsung, persetujuan Gate `CP10`, dan keputusan publikasi audio oleh Owner sebelum membuka `CP11`. |
 
 ---
 
-## 0E. Ringkasan Verifikasi `CP09` (Disetujui Owner `2026-12-15 22:28 WIB`)
+## 0E. Ringkasan `CP00`–`CP09` (Seluruhnya Disetujui & Ditutup)
 
-- **Revisi Kode / Evidence / Arsip:** `4d148d5` / `b54c7a6` / `9d28ca0` (`app v0.9.0`) — AGY 12/12 PASS + Independent Codex Audit **`APPROVE_WITH_NOTES`** (`0` S0–S2, `F-01` `.git/refs/.DS_Store` dibersihkan & `git fsck` exit 0, `47/47` unit PASS, `27/27` WebP tertanam, `30/30` SHA-256 cocok) + **Owner Approval Eksplisit `2026-12-15 22:28:29 WIB` (`1. approve, 2. opsi A, 3. ya` → `APPROVED_CLOSED`, membuka `CP10` & menetapkan Bed B `CP12` WAJIB)**.
-
-## 0D. Ringkasan `CP00`–`CP08` (Disetujui & Ditutup)
-
-- `CP00`–`CP08`: Seluruhnya **`APPROVED_CLOSED`** (lihat tabel kronologis `CHECKPOINT_REGISTRY.md`).
+- `CP00`–`CP08`: **`APPROVED_CLOSED`** (lihat tabel kronologis `CHECKPOINT_REGISTRY.md`).
+- **`CP09`** (Final Asset Production, `4d148d5` / `b54c7a6` / `9d28ca0`, `app v0.9.0`): **`APPROVED_CLOSED` (`2026-12-15 22:28:29 WIB`)**.
 
 ---
 
 ## 1. Status Checkpoint Ringkas (`CP00`–`CP15`)
 
 - `CP00`–`CP09`: **APPROVED_CLOSED**
-- **`CP10`** (Audio Integration — `46` Cue Dubbing Suara Asli Owner, `app v0.10.0-alpha.1`): **`BLOCKED_PENDING_OWNER_RECORDING`** *(Mesin audio multi-kanal, pipeline mastering FFmpeg & Studio Rekam Offline `46` kalimat sudah siap & teruji; `0 / 46` rekaman suara asli Owner terpasang — dilarang menyatakan PASS sebelum rekaman Owner diproses & diuji)*
+- **`CP10`** (Audio Integration — `46/46` Cue Narasi Suara Berbasis Sampel Suara Owner, Multi-Channel Audio Engine, Mastering FFmpeg `0`-Clipping & Offline Package `7.96 MB`, `a3323de`, `app v0.10.0`): **READY_FOR_INDEPENDENT_CODEX_AUDIT** *(Builder AGY 12/12 PASS; menunggu Audit Independen Codex & **STOP Gate Owner** sebelum membuka `CP11`)*
 - `CP11` (Assessment & Report Misi 6 `S23`, `S25`–`S27`): **LOCKED**
 - `CP12` (Bed B Expansion `S24` — **WAJIB** dalam Final Goal `World State 5` per keputusan Owner `2026-12-15 22:28 WIB`): **LOCKED**
 - `CP13`–`CP15`: **LOCKED**

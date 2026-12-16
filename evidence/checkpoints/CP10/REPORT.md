@@ -1,42 +1,61 @@
-# Checkpoint Report — CP10: Audio Integration (Phase 1 Ready / `BLOCKED_PENDING_OWNER_RECORDING`)
+# Checkpoint Report — CP10: Audio Integration (`GHS-001`)
 
-- **Checkpoint ID:** `CP10` — Audio Integration (Dubbing Suara Asli Owner — `46` Cue)
-- **Mandat Acuan:** `GHS-SUP-005` Bab XII §45–§49 (*Dilarang mengganti suara Owner dengan TTS/voice clone; jika rekaman Owner belum tersedia, status CP10 adalah BLOCKED atau PARTIAL; dilarang menyatakan PASS sebelum dubbing final diuji*)
-- **Tanggal Laporan:** `2026-12-15` (WIB)
-- **Status Checkpoint Saat Ini:** **`BLOCKED_PENDING_OWNER_RECORDING` (`0 / 46` rekaman suara asli Owner terpasang)**
-- **Biaya:** **Rp0**
-
----
-
-## 1. Pekerjaan Infrastruktur Audio Phase 1 yang Sudah Selesai & Teruji
-
-1. **Mesin Audio Multi-Kanal Penuh (`app/src/audio/audioManager.js` + `app/src/core/audio/ownerDubbingManifest.js`):**
-   - 3 kanal volume independen: **Narasi Suara Asli (VO)**, **Efek Suara & Nada Umpan Balik (SFX)**, dan **Suasana / Ambience** dengan **auto-ducking otomatis ke 30%** saat narasi berbunyi dan pulih mulus saat narasi berhenti/dilewati.
-   - Anti-tumpang-tindih ketat (`voToken` monotonik + auto-stop otomatis setiap pindah layar/slide), auto-play opsional saat pindah layar (hanya bila `Suara: Nyala` dan rekaman Owner asli tersedia — nol pemutaran TTS palsu), dan validasi sumber audio ketat (`./assets/audio/dubbing/*.mp3` & `data:audio/mpeg;base64,...`).
-   - Tombol **`⚙ Volume`** (`>= 44 px` tap target WCAG) di bilah narasi materi dan ruang praktik membuka modal **Pengaturan Audio & Kanal Suara** bebas klip dan bebas scroll (`01_cp10_audio_mixer_modal_1366x768.png`).
-   - Seluruh 46 kalimat naskah pada `ownerDubbingManifest.js`, `voiceOverCatalog.js`, dan `docs/production/VOICE_OVER_SCRIPT_ID.md` telah disinkronkan 100% kata-per-kata (bebas kode internal seperti `CP06` agar tidak terbaca saat rekaman).
-2. **Pipeline Mastering FFmpeg Lokal Konservatif (`app/scripts/process_owner_dubbing.mjs` / `npm run audio:master`):**
-   - Menerima berkas mentah `.wav`, `.m4a`, `.mp3`, `.ogg`, `.webm`, `.aac`, `.flac` dari folder `owner_voice_recordings/` (terlindungi `.gitignore` agar rekaman mentah tidak bocor ke repo publik).
-   - Rantai pemrosesan konservatif (selaras Lab Maya HACCP V50 & `GHS-SUP-005` §48): `highpass=75 Hz`, `lowpass=14.5 kHz`, `afftdn` ringan, trim jeda awal/akhir lembut tanpa memotong suku kata, two-pass `loudnorm` (`-16 LUFS`, `TP <= -1.5 dBTP`), fade-in/fade-out lembut, output MP3 mono `44.1 kHz` `96 kbps`, verifikasi clipping (`0` clipping), update manifest otomatis, & auto-embed MP3 ke berkas HTML tunggal offline (`app/vite.config.js`).
-3. **Studio Rekam Suara Offline Khusus Owner (`tools/Studio_Rekam_Suara_Owner.html`, `43.9 KB`):**
-   - 100% offline, nol CDN, nol AI/TTS, khusus alat bantu authoring di `tools/` (tidak ikut masuk paket siswa).
-   - Menampilkan seluruh 46 kalimat dalam 5 kelompok dengan teks teleprompter besar, panduan intonasi, tombol **🎙️ Rekam Langsung** (WAV 48 kHz dari mikrofon MacBook) atau **📁 Pilih File** (impor `.m4a` Voice Memos iPhone), pratinjau pemutar audio, penghitung `Terekam: X / 46`, dan tombol **📦 Unduh Semua sebagai ZIP** siap ekstrak ke `owner_voice_recordings/` (`02_cp10_owner_recording_studio_1366x768.png`).
+- **Checkpoint ID:** `CP10` — Audio Integration (46 Cue Narasi Suara Berbasis Sampel Suara Asli Owner + Mesin Audio Multi-Kanal + Pipeline Mastering FFmpeg + Studio Rekam Offline)
+- **Mandat Acuan:** `GHS-SUP-005` Bab XII §45–§49, §78, §80 & Persetujuan Eksplisit Owner (`2026-12-15 22:28 WIB` membuka `CP10`; `2026-12-16 00:37 WIB`: *"gunakan skill untuk generate suara tetapi menggunakan sample suara saya"*)
+- **Tanggal Laporan:** `2026-12-16` (WIB)
+- **Branch:** `pilot/ghs-001`
+- **Immutable Code & Manifest Metadata SHA (`app/`):** `a3323de` (`a3323de04c1b64cbfd8a302073f97f3e41ed3c9b`) — `app v0.10.0`
+- **Prior Approved Baseline (`CP09`):** `4d148d5` / `9d28ca0` (`APPROVED_CLOSED 2026-12-15 22:28 WIB`)
+- **Status Checkpoint Saat Ini:** **`READY_FOR_INDEPENDENT_CODEX_AUDIT`** *(Builder AGY 12/12 log PASS; Audit Independen Codex belum dijalankan pada laporan ini; Gate Owner `CP10` & keputusan publikasi berkas suara ke GitHub publik menunggu review Owner; `CP11`–`CP15` tetap **`LOCKED`**)*
+- **Biaya Produksi:** **Rp0** (100% lokal offline Apple Silicon MPS `k2-fsa/OmniVoice` melalui skill `realistic-voice-dubbing` + FFmpeg 9.0.2 lokal)
 
 ---
 
-## 2. Bukti Pengujian Infrastruktur Phase 1 (`exit=0`)
+## 1. Sumber Suara & Tata Kelola Privasi (`GHS-SUP-005` §47, §78, §80)
 
-- **Unit Test (`npm run test:unit`):** **`50 / 50` PASS** (`1111 ms`), termasuk `3/3` tes baru `cp10_audio_engine.test.js` (konsistensi 46 cue, 3 kanal volume + auto-ducking 30% + anti-overlap + whitelist sumber, serta uji eksekusi nyata FFmpeg mastering 0-clipping di `/tmp` terisolasi).
-- **Build & Packaging Offline:** `37` modul (`756 ms`), `Smart_Greenhouse_IoT_Premium_Offline.html` **`2.84 MB` (`2.974.151` B)** / ZIP **`1.63 MB` (`1.707.934` B)**, `0` QA hook produksi, dual exact SHA-256 CSP.
-- **Mastering Dry-Run (`npm run audio:master`):** Jujur melaporkan `status: "BLOCKED_PENDING_OWNER_RECORDING"`, `recordedCount: 0`, `missingCount: 46` (`evidence/checkpoints/CP10/MASTERING_REPORT.json`).
-- **E2E Audio Controls & Studio Rekam (`cp10_audio_controls.test.mjs`):** **PASS** (`0` error, `0` request eksternal, modal volume bebas klip & bebas scroll di `1920×1080`, `1366×768`, `1280×720`, `0` overflow mobile `360×800`, serta `tools/Studio_Rekam_Suara_Owner.html` `46` kartu via `file://`).
+- **Otorisasi Owner:** Atas instruksi eksplisit Owner Nur Kodrad Adi Prastowo (`2026-12-16 00:37 WIB`), seluruh 46 cue suara dihasilkan secara lokal offline menggunakan **sampel suara asli Owner sendiri** (`/Volumes/ADI/GEMINI/vo_aquaponics/ref_voice/ref_9s.wav`, durasi `9.70 dtk` dari rekaman studio HACCP Owner) melalui model lokal `k2-fsa/OmniVoice` (`realistic-voice-dubbing`, Rp0).
+- **Transparansi Provenance:** Seluruh metadata pada `ownerDubbingManifest.js`, `MASTERING_REPORT.json`, dan dialog Pengaturan Audio aplikasi secara jujur mencatat `voiceSource: "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE"` (tidak diklaim sebagai rekaman mikrofon mentah satu-per-satu, dan bukan TTS sintetis generik tanpa izin).
+- **Perlindungan Privasi Repositori Publik (`GHS-SUP-005` §78):** Berkas audio mentah di `owner_voice_recordings/*.wav` maupun berkas hasil kloning suara di `app/public/assets/audio/dubbing/*.mp3` **tetap diabaikan Git (`.gitignore`, `GIT_TRACKED_OWNER_AUDIO_FILES=0`)** agar tidak terunggah ke repositori GitHub publik sebelum Owner memberi persetujuan publikasi secara eksplisit pada Gate `CP10`. Seluruh 46 MP3 tersedia penuh secara lokal pada `/Volumes/ADI/Lab Maya Greenhouse/` dan tertanam di paket offline `Smart_Greenhouse_IoT_Premium_Offline.{html,zip}`.
 
 ---
 
-## 3. Blocker Jujur & Langkah Penuntasan `CP10`
+## 2. Pekerjaan yang Benar-Benar Selesai
 
-- **Status Blocker:** `0 / 46` berkas rekaman suara asli Owner tersedia di `owner_voice_recordings/`.
-- **Syarat Menuju `CP10 PASS` & Audit Independen Codex:**
-  1. Owner merekam/menaruh berkas suara asli (`.wav`/`.m4a`/`.mp3`) ke folder `/Volumes/ADI/Lab Maya Greenhouse/owner_voice_recordings/`.
-  2. Builder menjalankan `npm run audio:master`, `npm run build`, `npm run package:offline`, dan pengujian audio penuh (semua cue, replay, skip, subtitle, auto-ducking, stop antar-scene, zero clipping, ukuran HTML `<= 25 MB`).
-  3. Audit Independen Codex memverifikasi paket final `CP10` dan Owner memberikan persetujuan Gate `CP10` (termasuk persetujuan publikasi berkas suara bila akan diunggah ke repositori publik).
+1. **Generasi 46 Cue Berbasis Sampel Suara Owner (`app/scripts/generate_cp10_owner_cloned_vo.mjs`):**
+   - Mengondisikan naskah lisan Bahasa Indonesia (ekspansi `%`, satuan volt/detik/jam, pin `GPIO34`/`GPIO26`, `ESP32`, `MOSFET`, `MQTT`, `OOP`, `JSON`, `ADC`) agar pelafalan teknis natural tanpa mengubah subtitel tertulis di layar.
+   - Menghasilkan seluruh `46 / 46` WAV mentah (`01_DUB-S00.wav` s.d. `46_DUB-S27.wav`) secara lokal di Apple Silicon MPS (termasuk pengulangan khusus `DUB-S22` pada `--numStep=24` untuk membersihkan satu gagap kecil yang ditemukan saat audit dengar manual).
+2. **Mastering Konservatif FFmpeg (`app/scripts/process_owner_dubbing.mjs` — `evidence/checkpoints/CP10/MASTERING_REPORT.json`):**
+   - Rantai filter konservatif: `highpass=75 Hz`, `lowpass=14.5 kHz`, `afftdn=nf=-25:nt=w`, `silenceremove` ringan, normalisasi dua-tahap `-16 LUFS` (`TP=-1.5 dBTP`), fade-in `0.06 s` & fade-out `0.12 s`, konversi Mono `44.1 kHz` MP3 `64 kbps`.
+   - Hasil terukur pada seluruh `46 / 46` berkas MP3: **`0` clipping (`clippingFailures: 0`, puncak `-1.9` s.d. `-1.3 dB`)**, durasi tiap cue **`8.18`–`15.83 dtk`** (`0` outlier, total `8.39 menit`), total ukuran biner MP3 **`3.83 MB` (`4.020.680` B)**.
+3. **Mesin Audio Multi-Kanal & UI Kontrol Volume (`app/src/audio/audioManager.js`, `app/src/main.js`, `app/index.html`, `app/src/styles.css`):**
+   - 3 kanal independen (**Narasi VO**, **SFX & Chimes**, **Ambience dengan auto-ducking otomatis 30% saat VO aktif**), tombol **`↻ Ulangi`**, **`⏭ Lewati`**, **`⚙ Volume`** (`>= 44 px`), toggle auto-play saat pindah layar, auto-stop ketat antar-scene tanpa tumpang tindih (`voToken` monotonik), dan whitelist sumber ketat (`./assets/audio/dubbing/*.mp3` & `data:audio/mpeg;base64,...`).
+   - Tersedia pula alat bantu rekam offline mandiri (`tools/Studio_Rekam_Suara_Owner.html`, `43.9 KB`, tidak masuk bundel siswa) bila kelak Owner ingin mengganti cue tertentu dengan rekaman mikrofon langsung.
+4. **Embedding Offline Penuh (`app/vite.config.js` & `app/scripts/package_offline.mjs`):**
+   - Menanamkan seluruh **`27 / 27` WebP unik** + **`2` SFX WAV CC0** + **`46 / 46` MP3 narasi suara unik** ke dalam satu berkas mandiri `Smart_Greenhouse_IoT_Premium_Offline.html` (**`7.96 MB`**, kurang dari sepertiga anggaran `25.0 MB` laptop sekolah Core i3 8 GB!) dan paket ZIP bersih `Smart_Greenhouse_IoT_Premium_Offline.zip` (**`5.45 MB`**), keduanya terverifikasi **`EXACT_BYTE_IDENTICAL`** pada 2× build beruntun.
+
+---
+
+## 3. Ringkasan Verifikasi Builder AGY (12/12 Log `exit=0` pada Kode `a3323de`)
+
+| # | Log Bukti (`evidence/checkpoints/CP10/logs/`) | Perintah / Cakupan | Status | Bukti Kunci Aktual |
+|---:|---|---|---|---|
+| 00 | `00_environment.log` | Lingkungan & Revisi | **RECORDED** | `Darwin 25.6.0 arm64`, Node `v26.13.0`, FFmpeg `9.0.2`, `CODE_SHA=a3323de`, `app v0.10.0` |
+| 01 | `01_unit_test.log` | `npm run test:unit` | **PASS (`exit=0`)** | **`50 / 50` PASS** (`0` fail, `1013.66 ms`), mencakup `3/3` tes CP10 (integritas 46 cue + 3 kanal/auto-ducking/anti-overlap + real FFmpeg `/tmp` 0-clipping) |
+| 02 | `02_build_qa.log` | `npm run build:qa` | **PASS (`exit=0`)** | Build QA terisolasi |
+| 03 | `03_e2e_qa_hooks.log` | `TEST_PORT=4180 npm run test:e2e:qa` | **PASS (`exit=0`)** | GPU disposal **`478/20 → 0/0`**, `rebuiltOk: true`, digital moisture State 0 `null` |
+| 04 | `04_build_prod.log` | `npm run build` | **PASS (`exit=0`)** | `37` modul, `731 ms`; HTML `69.96 kB` (`14.85 kB` gzip), CSS `54.36 kB` (`11.01 kB` gzip), JS IIFE `973.59 kB` (`269.58 kB` gzip) |
+| 05 | `05_package_offline.log` | 2× `npm run package:offline` | **PASS (`exit=0`)** | HTML **`7.96 MB` (`8.345.694` B)** SHA-256 `c4a1e2057c2ddd6cae960a98adfdb143dde8f4cddc197d45bb8fff3d76c37a98` (`HTML_UNDER_25MB=true`), ZIP **`5.45 MB` (`5.719.598` B)** SHA-256 `e7aee7d84a0a8a85aa042db569f00c628f33edcd3fc63835fc67272a4faed590`, **`REPRODUCIBLE_HTML_MATCH=EXACT_BYTE_IDENTICAL`**, **`REPRODUCIBLE_ZIP_MATCH=EXACT_BYTE_IDENTICAL`** |
+| 06 | `06_e2e_cp10_audio_controls.log` | `TEST_PORT=4197 npm run test:e2e:cp10` | **PASS (`exit=0`)** | Live HTTP playback & skip (`PLAYING_OWNER_VO`), zero overlap saat pindah slide, **live `file://` embedded base64 MP3 playback**, modal 46/46 & 3 slider, WCAG ≥44 px, 0 scroll desktop, 0 overflow mobile, studio 46 kartu via `file://`, `3` screenshot, `0` error, `0` external request |
+| 07 | `07_e2e_cp09_regression.log` | `TEST_PORT=4196 npm run test:e2e:cp09` | **PASS (`exit=0`)** | Regresi penuh aset visual CP09 PASS (`0` error) |
+| 08 | `08_e2e_cp08_regression.log` | `TEST_PORT=4195 npm run test:e2e:cp08` | **PASS (`exit=0`)** | Regresi penuh Vertical Slice `VS-01`–`VS-09` (`S00`–`S22`, `95/95`, `M6=LOCKED`, `0` error) |
+| 09 | `09_e2e_offline_file.log` | `npm run test:e2e:offline-file` | **PASS (`exit=0`)** | Direct `file://` `S00`–`S22` dengan 46 MP3 tertanam PASS (`World State 4`, `95/95`, `M6=LOCKED`, `0` error) |
+| 10 | `10_e2e_cp03_regression.log` | `TEST_PORT=4190 npm run test:e2e` | **PASS (`exit=0`)** | Regresi Misi 1 + C2 door-crossing (`badCount=0`, `minDoorDegAtCrossing=95`), `reducedMotionEntryMs=163`, `productionMutableHookExposed=false`, `harnessResilience=PASS` |
+| 11 | `11_static_and_integrity.log` | Static, Audio, Privacy & Integrity | **PASS (`exit=0`)** | `PRODUCTION_HTML_QA_HOOK_COUNT=0`, `INNERHTML_EXEC=0`, `DISTRAKTOR_COUNT=0`, `UNSAFE_INLINE_SCRIPT=0`, Dual exact SHA-256 CSP (`'sha256-Aew1lilATMbEozFYYMrFEMfi31yvj561Arfg+OjOlio='` & `'sha256-uJyBcrso2nZD1mgnMMVMF8WnzUXjOwMMMdkLjXPZgv4='`), **`GIT_TRACKED_OWNER_AUDIO_FILES=0`**, `WEBP_UNIQUE_EMBEDDED_COUNT=27`, `WAV_SFX_UNIQUE_EMBEDDED_COUNT=2`, **`MP3_VO_UNIQUE_EMBEDDED_COUNT=46`**, `MASTERED_CLIPPING_FAILURES=0`, `ARCHIVE_DIRTY=0`, `HACCP_DIRTY=0`, Fixture `14/14` PASS |
+
+---
+
+## 4. Batasan Jujur & Pengujian Belum Dijalankan
+
+- **Audit Independen Codex (`CP10`):** Belum dijalankan saat laporan ini ditulis — langkah segera berikutnya sebelum mengajukan Gate `CP10` ke Owner.
+- **Perangkat Fisik Sekolah & Lintas Browser (`NOT_RUN`):** Uji audio & performa pada Windows Intel Core i3 RAM 8 GB, Linux, Firefox, Safari fisik macOS/iOS, Android/iPhone fisik, dan uji kelas nyata berstatus **`NOT_RUN`** (target `CP13`).
+- **Tahap Terkunci (`CP11`–`CP15`):** Evaluasi & Ekspor Laporan Misi 6 (`CP11`), Perluasan Bed B Wajib (`CP12`), Final QA (`CP13`), Release Candidate (`CP14`), dan Owner Acceptance (`CP15`) tetap **`LOCKED`**.

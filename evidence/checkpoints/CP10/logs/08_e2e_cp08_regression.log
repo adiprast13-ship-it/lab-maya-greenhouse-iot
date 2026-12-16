@@ -1,0 +1,40 @@
+
+> greenhouse-iot-sekolah@0.10.0 test:e2e:cp08
+> node tests/e2e/cp08_vertical_slice.test.mjs
+
+{
+  "status": "PASS",
+  "checkpoint": "CP08",
+  "browserSource": "playwright-channel:chrome",
+  "productionQaHookExposed": false,
+  "scenarios": {
+    "vs02HardwareErrorRecovery": true,
+    "vs03MqttErrorRecovery": true,
+    "vs04CodeErrorsAndLiveAuto": true,
+    "vs01FullHappyPath": true,
+    "vs05FaultsAndCommissioning": true,
+    "vs08AuthenticJournalExtracted": true,
+    "vs06MidJourneyAndFinalResume": true,
+    "vs09MultiViewportAndA11y": true,
+    "vs07ResetSimAndFullSessionClean": true
+  },
+  "journalSummary": {
+    "studentIdentity": "Raka Pratama (Siswa Uji Bed A)",
+    "entriesCount": 116,
+    "worldState": 4,
+    "scores": {
+      "M1": 10,
+      "M2": 20,
+      "M3": 15,
+      "M4": 30,
+      "M5": 20,
+      "totalActive": 95,
+      "M6": "LOCKED"
+    }
+  },
+  "screenshotsCaptured": 21,
+  "errorsCount": 0,
+  "externalRequestsCount": 0,
+  "screenshotsDir": "/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP10/_tmp_reg/screenshots"
+}
+EXIT_CODE=0

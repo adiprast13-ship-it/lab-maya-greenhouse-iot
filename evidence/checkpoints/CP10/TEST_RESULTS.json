@@ -1,0 +1,107 @@
+{
+  "checkpoint": "CP10",
+  "title": "Audio Integration (46-Cue Owner-Authorized Local Voice Dubbing + Multi-Channel Audio Engine)",
+  "generatedAtWIB": "2026-12-16T07:05:00+07:00",
+  "branch": "pilot/ghs-001",
+  "codeSha": "a3323de",
+  "codeShaFull": "a3323de04c1b64cbfd8a302073f97f3e41ed3c9b",
+  "appVersion": "0.10.0",
+  "snapshotSchemaVersion": 9,
+  "status": "READY_FOR_INDEPENDENT_CODEX_AUDIT",
+  "costIDR": 0,
+  "voiceProvenance": {
+    "authorization": "Owner Nur Kodrad Adi Prastowo explicit instruction 2026-12-16 00:37 WIB",
+    "method": "Local offline Apple Silicon MPS k2-fsa/OmniVoice (realistic-voice-dubbing skill) + conservative FFmpeg 9.0.2 two-pass loudnorm mastering",
+    "referenceSample": "/Volumes/ADI/GEMINI/vo_aquaponics/ref_voice/ref_9s.wav (9.70s Owner voice sample)",
+    "voiceSource": "OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE",
+    "gitTrackedOwnerAudioFiles": 0,
+    "publicRepoAudioPublicationApproval": "PENDING_OWNER_DECISION"
+  },
+  "environment": {
+    "os": "Darwin 25.6.0 arm64",
+    "node": "v26.13.0",
+    "npm": "11.20.0",
+    "ffmpeg": "9.0.2",
+    "browser": "playwright-channel:chrome 159.0.8154.59"
+  },
+  "verificationLayers": {
+    "builderSelfTestAGY": "PASS_MACOS_ARM64_12_OF_12",
+    "independentCodexAudit": "NOT_RUN_PENDING",
+    "ownerAcceptance": "PENDING",
+    "crossDevicePhysicalCoreI3AndClassroomUAT": "NOT_RUN"
+  },
+  "deliverables": {
+    "standaloneHtml": {
+      "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.html",
+      "bytes": 8345694,
+      "humanSize": "7.96 MB",
+      "budgetMaxBytes": 26214400,
+      "underBudget": true,
+      "sha256": "c4a1e2057c2ddd6cae960a98adfdb143dde8f4cddc197d45bb8fff3d76c37a98",
+      "reproducibleByteIdentical": true,
+      "hostCspScriptSha256": "sha256-Aew1lilATMbEozFYYMrFEMfi31yvj561Arfg+OjOlio=",
+      "sandboxIframeCspScriptSha256": "sha256-uJyBcrso2nZD1mgnMMVMF8WnzUXjOwMMMdkLjXPZgv4="
+    },
+    "offlineZip": {
+      "path": "/Volumes/ADI/Lab Maya Greenhouse/Smart_Greenhouse_IoT_Premium_Offline.zip",
+      "bytes": 5719598,
+      "humanSize": "5.45 MB",
+      "sha256": "e7aee7d84a0a8a85aa042db569f00c628f33edcd3fc63835fc67272a4faed590",
+      "reproducibleByteIdentical": true
+    },
+    "masteringReport": "evidence/checkpoints/CP10/MASTERING_REPORT.json",
+    "ownerRecordingStudioTool": "tools/Studio_Rekam_Suara_Owner.html"
+  },
+  "audioMetrics": {
+    "cuesMastered": "46/46",
+    "activeRuntimeCues": 41,
+    "lockedFutureCuesPreMastered": 5,
+    "clippingFailures": 0,
+    "totalMasteredMp3Bytes": 4020680,
+    "totalMasteredMp3MB": 3.83,
+    "mp3UniqueEmbeddedInHtml": 46,
+    "wavSfxUniqueEmbeddedInHtml": 2,
+    "webpUniqueEmbeddedInHtml": 27
+  },
+  "buildMetrics": {
+    "modulesTransformed": 37,
+    "buildMs": 731,
+    "distIndexHtmlKB": 69.96,
+    "distIndexHtmlGzipKB": 14.85,
+    "distStyleCssKB": 54.36,
+    "distStyleCssGzipKB": 11.01,
+    "distBundleJsKB": 973.59,
+    "distBundleJsGzipKB": 269.58
+  },
+  "tests": {
+    "unit": { "status": "PASS", "passed": 50, "failed": 0, "durationMs": 1013.66, "log": "evidence/checkpoints/CP10/logs/01_unit_test.log" },
+    "qaBuildAndGpuDisposal": { "status": "PASS", "before": { "geometries": 478, "textures": 20 }, "after": { "geometries": 0, "textures": 0 }, "rebuiltOk": true, "log": "evidence/checkpoints/CP10/logs/03_e2e_qa_hooks.log" },
+    "e2eCp10AudioAndPlayback": { "status": "PASS", "screenshotsCaptured": 3, "errorsCount": 0, "externalRequestsCount": 0, "log": "evidence/checkpoints/CP10/logs/06_e2e_cp10_audio_controls.log" },
+    "e2eCp09Regression": { "status": "PASS", "errorsCount": 0, "externalRequestsCount": 0, "log": "evidence/checkpoints/CP10/logs/07_e2e_cp09_regression.log" },
+    "e2eCp08Regression": { "status": "PASS", "scenariosPassed": "9/9", "errorsCount": 0, "externalRequestsCount": 0, "log": "evidence/checkpoints/CP10/logs/08_e2e_cp08_regression.log" },
+    "e2eOfflineFileDirect": { "status": "PASS", "scenesVerified": "S00-S22", "worldState": 4, "m6Status": "LOCKED", "errorsCount": 0, "log": "evidence/checkpoints/CP10/logs/09_e2e_offline_file.log" },
+    "e2eCp03Regression": { "status": "PASS", "badFrames": 0, "minDoorDegAtCrossing": 95, "reducedMotionEntryMs": 163, "productionMutableHookExposed": false, "harnessResilience": "PASS", "log": "evidence/checkpoints/CP10/logs/10_e2e_cp03_regression.log" },
+    "staticAndIntegrity": {
+      "status": "PASS",
+      "productionHtmlQaHookCount": 0,
+      "sourceGuardedQaHookCount": 1,
+      "innerHtmlExecCount": 0,
+      "distraktorCount": 0,
+      "unsafeInlineScriptCount": 0,
+      "typeModuleCount": 0,
+      "crossoriginCount": 0,
+      "gitTrackedOwnerAudioFiles": 0,
+      "archiveDirtyCount": 0,
+      "haccpDirtyCount": 0,
+      "fixtureCasesPassed": "14/14",
+      "log": "evidence/checkpoints/CP10/logs/11_static_and_integrity.log"
+    }
+  },
+  "scopeLocksPreserved": {
+    "CP11_M6_EvaluationAndExport": "LOCKED",
+    "CP12_MandatoryBedB_Expansion": "LOCKED",
+    "CP13_FinalQA": "LOCKED",
+    "CP14_ReleaseCandidate": "LOCKED",
+    "CP15_OwnerAcceptance": "LOCKED"
+  }
+}

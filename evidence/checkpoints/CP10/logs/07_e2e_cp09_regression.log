@@ -1,0 +1,30 @@
+
+> greenhouse-iot-sekolah@0.10.0 test:e2e:cp09
+> node tests/e2e/cp09_visual_assets.test.mjs
+
+{
+  "status": "PASS",
+  "checkpoint": "CP09",
+  "browserSource": "playwright-channel:chrome",
+  "verified": {
+    "supervisorExpressionsDynamic": true,
+    "s07WorkshopWorkbenchActive": true,
+    "allFourStationBackdropsActive": true,
+    "panelStatusCodesVerified": [
+      "STATE1_HW",
+      "STATE2_MQTT",
+      "STATE3_AUTO",
+      "STALE",
+      "FAULT_LATCH",
+      "STATE4_RELIABLE"
+    ],
+    "zeroBrokenImages": true,
+    "multiViewportZeroScroll": true,
+    "mobileZeroHorizontalOverflow": true
+  },
+  "screenshotsCaptured": 6,
+  "errorsCount": 0,
+  "externalRequestsCount": 0,
+  "screenshotsDir": "/Volumes/ADI/Lab Maya Greenhouse/evidence/checkpoints/CP10/_tmp_reg/screenshots"
+}
+EXIT_CODE=0
