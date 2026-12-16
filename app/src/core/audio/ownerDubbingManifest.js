@@ -1,13 +1,16 @@
 /**
  * CP10 — Canonical 46-Cue Owner Voice-Over Register & Runtime Dubbing Manifest.
  *
- * Audio Governance Policy (GHS-SUP-005 Bab XII §45-§49):
- * - Final dubbing MUST use Owner's original recorded voice (Nur Kodrad Adi Prastowo).
- * - ZERO TTS synthesis or AI voice clone is allowed.
- * - While recordedCount === 0, status remains strictly 'PENDING_OWNER_RECORDING'
- *   (CP10 stays PARTIAL/BLOCKED until real Owner recordings are processed and tested).
- * - Regenerated automatically by `app/scripts/process_owner_dubbing.mjs` when Owner drops
- *   recordings into `owner_voice_recordings/`.
+ * Audio Governance Policy (GHS-SUP-005 Bab XII §45-§49, §78, §80):
+ * - Unauthorized TTS synthesis or unapproved AI voice cloning is strictly prohibited.
+ * - Per explicit Owner instruction (Nur Kodrad Adi Prastowo, 2026-12-16 00:37 WIB),
+ *   the active 46/46 CP10 dubbing set uses `OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE`
+ *   generated locally offline (Rp0) from Owner's own 9.70s reference clip (`ref_9s.wav`),
+ *   and mastered via conservative FFmpeg two-pass `-16 LUFS` (`0` clipping, mono 44.1 kHz MP3).
+ * - Owner can replace any cue with a direct microphone recording at any time via
+ *   `owner_voice_recordings/` + `npm run audio:master` (`tools/Studio_Rekam_Suara_Owner.html`).
+ * - Raw WAVs and mastered MP3s remain `.gitignore`d (`GIT_TRACKED_OWNER_AUDIO_FILES=0`)
+ *   until explicit Owner publication approval.
  */
 
 export const OWNER_DUBBING_TOTAL_CUES = 46;

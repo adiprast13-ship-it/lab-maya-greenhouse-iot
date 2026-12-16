@@ -1,9 +1,11 @@
 /**
  * CP05-R1 / GHS-SUP-006 Scene Voice-Over Cue & Subtitle Catalog.
  *
- * Audio Governance Policy (§12):
- * - Final voice-over MUST use Owner's original recorded voice (CP10).
- * - ZERO TTS synthesis or AI voice cloning is used.
+ * Audio Governance Policy (GHS-SUP-005 §47 & Owner Authorization 2026-12-16 00:37 WIB):
+ * - ZERO unauthorized TTS synthesis or unapproved AI voice cloning is used.
+ * - Active CP10 runtime playback provenance is tracked in `ownerDubbingManifest.js`
+ *   (`OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE`, generated locally offline from Owner's own voice sample
+ *   `ref_9s.wav`, replaceable at any time with direct Owner microphone recordings).
  * - Active runtime covers 41 scene/subscene cues:
  *   S00 (1) + S01 (1) + MAT-01..MAT-18 (18) + S03_LOBBY (1) + S03_EXPLORE (1) + S04..S22 (19) = 41.
  * - Full reconciled register (including S23..S27 locked for CP11–CP12) = 46 cues in docs/production/AUDIO_CUE_REGISTER.md & ownerDubbingManifest.js.

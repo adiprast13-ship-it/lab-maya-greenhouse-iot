@@ -1,13 +1,14 @@
 /**
  * CP10 Multi-Channel Offline Audio Manager (GHS-SUP-005 Bab XII §45-§49 + HACCP pattern):
  * - Separated independent channels with real-time volume controls:
- *   1. Voice-Over (`voVolume`: 0..1) — Owner original recorded voice (`ownerDubbingManifest.js` or `window.GHS_OWNER_DUBBING`)
+ *   1. Voice-Over (`voVolume`: 0..1) — Owner-authorized voice dubbing (`OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE`
+ *      per Owner instruction 2026-12-16 00:37 WIB, or direct Owner recordings via `ownerDubbingManifest.js`)
  *   2. Sound Effects (`sfxVolume`: 0..1) — Click, Warp, & WebAudio feedback chimes (`success`/`error`/`complete`/`cue`)
  *   3. Ambience / BGM (`ambienceVolume`: 0..1) — Auto-ducks to 30% while VO is playing and restores on end/skip/stop
  * - Controls: Replay (`replayVO`), Skip (`skipVO`), Stop (`stopVO`), Mute (`setMuted`), Volume per channel, Auto-play toggle.
  * - Strict anti-overlap via monotonic `voToken` + mandatory stop on scene/slide change (`setSceneCue`).
  * - NEVER autoplays before explicit user unmute interaction.
- * - ZERO TTS synthesis or AI voice cloning.
+ * - ZERO unauthorized TTS synthesis or unapproved AI voice cloning.
  * - ZERO external/broken file requests when opened standalone via `file://` without `assets/`.
  */
 import { getOwnerDubbingEntry, getOwnerDubbingSummary } from '../core/audio/ownerDubbingManifest.js';
@@ -236,9 +237,9 @@ export class AudioManager {
   }
 
   /**
-   * Attempts to play an Owner-recorded VO file from `ownerDubbingManifest.js` or `window.GHS_OWNER_DUBBING`.
-   * If Owner recordings are still PENDING_OWNER_RECORDING, returns `{ played: false, status: 'PENDING_OWNER_RECORDING' }`
-   * cleanly without any 404 or TTS fallback, and plays a gentle subtitle-cue chime when unmuted.
+   * Attempts to play an Owner-authorized VO file from `ownerDubbingManifest.js` or `window.GHS_OWNER_DUBBING`.
+   * If a cue has no entry, returns `{ played: false, status: 'PENDING_OWNER_RECORDING' }`
+   * cleanly without any 404 or unauthorized TTS fallback, and plays a gentle subtitle-cue chime when unmuted.
    */
   replayVO(cueId = this.activeSceneCueId) {
     this.stopVO();

@@ -2,15 +2,17 @@
  * CP10 — Conservative Local FFmpeg Owner Voice Mastering Pipeline (Rp0, 100% Offline).
  *
  * Implements GHS-SUP-005 Bab XII §47-§49 & Lab Maya HACCP V50 clean dubbing standard:
- * - Reads ONLY genuine Owner recordings from `owner_voice_recordings/` (or `--inputDir`).
- * - NEVER synthesizes TTS or AI voice clones.
+ * - Reads ONLY direct Owner recordings OR Owner-authorized local OmniVoice WAVs
+ *   (e.g. `OWNER_AUTHORIZED_LOCAL_OMNIVOICE_CLONE`, explicitly authorized 2026-12-16 00:37 WIB)
+ *   from `owner_voice_recordings/` (or `--inputDir`).
+ * - NEVER synthesizes unauthorized TTS or unapproved AI voice clones.
  * - Mastering chain (conservative to preserve natural Owner vocal timbre):
  *   1. High-pass 75 Hz & low-pass 14.5 kHz (removes rumble & ultrasonic hiss)
  *   2. Gentle spectral denoise (`afftdn=nf=-25:nt=w`)
  *   3. Gentle leading/trailing dead-air trim (`silenceremove` at -45 dB, preserving speech onset/tail)
  *   4. Two-pass EBU R128 loudness normalization (`I=-16 LUFS`, `TP=-1.5 dBTP`, `LRA=11`)
  *   5. Subtle fade-in (0.06 s) & fade-out (0.12 s)
- *   6. Mono 44.1 kHz MP3 @ 96 kbps (`libmp3lame`) — lightweight for school laptops (Core i3 8 GB)
+ *   6. Mono 44.1 kHz MP3 @ configurable bitrate (default `64k` for lightweight offline packaging on school Core i3 8 GB laptops; `--bitrate=96k` supported)
  *   7. Clipping & duration verification (`ffprobe` + `volumedetect`, asserts `max_volume <= -1.0 dB`)
  *
  * Usage:
@@ -121,7 +123,7 @@ function detectVolumeStats(filePath) {
 /**
  * Masters one raw Owner recording into a clean, clipping-free, normalized mono MP3.
  */
-export function masterSingleRecording(inputPath, outputMp3Path, { bitrate = '96k' } = {}) {
+export function masterSingleRecording(inputPath, outputMp3Path, { bitrate = '64k' } = {}) {
   const cleanPrefix = [
     'highpass=f=75',
     'lowpass=f=14500',
@@ -237,7 +239,7 @@ export function runMasteringPipeline({
   reportPath = path.join(REPO_ROOT, 'evidence', 'checkpoints', 'CP10', 'MASTERING_REPORT.json'),
   writeManifest = true,
   writeReport = true,
-  bitrate = '96k',
+  bitrate = '64k',
   voiceSource = 'OWNER_RECORDING_VERIFIED',
 } = {}) {
   const candidates = fs.existsSync(inputDir)
@@ -380,7 +382,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     reportPath: args.reportOut || undefined,
     writeManifest: !args.noManifestWrite,
     writeReport: !args.noReportWrite,
-    bitrate: typeof args.bitrate === 'string' ? args.bitrate : '96k',
+    bitrate: typeof args.bitrate === 'string' ? args.bitrate : '64k',
     voiceSource: typeof args.voiceSource === 'string' ? args.voiceSource : 'OWNER_RECORDING_VERIFIED',
   });
   console.log(JSON.stringify(report, null, 2));

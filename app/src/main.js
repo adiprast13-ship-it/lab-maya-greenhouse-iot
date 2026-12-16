@@ -675,9 +675,9 @@ function showAudioSettingsModal() {
   wrap.appendChild(
     makeSlider(
       'audio-vo-range',
-      'Volume Narasi Suara Asli (Voice-Over)',
+      'Volume Narasi Suara Pembina (Voice-Over)',
       cfg.voVolume,
-      'Mengatur kenyaringan rekaman narasi Pembina saat diputar atau diulang.',
+      'Mengatur kenyaringan narasi suara Pembina saat diputar atau diulang.',
       (v) => audio.setChannelVolumes({ voVolume: v })
     )
   );
@@ -979,7 +979,7 @@ function showMapModal() {
     'Pintu masuk (z = 0)',
     'Jalur pejalan kaki',
     'Bed A (Misi inti)',
-    'Bed B (Ekspansi opsional S24)',
+    'Bed B (Ekspansi wajib S24 — terkunci tahap lanjut)',
     'Tangki air',
     'Stasiun pompa & sakelar manual',
     'Engineering Workshop (CP04)',
